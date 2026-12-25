@@ -183,4 +183,43 @@ class PositionTest {
         assertThat(again.repetitionKey).isEqualTo(kingsWalked.repetitionKey)
         assertThat(again).isNotEqualTo(kingsWalked)
     }
+
+    @Test
+    fun `attackers do not look through other pieces`() {
+        val position = Fen.parse("4r1k1/8/8/4n3/8/3B1N2/8/4R1K1 w - - 0 1")
+        assertThat(position.attackers(Square.parse("e5"), Side.WHITE)).containsExactly(Square.parse("e1"), Square.parse("f3"))
+        assertThat(position.attackers(Square.parse("e5"), Side.BLACK)).containsExactly(Square.parse("e8"))
+        assertThat(position.attackers(Square.parse("e1"), Side.BLACK)).isEmpty()
+    }
+
+    @Test
+    fun `attacks list what a piece hits and what it guards`() {
+        val position = Fen.parse("4k3/8/8/3p4/4P3/8/8/R3K3 w Q - 0 1")
+        assertThat(position.attacks(Square.parse("e4")).map { it.toString() }).containsExactly("d5", "f5")
+        val rook = position.attacks(Square.parse("a1")).map { it.toString() }
+        assertThat(rook).containsExactly("a2", "a3", "a4", "a5", "a6", "a7", "a8", "b1", "c1", "d1", "e1")
+        assertThat(position.attacks(Square.parse("h4"))).isEmpty()
+    }
+
+    @Test
+    fun `attacks and attackers agree everywhere`() {
+        for (fen in listOf(Fen.START, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")) {
+            val position = Fen.parse(fen)
+            for (target in (0..63).map(::Square)) for (side in Side.entries) {
+                val expected = position.pieces.filterValues { it.side == side }.keys.filter { target in position.attacks(it) }
+                assertThat(position.attackers(target, side)).containsExactlyElementsIn(expected)
+                assertThat(position.isAttacked(target, side)).isEqualTo(expected.isNotEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun `passing hands over the move and forgets en passant`() {
+        val position = Fen.parse("rnbqkbnr/ppp1pppp/8/8/3pP3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 3")
+        val passed = checkNotNull(position.passed())
+        assertThat(passed.sideToMove).isEqualTo(Side.WHITE)
+        assertThat(passed.pieces).isEqualTo(position.pieces)
+        assertThat(checkNotNull(passed.passed()).legalMoves.map { it.uci }).doesNotContain("d4e3")
+        assertThat(Fen.parse("4k3/8/8/8/8/8/8/4RK2 b - - 0 1").passed()).isNull()
+    }
 }

@@ -1,0 +1,40 @@
+package com.chessforge.data
+
+import android.content.Context
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+
+/**
+ * Everything kept in the app's database.
+ *
+ * @param scope must outlive every screen, or the last moves of a game could be lost.
+ */
+class Storage internal constructor(database: ChessForgeDatabase, scope: CoroutineScope) {
+
+    constructor(context: Context, scope: CoroutineScope) : this(ChessForgeDatabase.open(context), scope)
+
+    private val queue = StorageQueue(scope)
+    val games = GameRepository(database.games(), queue)
+    val reviews = ReviewRepository(database.reviews(), queue)
+}
+
+/** Runs reads and writes one after the other, in the order they were requested. */
+internal class StorageQueue(scope: CoroutineScope) {
+    private val tasks = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+
+    init {
+        scope.launch { for (task in tasks) task() }
+    }
+
+    fun write(task: suspend () -> Unit) {
+        tasks.trySend(task)
+    }
+
+    suspend fun <T> read(task: suspend () -> T): T {
+        val result = CompletableDeferred<Result<T>>()
+        tasks.trySend { result.complete(runCatching { task() }) }
+        return result.await().getOrThrow()
+    }
+}

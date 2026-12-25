@@ -1,8 +1,9 @@
 package com.chessforge.app
 
 import android.content.Context
-import com.chessforge.data.GameRepository
+import com.chessforge.analysis.Analyst
 import com.chessforge.data.SettingsRepository
+import com.chessforge.data.Storage
 import com.chessforge.engine.ChessEngine
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.StockfishOpponent
@@ -15,8 +16,11 @@ import kotlinx.coroutines.SupervisorJob
 class AppContainer(context: Context, val engine: ChessEngine) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock: () -> Long = System::currentTimeMillis
-    val games = GameRepository(context, scope)
+    private val storage = Storage(context, scope)
+    val games = storage.games
+    val reviews = storage.reviews
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
     val opponent: ComputerOpponent = StockfishOpponent(engine)
+    val analyst = Analyst(engine)
 }

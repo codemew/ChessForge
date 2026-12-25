@@ -8,6 +8,7 @@ android {
 
 dependencies {
     api(projects.core.game)
+    api(projects.core.analysis)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
 

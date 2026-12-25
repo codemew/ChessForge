@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_white">White</string>
+    <string name="coach_black">Black</string>
+
+    <!-- Pieces: one of a kind, and the one on a square. -->
+    <string name="coach_a_pawn">a pawn</string>
+    <string name="coach_a_knight">a knight</string>
+    <string name="coach_a_bishop">a bishop</string>
+    <string name="coach_a_rook">a rook</string>
+    <string name="coach_a_queen">a queen</string>
+    <string name="coach_the_pawn">the pawn on %1$s</string>
+    <string name="coach_the_knight">the knight on %1$s</string>
+    <string name="coach_the_bishop">the bishop on %1$s</string>
+    <string name="coach_the_rook">the rook on %1$s</string>
+    <string name="coach_the_queen">the queen on %1$s</string>
+    <string name="coach_the_king">the king on %1$s</string>
+
+    <!-- What a line wins. The verb comes from the coach_verb texts. -->
+    <string name="coach_verb_wins">wins %1$s</string>
+    <string name="coach_verb_would_win">would win %1$s</string>
+    <string name="coach_verb_won">would have won %1$s</string>
+    <string name="coach_verb_loses">loses %1$s</string>
+    <plurals name="coach_piece_for_pawns">
+        <item quantity="one">%1$s for %2$s pawn</item>
+        <item quantity="other">%1$s for %2$s pawns</item>
+    </plurals>
+    <plurals name="coach_piece_and_pawns">
+        <item quantity="one">%1$s and %2$s pawn</item>
+        <item quantity="other">%1$s and %2$s pawns</item>
+    </plurals>
+    <plurals name="coach_pawns">
+        <item quantity="one">%1$s pawn</item>
+        <item quantity="other">%1$s pawns</item>
+    </plurals>
+    <string name="coach_exchange">a rook for a bishop or knight</string>
+    <string name="coach_new_piece">%1$s by promoting a pawn</string>
+    <plurals name="coach_material">
+        <item quantity="one">material worth about %1$s pawn</item>
+        <item quantity="other">material worth about %1$s pawns</item>
+    </plurals>
+
+    <!-- First step of a hint: a question. -->
+    <string name="coach_hint_title">Something to think about</string>
+    <string name="coach_ask_check">Your king is in check. Can it move, can something step in between, or can the attacker be taken?</string>
+    <string name="coach_ask_win">There is something here for you. Which checks and captures do you have?</string>
+    <string name="coach_ask_king">How safe is your king? Imagine your opponent could move twice in a row.</string>
+    <string name="coach_ask_threat">What is your opponent threatening?</string>
+    <string name="coach_ask_take_back">Something has just been captured. How many ways do you have to answer?</string>
+    <string name="coach_ask_castle">Where will your king be safest in the moves to come?</string>
+    <string name="coach_ask_develop">Which of your pieces has not joined the game yet?</string>
+    <string name="coach_ask_king_activity">Few pieces are left. What could your king do to help?</string>
+    <string name="coach_ask_worst_piece">Which of your pieces is doing the least? Can you find it a better square?</string>
+
+    <!-- Second step: where to look. -->
+    <string name="coach_guide_title">Where to look</string>
+    <string name="coach_threat">The threat is %1$s, which %2$s.</string>
+    <string name="coach_threat_mate_now">The threat is %1$s, checkmate.</string>
+    <plurals name="coach_threat_mate">
+        <item quantity="one">The threat is %1$s, with mate in %2$s move.</item>
+        <item quantity="other">The threat is %1$s, with mate in %2$s moves.</item>
+    </plurals>
+    <plurals name="coach_find_mate">
+        <item quantity="one">You can give checkmate in one move.</item>
+        <item quantity="other">You can force checkmate in %1$s moves.</item>
+    </plurals>
+    <string name="coach_unsafe">Not safe right now: %1$s.</string>
+    <string name="coach_one_candidate">The move to find is made by %1$s.</string>
+    <string name="coach_candidates">Good moves can be found for %1$s.</string>
+    <string name="coach_theme_loose">Something is not protected well enough.</string>
+    <string name="coach_theme_fork">Look for one move that attacks two things at once.</string>
+    <string name="coach_theme_pin">Look for a piece that cannot leave its line.</string>
+    <string name="coach_theme_skewer">Two valuable pieces stand on one line.</string>
+    <string name="coach_theme_discovery">Look for a piece that opens a line by moving away.</string>
+    <string name="coach_theme_removed">Something important has only one defender. Can it be removed?</string>
+    <string name="coach_theme_trapped">One piece is short of safe squares.</string>
+    <string name="coach_theme_promotion">A pawn is close to promoting.</string>
+    <string name="coach_theme_material">Follow each capture to its end and count what is left.</string>
+    <string name="coach_theme_king_safety">Think of the safety of your king.</string>
+    <string name="coach_theme_take_back">Taking back comes first.</string>
+    <string name="coach_theme_safety">Something of yours needs protection.</string>
+    <string name="coach_theme_attack">You can win time by attacking something valuable.</string>
+    <string name="coach_theme_develop">Bring another piece into play.</string>
+    <string name="coach_theme_centre">The centre is worth fighting for.</string>
+    <string name="coach_theme_open_file">Rooks belong on open files.</string>
+    <string name="coach_theme_passed_pawn">A passed pawn wants to move forward.</string>
+    <string name="coach_theme_king">The king is a strong piece in the endgame.</string>
+    <string name="coach_theme_trade">Consider a trade.</string>
+
+    <!-- Third step: the move and its reasons. Sentences starting with “It” are about the move in the title. -->
+    <string name="coach_best_title">Best: %1$s</string>
+    <string name="coach_better_title">Better: %1$s</string>
+    <string name="coach_is_mate">It is checkmate.</string>
+    <plurals name="coach_forces_mate">
+        <item quantity="one">It forces mate in %1$s move.</item>
+        <item quantity="other">It forces mate in %1$s moves.</item>
+    </plurals>
+    <string name="coach_it_wins">It %1$s.</string>
+    <string name="coach_stops">It deals with the threat of %1$s, which %2$s.</string>
+    <string name="coach_stops_mate">It deals with the threat of %1$s and mate.</string>
+    <string name="coach_no_reason">It wins nothing at once. In Stockfish’s calculation it simply keeps the best chances.</string>
+    <string name="coach_reply">The strongest reply is %1$s.</string>
+    <string name="coach_line">Play could go on %1$s.</string>
+    <!-- Moves, evaluation, search depth. -->
+    <string name="coach_line_depth">Main line: %1$s (%2$s, depth %3$s).</string>
+    <string name="coach_alternative_equal">%1$s is about as good.</string>
+    <string name="coach_alternative_mated">%1$s allows a forced mate.</string>
+    <string name="coach_alternative_loses">%1$s %2$s.</string>
+    <string name="coach_alternative_no_mate">%1$s lets the king get away.</string>
+    <string name="coach_alternative_misses">%1$s wins less.</string>
+    <string name="coach_alternative_less">%1$s is less good.</string>
+    <!-- A sentence about a move, then its variation and evaluation. -->
+    <string name="coach_alternative_line">%1$s %2$s (%3$s).</string>
+
+    <string name="coach_fact_castles">It brings the king to safety and a rook into play.</string>
+    <string name="coach_fact_takes_back">It takes back %1$s.</string>
+    <string name="coach_fact_takes">It takes %1$s.</string>
+    <string name="coach_fact_check">It gives check.</string>
+    <string name="coach_fact_rescues">It saves %1$s.</string>
+    <string name="coach_fact_protects">It protects %1$s.</string>
+    <string name="coach_fact_attacks">It attacks %1$s.</string>
+    <string name="coach_fact_develops">It brings %1$s into play.</string>
+    <string name="coach_fact_centre">It claims space in the centre.</string>
+    <string name="coach_fact_open_file">It puts a rook on the open %1$s-file.</string>
+    <string name="coach_fact_passed_pawn">It moves a passed pawn forward to %1$s.</string>
+    <string name="coach_fact_king">It brings the king towards the centre.</string>
+
+    <!-- The idea behind a line. -->
+    <string name="coach_point">The point is %1$s: %2$s</string>
+    <string name="coach_idea_undefended">%1$s is not protected.</string>
+    <string name="coach_idea_loose">%1$s is not protected well enough.</string>
+    <string name="coach_idea_fork">%1$s attacks %2$s at once.</string>
+    <string name="coach_idea_pin">%1$s pins %2$s to %3$s.</string>
+    <string name="coach_idea_pinned_defender">%1$s cannot take back on %2$s, because it is pinned by %3$s.</string>
+    <string name="coach_idea_skewer">%1$s attacks %2$s, and %3$s stands behind it.</string>
+    <string name="coach_idea_discovery">Leaving %1$s opens the line from %2$s to %3$s.</string>
+    <string name="coach_idea_double_check">Two pieces give check at once, so the king has to move.</string>
+    <string name="coach_idea_removed">%1$s was protecting %2$s.</string>
+    <string name="coach_idea_trapped">%1$s has no safe square to go to.</string>
+    <string name="coach_idea_promotion">A pawn promotes on %1$s.</string>
+    <string name="coach_idea_back_rank">%1$s is shut in behind its own pieces.</string>
+    <string name="coach_idea_smothered">%1$s is smothered by its own pieces.</string>
+
+    <!-- Where a line leads. -->
+    <string name="coach_after">After that %1$s.</string>
+    <string name="coach_now">Now %1$s.</string>
+    <string name="coach_standing_number">%1$s (%2$s)</string>
+    <string name="coach_even">the position is about even</string>
+    <string name="coach_slightly_better">%1$s is slightly better</string>
+    <string name="coach_clearly_better">%1$s is clearly better</string>
+    <string name="coach_winning">%1$s is winning</string>
+    <string name="coach_mating">%1$s has a forced mate</string>
+    <string name="coach_gets_passed">%1$s gets a passed pawn on %2$s.</string>
+    <string name="coach_gets_isolated">%1$s is left with an isolated pawn on %2$s.</string>
+    <string name="coach_gets_doubled">%1$s is left with doubled pawns on the %2$s-file.</string>
+    <string name="coach_loses_bishops">%1$s gives up a bishop, and the other side keeps both.</string>
+    <plurals name="coach_compensation">
+        <item quantity="one">%1$s is %2$s pawn behind in material and has full compensation.</item>
+        <item quantity="other">%1$s is about %2$s pawns behind in material and has full compensation.</item>
+    </plurals>
+
+    <!-- When the coach stops a move. -->
+    <string name="coach_warning_title">Have another look</string>
+    <string name="coach_warning_look">%1$s may not be what you want.</string>
+    <string name="coach_warn_allowed_mate">Which checks does your opponent have now?</string>
+    <string name="coach_warn_missed_mate">Is your opponent’s king really safe?</string>
+    <string name="coach_warn_loose">Is everything of yours still protected?</string>
+    <string name="coach_warn_threat">What did your opponent’s last move threaten?</string>
+    <string name="coach_warn_allowed_tactic">What can your opponent do now with a check or a capture?</string>
+    <string name="coach_warn_missed_tactic">Did you look at every check and capture first?</string>
+    <string name="coach_warn_opening">Does it help your pieces, your centre or your king?</string>
+    <string name="coach_warn_middlegame">Does it improve your position, or your opponent’s?</string>
+    <string name="coach_warn_endgame">Does it bring your king and pawns forward?</string>
+    <plurals name="coach_missed_mate">
+        <item quantity="one">You had checkmate in one move.</item>
+        <item quantity="other">You could have forced checkmate in %1$s moves.</item>
+    </plurals>
+    <string name="coach_missed_something">Nothing is lost, but there was something to win.</string>
+    <string name="coach_try_piece">Think about %1$s instead.</string>
+
+    <!-- What a move did wrong. -->
+    <string name="coach_allows_mate_now">It allows %1$s, checkmate.</string>
+    <plurals name="coach_allows_mate">
+        <item quantity="one">It allows %1$s, with mate in %2$s move.</item>
+        <item quantity="other">It allows %1$s, with mate in %2$s moves.</item>
+    </plurals>
+    <string name="coach_misses_mate_now">It misses %1$s, checkmate.</string>
+    <plurals name="coach_misses_mate">
+        <item quantity="one">It misses %1$s, with mate in %2$s move.</item>
+        <item quantity="other">It misses %1$s, with mate in %2$s moves.</item>
+    </plurals>
+    <string name="coach_walks_into">It puts %1$s, where %2$s takes it.</string>
+    <string name="coach_leaves_loose">It leaves %1$s open to %2$s.</string>
+    <string name="coach_overlooks">It overlooks the threat of %1$s, which %2$s.</string>
+    <string name="coach_allows">It allows %1$s, which %2$s.</string>
+    <string name="coach_misses">It misses %1$s, which %2$s.</string>
+    <string name="coach_slips">No material is lost, but before the move %1$s, and now %2$s.</string>
+    <string name="coach_slips_within">No material is lost, but the position gets worse.</string>
+    <string name="coach_better">Better was %1$s.</string>
+
+    <!-- The verdict on a move in a finished game. -->
+    <string name="coach_verdict_best">%1$s is the best move</string>
+    <string name="coach_verdict_good">%1$s is a sound move</string>
+    <string name="coach_verdict_inaccuracy">%1$s is not quite right</string>
+    <string name="coach_verdict_mistake">%1$s is a mistake</string>
+    <string name="coach_verdict_blunder">%1$s is a serious mistake</string>
+    <string name="coach_review_forced">%1$s is the only legal move</string>
+    <string name="coach_review_preferred">Stockfish slightly prefers %1$s.</string>
+
+    <string name="coach_quality_best">best move</string>
+    <string name="coach_quality_good">sound move</string>
+    <string name="coach_quality_inaccuracy">inaccuracy</string>
+    <string name="coach_quality_mistake">mistake</string>
+    <string name="coach_quality_blunder">serious mistake</string>
+
+    <!-- Kinds of mistake, and what helps against each. -->
+    <string name="coach_cause_allowed_mate">Allowing checkmate</string>
+    <string name="coach_cause_missed_mate">Missing a checkmate</string>
+    <string name="coach_cause_loose">Leaving a piece unprotected</string>
+    <string name="coach_cause_threat">Overlooking a threat</string>
+    <string name="coach_cause_allowed_tactic">Allowing a tactic</string>
+    <string name="coach_cause_missed_tactic">Missing a tactic</string>
+    <string name="coach_cause_opening">Losing ground in the opening</string>
+    <string name="coach_cause_middlegame">Losing ground in the middlegame</string>
+    <string name="coach_cause_endgame">Losing ground in the endgame</string>
+    <string name="coach_remedy_allowed_mate">Before you move, look at every check your opponent would have.</string>
+    <string name="coach_remedy_missed_mate">When the other king is exposed, look at every check before anything else.</string>
+    <string name="coach_remedy_loose">Before you let go of a piece, ask what can take it and what protects it.</string>
+    <string name="coach_remedy_threat">After each of your opponent’s moves, ask what it threatens.</string>
+    <string name="coach_remedy_allowed_tactic">Once you have chosen a move, look for your opponent’s best check or capture against it.</string>
+    <string name="coach_remedy_missed_tactic">Look at checks and captures on every move, not only when something seems to be on.</string>
+    <string name="coach_remedy_opening">Bring out a new piece with each move, fight for the centre and castle early.</string>
+    <string name="coach_remedy_middlegame">With no tactics about, find your worst piece and improve it.</string>
+    <string name="coach_remedy_endgame">Bring your king to the centre and get a passed pawn moving.</string>
+
+    <string name="coach_phase_opening">Opening</string>
+    <string name="coach_phase_middlegame">Middlegame</string>
+    <string name="coach_phase_endgame">Endgame</string>
+</resources>

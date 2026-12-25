@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.EndReason
 import com.chessforge.game.Game
@@ -26,6 +27,8 @@ internal data class GameEntity(
     @ColumnInfo(name = "human_side") val humanSide: Side?,
     val level: ComputerLevel?,
     @ColumnInfo(name = "takebacks_allowed") val takebacksAllowed: Boolean?,
+    /** Null in a two-player game and in games from before there was a coach. */
+    val coaching: Coaching?,
     /** Null in a computer game. */
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
@@ -54,6 +57,7 @@ internal fun GameRecord.toEntity(): GameEntity {
         humanSide = computer?.humanSide,
         level = computer?.level,
         takebacksAllowed = computer?.takebacksAllowed,
+        coaching = computer?.coaching,
         whiteName = local?.whiteName,
         blackName = local?.blackName,
         seating = local?.seating,
@@ -90,7 +94,7 @@ internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentF
 
 private fun GameEntity.mode(): GameMode =
     if (humanSide != null) {
-        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed))
+        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF)
     } else {
         GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating))
     }

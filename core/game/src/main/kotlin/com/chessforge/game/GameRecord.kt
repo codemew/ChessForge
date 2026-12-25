@@ -15,6 +15,21 @@ enum class Seating {
     FACE_TO_FACE,
 }
 
+/** How much the coach says while a game against the computer is being played. */
+enum class Coaching {
+    /** Nothing until the game is over. */
+    OFF,
+
+    /** Only when asked. */
+    HINTS,
+
+    /** Also speaks up when a move is a mistake. */
+    MISTAKES,
+
+    /** Also speaks up about small slips. */
+    EVERYTHING,
+}
+
 sealed interface GameMode {
 
     data class VersusComputer(
@@ -22,7 +37,13 @@ sealed interface GameMode {
         val level: ComputerLevel,
         /** Training games allow moves to be taken back; serious games do not. */
         val takebacksAllowed: Boolean,
-    ) : GameMode
+        /** Only for training games: a warning is no use when the move cannot be taken back. */
+        val coaching: Coaching = Coaching.OFF,
+    ) : GameMode {
+        init {
+            require(takebacksAllowed || coaching == Coaching.OFF) { "A serious game has no coach" }
+        }
+    }
 
     /** Deliberately has no engine-related settings: nothing here can produce advice. */
     data class TwoPlayers(

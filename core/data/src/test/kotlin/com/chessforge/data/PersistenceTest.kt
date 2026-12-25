@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.EndReason
 import com.chessforge.game.Game
@@ -32,7 +33,7 @@ class PersistenceTest {
     @get:Rule val folder = TemporaryFolder()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val computer = GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_3, takebacksAllowed = true)
+    private val computer = GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.EVERYTHING)
     private val local = GameMode.TwoPlayers("Ann", "Ben", Seating.FACE_TO_FACE)
 
     private fun played(vararg moves: String, start: String = Fen.START) =
@@ -40,7 +41,7 @@ class PersistenceTest {
             game.play(Move.parseUci(uci), if (index % 2 == 0) index * 1_000L else null)
         }
 
-    private fun TestScope.repository(database: ChessForgeDatabase = memory()) = GameRepository(database.games(), backgroundScope)
+    private fun TestScope.repository(database: ChessForgeDatabase = memory()) = Storage(database, backgroundScope).games
     private fun memory() = Room.inMemoryDatabaseBuilder(context, ChessForgeDatabase::class.java).build()
 
     @Test

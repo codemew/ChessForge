@@ -78,6 +78,45 @@ class Position internal constructor(
     /** Whether any piece of [by] attacks [square], ignoring pins and whose turn it is. */
     fun isAttacked(square: Square, by: Side): Boolean = isAttacked(board, square.index, by)
 
+    /** Where the pieces of [by] stand that attack [square], ignoring pins and whose turn it is. */
+    fun attackers(square: Square, by: Side): List<Square> =
+        pieces.filter { (from, piece) -> piece.side == by && square in attacks(from) }.keys.toList()
+
+    /**
+     * Squares the piece on [from] attacks, ignoring pins. Includes squares held by its own side, which it
+     * defends. Empty when nothing stands there.
+     */
+    fun attacks(from: Square): List<Square> {
+        val piece = pieceAt(from) ?: return emptyList()
+        return when (piece.type) {
+            PieceType.KNIGHT -> KNIGHT_TARGETS[from.index].map(::Square)
+            PieceType.KING -> KING_TARGETS[from.index].map(::Square)
+            PieceType.PAWN -> {
+                val rank = from.rank + if (piece.side == Side.WHITE) 1 else -1
+                listOf(from.file - 1, from.file + 1).filter { it in 0..7 && rank in 0..7 }.map { Square.of(it, rank) }
+            }
+            PieceType.BISHOP -> slides(from, DIAGONALS)
+            PieceType.ROOK -> slides(from, ORTHOGONALS)
+            PieceType.QUEEN -> slides(from, ALL_DIRECTIONS)
+        }
+    }
+
+    private fun slides(from: Square, directions: IntArray): List<Square> = buildList {
+        for (direction in directions) {
+            for (to in RAYS[from.index][direction]) {
+                add(Square(to))
+                if (board[to] != EMPTY) break
+            }
+        }
+    }
+
+    /**
+     * The position if the side to move could skip its turn, which shows what the other side is threatening.
+     * Null in check, where the question makes no sense.
+     */
+    fun passed(): Position? =
+        if (isCheck) null else Position(board, sideToMove.opposite, castlingRights, null, halfmoveClock, fullmoveNumber)
+
     fun kingSquare(side: Side): Square = Square(kingIndex(board, side))
 
     /** @throws IllegalMoveException if [move] is not legal here. */
