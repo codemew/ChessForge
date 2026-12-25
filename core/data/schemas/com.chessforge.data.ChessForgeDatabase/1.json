@@ -1,0 +1,136 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "afff1218def8afd2602099c6053f2b61",
+    "entities": [
+      {
+        "tableName": "games",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `human_side` TEXT, `level` TEXT, `takebacks_allowed` INTEGER, `white_name` TEXT, `black_name` TEXT, `seating` TEXT, `start_fen` TEXT NOT NULL, `moves` TEXT NOT NULL, `think_times` TEXT NOT NULL, `undone` TEXT NOT NULL, `winner` TEXT, `end_reason` TEXT, `started_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `current_fen` TEXT NOT NULL, `ply_count` INTEGER NOT NULL, `is_over` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "humanSide",
+            "columnName": "human_side",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "takebacksAllowed",
+            "columnName": "takebacks_allowed",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "whiteName",
+            "columnName": "white_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "blackName",
+            "columnName": "black_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "seating",
+            "columnName": "seating",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startFen",
+            "columnName": "start_fen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "moves",
+            "columnName": "moves",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "thinkTimes",
+            "columnName": "think_times",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "undone",
+            "columnName": "undone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "winner",
+            "columnName": "winner",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "endReason",
+            "columnName": "end_reason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "started_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "currentFen",
+            "columnName": "current_fen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "plyCount",
+            "columnName": "ply_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isOver",
+            "columnName": "is_over",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_games_updated_at",
+            "unique": false,
+            "columnNames": [
+              "updated_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_games_updated_at` ON `${TABLE_NAME}` (`updated_at`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'afff1218def8afd2602099c6053f2b61')"
+    ]
+  }
+}

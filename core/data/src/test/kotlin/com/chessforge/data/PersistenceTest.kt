@@ -1,0 +1,124 @@
+package com.chessforge.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.chessforge.chess.Fen
+import com.chessforge.chess.Move
+import com.chessforge.chess.Side
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.EndReason
+import com.chessforge.game.Game
+import com.chessforge.game.GameMode
+import com.chessforge.game.GameRecord
+import com.chessforge.game.GameResult
+import com.chessforge.game.Seating
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PersistenceTest {
+
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val computer = GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_3, takebacksAllowed = true)
+    private val local = GameMode.TwoPlayers("Ann", "Ben", Seating.FACE_TO_FACE)
+
+    private fun played(vararg moves: String, start: String = Fen.START) =
+        moves.foldIndexed(Game.new(Fen.parse(start))) { index, game, uci ->
+            game.play(Move.parseUci(uci), if (index % 2 == 0) index * 1_000L else null)
+        }
+
+    private fun TestScope.repository(database: ChessForgeDatabase = memory()) = GameRepository(database.games(), backgroundScope)
+    private fun memory() = Room.inMemoryDatabaseBuilder(context, ChessForgeDatabase::class.java).build()
+
+    @Test
+    fun `games survive a round trip, including moves taken back and declared results`() = runTest {
+        val repository = repository()
+        val records = listOf(
+            GameRecord("a", computer, played("e2e4", "e7e5", "g1f3").undo(), 10, 20),
+            GameRecord("b", local, played("e2e4").resign(Side.BLACK), 30, 40),
+            GameRecord("c", local, played("f2f3", "e7e5", "g2g4", "d8h4"), 50, 60),
+            GameRecord("d", computer, played("e1g1", start = "4k3/8/8/8/8/8/8/4K2R w K - 0 1"), 70, 80),
+            GameRecord("e", computer, Game.new(), 90, 90),
+        )
+        records.forEach(repository::save)
+        records.forEach { assertThat(repository.load(it.id)).isEqualTo(it) }
+        assertThat(repository.loadAll()).isEqualTo(records)
+        assertThat(repository.load("missing")).isNull()
+    }
+
+    @Test
+    fun `summaries list the latest game first without replaying it`() = runTest {
+        val repository = repository()
+        val mate = played("f2f3", "e7e5", "g2g4", "d8h4")
+        repository.save(GameRecord("old", computer, Game.new(), 0, 1))
+        repository.save(GameRecord("new", local, mate, 0, 2))
+        repository.loadAll()
+
+        val summaries = repository.summaries.first()
+        assertThat(summaries.map { it.id }).containsExactly("new", "old").inOrder()
+        assertThat(summaries.first())
+            .isEqualTo(GameSummary("new", local, mate.position, 4, GameResult(Side.BLACK, EndReason.CHECKMATE), 2))
+    }
+
+    @Test
+    fun `the last of several quick saves wins and deleting removes the game`() = runTest {
+        val repository = repository()
+        val games = generateSequence(Game.new()) { it.play(it.position.legalMoves.first()) }.take(30).toList()
+        games.forEachIndexed { index, game -> repository.save(GameRecord("a", local, game, 0, index.toLong())) }
+        assertThat(repository.load("a")!!.game).isEqualTo(games.last())
+        repository.delete("a")
+        assertThat(repository.load("a")).isNull()
+    }
+
+    @Test
+    fun `a corrupted game fails to load without blocking the others`() = runTest {
+        val database = memory()
+        val repository = repository(database)
+        repository.save(GameRecord("good", local, played("e2e4"), 0, 0))
+        repository.load("good")
+        val good = database.games().find("good")!!
+        database.games().upsert(good.copy(id = "bad", moves = "e2e5"))
+
+        assertThat(runCatching { repository.load("bad") }.isFailure).isTrue()
+        assertThat(repository.load("good")).isNotNull()
+    }
+
+    @Test
+    fun `games are still there after the database is reopened`() = runTest {
+        val file = folder.newFile("games.db").path
+        fun open() = Room.databaseBuilder(context, ChessForgeDatabase::class.java, file).build()
+        val record = GameRecord("a", computer, played("e2e4", "c7c5"), 0, 0)
+        open().let { database ->
+            repository(database).run { save(record); load("a") }
+            database.close()
+        }
+        assertThat(repository(open()).load("a")).isEqualTo(record)
+    }
+
+    @Test
+    fun `settings persist and unknown values fall back to defaults`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.root.resolve("s.preferences_pb") }
+        val repository = SettingsRepository(store)
+        assertThat(repository.settings.first()).isEqualTo(Settings())
+
+        val changed = Settings(ThemeMode.DARK, BoardColors.CUSTOM, 1, 2, PieceStyle.SOFT, Notation.FIGURINES, false, false, false, false, 1.3f)
+        repository.update { changed }
+        assertThat(repository.settings.first()).isEqualTo(changed)
+
+        store.edit { it[stringPreferencesKey("piece_style")] = "REMOVED_STYLE" }
+        assertThat(repository.settings.first().pieceStyle).isEqualTo(Settings().pieceStyle)
+    }
+}

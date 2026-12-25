@@ -1,0 +1,100 @@
+package com.chessforge.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.chessforge.chess.Fen
+import com.chessforge.chess.Move
+import com.chessforge.chess.Side
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.EndReason
+import com.chessforge.game.Game
+import com.chessforge.game.GameMode
+import com.chessforge.game.GameRecord
+import com.chessforge.game.GameResult
+import com.chessforge.game.Seating
+
+/**
+ * One stored game. The moves are the truth; [currentFen], [plyCount] and [isOver] repeat what they imply
+ * so that lists can be shown without replaying every game.
+ */
+@Entity(tableName = "games", indices = [Index("updated_at")])
+internal data class GameEntity(
+    @PrimaryKey val id: String,
+    /** Null in a two-player game. */
+    @ColumnInfo(name = "human_side") val humanSide: Side?,
+    val level: ComputerLevel?,
+    @ColumnInfo(name = "takebacks_allowed") val takebacksAllowed: Boolean?,
+    /** Null in a computer game. */
+    @ColumnInfo(name = "white_name") val whiteName: String?,
+    @ColumnInfo(name = "black_name") val blackName: String?,
+    val seating: Seating?,
+    @ColumnInfo(name = "start_fen") val startFen: String,
+    /** Space-separated UCI moves. */
+    val moves: String,
+    /** Milliseconds for each of [moves] and then each of [undone], with `-` where not measured. */
+    @ColumnInfo(name = "think_times") val thinkTimes: String,
+    /** Moves taken back that can still be redone, next one first. */
+    val undone: String,
+    val winner: Side?,
+    @ColumnInfo(name = "end_reason") val endReason: EndReason?,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "current_fen") val currentFen: String,
+    @ColumnInfo(name = "ply_count") val plyCount: Int,
+    @ColumnInfo(name = "is_over") val isOver: Boolean,
+)
+
+internal fun GameRecord.toEntity(): GameEntity {
+    val computer = mode as? GameMode.VersusComputer
+    val local = mode as? GameMode.TwoPlayers
+    return GameEntity(
+        id = id,
+        humanSide = computer?.humanSide,
+        level = computer?.level,
+        takebacksAllowed = computer?.takebacksAllowed,
+        whiteName = local?.whiteName,
+        blackName = local?.blackName,
+        seating = local?.seating,
+        startFen = game.start.fen,
+        moves = game.moves.joinToString(" "),
+        thinkTimes = (game.plies + game.undone).joinToString(" ") { it.thinkTimeMillis?.toString() ?: "-" },
+        undone = game.undone.joinToString(" ") { it.move.uci },
+        winner = game.result?.winner,
+        endReason = game.result?.reason,
+        startedAt = startedAtMillis,
+        updatedAt = updatedAtMillis,
+        currentFen = game.position.fen,
+        plyCount = game.plies.size,
+        isOver = game.isOver,
+    )
+}
+
+/** @throws IllegalArgumentException if the stored game does not replay. */
+internal fun GameEntity.toRecord(): GameRecord = GameRecord(
+    id = id,
+    mode = mode(),
+    game = Game.restore(
+        start = Fen.parse(startFen),
+        moves = words(moves).map(Move::parseUci),
+        thinkTimes = words(thinkTimes).map { it.toLongOrNull() },
+        undone = words(undone).map(Move::parseUci),
+        result = result(),
+    ),
+    startedAtMillis = startedAt,
+    updatedAtMillis = updatedAt,
+)
+
+internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentFen), plyCount, result(), updatedAt)
+
+private fun GameEntity.mode(): GameMode =
+    if (humanSide != null) {
+        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed))
+    } else {
+        GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating))
+    }
+
+private fun GameEntity.result(): GameResult? = endReason?.let { GameResult(winner, it) }
+
+private fun words(text: String): List<String> = text.split(' ').filter { it.isNotEmpty() }

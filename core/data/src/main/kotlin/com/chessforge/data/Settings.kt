@@ -1,0 +1,103 @@
+package com.chessforge.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+enum class BoardColors { BOXWOOD, SLATE, SAGE, HIGH_CONTRAST, CUSTOM }
+
+enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
+
+enum class Notation { LETTERS, FIGURINES }
+
+data class Settings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val boardColors: BoardColors = BoardColors.BOXWOOD,
+    /** ARGB colours used by [BoardColors.CUSTOM]. */
+    val customLightSquare: Int = 0xFFE8D3AE.toInt(),
+    val customDarkSquare: Int = 0xFFA9784F.toInt(),
+    val pieceStyle: PieceStyle = PieceStyle.STAUNTON,
+    val notation: Notation = Notation.LETTERS,
+    val showCoordinates: Boolean = true,
+    val showLegalMoves: Boolean = true,
+    val animateMoves: Boolean = true,
+    val hapticFeedback: Boolean = true,
+    /** Multiplies the system font size. */
+    val textScale: Float = 1f,
+) {
+    companion object {
+        val TEXT_SCALES = listOf(0.85f, 1f, 1.15f, 1.3f)
+    }
+}
+
+private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore("settings")
+
+class SettingsRepository internal constructor(private val store: DataStore<Preferences>) {
+
+    constructor(context: Context) : this(context.settingsStore)
+
+    val settings: Flow<Settings> = store.data.map(::read).distinctUntilChanged()
+
+    suspend fun update(change: (Settings) -> Settings) {
+        store.edit { preferences ->
+            val updated = change(read(preferences))
+            preferences[Keys.themeMode] = updated.themeMode.name
+            preferences[Keys.boardColors] = updated.boardColors.name
+            preferences[Keys.customLight] = updated.customLightSquare
+            preferences[Keys.customDark] = updated.customDarkSquare
+            preferences[Keys.pieceStyle] = updated.pieceStyle.name
+            preferences[Keys.notation] = updated.notation.name
+            preferences[Keys.coordinates] = updated.showCoordinates
+            preferences[Keys.legalMoves] = updated.showLegalMoves
+            preferences[Keys.animate] = updated.animateMoves
+            preferences[Keys.haptics] = updated.hapticFeedback
+            preferences[Keys.textScale] = updated.textScale
+        }
+    }
+
+    private fun read(preferences: Preferences): Settings {
+        val defaults = Settings()
+        return Settings(
+            themeMode = preferences.enum(Keys.themeMode, defaults.themeMode),
+            boardColors = preferences.enum(Keys.boardColors, defaults.boardColors),
+            customLightSquare = preferences[Keys.customLight] ?: defaults.customLightSquare,
+            customDarkSquare = preferences[Keys.customDark] ?: defaults.customDarkSquare,
+            pieceStyle = preferences.enum(Keys.pieceStyle, defaults.pieceStyle),
+            notation = preferences.enum(Keys.notation, defaults.notation),
+            showCoordinates = preferences[Keys.coordinates] ?: defaults.showCoordinates,
+            showLegalMoves = preferences[Keys.legalMoves] ?: defaults.showLegalMoves,
+            animateMoves = preferences[Keys.animate] ?: defaults.animateMoves,
+            hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
+            textScale = preferences[Keys.textScale] ?: defaults.textScale,
+        )
+    }
+
+    /** Falls back to [default] if the stored name no longer exists, for example after a downgrade. */
+    private inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, default: T): T =
+        this[key]?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: default
+
+    private object Keys {
+        val themeMode = stringPreferencesKey("theme_mode")
+        val boardColors = stringPreferencesKey("board_colors")
+        val customLight = intPreferencesKey("custom_light_square")
+        val customDark = intPreferencesKey("custom_dark_square")
+        val pieceStyle = stringPreferencesKey("piece_style")
+        val notation = stringPreferencesKey("notation")
+        val coordinates = booleanPreferencesKey("show_coordinates")
+        val legalMoves = booleanPreferencesKey("show_legal_moves")
+        val animate = booleanPreferencesKey("animate_moves")
+        val haptics = booleanPreferencesKey("haptic_feedback")
+        val textScale = floatPreferencesKey("text_scale")
+    }
+}

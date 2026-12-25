@@ -1,0 +1,33 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "ChessForge"
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+include(":core:chess")
+include(":core:engine")
+include(":core:game")
+include(":core:data")
+include(":engine:native")
+include(":engine:stockfish")
+include(":ui:design")
+include(":ui:board")
+include(":feature:play")
+include(":feature:library")
+include(":feature:settings")
+include(":app")

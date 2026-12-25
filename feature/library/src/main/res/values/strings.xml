@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Games</string>
+    <string name="library_empty">Games you play are kept here, so you can return to them or share them.</string>
+    <string name="library_unfinished">Unfinished</string>
+    <!-- Number of moves, then the date of the last one. -->
+    <plurals name="library_details">
+        <item quantity="one">%1$d move, %2$s</item>
+        <item quantity="other">%1$d moves, %2$s</item>
+    </plurals>
+    <string name="library_more">Game actions</string>
+    <string name="library_share">Share (PGN)</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_deleted">Game deleted</string>
+    <string name="library_undo">Undo</string>
+</resources>

@@ -1,0 +1,64 @@
+package com.chessforge.game
+
+import com.chessforge.chess.Pgn
+import com.chessforge.chess.Side
+
+/** How two people share one screen. */
+enum class Seating {
+    /** The board stays put; either player may flip it by hand. */
+    FIXED,
+
+    /** The board turns so that the side to move is always at the bottom. */
+    TURNS,
+
+    /** The device lies between the players, and Black's pieces and controls face the far side. */
+    FACE_TO_FACE,
+}
+
+sealed interface GameMode {
+
+    data class VersusComputer(
+        val humanSide: Side,
+        val level: ComputerLevel,
+        /** Training games allow moves to be taken back; serious games do not. */
+        val takebacksAllowed: Boolean,
+    ) : GameMode
+
+    /** Deliberately has no engine-related settings: nothing here can produce advice. */
+    data class TwoPlayers(
+        val whiteName: String,
+        val blackName: String,
+        val seating: Seating,
+    ) : GameMode
+}
+
+/** A game together with its identity and setup; the unit that is stored and listed. */
+data class GameRecord(
+    val id: String,
+    val mode: GameMode,
+    val game: Game,
+    val startedAtMillis: Long,
+    val updatedAtMillis: Long,
+) {
+    fun nameOf(side: Side, you: String, computer: String): String = when (mode) {
+        is GameMode.VersusComputer -> if (side == mode.humanSide) you else computer
+        is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+    }
+
+    /** [date] uses the PGN form `YYYY.MM.DD`. */
+    fun toPgn(date: String, you: String = "Player", computer: String = "Stockfish"): String {
+        val computerName = (mode as? GameMode.VersusComputer)?.let { "$computer (level ${it.level.number})" } ?: computer
+        val result = game.result
+        val tags = buildList {
+            add("Event" to if (mode is GameMode.VersusComputer) "ChessForge training game" else "ChessForge two-player game")
+            add("Site" to "?")
+            add("Date" to date)
+            add("Round" to "-")
+            add("White" to nameOf(Side.WHITE, you, computerName))
+            add("Black" to nameOf(Side.BLACK, you, computerName))
+            add("Result" to (result?.score ?: "*"))
+            result?.let { add("Termination" to it.reason.name.lowercase().replace('_', ' ')) }
+        }
+        return Pgn.write(tags, game.start, game.moves, result?.score ?: "*")
+    }
+}

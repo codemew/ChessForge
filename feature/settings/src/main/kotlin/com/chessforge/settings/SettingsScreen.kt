@@ -1,0 +1,251 @@
+package com.chessforge.settings
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.chessforge.board.BoardDiagram
+import com.chessforge.board.BoardPalette
+import com.chessforge.chess.Piece
+import com.chessforge.chess.Position
+import com.chessforge.chess.Side
+import com.chessforge.data.BoardColors
+import com.chessforge.data.Notation
+import com.chessforge.data.PieceStyle
+import com.chessforge.data.Settings
+import com.chessforge.data.ThemeMode
+import com.chessforge.design.ChoiceTile
+import com.chessforge.design.SecondaryButton
+
+private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
+private val DarkSwatches = listOf(0xFFA9784F, 0xFF7A5239, 0xFF7D9A7B, 0xFF4F7A6B, 0xFF7F95A5, 0xFF5B6C8F, 0xFF8C5E6B, 0xFF5E6B73).map { it.toInt() }
+
+/** Every choice takes effect at once and, where it can, shows itself instead of describing itself. */
+@Composable
+fun SettingsScreen(
+    settings: Settings,
+    version: String,
+    onChange: ((Settings) -> Settings) -> Unit,
+    onExportGames: () -> Unit,
+    onLicences: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val showBoard = maxWidth >= 720.dp && maxHeight >= 440.dp
+        Row(Modifier.fillMaxSize(), Arrangement.Center) {
+            Column(
+                Modifier.weight(1f, fill = false).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(20.dp),
+                Arrangement.spacedBy(28.dp),
+            ) {
+                Text(
+                    stringResource(R.string.settings_title),
+                    Modifier.padding(top = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Look(settings, onChange)
+                Behaviour(settings, onChange)
+                Section(R.string.settings_data) {
+                    Text(
+                        stringResource(R.string.settings_data_detail),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SecondaryButton(stringResource(R.string.settings_export), onExportGames, Modifier.padding(top = 12.dp))
+                }
+                Section(R.string.settings_about) {
+                    Text(
+                        stringResource(R.string.settings_version, version),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SecondaryButton(stringResource(R.string.settings_licences), onLicences, Modifier.padding(top = 12.dp))
+                }
+            }
+            if (showBoard) {
+                Box(Modifier.weight(1f).padding(32.dp), Alignment.Center) {
+                    BoardDiagram(Position.START, Side.WHITE, null, Modifier.widthIn(max = 480.dp), settings.toBoardStyle())
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> Options(options: List<T>, selected: T, onSelect: (T) -> Unit, label: (T) -> Int, leading: (@Composable (T) -> Unit)? = null) {
+    FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+        for (option in options) {
+            ChoiceTile(
+                stringResource(label(option)),
+                option == selected,
+                { onSelect(option) },
+                leading = leading?.let { { it(option) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Look(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    Section(R.string.settings_theme) {
+        Options(ThemeMode.entries, settings.themeMode, { mode -> onChange { it.copy(themeMode = mode) } }, {
+            when (it) {
+                ThemeMode.SYSTEM -> R.string.settings_theme_system
+                ThemeMode.LIGHT -> R.string.settings_theme_light
+                ThemeMode.DARK -> R.string.settings_theme_dark
+            }
+        })
+    }
+    Section(R.string.settings_board) {
+        Options(BoardColors.entries, settings.boardColors, { colors -> onChange { it.copy(boardColors = colors) } }, {
+            when (it) {
+                BoardColors.BOXWOOD -> R.string.settings_board_boxwood
+                BoardColors.SLATE -> R.string.settings_board_slate
+                BoardColors.SAGE -> R.string.settings_board_sage
+                BoardColors.HIGH_CONTRAST -> R.string.settings_board_contrast
+                BoardColors.CUSTOM -> R.string.settings_board_custom
+            }
+        }) { PaletteSample(settings.palette(it)) }
+        if (settings.boardColors == BoardColors.CUSTOM) {
+            Swatches(R.string.settings_board_light_squares, LightSwatches, settings.customLightSquare) { color ->
+                onChange { it.copy(customLightSquare = color) }
+            }
+            Swatches(R.string.settings_board_dark_squares, DarkSwatches, settings.customDarkSquare) { color ->
+                onChange { it.copy(customDarkSquare = color) }
+            }
+        }
+    }
+    Section(R.string.settings_pieces) {
+        Options(PieceStyle.entries, settings.pieceStyle, { style -> onChange { it.copy(pieceStyle = style) } }, {
+            when (it) {
+                PieceStyle.STAUNTON -> R.string.settings_pieces_staunton
+                PieceStyle.CLASSIC -> R.string.settings_pieces_classic
+                PieceStyle.PRINT -> R.string.settings_pieces_print
+                PieceStyle.SOFT -> R.string.settings_pieces_soft
+            }
+        }) { style ->
+            // On the board's own colour, since that is where the pieces have to be legible.
+            Box(Modifier.size(36.dp).background(settings.palette(settings.boardColors).dark, MaterialTheme.shapes.extraSmall)) {
+                Image(painterResource(style.toPieceSet().drawable(Piece.WHITE_KNIGHT)), contentDescription = null, Modifier.fillMaxSize())
+            }
+        }
+    }
+    Section(R.string.settings_notation) {
+        Options(Notation.entries, settings.notation, { notation -> onChange { it.copy(notation = notation) } }, {
+            when (it) {
+                Notation.LETTERS -> R.string.settings_notation_letters
+                Notation.FIGURINES -> R.string.settings_notation_figurines
+            }
+        })
+    }
+    Section(R.string.settings_text_size) {
+        val labels = listOf(
+            R.string.settings_text_small,
+            R.string.settings_text_normal,
+            R.string.settings_text_large,
+            R.string.settings_text_largest,
+        )
+        Options(Settings.TEXT_SCALES, settings.textScale, { scale -> onChange { it.copy(textScale = scale) } }, {
+            labels[Settings.TEXT_SCALES.indexOf(it)]
+        })
+    }
+}
+
+@Composable
+private fun Behaviour(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    Section(R.string.settings_behaviour) {
+        Toggle(R.string.settings_legal_moves, settings.showLegalMoves) { on -> onChange { it.copy(showLegalMoves = on) } }
+        Toggle(R.string.settings_coordinates, settings.showCoordinates) { on -> onChange { it.copy(showCoordinates = on) } }
+        Toggle(R.string.settings_animate, settings.animateMoves) { on -> onChange { it.copy(animateMoves = on) } }
+        Toggle(R.string.settings_haptics, settings.hapticFeedback) { on -> onChange { it.copy(hapticFeedback = on) } }
+    }
+}
+
+@Composable
+private fun Toggle(label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Arrangement.spacedBy(16.dp),
+        Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun PaletteSample(palette: BoardPalette) {
+    Column(Modifier.clip(MaterialTheme.shapes.extraSmall)) {
+        Row { Cell(palette.light); Cell(palette.dark) }
+        Row { Cell(palette.dark); Cell(palette.light) }
+    }
+}
+
+@Composable
+private fun Cell(color: Color) = Box(Modifier.size(14.dp).background(color))
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Swatches(label: Int, colors: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    val name = stringResource(label)
+    Text(name, Modifier.padding(top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelMedium)
+    FlowRow(Modifier.selectableGroup()) {
+        colors.forEachIndexed { index, color ->
+            val description = stringResource(R.string.settings_swatch, name, index + 1)
+            val isSelected = Color(color).toArgb() == Color(selected).toArgb()
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .selectable(isSelected, role = Role.RadioButton) { onSelect(color) }
+                    .semantics { contentDescription = description }
+                    .padding(6.dp)
+                    .border(3.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                    .padding(5.dp)
+                    .background(Color(color), CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Section(title: Int, content: @Composable () -> Unit) {
+    Column {
+        Text(stringResource(title), Modifier.padding(bottom = 10.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        content()
+    }
+}

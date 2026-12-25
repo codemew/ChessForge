@@ -1,0 +1,15 @@
+.gradle/
+build/
+.cxx/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.DS_Store
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# The NNUE network is ~95 MB and is fetched by :engine:native:fetchNetwork.
+*.nnue

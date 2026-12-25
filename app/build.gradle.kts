@@ -1,0 +1,78 @@
+plugins {
+    id("chessforge.android.application")
+}
+
+android {
+    namespace = "com.chessforge.app"
+
+    defaultConfig {
+        applicationId = "com.chessforge.app"
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.graphicsMode", "NATIVE")
+        it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+        // Each test class drives the whole app, so let two run side by side.
+        it.maxParallelForks = 2
+    }
+
+    // One APK per processor type, because each carries its own copy of Stockfish and its network.
+    splits.abi {
+        isEnable = true
+        reset()
+        include("arm64-v8a", "x86_64")
+    }
+
+    packaging {
+        // Stockfish is a program, not a library. Android only runs programs from the directory it extracts
+        // native libraries to, so extraction must stay on.
+        jniLibs.useLegacyPackaging = true
+        // Already stripped by its own build; the name only looks like a library.
+        jniLibs.keepDebugSymbols += "**/libstockfish.so"
+    }
+}
+
+dependencies {
+    implementation(projects.core.data)
+    implementation(projects.engine.stockfish)
+    implementation(projects.ui.design)
+    implementation(projects.ui.board)
+    implementation(projects.feature.play)
+    implementation(projects.feature.library)
+    implementation(projects.feature.settings)
+
+    implementation(libs.androidx.core)
+    implementation(libs.androidx.splashscreen)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.window)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(projects.core.engine)
+    testImplementation(libs.androidx.window.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// The app's own tests play against the same vendored Stockfish, compiled for this machine.
+val hostEngine = configurations.create("hostEngine") { isCanBeConsumed = false }
+dependencies { hostEngine(project(":engine:native", configuration = "hostEngine")) }
+
+tasks.withType<Test>().configureEach {
+    inputs.files(hostEngine).withPropertyName("hostEngine")
+    val engine = hostEngine.elements.map { it.single().asFile.path }
+    jvmArgumentProviders.add { listOf("-Dchessforge.stockfish=${engine.get()}") }
+}

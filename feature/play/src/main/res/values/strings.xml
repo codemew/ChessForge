@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="play_you">You</string>
+    <string name="play_white">White</string>
+    <string name="play_black">Black</string>
+    <string name="play_computer_name">Stockfish, level %1$d</string>
+    <string name="play_title_computer">Stockfish, level %1$d</string>
+    <string name="play_title_two_players">%1$s and %2$s</string>
+
+    <string name="play_status_your_move">Your move</string>
+    <string name="play_status_your_move_check">You are in check</string>
+    <string name="play_status_thinking">Stockfish is thinking</string>
+    <string name="play_status_engine_stopped">Stockfish has stopped</string>
+    <string name="play_status_to_move">%1$s to move</string>
+    <string name="play_status_to_move_check">%1$s is in check</string>
+    <string name="play_status_viewing">Looking back at move %1$s</string>
+    <string name="play_status_viewing_start">Looking back at the start</string>
+
+    <string name="play_status_you_won">You won</string>
+    <string name="play_status_computer_won">Stockfish won</string>
+    <string name="play_status_player_won">%1$s won</string>
+    <string name="play_status_draw">A draw</string>
+
+    <string name="play_result_white">White wins %1$s</string>
+    <string name="play_result_black">Black wins %1$s</string>
+    <string name="play_result_draw">Draw %1$s</string>
+    <string name="play_reason_checkmate">by checkmate</string>
+    <string name="play_reason_resignation">by resignation</string>
+    <string name="play_reason_stalemate">by stalemate</string>
+    <string name="play_reason_material">because neither side can checkmate</string>
+    <string name="play_reason_threefold">by threefold repetition</string>
+    <string name="play_reason_fivefold">by fivefold repetition</string>
+    <string name="play_reason_fifty">by the fifty-move rule</string>
+    <string name="play_reason_seventy_five">by the seventy-five-move rule</string>
+    <string name="play_reason_agreement">by agreement</string>
+
+    <string name="play_notice_threefold">This position has occurred three times. Either player may claim a draw.</string>
+    <string name="play_notice_fifty">Fifty moves without a capture or pawn move. Either player may claim a draw.</string>
+    <string name="play_notice_engine">Stockfish stopped before it could move. Your game is safe.</string>
+    <string name="play_notice_save">This game can’t be saved. Free some storage on your device to keep it.</string>
+    <string name="play_claim_draw">Claim draw</string>
+    <string name="play_try_again">Try again</string>
+    <string name="play_play_again">Play again</string>
+
+    <string name="play_leave">Back</string>
+    <string name="play_undo">Take back</string>
+    <string name="play_redo">Replay</string>
+    <string name="play_flip">Turn the board</string>
+    <string name="play_first">Go to the start</string>
+    <string name="play_previous">Previous move</string>
+    <string name="play_next">Next move</string>
+    <string name="play_last">Go to the latest move</string>
+    <string name="play_more">More actions</string>
+    <string name="play_resign">Resign</string>
+    <string name="play_agree_draw">Agree to a draw</string>
+    <string name="play_share">Share game (PGN)</string>
+    <string name="play_moves">Moves</string>
+    <string name="play_show_moves">Show all moves</string>
+    <string name="play_no_moves">Moves appear here as you play.</string>
+    <string name="play_return_live">Back to the game</string>
+    <string name="play_captured">Captured: %1$s</string>
+    <plurals name="play_pawns">
+        <item quantity="one">%1$d pawn</item>
+        <item quantity="other">%1$d pawns</item>
+    </plurals>
+    <plurals name="play_knights">
+        <item quantity="one">%1$d knight</item>
+        <item quantity="other">%1$d knights</item>
+    </plurals>
+    <plurals name="play_bishops">
+        <item quantity="one">%1$d bishop</item>
+        <item quantity="other">%1$d bishops</item>
+    </plurals>
+    <plurals name="play_rooks">
+        <item quantity="one">%1$d rook</item>
+        <item quantity="other">%1$d rooks</item>
+    </plurals>
+    <plurals name="play_queens">
+        <item quantity="one">%1$d queen</item>
+        <item quantity="other">%1$d queens</item>
+    </plurals>
+    <string name="play_to_move">To move</string>
+
+    <string name="play_resign_title">Resign this game?</string>
+    <string name="play_resign_computer">Stockfish will be recorded as the winner.</string>
+    <string name="play_resign_local">%1$s is to move and will be recorded as resigning.</string>
+    <string name="play_draw_title">Do both players agree to a draw?</string>
+    <string name="play_draw_body">The game will end as a draw.</string>
+    <string name="play_keep_playing">Keep playing</string>
+    <string name="play_agree">Agree</string>
+
+    <string name="play_info_takebacks_on">Moves can be taken back</string>
+    <string name="play_info_takebacks_off">Moves are final</string>
+    <string name="play_info_local">No hints or evaluations in two-player games</string>
+    <string name="play_unavailable">This game can’t be opened. It may have been deleted.</string>
+
+    <string name="play_home_title">ChessForge</string>
+    <string name="play_home_continue">Continue</string>
+    <string name="play_home_first">Set up a game to begin.</string>
+    <string name="play_home_new">New game</string>
+    <string name="play_home_computer">Play Stockfish</string>
+    <string name="play_home_computer_detail">Ten levels, from first games to full strength</string>
+    <string name="play_home_two">Two players</string>
+    <string name="play_home_two_detail">Share this device, with no engine involved</string>
+    <string name="play_home_board">Position in your game: %1$s</string>
+    <plurals name="play_home_moves">
+        <item quantity="one">%1$d move played</item>
+        <item quantity="other">%1$d moves played</item>
+    </plurals>
+
+    <string name="play_setup_level">Level</string>
+    <string name="play_setup_level_value">Level %1$d</string>
+    <string name="play_setup_easier">Easier</string>
+    <string name="play_setup_harder">Harder</string>
+    <string name="play_setup_side">Your pieces</string>
+    <string name="play_setup_random">Random</string>
+    <string name="play_setup_takebacks">Allow taking back moves</string>
+    <string name="play_setup_takebacks_detail">Good for learning. Turn off for a serious game.</string>
+    <string name="play_setup_start">Start game</string>
+    <string name="play_setup_white_name">White player</string>
+    <string name="play_setup_black_name">Black player</string>
+    <string name="play_setup_seating">Board</string>
+    <string name="play_setup_fixed">Stays put</string>
+    <string name="play_setup_turns">Turns to the player to move</string>
+    <string name="play_setup_face">Lies between you, facing both players</string>
+
+    <string name="play_level_1">Moves almost at random and often gives pieces away</string>
+    <string name="play_level_2">Sees simple captures but blunders often</string>
+    <string name="play_level_3">Makes regular mistakes you can punish</string>
+    <string name="play_level_4">Plays sensible moves with occasional mistakes</string>
+    <!-- Elo is a unit that never changes with the number. -->
+    <string name="play_level_rated" tools:ignore="PluralsCandidate">About %1$d Elo on Stockfish’s own scale</string>
+    <string name="play_level_full">Full strength, far beyond any human player</string>
+</resources>

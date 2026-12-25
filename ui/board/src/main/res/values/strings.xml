@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Read by screen readers: square name, then its piece. -->
+    <string name="board_square">%1$s, %2$s</string>
+    <string name="board_square_reachable">legal move</string>
+    <string name="board_empty">empty</string>
+    <string name="board_white_pawn">white pawn</string>
+    <string name="board_white_knight">white knight</string>
+    <string name="board_white_bishop">white bishop</string>
+    <string name="board_white_rook">white rook</string>
+    <string name="board_white_queen">white queen</string>
+    <string name="board_white_king">white king</string>
+    <string name="board_black_pawn">black pawn</string>
+    <string name="board_black_knight">black knight</string>
+    <string name="board_black_bishop">black bishop</string>
+    <string name="board_black_rook">black rook</string>
+    <string name="board_black_queen">black queen</string>
+    <string name="board_black_king">black king</string>
+    <string name="board_promote">promote</string>
+    <string name="board_promotion_cancel">cancel promotion</string>
+</resources>

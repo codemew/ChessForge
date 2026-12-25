@@ -1,0 +1,62 @@
+package com.chessforge.app
+
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.LocalMoveNotation
+import com.chessforge.data.Settings
+import com.chessforge.data.ThemeMode
+import com.chessforge.design.ChessForgeTheme
+import com.chessforge.settings.toBoardStyle
+import com.chessforge.settings.toMoveNotation
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val container = (application as ChessForgeApplication).container
+        val settings = container.settings.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)
+        // Waiting for the settings avoids a flash of the wrong theme.
+        splash.setKeepOnScreenCondition { settings.value == null }
+        setContent {
+            val current by settings.collectAsStateWithLifecycle()
+            current?.let { ThemedApp(it, container) }
+        }
+    }
+
+    @Composable
+    private fun ThemedApp(settings: Settings, container: AppContainer) {
+        val dark = when (settings.themeMode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+        LaunchedEffect(dark) {
+            val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+            enableEdgeToEdge(bars, bars)
+        }
+        CompositionLocalProvider(
+            LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
+            LocalMoveNotation provides settings.toMoveNotation(),
+        ) {
+            ChessForgeTheme(dark, settings.textScale) { ChessForgeApp(container, this) }
+        }
+    }
+}

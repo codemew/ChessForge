@@ -1,0 +1,133 @@
+package com.chessforge.chess
+
+class FenException(message: String) : IllegalArgumentException(message)
+
+/** Forsyth-Edwards Notation for standard chess. */
+object Fen {
+    const val START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+    /**
+     * Parses and validates [text]. The clock fields may be omitted, as they are in most puzzle sources.
+     *
+     * @throws FenException if the text is malformed or describes a position that cannot be played.
+     */
+    fun parse(text: String): Position {
+        val fields = text.trim().split(Regex("\\s+"))
+        if (fields.size !in 4..6) fail("expected 4 to 6 fields, found ${fields.size}", text)
+
+        val board = parseBoard(fields[0], text)
+        val side = when (fields[1]) {
+            "w" -> Side.WHITE
+            "b" -> Side.BLACK
+            else -> fail("side to move must be 'w' or 'b'", text)
+        }
+        val halfmove = fields.getOrNull(4)?.let { it.toIntOrNull()?.takeIf { n -> n >= 0 } ?: fail("bad halfmove clock", text) } ?: 0
+        val fullmove = fields.getOrNull(5)?.let { it.toIntOrNull()?.takeIf { n -> n >= 0 } ?: fail("bad move number", text) } ?: 1
+
+        val position = Position(
+            board = board,
+            sideToMove = side,
+            castlingRights = parseCastling(fields[2], board, text),
+            passedSquare = parseEnPassant(fields[3], side, board, text),
+            halfmoveClock = halfmove,
+            // Some tools write 0 for the first move; the standard starts at 1.
+            fullmoveNumber = fullmove.coerceAtLeast(1),
+        )
+        if (position.isAttacked(position.kingSquare(side.opposite), side)) {
+            fail("the side not to move is in check", text)
+        }
+        return position
+    }
+
+    fun parseOrNull(text: String): Position? = try {
+        parse(text)
+    } catch (_: FenException) {
+        null
+    }
+
+    internal fun format(position: Position): String = buildString {
+        for (rank in 7 downTo 0) {
+            var empty = 0
+            for (file in 0..7) {
+                val piece = position.pieceAt(Square.of(file, rank))
+                if (piece == null) {
+                    empty++
+                } else {
+                    if (empty > 0) append(empty)
+                    empty = 0
+                    append(piece.fenLetter)
+                }
+            }
+            if (empty > 0) append(empty)
+            if (rank > 0) append('/')
+        }
+        append(if (position.sideToMove == Side.WHITE) " w " else " b ")
+        append(position.castlingRights)
+        append(' ').append(position.enPassantSquare ?: "-")
+        append(' ').append(position.halfmoveClock)
+        append(' ').append(position.fullmoveNumber)
+    }
+
+    private fun parseBoard(field: String, text: String): ByteArray {
+        val ranks = field.split('/')
+        if (ranks.size != 8) fail("expected 8 ranks, found ${ranks.size}", text)
+        val board = ByteArray(64) { Position.EMPTY }
+        ranks.forEachIndexed { row, rankText ->
+            val rank = 7 - row
+            var file = 0
+            for (char in rankText) {
+                if (char in '1'..'8') {
+                    file += char - '0'
+                } else {
+                    val piece = Piece.fromFenLetter(char) ?: fail("unknown piece '$char'", text)
+                    if (file > 7) fail("rank ${rank + 1} is too long", text)
+                    if (piece.type == PieceType.PAWN && (rank == 0 || rank == 7)) fail("pawn on rank ${rank + 1}", text)
+                    board[rank * 8 + file] = piece.ordinal.toByte()
+                    file++
+                }
+            }
+            if (file != 8) fail("rank ${rank + 1} does not have 8 files", text)
+        }
+        for (side in Side.entries) {
+            val kings = board.count { it == Piece.of(side, PieceType.KING).ordinal.toByte() }
+            if (kings != 1) fail("$side must have exactly one king, found $kings", text)
+        }
+        return board
+    }
+
+    private fun parseCastling(field: String, board: ByteArray, text: String): CastlingRights {
+        if (field == "-") return CastlingRights.NONE
+        var rights = CastlingRights.NONE
+        for (char in field) {
+            val (side, kingSide) = when (char) {
+                'K' -> Side.WHITE to true
+                'Q' -> Side.WHITE to false
+                'k' -> Side.BLACK to true
+                'q' -> Side.BLACK to false
+                else -> fail("bad castling field '$field'", text)
+            }
+            val home = if (side == Side.WHITE) 0 else 56
+            val kingAtHome = board[home + 4] == Piece.of(side, PieceType.KING).ordinal.toByte()
+            val rookAtHome = board[home + if (kingSide) 7 else 0] == Piece.of(side, PieceType.ROOK).ordinal.toByte()
+            if (!kingAtHome || !rookAtHome) fail("castling right '$char' without king and rook at home", text)
+            rights = rights.with(side, kingSide)
+        }
+        return rights
+    }
+
+    private fun parseEnPassant(field: String, side: Side, board: ByteArray, text: String): Square? {
+        if (field == "-") return null
+        val target = Square.parseOrNull(field) ?: fail("bad en passant square '$field'", text)
+        val expectedRank = if (side == Side.WHITE) 5 else 2
+        val forward = if (side == Side.WHITE) 8 else -8
+        val pushedPawn = Piece.of(side.opposite, PieceType.PAWN).ordinal.toByte()
+        val consistent = target.rank == expectedRank &&
+            board[target.index] == Position.EMPTY &&
+            board[target.index + forward] == Position.EMPTY &&
+            board[target.index - forward] == pushedPawn
+        if (!consistent) fail("en passant square '$field' does not follow a double pawn push", text)
+        return target
+    }
+
+    private fun fail(reason: String, text: String): Nothing = throw FenException("Invalid FEN ($reason): '$text'")
+}
