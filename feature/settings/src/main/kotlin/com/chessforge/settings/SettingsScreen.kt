@@ -43,16 +43,21 @@ import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
+import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChoiceTile
+import com.chessforge.design.ColorThemeSample
 import com.chessforge.design.SecondaryButton
 
-private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
-private val DarkSwatches = listOf(0xFFA9784F, 0xFF7A5239, 0xFF7D9A7B, 0xFF4F7A6B, 0xFF7F95A5, 0xFF5B6C8F, 0xFF8C5E6B, 0xFF5E6B73).map { it.toInt() }
+private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFD9E8EE, 0xFFE9E3EE, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
+private val DarkSwatches = listOf(
+    0xFFA9784F, 0xFF7A5239, 0xFFCDAA7A, 0xFFA9685A, 0xFF7D9A7B, 0xFF4F7A6B,
+    0xFF7F95A5, 0xFF5589AB, 0xFF5B6C8F, 0xFF9381AB, 0xFF8C5E6B, 0xFF5E6B73,
+).map { it.toInt() }
 
 /** Every choice takes effect at once and, where it can, shows itself instead of describing itself. */
 @Composable
@@ -130,12 +135,32 @@ private fun Look(settings: Settings, onChange: ((Settings) -> Settings) -> Unit)
             }
         })
     }
+    Section(R.string.settings_colors) {
+        Options(AppColors.entries, settings.appColors, { colors -> onChange { it.copy(appColors = colors) } }, {
+            when (it) {
+                AppColors.VERDIGRIS -> R.string.settings_colors_verdigris
+                AppColors.INK -> R.string.settings_colors_ink
+                AppColors.WALNUT -> R.string.settings_colors_walnut
+                AppColors.MOSS -> R.string.settings_colors_moss
+                AppColors.PLUM -> R.string.settings_colors_plum
+                AppColors.MONOCHROME -> R.string.settings_colors_monochrome
+            }
+        }) { ColorThemeSample(it.toColorTheme()) }
+    }
     Section(R.string.settings_board) {
         Options(BoardColors.entries, settings.boardColors, { colors -> onChange { it.copy(boardColors = colors) } }, {
             when (it) {
                 BoardColors.BOXWOOD -> R.string.settings_board_boxwood
-                BoardColors.SLATE -> R.string.settings_board_slate
+                BoardColors.WALNUT -> R.string.settings_board_walnut
+                BoardColors.ROSEWOOD -> R.string.settings_board_rosewood
+                BoardColors.DUNE -> R.string.settings_board_dune
+                BoardColors.TOURNAMENT -> R.string.settings_board_tournament
                 BoardColors.SAGE -> R.string.settings_board_sage
+                BoardColors.OCEAN -> R.string.settings_board_ocean
+                BoardColors.SLATE -> R.string.settings_board_slate
+                BoardColors.HEATHER -> R.string.settings_board_heather
+                BoardColors.MARBLE -> R.string.settings_board_marble
+                BoardColors.MIDNIGHT -> R.string.settings_board_midnight
                 BoardColors.HIGH_CONTRAST -> R.string.settings_board_contrast
                 BoardColors.CUSTOM -> R.string.settings_board_custom
             }

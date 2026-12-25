@@ -62,7 +62,7 @@ internal class BoardArtist(
         }
     }
 
-    private fun contrastTo(square: Square): Color = if (square.isLight) palette.dark else palette.light
+    private fun contrastTo(square: Square): Color = if (square.isLight) palette.labelOnLight else palette.labelOnDark
 
     fun DrawScope.tint(square: Square, color: Color) = drawRect(color, geometry.topLeft(square), cell)
 

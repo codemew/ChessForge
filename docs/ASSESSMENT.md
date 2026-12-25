@@ -331,9 +331,19 @@ scope and exit criteria.
 | Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
 | Layout | Real game screen in 23 windows, 6 situations, 2 text sizes | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, restart, folding, deletion, sharing, export |
-| Device | Instrumented test | Bundled engine starts and answers |
+| Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 
 Layout tests save a screenshot of each window for review. They check geometry, not beauty: someone still has to look.
+
+The app was also run on an emulated Android 14 tablet: the packaged engine started, answered a dragged move, stopped
+when the app left the screen, and the game was still there after the app was killed.
+
+**Not proven yet**
+
+- No physical device has run the app. The ARM build of the engine compiles but has never been executed.
+- Folding is tested by reporting a hinge to the app, not by folding a device.
+- Frame rate, start-up time, battery and heat have not been measured.
+- TalkBack users have not tried it. The board exposes every square and move to screen readers, and tests cover that.
 
 Planned with their phases: agreement of tactical detectors with a labelled puzzle set, validator tests that feed the
 coach false claims and expect rejection, and simulated players with known weaknesses that the Twin must find.

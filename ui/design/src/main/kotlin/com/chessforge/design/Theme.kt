@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -21,9 +22,10 @@ import androidx.compose.ui.unit.sp
 
 /*
  * The interface is cool, quiet and nearly colourless so that the board, the only large warm surface, holds
- * the eye. Verdigris marks what can be acted on; boxwood marks where you are in a game.
+ * the eye. Verdigris marks what can be acted on; boxwood marks where you are in a game. The other themes in
+ * [ColorTheme] are derived from these two schemes.
  */
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFF8FC7B5),
     onPrimary = Color(0xFF0B2C24),
     primaryContainer = Color(0xFF24483E),
@@ -58,7 +60,7 @@ private val DarkColors = darkColorScheme(
     surfaceTint = Color.Transparent,
 )
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Color(0xFF1F6A59),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFC4E7DB),
@@ -138,12 +140,13 @@ private val ForgeShapes = Shapes(
 fun ChessForgeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     textScale: Float = 1f,
+    colors: ColorTheme = ColorTheme.VERDIGRIS,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme = remember(colors, darkTheme) { colors.colors(darkTheme) },
             typography = ForgeTypography,
             shapes = ForgeShapes,
             content = content,

@@ -21,6 +21,7 @@ import com.chessforge.data.Settings
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.settings.toBoardStyle
+import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toMoveNotation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
             LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
         ) {
-            ChessForgeTheme(dark, settings.textScale) { ChessForgeApp(container, this) }
+            ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { ChessForgeApp(container, this) }
         }
     }
 }

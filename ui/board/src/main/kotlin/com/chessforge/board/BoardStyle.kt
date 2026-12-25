@@ -4,6 +4,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import com.chessforge.chess.Piece
 
 /** Colours of the board itself. They do not change with the app's light or dark theme. */
@@ -19,10 +21,44 @@ data class BoardPalette(
     val target: Color = Color(0x59122B24),
     val check: Color = Color(0xFFD23B26),
 ) {
+    /** Coordinates printed on the light squares. */
+    val labelOnLight: Color = lerp(dark, Color.Black, 0.4f)
+
+    /** Coordinates printed on the dark squares: pale, unless the square is too pale for that. */
+    val labelOnDark: Color =
+        lerp(light, Color.White, 0.6f).takeIf { it.luminance() + 0.05f >= 2.7f * (dark.luminance() + 0.05f) }
+            ?: lerp(dark, Color.Black, 0.55f)
+
     companion object {
+        // Highlights are tuned board by board: a tint that glows on boxwood disappears on green.
+        private val Blue = Color(0xA63C7FC0)
+        private val Green = Color(0xA63FA36B)
+        private val Amber = Color(0x99E5B032)
+
         val Boxwood = BoardPalette(Color(0xFFE8D3AE), Color(0xFFA9784F))
-        val Slate = BoardPalette(Color(0xFFDDE3E7), Color(0xFF7F95A5))
-        val Sage = BoardPalette(Color(0xFFE6E9DA), Color(0xFF7D9A7B))
+        val Walnut = BoardPalette(
+            light = Color(0xFFE3CBA6),
+            dark = Color(0xFF8F6246),
+            lastMove = Color(0x80D9BA2B),
+            target = Color(0x66122B24),
+        )
+        val Dune = BoardPalette(Color(0xFFF5EAD4), Color(0xFFCDAA7A), lastMove = Color(0xA6E3B505))
+        val Rosewood = BoardPalette(Color(0xFFEDD7C9), Color(0xFFA9685A))
+        val Tournament = BoardPalette(Color(0xFFEDEBD3), Color(0xFF6A9460), selected = Blue)
+        val Sage = BoardPalette(Color(0xFFE6E9DA), Color(0xFF7D9A7B), selected = Blue)
+        val Ocean = BoardPalette(Color(0xFFD9E8EE), Color(0xFF5589AB), lastMove = Amber, selected = Color(0xB32E9E57))
+        val Slate = BoardPalette(Color(0xFFDDE3E7), Color(0xFF7F95A5), lastMove = Amber, selected = Green)
+        val Heather = BoardPalette(Color(0xFFE9E3EE), Color(0xFF9381AB), lastMove = Amber, selected = Green)
+        val Marble = BoardPalette(Color(0xFFEFEDE9), Color(0xFFA3A09B), selected = Color(0xB3489C83))
+
+        /** Dim squares for playing in the dark. */
+        val Midnight = BoardPalette(
+            light = Color(0xFFA3B0BC),
+            dark = Color(0xFF63758A),
+            lastMove = Amber,
+            selected = Color(0xA62FA98A),
+            target = Color(0x73101C28),
+        )
 
         /** Near-black on white, for low vision and bright sunlight. */
         val HighContrast = BoardPalette(

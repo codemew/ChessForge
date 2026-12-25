@@ -15,7 +15,11 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-enum class BoardColors { BOXWOOD, SLATE, SAGE, HIGH_CONTRAST, CUSTOM }
+enum class AppColors { VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
+
+enum class BoardColors {
+    BOXWOOD, WALNUT, ROSEWOOD, DUNE, TOURNAMENT, SAGE, OCEAN, SLATE, HEATHER, MARBLE, MIDNIGHT, HIGH_CONTRAST, CUSTOM
+}
 
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
@@ -23,6 +27,7 @@ enum class Notation { LETTERS, FIGURINES }
 
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appColors: AppColors = AppColors.VERDIGRIS,
     val boardColors: BoardColors = BoardColors.BOXWOOD,
     /** ARGB colours used by [BoardColors.CUSTOM]. */
     val customLightSquare: Int = 0xFFE8D3AE.toInt(),
@@ -53,6 +58,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         store.edit { preferences ->
             val updated = change(read(preferences))
             preferences[Keys.themeMode] = updated.themeMode.name
+            preferences[Keys.appColors] = updated.appColors.name
             preferences[Keys.boardColors] = updated.boardColors.name
             preferences[Keys.customLight] = updated.customLightSquare
             preferences[Keys.customDark] = updated.customDarkSquare
@@ -70,6 +76,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val defaults = Settings()
         return Settings(
             themeMode = preferences.enum(Keys.themeMode, defaults.themeMode),
+            appColors = preferences.enum(Keys.appColors, defaults.appColors),
             boardColors = preferences.enum(Keys.boardColors, defaults.boardColors),
             customLightSquare = preferences[Keys.customLight] ?: defaults.customLightSquare,
             customDarkSquare = preferences[Keys.customDark] ?: defaults.customDarkSquare,
@@ -89,6 +96,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
 
     private object Keys {
         val themeMode = stringPreferencesKey("theme_mode")
+        val appColors = stringPreferencesKey("app_colors")
         val boardColors = stringPreferencesKey("board_colors")
         val customLight = intPreferencesKey("custom_light_square")
         val customDark = intPreferencesKey("custom_dark_square")

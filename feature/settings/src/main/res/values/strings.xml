@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_theme">Theme</string>
+    <string name="settings_theme">Light or dark</string>
     <string name="settings_theme_system">Same as device</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_colors">Colour theme</string>
+    <string name="settings_colors_verdigris">Verdigris</string>
+    <string name="settings_colors_ink">Ink</string>
+    <string name="settings_colors_walnut">Walnut</string>
+    <string name="settings_colors_moss">Moss</string>
+    <string name="settings_colors_plum">Plum</string>
+    <string name="settings_colors_monochrome">Monochrome</string>
     <string name="settings_text_size">Text size</string>
     <string name="settings_text_small">Small</string>
     <string name="settings_text_normal">Normal</string>
@@ -12,8 +19,16 @@
     <string name="settings_text_largest">Largest</string>
     <string name="settings_board">Board colours</string>
     <string name="settings_board_boxwood">Boxwood</string>
-    <string name="settings_board_slate">Slate</string>
+    <string name="settings_board_walnut">Walnut</string>
+    <string name="settings_board_rosewood">Rosewood</string>
+    <string name="settings_board_dune">Dune</string>
+    <string name="settings_board_tournament">Tournament</string>
     <string name="settings_board_sage">Sage</string>
+    <string name="settings_board_ocean">Ocean</string>
+    <string name="settings_board_slate">Slate</string>
+    <string name="settings_board_heather">Heather</string>
+    <string name="settings_board_marble">Marble</string>
+    <string name="settings_board_midnight">Midnight</string>
     <string name="settings_board_contrast">High contrast</string>
     <string name="settings_board_custom">Your own</string>
     <string name="settings_board_light_squares">Light squares</string>

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.toSize
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
+import com.chessforge.data.AppColors
 import com.chessforge.data.ThemeMode
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
@@ -39,7 +40,7 @@ import java.io.File
 /** Visits every screen outside the game itself in windows from a folded phone to a large tablet. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = TestApplication::class)
-class ScreensTest(private val name: String, private val qualifiers: String, private val theme: ThemeMode) {
+class ScreensTest(private val name: String, private val qualifiers: String, private val theme: ThemeMode, private val colors: AppColors) {
 
     @get:Rule(order = 0)
     val display = object : ExternalResource() {
@@ -56,7 +57,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
     @Test
     fun `every screen fits`() {
         val container = (compose.activity.application as ChessForgeApplication).container
-        runBlocking { container.settings.update { it.copy(themeMode = theme) } }
+        runBlocking { container.settings.update { it.copy(themeMode = theme, appColors = colors) } }
         waitForText("Set up a game to begin.")
         check("home, first time")
 
@@ -73,8 +74,10 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("games")
 
         openTab("Settings")
-        waitForText("Board colours")
+        waitForText("Colour theme")
         check("settings")
+        compose.onNodeWithText("Tournament").performScrollTo().performClick()
+        check("settings, boards")
         compose.onNodeWithText("Your own").performScrollTo().performClick()
         waitForText("Light squares")
         check("settings, own colours")
@@ -127,12 +130,12 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun windows() = listOf(
-            arrayOf<Any>("phone", "w360dp-h780dp-port-xhdpi", ThemeMode.DARK),
-            arrayOf<Any>("phone landscape", "w780dp-h360dp-land-xhdpi", ThemeMode.LIGHT),
-            arrayOf<Any>("fold open", "w884dp-h796dp-land-mdpi", ThemeMode.DARK),
-            arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT),
-            arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK),
-            arrayOf<Any>("split screen", "w320dp-h500dp-port-xhdpi", ThemeMode.LIGHT),
+            arrayOf<Any>("phone", "w360dp-h780dp-port-xhdpi", ThemeMode.DARK, AppColors.VERDIGRIS),
+            arrayOf<Any>("phone landscape", "w780dp-h360dp-land-xhdpi", ThemeMode.LIGHT, AppColors.INK),
+            arrayOf<Any>("fold open", "w884dp-h796dp-land-mdpi", ThemeMode.DARK, AppColors.PLUM),
+            arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT, AppColors.WALNUT),
+            arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.MOSS),
+            arrayOf<Any>("split screen", "w320dp-h500dp-port-xhdpi", ThemeMode.LIGHT, AppColors.MONOCHROME),
         )
     }
 }

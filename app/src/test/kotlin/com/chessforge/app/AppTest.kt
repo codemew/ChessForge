@@ -24,6 +24,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.ProcessLauncher
@@ -195,10 +196,12 @@ class AppTest {
     @Test
     fun `settings apply at once and are remembered`() {
         openTab("Settings")
+        waitForText("Ink").performScrollTo().performClick()
         waitForText("Slate").performScrollTo().performClick()
         waitForText("Largest").performScrollTo().performClick()
         waitFor("the settings to be stored") {
-            runBlocking { container.settings.settings.first() }.let { it.boardColors == BoardColors.SLATE && it.textScale == 1.3f }
+            val stored = runBlocking { container.settings.settings.first() }
+            stored.appColors == AppColors.INK && stored.boardColors == BoardColors.SLATE && stored.textScale == 1.3f
         }
     }
 
