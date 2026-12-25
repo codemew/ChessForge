@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -151,6 +153,26 @@ class ChessboardTest {
         assertThat(played).isEmpty()
         compose.onNodeWithTag("promote:ROOK").performClick()
         assertThat(played).containsExactly("a7a8r")
+    }
+
+    @Test
+    fun `what is pointed out is drawn and can be heard`() {
+        var marks by mutableStateOf(BoardMarks.None)
+        compose.setContent {
+            ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), marks = marks) {} }
+        }
+        fun pixels() = board().captureToImage().toPixelMap().let { image -> { x: Float, y: Float -> image[(image.width * x).toInt(), (image.height * y).toInt()] } }
+        val plain = pixels()
+        marks = BoardMarks(
+            rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS),
+            arrows = mapOf(Move.parseUci("d2d4") to BoardMarks.Mark.GOOD),
+        )
+        compose.waitForIdle()
+        square("e2").assert(hasStateDescription("pointed out"))
+        val marked = pixels()
+        // The middle of d3, which the arrow crosses, and the middle of c3, which it does not.
+        assertThat(marked(3.5f / 8, 5.5f / 8)).isNotEqualTo(plain(3.5f / 8, 5.5f / 8))
+        assertThat(marked(2.5f / 8, 5.5f / 8)).isEqualTo(plain(2.5f / 8, 5.5f / 8))
     }
 
     @Test

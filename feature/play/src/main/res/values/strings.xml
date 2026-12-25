@@ -124,6 +124,43 @@
     <string name="play_setup_turns">Turns to the player to move</string>
     <string name="play_setup_face">Lies between you, facing both players</string>
 
+    <string name="play_setup_coach">Coach</string>
+    <string name="play_coaching_off">Silent until the game is over</string>
+    <string name="play_coaching_hints">Gives hints when asked</string>
+    <string name="play_coaching_mistakes">Gives hints and stops you at mistakes</string>
+    <string name="play_coaching_everything">Gives hints and stops you at small slips too</string>
+
+    <string name="play_status_waiting">Stockfish is waiting</string>
+    <string name="play_hint">Hint</string>
+    <string name="play_coach_thinking">Looking at the position</string>
+    <string name="play_coach_failed">No hint this time</string>
+    <string name="play_coach_failed_detail">Stockfish stopped while looking at the position. Your game is safe.</string>
+    <string name="play_coach_where">Show me where to look</string>
+    <string name="play_coach_move">Show me the move</string>
+    <string name="play_coach_why">What’s wrong?</string>
+    <string name="play_coach_better">What’s better?</string>
+    <string name="play_coach_play_on">Play on</string>
+    <string name="play_coach_open">Open</string>
+    <string name="play_coach_close">Close</string>
+
+    <string name="play_review">Review</string>
+    <string name="play_review_title">The game in short</string>
+    <string name="play_review_working">Going over your game</string>
+    <string name="play_review_working_detail">You can look at the first moves while the rest is worked out.</string>
+    <string name="play_review_failed">Stockfish stopped before the review was finished.</string>
+    <plurals name="play_review_sound">
+        <item quantity="one">%1$d of your %2$d move was sound.</item>
+        <item quantity="other">%1$d of your %2$d moves were sound.</item>
+    </plurals>
+    <string name="play_review_clean">You made no mistake that changed the game.</string>
+    <string name="play_review_turning_points">These moves mattered most:</string>
+    <string name="play_review_overview">Overview</string>
+    <string name="play_review_play">Play it through</string>
+    <string name="play_review_start">The starting position</string>
+    <string name="play_review_not_yet">Not looked at yet</string>
+    <string name="play_review_variation">The better line</string>
+    <string name="play_review_variation_detail">Use the arrows to step through it. Your game stays as it was.</string>
+
     <string name="play_level_1">Moves almost at random and often gives pieces away</string>
     <string name="play_level_2">Sees simple captures but blunders often</string>
     <string name="play_level_3">Makes regular mistakes you can punish</string>

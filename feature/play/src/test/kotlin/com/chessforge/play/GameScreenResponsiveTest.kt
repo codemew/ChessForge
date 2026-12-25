@@ -1,6 +1,7 @@
 package com.chessforge.play
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +18,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import com.chessforge.coach.Detail
+import com.chessforge.coach.LocalCoachDetail
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Seating
@@ -66,23 +69,45 @@ class GameScreenResponsiveTest(private val window: Window) {
         "face to face" to TestGames.ui(TestGames.opera.back(5), TestGames.local(Seating.FACE_TO_FACE)),
     )
 
+    private val coached = mapOf(
+        "hint 1" to TestGames.hint(1),
+        "hint 2" to TestGames.hint(2),
+        "hint 3" to TestGames.hint(3),
+        "coach thinking" to TestGames.coachThinking,
+        "warning 1" to TestGames.warning(1),
+        "warning 2" to TestGames.warning(2),
+        "warning 3" to TestGames.warning(3),
+        "review" to TestGames.review(),
+        "review begun" to TestGames.review(plies = 9),
+        "review of a mistake" to TestGames.review(at = 18),
+        "review, better line" to TestGames.review(at = 18, through = true),
+    )
+
     @Test
-    fun `everything fits, nothing overlaps and the board leads`() {
+    fun `everything fits, nothing overlaps and the board leads`() = visit(situations)
+
+    @Test
+    fun `the coach finds room in every window`() = visit(coached)
+
+    private fun visit(situations: Map<String, GameUiState>) {
         compose.setContent {
-            ChessForgeTheme(darkTheme, textScale) { GameScreen(ui, NoActions(), hinge = window.hinge) }
+            // The longest texts, in the largest size, have to fit as well.
+            CompositionLocalProvider(LocalCoachDetail provides if (textScale == 1f) Detail.STANDARD else Detail.EXPERT) {
+                ChessForgeTheme(darkTheme, textScale) { GameScreen(ui, NoActions(), hinge = window.hinge) }
+            }
         }
         for ((name, situation) in situations) {
             ui = situation
-            darkTheme = name != "middlegame"
+            darkTheme = name != "middlegame" && !name.startsWith("hint") && !name.startsWith("review")
             textScale = 1f
             compose.waitForIdle()
             verify(name)
-            if (name in setOf("middlegame", "finished", "face to face")) screenshot(name)
+            if (name in setOf("middlegame", "finished", "face to face", "hint 2", "hint 3", "warning 2", "review", "review of a mistake")) screenshot(name)
             // The largest text size in Settings on top of a large system size.
             textScale = 1.5f
             compose.waitForIdle()
             verify("$name with large text")
-            if (name == "engine failed") screenshot("$name with large text")
+            if (name in setOf("engine failed", "hint 3", "warning 1")) screenshot("$name with large text")
         }
     }
 
@@ -119,6 +144,10 @@ class GameScreenResponsiveTest(private val window: Window) {
         for ((index, one) in controls.withIndex()) for (other in controls.drop(index + 1)) {
             assertWithMessage("$where: ${one.label()} and ${other.label()} overlap")
                 .that(one.unclippedBounds().overlapsBy(other.unclippedBounds())).isFalse()
+        }
+        for (card in compose.onAllNodesWithTag("coach").fetchSemanticsNodes()) {
+            if (!scrolls) assertWithMessage("$where: the coach is inside the window").that(root.contains(card.unclippedBounds())).isTrue()
+            assertWithMessage("$where: the coach is clear of the board").that(card.unclippedBounds().overlapsBy(boardBounds)).isFalse()
         }
         for (sheet in compose.onAllNodesWithTag("score sheet").fetchSemanticsNodes()) {
             assertWithMessage("$where: score sheet is usable").that(sheet.size.height).isAtLeast((72 * density).toInt())

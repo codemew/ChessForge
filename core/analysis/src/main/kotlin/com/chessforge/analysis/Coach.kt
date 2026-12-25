@@ -39,7 +39,6 @@ sealed interface CoachState {
  * only for the kind of mistake the player chose to hear about.
  *
  * Call it from the thread [scope] dispatches to.
- *
  */
 class Coach(
     private val analyst: Analyst,
@@ -88,8 +87,11 @@ class Coach(
     }
 
     private fun prepare() {
+        val current = game?.takeIf(::isPlayersTurn)
+        // Once the player has moved, judging the move needs exactly what is still being worked out.
+        if (current == null && coaching >= Coaching.MISTAKES && game?.isOver == false) return
         preparation?.cancel()
-        val current = game?.takeIf(::isPlayersTurn) ?: return
+        if (current == null) return
         preparation = scope.launch {
             try {
                 analyst.evaluate(current.start, current.moves, Effort.LIVE)
@@ -144,6 +146,7 @@ class Coach(
     private suspend fun giveSecondThought(game: Game) {
         val last = game.plies.lastOrNull()?.takeIf { it.before.sideToMove == side } ?: return
         if (game.moves == settled || last.before.legalMoves.size == 1) return
+        preparation?.join()
         val review = try {
             analyst.review(game, game.plies.size, Effort.LIVE)
         } catch (_: EngineException) {

@@ -65,6 +65,8 @@ import com.chessforge.play.HomeScreen
 import com.chessforge.play.HomeViewModel
 import com.chessforge.play.NewComputerGameScreen
 import com.chessforge.play.NewTwoPlayerGameScreen
+import com.chessforge.progress.ProgressScreen
+import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
@@ -79,6 +81,8 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object GamesRoute
 
+@Serializable internal data object ProgressRoute
+
 @Serializable internal data object SettingsRoute
 
 @Serializable internal data object LicencesRoute
@@ -92,6 +96,7 @@ import com.chessforge.play.R as PlayR
 private enum class Tab(val route: Any, val type: KClass<*>, @DrawableRes val icon: Int, @StringRes val label: Int) {
     PLAY(HomeRoute, HomeRoute::class, DesignR.drawable.ic_play_arrow, R.string.nav_play),
     GAMES(GamesRoute, GamesRoute::class, DesignR.drawable.ic_history, R.string.nav_games),
+    PROGRESS(ProgressRoute, ProgressRoute::class, DesignR.drawable.ic_trending_up, R.string.nav_progress),
     SETTINGS(SettingsRoute, SettingsRoute::class, DesignR.drawable.ic_settings, R.string.nav_settings),
 }
 
@@ -215,6 +220,15 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 modifier = tabPage,
             )
         }
+        composable<ProgressRoute> {
+            val model = viewModel { ProgressViewModel(container.games, container.reviews, container.analyst) }
+            LifecycleStartEffect(model) {
+                model.setVisible(true)
+                onStopOrDispose { model.setVisible(false) }
+            }
+            val state by model.state.collectAsStateWithLifecycle()
+            ProgressScreen(state, model::reviewAll, model::stop, tabPage)
+        }
         composable<SettingsRoute> {
             val model = viewModel { SettingsViewModel(container.settings) }
             val settings by model.settings.collectAsStateWithLifecycle()
@@ -236,7 +250,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
 
 @Composable
 private fun GameDestination(id: String, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
-    val model = viewModel { GameViewModel(id, container.games, container.opponent, container.clock) }
+    val model = viewModel { GameViewModel(id, container.games, container.reviews, container.opponent, container.analyst, container.clock) }
     LifecycleStartEffect(model) {
         model.setVisible(true)
         onStopOrDispose { model.setVisible(false) }
@@ -254,6 +268,12 @@ private fun GameDestination(id: String, container: AppContainer, activity: Activ
                     override fun redo() = model.redo()
                     override fun flipBoard() = model.flipBoard()
                     override fun view(ply: Int) = model.view(ply)
+                    override fun browse(index: Int) = model.browse(index)
+                    override fun askCoach() = model.askCoach()
+                    override fun dismissCoach() = model.dismissCoach()
+                    override fun review() = model.review()
+                    override fun showOverview() = model.showOverview()
+                    override fun showVariation(show: Boolean) = model.showVariation(show)
                     override fun resign() = model.resign()
                     override fun agreeDraw() = model.agreeDraw()
                     override fun claimDraw() = model.claimDraw()

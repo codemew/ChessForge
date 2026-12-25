@@ -17,11 +17,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalMoveNotation
+import com.chessforge.coach.LocalCoachDetail
 import com.chessforge.data.Settings
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.settings.toBoardStyle
 import com.chessforge.settings.toColorTheme
+import com.chessforge.settings.toDetail
 import com.chessforge.settings.toMoveNotation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(
             LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
+            LocalCoachDetail provides settings.coachDetail.toDetail(),
         ) {
             ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { ChessForgeApp(container, this) }
         }

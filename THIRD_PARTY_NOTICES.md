@@ -12,7 +12,8 @@ The full licence texts ship inside the app (Settings, Open-source licences) from
 | Print pieces ("Chessnut") | `ui/board` `piece_print_*` | Alexis Luengas | Apache-2.0 |
 | Soft pieces | `ui/board` `piece_soft_*` | RhosGFX | CC0-1.0 |
 | Atkinson Hyperlegible Next | `ui/design` `res/font` | Braille Institute and project authors | OFL-1.1 |
-| Material Symbols | `ui/design` `ic_*` | Google | Apache-2.0 |
+| Material Symbols and Material Icons | `ui/design` `ic_*` | Google | Apache-2.0 |
+| Lichess puzzle sample | `core/analysis` `src/test/resources/puzzles.csv`, not part of the app | Lichess | CC0-1.0 |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx | Gradle dependencies | Google, JetBrains and contributors | Apache-2.0 |
 
 Vendored Stockfish is the `sf_19` tag (commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d`), unmodified, without

@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -16,11 +17,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.toSize
+import com.chessforge.analysis.Evaluated
+import com.chessforge.analysis.GameReview
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.ThemeMode
+import com.chessforge.engine.EngineLine
+import com.chessforge.engine.Score
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
@@ -60,6 +66,10 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         runBlocking { container.settings.update { it.copy(themeMode = theme, appColors = colors) } }
         waitForText("Set up a game to begin.")
         check("home, first time")
+        openTab("Progress")
+        compose.waitForIdle()
+        check("progress, first time")
+        openTab("Play")
 
         val opera = "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5"
         val computer = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true)
@@ -70,8 +80,24 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("home")
 
         openTab("Games")
-        waitForText("Black wins by checkmate")
+        // The latest game comes first; the others may be further down than a small window shows.
+        waitForText("Unfinished")
         check("games")
+
+        openTab("Progress")
+        waitForText("Review it")
+        check("progress, begun")
+        // Four games with the same slip in the opening and the same oversight later on.
+        val opera33 = "$opera Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#"
+        for (id in listOf("d", "e", "f", "g")) {
+            val record = GameRecord(id, computer, game(opera33), DAY, DAY * 4)
+            container.games.save(record)
+            container.reviews.save(record, reviewed(record.game, slips = setOf(5, 23)))
+        }
+        waitForText("Your moves")
+        check("progress")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("What to work on"))
+        check("progress, further down")
 
         openTab("Settings")
         waitForText("Colour theme")
@@ -81,6 +107,9 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.onNodeWithText("Your own").performScrollTo().performClick()
         waitForText("Light squares")
         check("settings, own colours")
+        compose.onNodeWithText("Expert").performScrollTo().performClick()
+        waitForText("Whole variations with numbers, also for the other moves.")
+        check("settings, coach")
         compose.onNodeWithText("Open-source licences").performScrollTo().performClick()
         compose.waitForIdle()
         check("licences")
@@ -100,6 +129,21 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     private fun game(moves: String): Game =
         moves.split(' ').fold(Game.new()) { game, san -> game.play(checkNotNull(San.parse(game.position, san)) { san }) }
+
+    /** Made-up evaluations: every move is best, except that the moves in [slips] lose half the advantage. */
+    private fun reviewed(game: Game, slips: Set<Int>): GameReview {
+        var white = 400
+        return GameReview(
+            game,
+            (0..game.plies.size).map { ply ->
+                if (ply in slips) white -= 250
+                val position = game.positionAt(ply)
+                val best = game.plies.getOrNull(ply)?.move?.takeIf { ply + 1 !in slips } ?: position.legalMoves.firstOrNull()
+                val score = Score.Centipawns(if (position.sideToMove == Side.WHITE) white else -white)
+                Evaluated.of(position, listOfNotNull(best?.let { EngineLine(score, 12, listOf(it)) }))
+            },
+        )
+    }
 
     /** These screens may scroll up and down, but nothing may leave the window sideways or be too small to touch. */
     private fun check(screen: String) {

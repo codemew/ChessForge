@@ -2,18 +2,29 @@ package com.chessforge.play
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chessforge.analysis.Analyst
+import com.chessforge.analysis.Coach
+import com.chessforge.analysis.CoachState
+import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.MoveReview
 import com.chessforge.chess.Move
 import com.chessforge.data.GameRepository
+import com.chessforge.data.ReviewRepository
+import com.chessforge.engine.EngineException
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameSession
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface GameScreenState {
     data object Loading : GameScreenState
@@ -27,7 +38,9 @@ sealed interface GameScreenState {
 class GameViewModel(
     gameId: String,
     private val games: GameRepository,
+    private val reviews: ReviewRepository,
     private val opponent: ComputerOpponent,
+    private val analyst: Analyst,
     private val clock: () -> Long,
 ) : ViewModel() {
 
@@ -37,7 +50,10 @@ class GameViewModel(
     val state: StateFlow<GameScreenState> = mutableState.asStateFlow()
 
     private val viewing = MutableStateFlow(Viewing())
+    private val reviewing = MutableStateFlow<ReviewUi?>(null)
     private var session: GameSession? = null
+    private var coach: Coach? = null
+    private var reviewJob: Job? = null
     private var visible = false
 
     /** The game as it stands, for sharing. */
@@ -50,30 +66,60 @@ class GameViewModel(
             } catch (_: IllegalArgumentException) {
                 null
             }
-            if (record == null) {
-                mutableState.value = GameScreenState.Unavailable
-                return@launch
-            }
-            val session = GameSession(
-                initial = record,
-                opponent = opponent.takeIf { record.mode is GameMode.VersusComputer },
-                store = games,
-                scope = viewModelScope,
-                wallClock = clock,
-            )
-            this@GameViewModel.session = session
-            if (visible) session.resume()
-            combine(session.state, viewing, games.saveFailed) { state, viewing, saveFailed ->
-                val ply = viewing.ply?.takeIf { it < state.game.plies.size }
-                GameScreenState.Ready(GameUiState(state, ply, viewing.flipped, saveFailed))
-            }.collect { mutableState.value = it }
+            if (record == null) mutableState.value = GameScreenState.Unavailable else run(record)
         }
+    }
+
+    private suspend fun run(record: GameRecord) {
+        // A two-player game gets neither an opponent nor a coach, so nothing in it can ask the engine.
+        val mode = record.mode as? GameMode.VersusComputer
+        val coach = mode?.takeIf { it.coaching != Coaching.OFF }?.let {
+            Coach(analyst, it.coaching, it.humanSide, viewModelScope, CoachLog(record.id))
+        }
+        val session = GameSession(
+            initial = record,
+            opponent = if (mode == null) null else coach?.beside(opponent) ?: opponent,
+            store = games,
+            scope = viewModelScope,
+            wallClock = clock,
+        )
+        this.coach = coach
+        this.session = session
+        if (visible) session.resume()
+        val coachState = coach?.state ?: MutableStateFlow(CoachState.Silent)
+        viewModelScope.launch {
+            session.state.collect { current ->
+                if (visible) coach?.watch(current.game)
+                // Whatever was found out no longer fits a game that has moved on.
+                if (reviewing.value?.let { it.found.game != current.game } == true) closeReview()
+            }
+        }
+        combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
+            val ply = viewing.ply?.takeIf { it < state.game.plies.size }
+            GameScreenState.Ready(GameUiState(state, ply, viewing.flipped, saveFailed, advice, review))
+        }.collect { mutableState.value = it }
+    }
+
+    private inner class CoachLog(private val gameId: String) : Coach.Log {
+        override fun hinted(ply: Int, step: Int) = reviews.noteHint(gameId, ply, step)
+        override fun warned(review: MoveReview) = reviews.noteWarning(gameId, review)
     }
 
     /** Call when the screen becomes visible or hidden. The computer only thinks while someone is watching. */
     fun setVisible(isVisible: Boolean) {
         visible = isVisible
-        if (isVisible) session?.resume() else session?.pause()
+        if (isVisible) {
+            session?.let { session ->
+                coach?.watch(session.state.value.game)
+                coach?.resume()
+                session.resume()
+            }
+            if (reviewing.value?.found?.isComplete == false) continueReview()
+        } else {
+            session?.pause()
+            coach?.pause()
+            reviewJob?.cancel()
+        }
     }
 
     fun play(move: Move) = act { play(move) }
@@ -91,7 +137,73 @@ class GameViewModel(
 
     fun flipBoard() = viewing.update { it.copy(flipped = !it.flipped) }
 
-    fun view(ply: Int) = viewing.update { it.copy(ply = ply.coerceAtLeast(0)) }
+    fun view(ply: Int) {
+        viewing.update { it.copy(ply = ply.coerceAtLeast(0)) }
+        reviewing.update { it?.copy(overview = false, variation = null) }
+    }
+
+    fun browse(index: Int) {
+        val variation = reviewing.value?.variation ?: return view(index)
+        reviewing.update { it?.copy(variation = variation.copy(shown = index.coerceIn(0, variation.line.moves.size))) }
+    }
+
+    fun askCoach() {
+        viewing.update { it.copy(ply = null) }
+        coach?.ask()
+    }
+
+    fun dismissCoach() = if (reviewing.value != null) closeReview() else coach?.dismiss() ?: Unit
+
+    // --- Going over a finished game ---
+
+    fun review() {
+        val record = record?.takeIf { it.mode is GameMode.VersusComputer && it.game.isOver } ?: return
+        if (reviewing.value?.found?.isComplete == true) return
+        viewing.update { it.copy(ply = null) }
+        reviewing.value = ReviewUi(reviewing.value?.found ?: GameReview(record.game, emptyList()))
+        continueReview()
+    }
+
+    private fun continueReview() {
+        val record = record ?: return
+        reviewJob?.cancel()
+        reviewJob = viewModelScope.launch {
+            val stored = reviews.load(record)
+            if (stored != null) {
+                show(stored)
+                return@launch
+            }
+            try {
+                analyst.evaluateAll(record.game, reviewing.value?.found?.evaluations.orEmpty()) { evaluations ->
+                    // Finding the reasons takes a moment too, so do it here rather than while drawing.
+                    show(withContext(Dispatchers.Default) { GameReview(record.game, evaluations).also { it.moves.lastOrNull()?.cause } })
+                }
+                reviewing.value?.found?.takeIf { it.isComplete }?.let { reviews.save(record, it) }
+            } catch (_: EngineException) {
+                reviewing.update { it?.copy(failed = true) }
+            }
+        }
+    }
+
+    private fun show(found: GameReview) = reviewing.update { it?.copy(found = found, failed = false) }
+
+    private fun closeReview() {
+        reviewJob?.cancel()
+        reviewing.value = null
+    }
+
+    fun showOverview() {
+        viewing.update { it.copy(ply = null) }
+        reviewing.update { it?.copy(overview = true, variation = null) }
+    }
+
+    fun showVariation(show: Boolean) {
+        val shownPly = (state.value as? GameScreenState.Ready)?.ui?.shownPly ?: return
+        reviewing.update { review ->
+            val better = review?.found?.of(shownPly)?.better
+            review?.copy(variation = if (show && better != null) Variation(better, from = shownPly - 1, shown = 1) else null)
+        }
+    }
 
     /** A game nobody has moved in is not worth keeping. */
     override fun onCleared() {

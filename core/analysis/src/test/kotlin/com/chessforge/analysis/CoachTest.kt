@@ -99,6 +99,18 @@ class CoachTest {
     }
 
     @Test
+    fun `a quick move does not make the engine start over`() {
+        val engine = FakeEngine()
+        coached(engine, Coaching.MISTAKES) { coach, _ ->
+            coach.watch(Game.new())
+            coach.watch(game("e4"))
+            coach.beside(opponent).decide(game("e4"), ComputerLevel.LEVEL_1)
+            // Once for the position before the move and once for the one after it.
+            assertThat(engine.searches).isEqualTo(2)
+        }
+    }
+
+    @Test
     fun `with hints only the coach never interrupts`() = coached(blunderEngine, Coaching.HINTS) { coach, _ ->
         assertThat(coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1)).isEqualTo(ComputerDecision.Play(reply))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)

@@ -57,6 +57,8 @@ import com.chessforge.board.piecePainter
 import com.chessforge.board.write
 import com.chessforge.chess.PieceType
 import com.chessforge.chess.Side
+import com.chessforge.coach.glyph
+import com.chessforge.coach.label
 import com.chessforge.design.ForgeIconButton
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.DrawClaim
@@ -86,7 +88,8 @@ internal fun TitleBar(ui: GameUiState, actions: GameActions, modifier: Modifier 
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (ui.isLookingBack) {
+        // While going over the game, the arrows and the overview lead everywhere.
+        if (ui.isLookingBack && ui.review == null) {
             TextButton({ actions.view(ui.game.plies.size) }, Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(R.string.play_return_live), maxLines = 1) }
         }
         if (menu) GameMenu(ui, actions)
@@ -174,10 +177,13 @@ internal fun notice(ui: GameUiState, actions: GameActions): NoticeContent? {
     val game = ui.game
     val result = game.result
     return when {
+        ui.review != null -> null
+        result != null && ui.canReview -> NoticeContent(resultText(result), stringResource(R.string.play_review), actions::review)
         result != null -> NoticeContent(resultText(result), stringResource(R.string.play_play_again), actions::playAgain)
         ui.session.computer == ComputerStatus.FAILED ->
             NoticeContent(stringResource(R.string.play_notice_engine), stringResource(R.string.play_try_again), actions::retryComputer, true)
         ui.saveFailed -> NoticeContent(stringResource(R.string.play_notice_save), null, {}, true)
+        ui.coachSpeaks -> null
         game.claimableDraw != null && ui.session.acceptsMoves -> NoticeContent(
             stringResource(
                 if (game.claimableDraw == DrawClaim.THREEFOLD_REPETITION) R.string.play_notice_threefold else R.string.play_notice_fifty,
@@ -282,7 +288,7 @@ private fun MoveCell(ui: GameUiState, ply: Int?, onView: (Int) -> Unit, modifier
         Spacer(modifier)
         return
     }
-    val current = ply == ui.shownPly
+    val current = ply == ui.shownPly && ui.review?.overview != true
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -295,8 +301,11 @@ private fun MoveCell(ui: GameUiState, ply: Int?, onView: (Int) -> Unit, modifier
             .padding(horizontal = 10.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
+        val quality = ui.review?.found?.of(ply)?.quality
+        val spoken = quality?.takeIf { it.glyph.isNotEmpty() }?.let { "${ui.game.plies[ply - 1].san}, ${stringResource(it.label)}" }
         Text(
-            LocalMoveNotation.current.write(ui.game.plies[ply - 1].san),
+            LocalMoveNotation.current.write(ui.game.plies[ply - 1].san) + quality?.glyph.orEmpty(),
+            Modifier.semantics { if (spoken != null) contentDescription = spoken },
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
             color = if (current) colors.onTertiaryContainer else colors.onSurface,
@@ -350,25 +359,25 @@ internal fun MoveStrip(ui: GameUiState, onView: (Int) -> Unit, onExpand: () -> U
 /** Looks back and forth through the game. */
 @Composable
 internal fun BrowseControls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier, ends: Boolean = true) {
-    val last = ui.game.plies.size
+    val last = ui.cursorEnd
     Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) {
         if (ends) {
-            ForgeIconButton(DesignR.drawable.ic_first_page, stringResource(R.string.play_first), { actions.view(0) }, enabled = ui.shownPly > 0)
+            ForgeIconButton(DesignR.drawable.ic_first_page, stringResource(R.string.play_first), { actions.browse(0) }, enabled = ui.cursor > 0)
         }
         ForgeIconButton(
             DesignR.drawable.ic_chevron_left,
             stringResource(R.string.play_previous),
-            { actions.view(ui.shownPly - 1) },
-            enabled = ui.shownPly > 0,
+            { actions.browse(ui.cursor - 1) },
+            enabled = ui.cursor > 0,
         )
         ForgeIconButton(
             DesignR.drawable.ic_chevron_right,
             stringResource(R.string.play_next),
-            { actions.view(ui.shownPly + 1) },
-            enabled = ui.shownPly < last,
+            { actions.browse(ui.cursor + 1) },
+            enabled = ui.cursor < last,
         )
         if (ends) {
-            ForgeIconButton(DesignR.drawable.ic_last_page, stringResource(R.string.play_last), { actions.view(last) }, enabled = ui.shownPly < last)
+            ForgeIconButton(DesignR.drawable.ic_last_page, stringResource(R.string.play_last), { actions.browse(last) }, enabled = ui.cursor < last)
         }
     }
 }
@@ -376,15 +385,21 @@ internal fun BrowseControls(ui: GameUiState, actions: GameActions, modifier: Mod
 /** Changes the game or the board. Taking back is absent, not greyed out, in games that do not allow it. */
 @Composable
 internal fun PlayControls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
-    val takebacks = (ui.mode as? GameMode.VersusComputer)?.takebacksAllowed ?: true
     Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-        if (takebacks) {
-            ForgeIconButton(DesignR.drawable.ic_undo, stringResource(R.string.play_undo), actions::undo, enabled = ui.session.canUndo)
-            ForgeIconButton(DesignR.drawable.ic_redo, stringResource(R.string.play_redo), actions::redo, enabled = ui.session.canRedo)
+        if (ui.hasCoach) {
+            ForgeIconButton(DesignR.drawable.ic_lightbulb, stringResource(R.string.play_hint), actions::askCoach, enabled = ui.canAskCoach)
+        }
+        if (ui.allowsTakebacks) {
+            ForgeIconButton(DesignR.drawable.ic_undo, stringResource(R.string.play_undo), actions::undo, enabled = ui.canUndo)
+            ForgeIconButton(DesignR.drawable.ic_redo, stringResource(R.string.play_redo), actions::redo, enabled = ui.canRedo)
         }
         ForgeIconButton(DesignR.drawable.ic_swap_vert, stringResource(R.string.play_flip), actions::flipBoard)
     }
 }
+
+private val GameUiState.allowsTakebacks: Boolean get() = (mode as? GameMode.VersusComputer)?.takebacksAllowed ?: true
+
+internal fun playControlCount(ui: GameUiState): Int = 1 + (if (ui.allowsTakebacks) 2 else 0) + if (ui.hasCoach) 1 else 0
 
 /** What was agreed when this game was set up. */
 @Composable
@@ -397,6 +412,7 @@ internal fun GameFacts(ui: GameUiState, modifier: Modifier = Modifier) {
             when (val mode = ui.mode) {
                 is GameMode.VersusComputer -> {
                     Text(levelDescription(mode.level), style = style, color = color)
+                    if (ui.hasCoach) Text(coachingText(mode.coaching), style = style, color = color)
                     Text(
                         stringResource(if (mode.takebacksAllowed) R.string.play_info_takebacks_on else R.string.play_info_takebacks_off),
                         style = style,

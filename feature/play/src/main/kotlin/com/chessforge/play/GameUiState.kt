@@ -1,11 +1,15 @@
 package com.chessforge.play
 
 import androidx.compose.runtime.Immutable
+import com.chessforge.analysis.CoachState
+import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.Line
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
@@ -20,18 +24,42 @@ data class GameUiState(
     /** Whether the player has turned the board from its usual orientation. */
     val flipped: Boolean = false,
     val saveFailed: Boolean = false,
+    val coach: CoachState = CoachState.Silent,
+    /** Null unless a finished game is being looked at with the coach. */
+    val review: ReviewUi? = null,
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode
 
     val shownPly: Int get() = viewedPly ?: game.plies.size
+    /** Taking back or replaying a move while going over the game would end the review by surprise. */
+    val canUndo: Boolean get() = session.canUndo && review == null
+    val canRedo: Boolean get() = session.canRedo && review == null
+
     val isLookingBack: Boolean get() = shownPly != game.plies.size
-    val position: Position get() = game.positionAt(shownPly)
-    val lastMove: Move? get() = game.plies.getOrNull(shownPly - 1)?.move
+    private val variation: Variation? get() = review?.variation
+
+    /** Where the arrows for browsing are: in the game, or in the better line being played through. */
+    val cursor: Int get() = variation?.shown ?: shownPly
+    val cursorEnd: Int get() = variation?.line?.moves?.size ?: game.plies.size
+
+    val position: Position get() = variation?.let { it.line.positions[it.shown] } ?: game.positionAt(shownPly)
+    val lastMove: Move? get() = variation.let { if (it != null) it.line.moves.getOrNull(it.shown - 1) else game.plies.getOrNull(shownPly - 1)?.move }
 
     val boardIsPlayable: Boolean get() = !isLookingBack && session.acceptsMoves
 
-    val isComputerThinking: Boolean get() = session.computer == ComputerStatus.THINKING
+    /** The computer also waits its turn while the coach has a question about the player's last move. */
+    val isComputerThinking: Boolean get() = session.computer == ComputerStatus.THINKING && coach !is CoachState.Warning
+
+    val hasCoach: Boolean get() = (mode as? GameMode.VersusComputer)?.let { it.coaching != Coaching.OFF } ?: false
+
+    /** Whether the coach is saying something, or about to. */
+    val coachSpeaks: Boolean get() = coach != CoachState.Silent || review != null
+
+    val canAskCoach: Boolean get() = hasCoach && boardIsPlayable && coach != CoachState.Thinking
+
+    /** Only games against the computer: two people keep their games to themselves. */
+    val canReview: Boolean get() = mode is GameMode.VersusComputer && game.isOver && game.plies.isNotEmpty()
 
     /** The side at the bottom of the board. */
     val orientation: Side
@@ -46,11 +74,38 @@ data class GameUiState(
     val isFaceToFace: Boolean get() = (mode as? GameMode.TwoPlayers)?.seating == Seating.FACE_TO_FACE
 
     /** Pieces [by] has captured up to the shown move, most valuable first. */
-    fun capturedBy(by: Side): List<Piece> = game.plies.take(shownPly)
-        .filter { it.before.sideToMove == by && it.before.isCapture(it.move) }
-        .map { ply -> ply.before.pieceAt(ply.move.to) ?: Piece.of(by.opposite, PieceType.PAWN) }
+    fun capturedBy(by: Side): List<Piece> = shownMoves()
+        .filter { (before, move) -> before.sideToMove == by && before.isCapture(move) }
+        .map { (before, move) -> before.pieceAt(move.to) ?: Piece.of(by.opposite, PieceType.PAWN) }
         .sortedByDescending { it.type.ordinal }
+
+    private fun shownMoves(): List<Pair<Position, Move>> {
+        val line = variation ?: return game.plies.take(shownPly).map { it.before to it.move }
+        return game.plies.take(line.from).map { it.before to it.move } + line.line.positions.zip(line.line.moves).take(line.shown)
+    }
 }
+
+/** A finished game seen with the coach. */
+@Immutable
+data class ReviewUi(
+    /** Covers the first part of the game while the rest is still being worked out. */
+    val found: GameReview,
+    val failed: Boolean = false,
+    /** Whether the overview is shown rather than the move on the board. */
+    val overview: Boolean = true,
+    val variation: Variation? = null,
+) {
+    val isWorking: Boolean get() = !found.isComplete && !failed
+}
+
+/** The better line at some point of the game, being played through on the board. */
+@Immutable
+data class Variation(
+    val line: Line,
+    /** How many moves of the game come before the line. */
+    val from: Int,
+    val shown: Int,
+)
 
 /** Everything a player can do on the game screen. */
 interface GameActions {
@@ -61,6 +116,20 @@ interface GameActions {
 
     /** Shows the position after [ply] moves without changing the game. */
     fun view(ply: Int)
+
+    /** Like [view], but stays within the better line while that is being played through. */
+    fun browse(index: Int)
+
+    /** Asks the coach for a hint, or to go on with what it is saying. */
+    fun askCoach()
+
+    /** Has heard enough. After a warning, this means standing by the move. */
+    fun dismissCoach()
+    fun review()
+    fun showOverview()
+
+    /** Plays through the better line for the move on the board, or returns to the game. */
+    fun showVariation(show: Boolean)
     fun resign()
     fun agreeDraw()
     fun claimDraw()

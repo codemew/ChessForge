@@ -8,25 +8,27 @@ design behind these phases is in [ASSESSMENT.md](ASSESSMENT.md).
 Board, complete rules, Stockfish 19, ten computer levels, two-player games, move history, take-back and replay,
 layouts for phones, tablets and foldables, themes, storage, PGN sharing and export.
 
-Left out on purpose: coaching arrows and threat highlights (they need the coach), clocks, PGN import, haptics beyond a
+Left out on purpose: clocks, PGN import, haptics beyond a
 light tick on each move.
 
-## Phase 2: the coach
+## Phase 2: the coach (built)
 
-- `core/analysis`: full-strength analysis with several lines, cached by position.
-- Tactical and positional detectors: hanging pieces, forks, pins, skewers, discovered attacks, back rank, king safety,
-  pawn structure, activity.
-- Evidence records, coach policy, hint ladder, template text. All offline.
-- Arrows and square highlights on the board.
-- Game review: turning points, with the move played, the better move and the reason.
-- Language-model text behind `CoachWriter` and the validator, if the owner decides to offer it.
+Hints in three steps, warnings at mistakes, reviews of finished games, explanations at four levels of detail, marks on
+the board, and a progress page with recurring mistakes. All offline, with Stockfish as the only source of evaluations.
 
-**Exit:** detectors agree with a labelled puzzle set at a rate agreed beforehand; no unsupported claim passes the
-validator in an adversarial test set; two-player games still contain no engine.
+Decided along the way:
+
+- Two-player games get no review either. The specification forbids help during such a game; keeping the engine out of
+  it altogether makes that easy to guarantee.
+- Language-model text is not built. It needs a decision from the owner: whether to run a backend, and with whom.
+  [Section 6](ASSESSMENT.md#6-ai-coaching-architecture) keeps the design and its safeguards.
+
+**Exit:** the tactics it names agree with labelled puzzles at the rates in section 6 of the assessment, and a test
+keeps them there; two-player games contain no engine. The validator for language-model text waits for that text.
 
 ## Phase 3: the player model
 
-- Tables from section 7 of the assessment, with a migration that analyses games already played.
+- Tables from section 7 of the assessment, filled from the reviews that phase 2 stores.
 - Skill estimates by theme, tendencies with samples and intervals, mistakes by cause.
 - Chess Twin screen: each statement opens the games behind it.
 - The coach adapts to level and focus themes.

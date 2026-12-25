@@ -3,7 +3,9 @@ package com.chessforge.play
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.chessforge.analysis.CoachState
 import com.chessforge.chess.Side
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.EndReason
@@ -31,6 +33,8 @@ internal fun sideName(side: Side): String =
 @Composable
 internal fun statusText(ui: GameUiState): String {
     val game = ui.game
+    if (ui.review?.variation != null) return stringResource(R.string.play_review_variation)
+    if (ui.coach is CoachState.Warning) return stringResource(R.string.play_status_waiting)
     if (ui.isLookingBack) {
         return if (ui.shownPly == 0) {
             stringResource(R.string.play_status_viewing_start)
@@ -90,6 +94,16 @@ private val EndReason.label: Int
         EndReason.SEVENTY_FIVE_MOVES -> R.string.play_reason_seventy_five
         EndReason.AGREEMENT -> R.string.play_reason_agreement
     }
+
+@Composable
+internal fun coachingText(coaching: Coaching): String = stringResource(
+    when (coaching) {
+        Coaching.OFF -> R.string.play_coaching_off
+        Coaching.HINTS -> R.string.play_coaching_hints
+        Coaching.MISTAKES -> R.string.play_coaching_mistakes
+        Coaching.EVERYTHING -> R.string.play_coaching_everything
+    },
+)
 
 /** What to expect from a level. A rating appears only where Stockfish itself provides one. */
 @Composable

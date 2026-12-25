@@ -9,9 +9,19 @@ on screen is made up: every move is checked by the rules and every evaluation co
   <img src="docs/screenshots/foldable-tabletop.png" width="310" alt="A half-folded phone on a table: the board on the upper half, controls on the lower half">
 </p>
 
-**Phase 1 is built:** play Stockfish at ten levels, or play another person on the same device. Take moves back, replay
-them, look back through a game, keep and share games as PGN. The coach, player model, academy and training are planned,
-not present. See the [assessment](docs/ASSESSMENT.md) for the design and the [roadmap](docs/ROADMAP.md) for the order.
+**Phases 1 and 2 are built.**
+
+- **Play** Stockfish at ten levels, or another person on the same device. Take moves back, replay them, look back
+  through a game, keep and share games as PGN.
+- **A coach** that is quiet until you ask or make a real mistake. A hint starts with a question, then shows where to
+  look, and explains the move last. After a mistake you can take the move back, ask why, or play on.
+- **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
+  line on the board.
+- **Progress** says what keeps costing you games, once there are enough moves to know.
+- **Your look**: 6 colour themes in light and dark, 12 boards and your own colours, 4 sets of pieces.
+
+Two people playing each other get none of the coach: a two-player game has no engine to ask. The full player model,
+academy and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build
 
@@ -36,6 +46,7 @@ adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 | `./gradlew test` | Everything that runs without a device, including games against real Stockfish |
 | `./gradlew :app:lintDebug` | Android lint; warnings are errors |
 | `./gradlew :app:connectedDebugAndroidTest` | The packaged engine on a connected device |
+| `./gradlew :core:analysis:puzzleScore -Ppuzzles=/path/lichess_db_puzzle.csv` | Compares the tactics the coach names with the themes of Lichess puzzles |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
 
 The layout tests save screenshots in `feature/play/build/screenshots` and `app/build/screenshots`.
@@ -44,9 +55,9 @@ The layout tests save screenshots in `feature/play/build/screenshots` and `app/b
 
 ```
 app/              navigation, folds, sharing
-feature/          play, library, settings screens
-ui/               design (theme), board (chessboard)
-core/             chess (rules), engine (UCI), game (session, levels), data (storage)
+feature/          play, library, progress, settings screens
+ui/               design (theme), board (chessboard), coach (its words)
+core/             chess (rules), engine (UCI), game (session, levels), analysis (coach, review), data (storage)
 engine/           native (vendored Stockfish), stockfish (Android package)
 build-logic/      shared build settings
 ```

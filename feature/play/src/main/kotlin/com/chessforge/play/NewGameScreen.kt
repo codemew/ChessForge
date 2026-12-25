@@ -45,6 +45,7 @@ import com.chessforge.chess.Side
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ForgeIconButton
 import com.chessforge.design.PrimaryButton
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
@@ -59,9 +60,10 @@ fun NewComputerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, modi
     var level by rememberSaveable { mutableStateOf(ComputerLevel.LEVEL_2) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
+    var coaching by rememberSaveable { mutableStateOf(Coaching.MISTAKES) }
 
     SetupPage(stringResource(R.string.play_home_computer), onLeave, modifier, onStart = {
-        onStart(GameMode.VersusComputer(side.side ?: Side.entries.random(), level, takebacks))
+        onStart(GameMode.VersusComputer(side.side ?: Side.entries.random(), level, takebacks, if (takebacks) coaching else Coaching.OFF))
     }) {
         Section(stringResource(R.string.play_setup_level)) { LevelPicker(level) { level = it } }
         Section(stringResource(R.string.play_setup_side)) {
@@ -87,6 +89,12 @@ fun NewComputerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, modi
                 )
             }
             Switch(takebacks, onCheckedChange = null)
+        }
+        // A serious game has no coach, so there is nothing to choose.
+        if (takebacks) Section(stringResource(R.string.play_setup_coach)) {
+            Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+                for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { coaching = option }, Modifier.fillMaxWidth())
+            }
         }
     }
 }

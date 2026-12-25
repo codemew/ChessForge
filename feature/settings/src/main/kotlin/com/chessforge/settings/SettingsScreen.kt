@@ -45,6 +45,7 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
@@ -83,6 +84,7 @@ fun SettingsScreen(
                 )
                 Look(settings, onChange)
                 Behaviour(settings, onChange)
+                CoachSection(settings, onChange)
                 Section(R.string.settings_data) {
                     Text(
                         stringResource(R.string.settings_data_detail),
@@ -217,6 +219,32 @@ private fun Behaviour(settings: Settings, onChange: ((Settings) -> Settings) -> 
         Toggle(R.string.settings_coordinates, settings.showCoordinates) { on -> onChange { it.copy(showCoordinates = on) } }
         Toggle(R.string.settings_animate, settings.animateMoves) { on -> onChange { it.copy(animateMoves = on) } }
         Toggle(R.string.settings_haptics, settings.hapticFeedback) { on -> onChange { it.copy(hapticFeedback = on) } }
+    }
+}
+
+@Composable
+private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    Section(R.string.settings_coach) {
+        Options(CoachDetail.entries, settings.coachDetail, { detail -> onChange { it.copy(coachDetail = detail) } }, {
+            when (it) {
+                CoachDetail.SIMPLE -> R.string.settings_coach_simple
+                CoachDetail.STANDARD -> R.string.settings_coach_standard
+                CoachDetail.ADVANCED -> R.string.settings_coach_advanced
+                CoachDetail.EXPERT -> R.string.settings_coach_expert
+            }
+        })
+        val example = when (settings.coachDetail) {
+            CoachDetail.SIMPLE -> R.string.settings_coach_simple_detail
+            CoachDetail.STANDARD -> R.string.settings_coach_standard_detail
+            CoachDetail.ADVANCED -> R.string.settings_coach_advanced_detail
+            CoachDetail.EXPERT -> R.string.settings_coach_expert_detail
+        }
+        Text(
+            stringResource(example),
+            Modifier.padding(top = 10.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

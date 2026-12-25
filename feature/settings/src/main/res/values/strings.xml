@@ -48,6 +48,15 @@
     <string name="settings_legal_moves">Show where a piece can go</string>
     <string name="settings_animate">Animate moves</string>
     <string name="settings_haptics">Vibrate on moves</string>
+    <string name="settings_coach">The coach’s explanations</string>
+    <string name="settings_coach_simple">Simple</string>
+    <string name="settings_coach_standard">Standard</string>
+    <string name="settings_coach_advanced">Advanced</string>
+    <string name="settings_coach_expert">Expert</string>
+    <string name="settings_coach_simple_detail">What is attacked and what is safe, in few words.</string>
+    <string name="settings_coach_standard_detail">Names tactics, shows the reply to expect and compares other moves.</string>
+    <string name="settings_coach_advanced_detail">Adds longer variations, evaluations and pawn structure.</string>
+    <string name="settings_coach_expert_detail">Whole variations with numbers, also for the other moves.</string>
     <string name="settings_data">Your games</string>
     <string name="settings_data_detail">Games stay on this device. Export them as a PGN file to keep a copy or open them in other chess software.</string>
     <string name="settings_export">Export all games</string>

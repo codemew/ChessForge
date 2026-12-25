@@ -81,6 +81,7 @@ private const val MOVE_MILLIS = 190
  * then waits to be given the resulting position.
  *
  * @param lastMove highlighted with the move's two squares.
+ * @param marks points things out on the board.
  * @param upsideDownSide draws this side's pieces rotated, for a player sitting on the far side.
  */
 @Composable
@@ -90,6 +91,7 @@ fun Chessboard(
     modifier: Modifier = Modifier,
     style: BoardStyle = BoardStyle(),
     lastMove: Move? = null,
+    marks: BoardMarks = BoardMarks.None,
     interactive: Boolean = false,
     upsideDownSide: Side? = null,
     onMove: (Move) -> Unit = {},
@@ -228,6 +230,8 @@ fun Chessboard(
                         val place = lerp(geometry.topLeft(from), geometry.topLeft(to), progress)
                         piece(piece, place, upsideDown = piece.side == upsideDownSide)
                     }
+                    // Marks belong to the position at rest: not over a piece that is still sliding into place.
+                    if (progress == 1f && lifted == null) marks(marks)
                     if (style.showLegalMoves && promotion == null) {
                         for (target in input.targets) {
                             target(target, occupied = position.pieceAt(target) != null)
@@ -251,7 +255,7 @@ fun Chessboard(
                     }
                 }
             }
-            SquareNodes(geometry, position, input) { square -> input.tap(square)?.let(::play) }
+            SquareNodes(geometry, position, input, marks.rings.keys) { square -> input.tap(square)?.let(::play) }
 
             if (input.promotion != null) {
                 PromotionPicker(
@@ -290,11 +294,11 @@ private fun rememberMotion(position: Position, animate: Boolean, landed: Array<S
 
 /** One accessible node per square, laid over the drawing. */
 @Composable
-private fun SquareNodes(geometry: BoardGeometry, position: Position, input: BoardInput, onClick: (Square) -> Unit) {
+private fun SquareNodes(geometry: BoardGeometry, position: Position, input: BoardInput, marked: Set<Square>, onClick: (Square) -> Unit) {
     val targets = input.targets
     Layout(content = {
         for (square in Square.all) {
-            SquareNode(square, position.pieceAt(square), square == input.selected, square in targets, input.enabled, onClick)
+            SquareNode(square, position.pieceAt(square), square == input.selected, square in targets, square in marked, input.enabled, onClick)
         }
     }) { measurables, _ ->
         val cell = Constraints.fixed(geometry.squareSize, geometry.squareSize)
@@ -314,18 +318,22 @@ private fun SquareNode(
     piece: Piece?,
     isSelected: Boolean,
     isTarget: Boolean,
+    isMarked: Boolean,
     enabled: Boolean,
     onClick: (Square) -> Unit,
 ) {
     val description = stringResource(R.string.board_square, square.toString(), pieceName(piece))
-    val reachable = stringResource(R.string.board_square_reachable)
+    val state = listOfNotNull(
+        stringResource(R.string.board_square_reachable).takeIf { isTarget },
+        stringResource(R.string.board_square_marked).takeIf { isMarked },
+    ).joinToString()
     val currentOnClick by rememberUpdatedState(onClick)
     Box(
         Modifier.clearAndSetSemantics {
             testTag = "square:$square"
             contentDescription = description
             selected = isSelected
-            if (isTarget) stateDescription = reachable
+            if (state.isNotEmpty()) stateDescription = state
             if (enabled) {
                 role = Role.Button
                 onClick { currentOnClick(square); true }

@@ -16,6 +16,8 @@ internal data class BoardGeometry(val squareSize: Int, val orientation: Side) {
 
     fun topLeft(square: Square): Offset = Offset(column(square) * squareSize.toFloat(), row(square) * squareSize.toFloat())
 
+    fun center(square: Square): Offset = topLeft(square) + Offset(squareSize / 2f, squareSize / 2f)
+
     fun squareAt(column: Int, row: Int): Square? {
         if (column !in 0..7 || row !in 0..7) return null
         return if (orientation == Side.WHITE) Square.of(column, 7 - row) else Square.of(7 - column, row)

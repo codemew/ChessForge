@@ -23,10 +23,13 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
+import com.chessforge.board.BoardMarks
+import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.Chessboard
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
+import com.chessforge.chess.Square
 import com.chessforge.data.BoardColors
 import com.chessforge.data.Settings
 import com.chessforge.design.ChessForgeTheme
@@ -38,7 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** Draws every board with a last move, a chosen piece, its targets and a check, for someone to look at. */
+/** Draws every board with a last move, a chosen piece, its targets, a check and marks, for someone to look at. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1400dp-h1130dp-land-mdpi")
 class BoardGalleryTest {
@@ -64,6 +67,10 @@ class BoardGalleryTest {
                             Modifier.size(330.dp),
                             Settings(boardColors = board).toBoardStyle(),
                             lastMove = Move.parseUci("d8h4"),
+                            marks = BoardMarks(
+                                rings = mapOf(Square.parse("c3") to Mark.DANGER, Square.parse("e4") to Mark.FOCUS, Square.parse("c6") to Mark.GOOD),
+                                arrows = mapOf(Move.parseUci("b4c3") to Mark.DANGER, Move.parseUci("f1b5") to Mark.GOOD),
+                            ),
                             interactive = true,
                         )
                     }

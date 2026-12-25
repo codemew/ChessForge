@@ -1,9 +1,20 @@
 package com.chessforge.play
 
+import com.chessforge.analysis.Advice
+import com.chessforge.analysis.CoachState
+import com.chessforge.analysis.Evaluated
+import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.Line
+import com.chessforge.analysis.MoveReview
+import com.chessforge.analysis.Threat
+import com.chessforge.analysis.captureBefore
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
+import com.chessforge.engine.EngineLine
+import com.chessforge.engine.Score
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
@@ -33,6 +44,71 @@ internal object TestGames {
         viewedPly: Int? = null,
     ) = GameUiState(SessionState(GameRecord("test", mode, game, 0, 0), status), viewedPly)
 
+    // --- With the coach. The lines are written by hand, so that no engine is needed to draw a screen. ---
+
+    private val coached = computer.copy(coaching = Coaching.MISTAKES)
+
+    private fun line(position: Position, centipawns: Int, san: String): EngineLine {
+        var current = position
+        val moves = san.split(' ').map { text ->
+            checkNotNull(San.parse(current, text)) { "$text in $current" }.also { current = current.play(it) }
+        }
+        return EngineLine(Score.Centipawns(centipawns), 20, moves)
+    }
+
+    private fun evaluated(position: Position, vararg lines: EngineLine) = Evaluated.of(position, lines.toList())
+
+    /** Move 9 of the opera game, with Black's knight on f6 and White about to develop the last piece. */
+    fun hint(step: Int): GameUiState {
+        val game = opera.back(opera.plies.size - 16)
+        val position = game.position
+        val advice = Advice(
+            evaluated(
+                position,
+                line(position, 190, "Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7"),
+                line(position, 170, "O-O Nbd7 a4 Qc5 Be3 Qb4"),
+                line(position, 60, "Qxb7 Qxb7 Ba6 Qc7 Be3 Bb4"),
+            ),
+            game.captureBefore(17),
+            position.passed()!!.let { Threat(Line(it, line(it, 100, "Nxe4 Nxe4 Qb4+ Nc3 Qxc4 Qxc4").moves), null) },
+        )
+        return ui(game, coached).copy(coach = CoachState.Hint(advice, step))
+    }
+
+    val coachThinking get() = hint(1).copy(coach = CoachState.Thinking)
+
+    /** White has just put the queen where a knight takes her. */
+    fun warning(step: Int): GameUiState {
+        val game = game("1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qxe5+")
+        val before = game.plies.last().before
+        val review = MoveReview.of(
+            7,
+            game.moves.last(),
+            evaluated(before, line(before, 20, "Qf3 Nf6 Ne2 Bg7 Nbc3 d6 h3 Na5")),
+            evaluated(game.position, line(game.position, 950, "Nxe5 Bb3 Bg7 Nf3 Nxf3+ gxf3 d6")),
+            game.captureBefore(7),
+        )
+        return ui(game, coached, ComputerStatus.THINKING).copy(coach = CoachState.Warning(review, step))
+    }
+
+    /** The opera game as Black saw it, judged up to [plies] moves. */
+    fun review(plies: Int = opera.plies.size, at: Int? = null, through: Boolean = false): GameUiState {
+        val better = mapOf(5 to (-40 to "exd4 Qxd4 Nc6 Qd3 Nf6 Nc3"), 17 to (-190 to "Na6 Bxf6 gxf6 Bxa6 bxa6 Qa4"), 25 to (-600 to "Qb4 Bxf6 Qxb3 axb3 gxf6"))
+        val scores = listOf(20, 20, 30, 40, 40, 40, 120, 120, 130, 130, 160, 160, 170, 170, 180, 180, 190, 190, 450, 450, 480, 480, 500, 520, 600, 600)
+        val evaluations = (0..plies).map { ply ->
+            val position = opera.positionAt(ply)
+            val white = scores.getOrElse(ply) { 900 }
+            val actual = opera.plies.drop(ply).take(8).joinToString(" ") { it.san }
+            when (val choice = better[ply]) {
+                null -> evaluated(position, *listOfNotNull(actual.ifEmpty { null }?.let { line(position, if (ply % 2 == 0) white else -white, it) }).toTypedArray())
+                else -> evaluated(position, line(position, choice.first, choice.second))
+            }
+        }
+        val found = GameReview(opera, evaluations)
+        val variation = if (through && at != null) Variation(found.of(at)!!.better, at - 1, 3) else null
+        return ui(opera, coached.copy(humanSide = Side.BLACK), viewedPly = at).copy(review = ReviewUi(found, overview = at == null, variation = variation))
+    }
+
     fun Game.back(plies: Int): Game = (1..plies).fold(this) { game, _ -> game.undo() }
 }
 
@@ -42,6 +118,12 @@ internal open class NoActions : GameActions {
     override fun redo() = Unit
     override fun flipBoard() = Unit
     override fun view(ply: Int) = Unit
+    override fun browse(index: Int) = Unit
+    override fun askCoach() = Unit
+    override fun dismissCoach() = Unit
+    override fun review() = Unit
+    override fun showOverview() = Unit
+    override fun showVariation(show: Boolean) = Unit
     override fun resign() = Unit
     override fun agreeDraw() = Unit
     override fun claimDraw() = Unit

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Progress</string>
+    <string name="progress_empty">Finish a game against Stockfish and have it reviewed. What you do well, and what costs you games, will show here.</string>
+    <plurals name="progress_unreviewed">
+        <item quantity="one">%d finished game has not been reviewed yet.</item>
+        <item quantity="other">%d finished games have not been reviewed yet.</item>
+    </plurals>
+    <plurals name="progress_review_all">
+        <item quantity="one">Review it</item>
+        <item quantity="other">Review them</item>
+    </plurals>
+    <string name="progress_reviewing">Reviewing game %1$d of %2$d</string>
+    <string name="progress_reviewing_detail">This goes on while you are on this page.</string>
+    <string name="progress_stop">Stop</string>
+    <string name="progress_failed">Stockfish stopped before the review was finished.</string>
+    <string name="progress_try_again">Try again</string>
+    <plurals name="progress_needed">
+        <item quantity="one">After %d more reviewed move of your own, the coach can say something about your play.</item>
+        <item quantity="other">After %d more reviewed moves of your own, the coach can say something about your play.</item>
+    </plurals>
+    <string name="progress_moves">Your moves</string>
+    <string name="progress_sound">%1$d%% of your moves were sound.</string>
+    <!-- For example "Counted from 214 moves in 6 games." -->
+    <string name="progress_counted">Counted from %1$s in %2$s.</string>
+    <plurals name="progress_count_moves">
+        <item quantity="one">%d move</item>
+        <item quantity="other">%d moves</item>
+    </plurals>
+    <plurals name="progress_count_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <plurals name="progress_helped">
+        <item quantity="one">%d move after a hint is left out.</item>
+        <item quantity="other">%d moves after a hint are left out.</item>
+    </plurals>
+    <string name="progress_habits">What to work on</string>
+    <string name="progress_no_habits">No kind of mistake keeps coming back.</string>
+    <!-- For example "7 times in 4 games". -->
+    <string name="progress_habit_count">%1$s in %2$s</string>
+    <plurals name="progress_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="progress_phases">Parts of the game</string>
+    <!-- For example "88% sound, 120 moves". -->
+    <string name="progress_phase">%1$d%% sound, %2$s</string>
+    <string name="progress_weakest">This is where you lose the most ground.</string>
+</resources>

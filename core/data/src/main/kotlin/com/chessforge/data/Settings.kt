@@ -25,6 +25,9 @@ enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
 enum class Notation { LETTERS, FIGURINES }
 
+/** How much the coach's explanations take for granted. */
+enum class CoachDetail { SIMPLE, STANDARD, ADVANCED, EXPERT }
+
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appColors: AppColors = AppColors.VERDIGRIS,
@@ -40,6 +43,7 @@ data class Settings(
     val hapticFeedback: Boolean = true,
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
+    val coachDetail: CoachDetail = CoachDetail.STANDARD,
 ) {
     companion object {
         val TEXT_SCALES = listOf(0.85f, 1f, 1.15f, 1.3f)
@@ -69,6 +73,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.animate] = updated.animateMoves
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.textScale] = updated.textScale
+            preferences[Keys.coachDetail] = updated.coachDetail.name
         }
     }
 
@@ -87,6 +92,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             animateMoves = preferences[Keys.animate] ?: defaults.animateMoves,
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
+            coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
         )
     }
 
@@ -107,5 +113,6 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val animate = booleanPreferencesKey("animate_moves")
         val haptics = booleanPreferencesKey("haptic_feedback")
         val textScale = floatPreferencesKey("text_scale")
+        val coachDetail = stringPreferencesKey("coach_detail")
     }
 }

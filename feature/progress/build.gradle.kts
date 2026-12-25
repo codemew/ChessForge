@@ -1,0 +1,15 @@
+plugins {
+    id("chessforge.android.compose")
+}
+
+android {
+    namespace = "com.chessforge.progress"
+}
+
+dependencies {
+    api(projects.core.data)
+    implementation(projects.ui.design)
+    // Shares the names of mistakes and their remedies with the coach.
+    implementation(projects.ui.coach)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+}

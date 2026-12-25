@@ -87,7 +87,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
         modifier
             .fillMaxSize()
             // People think for longer than a screen stays on by itself.
-            .then(if (ui.game.isOver) Modifier else Modifier.keepScreenOn())
+            .then(if (ui.game.isOver && ui.review?.isWorking != true) Modifier else Modifier.keepScreenOn())
             .onPreviewKeyEvent { handleShortcut(it, ui, actions) }
             .focusRequester(focus)
             .focusTarget(),
@@ -113,18 +113,19 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
     }
 }
 
-/** Ctrl+Z and Ctrl+Y as everywhere else, Page Up and Page Down to browse, F to turn the board. */
+/** Ctrl+Z and Ctrl+Y as everywhere else, Page Up and Page Down to browse, F to turn the board, H for a hint. */
 private fun handleShortcut(event: KeyEvent, ui: GameUiState, actions: GameActions): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     val redo = event.key == Key.Y || (event.key == Key.Z && event.isShiftPressed)
     when {
-        event.isCtrlPressed && redo -> if (ui.session.canRedo) actions.redo()
-        event.isCtrlPressed && event.key == Key.Z -> if (ui.session.canUndo) actions.undo()
+        event.isCtrlPressed && redo -> if (ui.canRedo) actions.redo()
+        event.isCtrlPressed && event.key == Key.Z -> if (ui.canUndo) actions.undo()
         event.isCtrlPressed -> return false
-        event.key == Key.PageUp -> if (ui.shownPly > 0) actions.view(ui.shownPly - 1)
-        event.key == Key.PageDown -> if (ui.isLookingBack) actions.view(ui.shownPly + 1)
-        event.key == Key.MoveHome -> actions.view(0)
-        event.key == Key.MoveEnd -> actions.view(ui.game.plies.size)
+        event.key == Key.PageUp -> if (ui.cursor > 0) actions.browse(ui.cursor - 1)
+        event.key == Key.PageDown -> if (ui.cursor < ui.cursorEnd) actions.browse(ui.cursor + 1)
+        event.key == Key.MoveHome -> actions.browse(0)
+        event.key == Key.MoveEnd -> actions.browse(ui.cursorEnd)
+        event.key == Key.H -> if (ui.canAskCoach) actions.askCoach()
         event.key == Key.F -> actions.flipBoard()
         else -> return false
     }
@@ -152,6 +153,7 @@ private fun GameBoard(ui: GameUiState, actions: GameActions, orientation: Side, 
         modifier = Modifier.size(size),
         style = LocalBoardStyle.current,
         lastMove = ui.lastMove,
+        marks = currentMarks(ui),
         interactive = ui.boardIsPlayable,
         upsideDownSide = orientation.opposite.takeIf { ui.isFaceToFace },
         onMove = actions::play,
@@ -179,28 +181,34 @@ private fun Stacked(ui: GameUiState, actions: GameActions, layout: GameLayout.St
             if (width >= GameMetrics.MinPanel * 2 + GameMetrics.Gutter * 3) {
                 Row(sheet, Arrangement.spacedBy(GameMetrics.Gutter)) {
                     ScoreSheet(ui, actions::view, Modifier.weight(1f).fillMaxHeight())
-                    Column(Modifier.weight(1f), Arrangement.spacedBy(GameMetrics.Gutter)) {
-                        if (notice != null) Notice(notice)
-                        GameFacts(ui)
+                    CoachOr(ui, actions, Modifier.weight(1f), both = false) { modifier ->
+                        Column(modifier, Arrangement.spacedBy(GameMetrics.Gutter)) {
+                            if (notice != null) Notice(notice)
+                            GameFacts(ui)
+                        }
                     }
                 }
             } else {
                 Column(sheet, Arrangement.spacedBy(8.dp)) {
                     if (notice != null) Notice(notice)
-                    ScoreSheet(ui, actions::view, Modifier.fillMaxWidth().weight(1f))
+                    CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f)) { ScoreSheet(ui, actions::view, it) }
                 }
             }
         } else {
-            Spacer(Modifier.weight(1f))
-            if (notice != null) {
-                Notice(notice, Modifier.padding(horizontal = 8.dp))
-            } else {
-                MoveStrip(ui, actions::view, onExpand = { showMoves = true })
+            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp, vertical = 4.dp), both = false) { modifier ->
+                Spacer(modifier)
+            }
+            if (!ui.coachSpeaks) {
+                if (notice != null) {
+                    Notice(notice, Modifier.padding(horizontal = 8.dp))
+                } else {
+                    MoveStrip(ui, actions::view, onExpand = { showMoves = true })
+                }
             }
         }
         Row(Modifier.fillMaxWidth().height(GameMetrics.ControlBar), verticalAlignment = Alignment.CenterVertically) {
-            PlayControls(ui, actions, Modifier.weight(1.5f))
-            BrowseControls(ui, actions, Modifier.weight(1f), ends = false)
+            PlayControls(ui, actions, Modifier.weight(playControlCount(ui).toFloat()))
+            BrowseControls(ui, actions, Modifier.weight(2f), ends = false)
         }
     }
     if (showMoves) MovesSheet(ui, actions, onDismiss = { showMoves = false })
@@ -221,13 +229,17 @@ private fun MovesSheet(ui: GameUiState, actions: GameActions, onDismiss: () -> U
 /** Title, players, moves and controls in one column beside the board. */
 @Composable
 private fun SidePanel(ui: GameUiState, actions: GameActions, orientation: Side, modifier: Modifier = Modifier, players: Boolean = true) {
-    Column(modifier.fillMaxHeight()) {
-        TitleBar(ui, actions)
-        if (players) FarPlayer(ui, orientation)
-        notice(ui, actions)?.let { Notice(it, Modifier.padding(bottom = 8.dp)) }
-        ScoreSheet(ui, actions::view, Modifier.fillMaxWidth().weight(1f))
-        if (players) NearPlayer(ui, orientation)
-        Controls(ui, actions)
+    BoxWithConstraints(modifier.fillMaxHeight()) {
+        // In a low window the coach needs the space more than the names do.
+        val showPlayers = players && !(ui.coachSpeaks && maxHeight < GameMetrics.MinThreePaneHeight)
+        Column(Modifier.fillMaxSize()) {
+            TitleBar(ui, actions)
+            if (showPlayers) FarPlayer(ui, orientation)
+            notice(ui, actions)?.let { Notice(it, Modifier.padding(bottom = 8.dp)) }
+            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f)) { ScoreSheet(ui, actions::view, it) }
+            if (showPlayers) NearPlayer(ui, orientation)
+            Controls(ui, actions)
+        }
     }
 }
 
@@ -235,9 +247,9 @@ private fun SidePanel(ui: GameUiState, actions: GameActions, orientation: Side, 
 @Composable
 private fun Controls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        if (maxWidth >= 48.dp * 7) {
+        if (maxWidth >= 48.dp * (playControlCount(ui) + 4)) {
             Row(Modifier.fillMaxWidth().height(GameMetrics.ControlBar), verticalAlignment = Alignment.CenterVertically) {
-                PlayControls(ui, actions, Modifier.weight(3f))
+                PlayControls(ui, actions, Modifier.weight(playControlCount(ui).toFloat()))
                 BrowseControls(ui, actions, Modifier.weight(4f))
             }
         } else {
@@ -271,12 +283,12 @@ private fun ThreePane(ui: GameUiState, actions: GameActions, layout: GameLayout.
         Column(Modifier.width(layout.panel).fillMaxHeight()) {
             TitleBar(ui, actions, menu = false)
             FarPlayer(ui, orientation)
-            Spacer(Modifier.weight(1f))
-            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(GameMetrics.Gutter)) {
-                notice(ui, actions)?.let { Notice(it) }
-                GameFacts(ui)
+            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp), both = false) { modifier ->
+                Column(modifier, Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterVertically)) {
+                    notice(ui, actions)?.let { Notice(it) }
+                    GameFacts(ui)
+                }
             }
-            Spacer(Modifier.weight(1f))
             NearPlayer(ui, orientation)
         }
         GameBoard(ui, actions, orientation, layout.board)
@@ -330,6 +342,7 @@ private fun Scrolling(ui: GameUiState, actions: GameActions, layout: GameLayout.
         GameBoard(ui, actions, orientation, layout.board)
         NearPlayer(ui, orientation)
         notice(ui, actions)?.let { Notice(it, Modifier.padding(horizontal = 8.dp)) }
+        CoachInline(ui, actions, Modifier.padding(horizontal = 8.dp))
         MoveStrip(ui, actions::view, onExpand = { showMoves = true })
         Controls(ui, actions)
     }
@@ -358,6 +371,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions) {
                 if (ui.mode is GameMode.TwoPlayers) item(DesignR.drawable.ic_handshake, R.string.play_agree_draw) { question = Question.DRAW }
                 item(DesignR.drawable.ic_flag, R.string.play_resign) { question = Question.RESIGN }
             } else {
+                if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, actions::review)
                 item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, actions::playAgain)
             }
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_share, R.string.play_share, actions::share)

@@ -48,8 +48,10 @@ dependencies {
     implementation(projects.engine.stockfish)
     implementation(projects.ui.design)
     implementation(projects.ui.board)
+    implementation(projects.ui.coach)
     implementation(projects.feature.play)
     implementation(projects.feature.library)
+    implementation(projects.feature.progress)
     implementation(projects.feature.settings)
 
     implementation(libs.androidx.core)

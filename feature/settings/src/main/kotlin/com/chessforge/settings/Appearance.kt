@@ -5,8 +5,10 @@ import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
 import com.chessforge.board.MoveNotation
 import com.chessforge.board.PieceSet
+import com.chessforge.coach.Detail
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
@@ -50,6 +52,13 @@ fun AppColors.toColorTheme(): ColorTheme = when (this) {
     AppColors.MOSS -> ColorTheme.MOSS
     AppColors.PLUM -> ColorTheme.PLUM
     AppColors.MONOCHROME -> ColorTheme.MONOCHROME
+}
+
+fun CoachDetail.toDetail(): Detail = when (this) {
+    CoachDetail.SIMPLE -> Detail.SIMPLE
+    CoachDetail.STANDARD -> Detail.STANDARD
+    CoachDetail.ADVANCED -> Detail.ADVANCED
+    CoachDetail.EXPERT -> Detail.EXPERT
 }
 
 internal fun PieceStyle.toPieceSet(): PieceSet = when (this) {

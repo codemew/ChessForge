@@ -3,10 +3,13 @@ package com.chessforge.board
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -89,6 +92,34 @@ internal class BoardArtist(
         }
     }
 
+    /** Drawn over the pieces, with a pale edge so that marks stand out from any board and any piece. */
+    fun DrawScope.marks(marks: BoardMarks) {
+        for ((square, mark) in marks.rings) {
+            val width = cell.width * 0.07f
+            val topLeft = geometry.topLeft(square)
+            // Different shapes as well as colours, for players who cannot tell the colours apart.
+            for ((stroke, color) in listOf(width * 1.7f to Color.White, width to mark.color)) {
+                if (mark == BoardMarks.Mark.DANGER) {
+                    drawCircle(color, cell.width * 0.44f, topLeft + Offset(cell.width / 2, cell.height / 2), style = Stroke(stroke))
+                } else {
+                    val inset = cell.width * 0.07f
+                    drawRoundRect(
+                        color,
+                        topLeft + Offset(inset, inset),
+                        Size(cell.width - inset * 2, cell.height - inset * 2),
+                        CornerRadius(cell.width * 0.16f),
+                        style = Stroke(stroke),
+                    )
+                }
+            }
+        }
+        for ((move, mark) in marks.arrows) {
+            val path = arrow(geometry.center(move.from), geometry.center(move.to), cell.width)
+            drawPath(path, Color.White.copy(alpha = 0.9f), style = Stroke(cell.width * 0.06f, join = StrokeJoin.Round))
+            drawPath(path, mark.color.copy(alpha = 0.88f))
+        }
+    }
+
     fun DrawScope.outline(square: Square, color: Color) {
         val width = (cell.width * 0.06f).coerceAtLeast(2.dp.toPx())
         drawRect(
@@ -118,6 +149,21 @@ internal class BoardArtist(
         for ((square, piece) in position.pieces) {
             if (square !in except) piece(piece, geometry.topLeft(square), upsideDown = piece.side == upsideDownSide)
         }
+    }
+}
+
+/** An arrow that starts clear of the piece it belongs to and ends in the middle of the target square. */
+private fun arrow(from: Offset, to: Offset, cell: Float): Path {
+    val along = (to - from) / (to - from).getDistance()
+    val across = Offset(-along.y, along.x)
+    val start = from + along * (cell * 0.28f)
+    val neck = to - along * (cell * 0.36f)
+    val shaft = across * (cell * 0.075f)
+    val head = across * (cell * 0.2f)
+    return Path().apply {
+        moveTo((start + shaft).x, (start + shaft).y)
+        for (point in listOf(neck + shaft, neck + head, to, neck - head, neck - shaft, start - shaft)) lineTo(point.x, point.y)
+        close()
     }
 }
 

@@ -2,13 +2,16 @@ package com.chessforge.app
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Looper
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,16 +22,24 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.chessforge.chess.San
+import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
+import com.chessforge.game.Coaching
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.Game
+import com.chessforge.game.GameMode
+import com.chessforge.game.GameRecord
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -39,6 +50,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.TimeUnit
 
 /** The app as shipped, except that Stockfish is the copy compiled for this machine. */
 class TestApplication : ChessForgeApplication() {
@@ -61,7 +73,11 @@ class AppTest {
 
     private fun waitFor(description: String, condition: () -> Boolean) =
         try {
-            compose.waitUntil(20_000) { condition() }
+            compose.waitUntil(20_000) {
+                // Robolectric's clock stands still otherwise, and with it the pause before a computer's move.
+                shadowOf(Looper.getMainLooper()).idleFor(20, TimeUnit.MILLISECONDS)
+                condition()
+            }
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
             throw AssertionError("Timed out waiting for $description", e)
         }
@@ -104,6 +120,82 @@ class AppTest {
         waitFor("the replay") { savedGames().single().game.plies.size == 2 }
     }
 
+    private val withCoach = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_1, takebacksAllowed = true, coaching = Coaching.MISTAKES)
+
+    private fun save(id: String, moves: String, mode: GameMode = withCoach) {
+        val game = moves.split(' ').fold(Game.new()) { game, san -> game.play(checkNotNull(San.parse(game.position, san)) { san }) }
+        container.games.save(GameRecord(id, mode, game, 0, 0))
+    }
+
+    @Test
+    fun `the coach gives a hint in three steps`() {
+        save("hint", "e4 e5 Qh5 Nc6 Bc4 Nf6")
+        waitForText("Continue").performClick()
+        waitForText("Your move")
+        compose.onNodeWithContentDescription("Hint").performClick()
+        waitForText("Show me where to look").performClick()
+        waitForText("Show me the move").performClick()
+        waitForText("Best: Qxf7#")
+        move("h5", "f7")
+        waitForText("You won")
+        compose.onNodeWithTag("coach").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a mistake can be taken back or played after a second look`() {
+        save("mistake", "e4 e5 Qh5 Nc6 Bc4 g6")
+        waitForText("Continue").performClick()
+        waitForText("Your move")
+        move("h5", "e5")
+        waitForText("Have another look")
+        waitForText("Stockfish is waiting")
+        compose.onNode(hasText("Take back") and hasClickAction()).performClick()
+        waitForText("Your move")
+        square("h5").assertContentDescriptionEquals("h5, white queen")
+
+        move("h5", "e5")
+        waitForText("Have another look")
+        waitForText("What’s wrong?").performClick()
+        waitForText("What’s better?").performClick()
+        waitForText("Play on").performClick()
+        waitFor("Stockfish to take the queen or not") { savedGames().single().game.plies.size == 8 }
+        compose.onNodeWithTag("coach").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a finished game is gone over and counts towards progress`() {
+        save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
+        save("won", "e4 f6 d4 g5 Qh5#")
+        openTab("Games")
+        waitForText("Black wins by checkmate").performClick()
+        waitForText("Review").performClick()
+        waitForText("The game in short")
+        waitForText("These moves mattered most:")
+        waitForText("Allowing checkmate").performClick()
+        waitForText("Nf3 is a serious mistake")
+        waitForText("Play it through").performClick()
+        waitForText("Use the arrows to step through it. Your game stays as it was.")
+        val shown = compose.onAllNodes(isSelected()).fetchSemanticsNodes().size
+        compose.onNodeWithContentDescription("Next move").performClick()
+        assertThat(compose.onAllNodes(isSelected()).fetchSemanticsNodes().size).isEqualTo(shown)
+        waitForText("Back to the game").performClick()
+        waitForText("Nf3 is a serious mistake")
+        waitForText("Overview").performClick()
+        waitForText("The game in short")
+        assertThat(savedGames().first { it.id == "lost" }.game.plies).hasSize(8)
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        openTab("Progress")
+        waitForText("After 26 more reviewed moves of your own, the coach can say something about your play.")
+        waitForText("Review it").performClick()
+        // Leaving the app in the middle only pauses the work.
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitForText("After 23 more reviewed moves of your own, the coach can say something about your play.")
+        waitFor("nothing left to review") { compose.onAllNodes(hasText("Review it")).fetchSemanticsNodes().isEmpty() }
+        waitFor("both reviews") { runBlocking { container.reviews.unreviewed.first().isEmpty() } }
+    }
+
     @Test
     fun `a restarted activity shows the same game`() {
         startTwoPlayerGame()
@@ -136,7 +228,8 @@ class AppTest {
         startTwoPlayerGame()
         for ((from, to) in listOf("f2" to "f3", "e7" to "e5", "g2" to "g4", "d8" to "h4")) move(from, to)
         waitForText("Black won").assertIsDisplayed()
-        for (help in listOf("Hint", "Evaluation", "Best", "Stockfish")) {
+        assertThat(runBlocking { container.reviews.unreviewed.first() }).isEmpty()
+        for (help in listOf("Hint", "Review", "Evaluation", "Best", "Stockfish")) {
             compose.onAllNodes(hasText(help, substring = true) or hasContentDescription(help, substring = true)).assertCountEquals(0)
         }
 

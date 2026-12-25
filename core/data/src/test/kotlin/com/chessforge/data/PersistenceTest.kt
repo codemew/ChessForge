@@ -115,7 +115,7 @@ class PersistenceTest {
         val repository = SettingsRepository(store)
         assertThat(repository.settings.first()).isEqualTo(Settings())
 
-        val changed = Settings(ThemeMode.DARK, AppColors.PLUM, BoardColors.CUSTOM, 1, 2, PieceStyle.SOFT, Notation.FIGURINES, false, false, false, false, 1.3f)
+        val changed = Settings(ThemeMode.DARK, AppColors.PLUM, BoardColors.CUSTOM, 1, 2, PieceStyle.SOFT, Notation.FIGURINES, false, false, false, false, 1.3f, CoachDetail.EXPERT)
         repository.update { changed }
         assertThat(repository.settings.first()).isEqualTo(changed)
 
