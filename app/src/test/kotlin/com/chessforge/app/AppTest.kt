@@ -7,6 +7,8 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -17,9 +19,11 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -139,6 +143,29 @@ class AppTest {
         move("h5", "f7")
         waitForText("You won")
         compose.onNodeWithTag("coach").assertDoesNotExist()
+    }
+
+    private fun touch(name: String) = square(name).fetchSemanticsNode().boundsInRoot.center.let { center ->
+        compose.onRoot().performTouchInput { click(center) }
+    }
+
+    @Test
+    fun `the first touch after a change on the board counts`() {
+        save("touch", "e4 f6")
+        waitForText("Continue").performClick()
+        waitForText("Your move")
+        touch("d1")
+        touch("h5")
+        waitFor("Stockfish to block the check") { savedGames().single().game.plies.size == 4 }
+        waitForText("Your move")
+        touch("h5")
+        square("h5").assertIsSelected()
+        compose.onNodeWithContentDescription("Take back").performClick()
+        waitForText("Your move")
+        compose.onNodeWithContentDescription("Replay").performClick()
+        waitForText("Your move")
+        touch("h5")
+        square("h5").assertIsSelected()
     }
 
     @Test
