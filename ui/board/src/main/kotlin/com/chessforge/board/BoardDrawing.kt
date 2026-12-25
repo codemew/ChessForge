@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -124,7 +123,7 @@ internal class BoardArtist(
 
 @Composable
 internal fun rememberBoardArtist(geometry: BoardGeometry, style: BoardStyle): BoardArtist {
-    val painters = Piece.entries.map { painterResource(style.pieces.drawable(it)) }
+    val painters = Piece.entries.map { piecePainter(it, style.pieces) }
     val measurer = rememberTextMeasurer(cacheSize = 32)
     val density = LocalDensity.current
     val labels = remember(geometry.squareSize, style.showCoordinates, density, measurer) {

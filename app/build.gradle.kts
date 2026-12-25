@@ -5,6 +5,9 @@ plugins {
 android {
     namespace = "com.chessforge.app"
 
+    // Lets the Android Gradle plugin strip debug symbols from the engine.
+    ndkVersion = libs.versions.ndk.get()
+
     defaultConfig {
         applicationId = "com.chessforge.app"
         versionCode = 1
@@ -37,8 +40,6 @@ android {
         // Stockfish is a program, not a library. Android only runs programs from the directory it extracts
         // native libraries to, so extraction must stay on.
         jniLibs.useLegacyPackaging = true
-        // Already stripped by its own build; the name only looks like a library.
-        jniLibs.keepDebugSymbols += "**/libstockfish.so"
     }
 }
 

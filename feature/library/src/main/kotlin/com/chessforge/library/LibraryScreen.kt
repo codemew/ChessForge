@@ -25,10 +25,12 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +72,9 @@ fun LibraryScreen(
         val answer = snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long)
         if (answer == SnackbarResult.ActionPerformed) onUndoDelete() else onDeleteSettled()
     }
+    // The offer to undo ends with this screen; the game must not linger on the others.
+    val settle by rememberUpdatedState(onDeleteSettled)
+    DisposableEffect(Unit) { onDispose { settle() } }
     Box(modifier.fillMaxSize()) {
         LazyVerticalGrid(
             GridCells.Adaptive(minSize = 320.dp),

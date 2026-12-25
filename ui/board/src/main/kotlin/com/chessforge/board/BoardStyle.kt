@@ -79,7 +79,7 @@ enum class PieceSet(private val drawables: IntArray) {
     );
 
     @DrawableRes
-    fun drawable(piece: Piece): Int = drawables[piece.ordinal]
+    internal fun drawable(piece: Piece): Int = drawables[piece.ordinal]
 }
 
 @Immutable

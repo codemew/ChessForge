@@ -3,6 +3,12 @@
 A chess trainer for Android tablets, foldables and phones. The board comes first, everything works offline, and nothing
 on screen is made up: every move is checked by the rules and every evaluation comes from Stockfish.
 
+<p>
+  <img src="docs/screenshots/tablet-landscape.png" width="560" alt="A finished game on a tablet: the board on the left, moves and controls on the right">
+  <img src="docs/screenshots/phone.png" width="165" alt="A game on a phone: the board above the move list">
+  <img src="docs/screenshots/foldable-tabletop.png" width="310" alt="A half-folded phone on a table: the board on the upper half, controls on the lower half">
+</p>
+
 **Phase 1 is built:** play Stockfish at ten levels, or play another person on the same device. Take moves back, replay
 them, look back through a game, keep and share games as PGN. The coach, player model, academy and training are planned,
 not present. See the [assessment](docs/ASSESSMENT.md) for the design and the [roadmap](docs/ROADMAP.md) for the order.

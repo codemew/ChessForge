@@ -137,6 +137,8 @@ Stockfish runs as its own process and speaks UCI over standard input and output.
   not in Git: it sits just under GitHub's 100 MB file limit, and history would keep every update for ever.
 - **Queueing.** Searches run one at a time. Leaving the screen, taking back or resigning cancels the search with `stop`.
 - **Battery.** At most two threads and a 32 MB hash. The engine stops when the app leaves the foreground.
+- **Patience.** Starting reads the 100 MB network, so a start may take up to a minute before it counts as failed. Any
+  other silence counts after 20 seconds.
 - **Trust.** Moves and variations from the engine are replayed through our rules. Illegal output is cut at the first
   illegal move and never shown.
 

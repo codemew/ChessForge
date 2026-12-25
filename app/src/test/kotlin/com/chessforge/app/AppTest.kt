@@ -169,6 +169,22 @@ class AppTest {
     }
 
     @Test
+    fun `leaving the list makes a deletion final`() {
+        startTwoPlayerGame()
+        move("d2", "d4")
+        waitForText("Black to move")
+        compose.onNodeWithContentDescription("Back").performClick()
+        openTab("Games")
+        waitForText("Unfinished")
+        compose.onNodeWithContentDescription("Game actions").performClick()
+        waitForText("Delete").performClick()
+        waitForText("Undo")
+        openTab("Play")
+        waitFor("the game to be deleted") { savedGames().isEmpty() }
+        waitForText("Set up a game to begin.")
+    }
+
+    @Test
     fun `a game without a move is not kept`() {
         startTwoPlayerGame()
         assertThat(savedGames()).hasSize(1)

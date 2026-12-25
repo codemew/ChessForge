@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardPalette
+import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
@@ -160,7 +160,7 @@ private fun Look(settings: Settings, onChange: ((Settings) -> Settings) -> Unit)
         }) { style ->
             // On the board's own colour, since that is where the pieces have to be legible.
             Box(Modifier.size(36.dp).background(settings.palette(settings.boardColors).dark, MaterialTheme.shapes.extraSmall)) {
-                Image(painterResource(style.toPieceSet().drawable(Piece.WHITE_KNIGHT)), contentDescription = null, Modifier.fillMaxSize())
+                Image(piecePainter(Piece.WHITE_KNIGHT, style.toPieceSet()), contentDescription = null, Modifier.fillMaxSize())
             }
         }
     }

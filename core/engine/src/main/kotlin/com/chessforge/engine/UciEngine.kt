@@ -12,6 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -70,7 +71,7 @@ class UciEngine(
         try {
             transport.send("uci")
             var name = "UCI engine"
-            transport.await("answer to 'uci'") {
+            transport.await("answer to 'uci'", START_TIMEOUT) {
                 if (it is UciMessage.Name) name = it.value
                 it is UciMessage.UciOk
             }
@@ -175,6 +176,9 @@ class UciEngine(
 
     internal companion object {
         private val REPLY_TIMEOUT = 20.seconds
+
+        /** Starting reads a 100 MB network, which slow or busy storage can draw out. */
+        private val START_TIMEOUT = 60.seconds
         private val LONGEST_SEARCH = 2.minutes
 
         /** Replays [variation], keeping only the part our own rules accept. */
@@ -192,8 +196,12 @@ class UciEngine(
             await("answer to 'isready'") { it is UciMessage.ReadyOk }
         }
 
-        private suspend fun EngineTransport.await(what: String, accept: (UciMessage) -> Boolean) {
-            withTimeoutOrNull(REPLY_TIMEOUT) {
+        private suspend fun EngineTransport.await(
+            what: String,
+            patience: Duration = REPLY_TIMEOUT,
+            accept: (UciMessage) -> Boolean,
+        ) {
+            withTimeoutOrNull(patience) {
                 while (true) {
                     if (accept(UciMessage.parse(output.receive()))) break
                 }

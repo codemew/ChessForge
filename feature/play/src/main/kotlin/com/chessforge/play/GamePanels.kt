@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalMoveNotation
+import com.chessforge.board.piecePainter
 import com.chessforge.board.write
 import com.chessforge.chess.PieceType
 import com.chessforge.chess.Side
@@ -150,7 +150,7 @@ private fun Captured(ui: GameUiState, side: Side) {
             // Overlap equal pieces so that a full set still fits on a narrow phone.
             val overlap = index > 0 && pieces[index - 1] == piece
             Box(Modifier.width(if (overlap) 7.dp else 16.dp).height(18.dp), contentAlignment = Alignment.CenterEnd) {
-                Image(painterResource(style.pieces.drawable(piece)), contentDescription = null, Modifier.requiredSize(18.dp))
+                Image(piecePainter(piece), contentDescription = null, Modifier.requiredSize(18.dp))
             }
         }
     }

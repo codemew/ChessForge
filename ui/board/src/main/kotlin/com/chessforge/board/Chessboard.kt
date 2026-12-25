@@ -49,7 +49,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -117,7 +116,7 @@ fun Chessboard(
         val motion = rememberMotion(position, style.animateMoves, landed)
         val artist = rememberBoardArtist(geometry, style)
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
-        val liftedPainter = painterResource(style.pieces.drawable(input.selected?.let(position::pieceAt) ?: Piece.WHITE_PAWN))
+        val liftedPainter = piecePainter(input.selected?.let(position::pieceAt) ?: Piece.WHITE_PAWN, style.pieces)
         var liftScale by remember { mutableFloatStateOf(1f) }
 
         var cursor by remember { mutableStateOf(Square.of(4, 3)) }
@@ -357,7 +356,7 @@ private fun PromotionPicker(
                 for (type in PieceType.promotions) {
                     val piece = Piece.of(side, type)
                     val name = pieceName(piece)
-                    val painter = painterResource(pieces.drawable(piece))
+                    val painter = piecePainter(piece, pieces)
                     Box(
                         Modifier
                             .size(choice)
