@@ -2,6 +2,7 @@
 <resources>
     <!-- Read by screen readers: square name, then its piece. -->
     <string name="board_square">%1$s, %2$s</string>
+    <string name="board_square_selected">selected</string>
     <string name="board_square_reachable">legal move</string>
     <string name="board_square_marked">pointed out</string>
     <string name="board_empty">empty</string>

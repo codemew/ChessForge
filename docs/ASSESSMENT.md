@@ -392,8 +392,18 @@ scope and exit criteria.
 
 Layout tests save a screenshot of each window for review. They check geometry, not beauty: someone still has to look.
 
-The app was also run on an emulated Android 14 tablet: the packaged engine started, answered a dragged move, stopped
-when the app left the screen, and the game was still there after the app was killed.
+The shrunk release build was also run on an emulated Android 14 tablet:
+
+- The packaged engine started, answered a dragged move, stopped when the app left the screen, and the game was still
+  there after the app was killed.
+- A game saved by the first version was still there, and could be continued, after the update to the version with the
+  coach.
+- The coach gave a hint in three steps, stopped a premature queen move, explained it, let it be taken back, and let it
+  be played. The finished game was reviewed and counted on the progress page.
+
+The emulator had no hardware acceleration. While its own system was still starting up, Android once closed the app as
+"not responding"; the app's main thread was waiting for Android's keyboard service at that moment. It did not happen
+again. Start-up on a real, slow device deserves a look.
 
 **Not proven yet**
 
@@ -401,7 +411,6 @@ when the app left the screen, and the game was still there after the app was kil
 - Folding is tested by reporting a hinge to the app, not by folding a device.
 - Frame rate, start-up time, battery and heat have not been measured.
 - TalkBack users have not tried it. The board exposes every square and move to screen readers, and tests cover that.
-
 - Nobody has learned from the coach yet. Whether its questions and explanations help beginners needs beginners.
 
 Planned with their phases: validator tests that feed language-model text with false claims and expect rejection, and

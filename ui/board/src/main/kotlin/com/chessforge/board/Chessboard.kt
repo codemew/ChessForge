@@ -323,7 +323,9 @@ private fun SquareNode(
     onClick: (Square) -> Unit,
 ) {
     val description = stringResource(R.string.board_square, square.toString(), pieceName(piece))
+    // Replaces what Compose would say about the selection, so it has to say that as well.
     val state = listOfNotNull(
+        stringResource(R.string.board_square_selected).takeIf { isSelected },
         stringResource(R.string.board_square_reachable).takeIf { isTarget },
         stringResource(R.string.board_square_marked).takeIf { isMarked },
     ).joinToString()

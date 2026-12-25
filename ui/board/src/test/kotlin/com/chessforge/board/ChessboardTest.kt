@@ -156,6 +156,20 @@ class ChessboardTest {
     }
 
     @Test
+    fun `a piece that is pointed out is also heard to be selected`() {
+        compose.setContent {
+            ChessForgeTheme {
+                val marks = BoardMarks(rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS))
+                Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), marks = marks, interactive = true)
+            }
+        }
+        square("e2").assert(hasStateDescription("pointed out"))
+        tap("e2")
+        square("e2").assert(hasStateDescription("selected, pointed out"))
+        square("e4").assert(hasStateDescription("legal move"))
+    }
+
+    @Test
     fun `what is pointed out is drawn and can be heard`() {
         var marks by mutableStateOf(BoardMarks.None)
         compose.setContent {
