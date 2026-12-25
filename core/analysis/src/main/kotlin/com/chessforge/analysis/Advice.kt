@@ -1,6 +1,7 @@
 package com.chessforge.analysis
 
 import com.chessforge.chess.Move
+import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.Square
 import com.chessforge.engine.EngineLine
@@ -11,7 +12,7 @@ class Threat(val line: Line, val mateIn: Int?)
 
 /** The question that points a player at what matters, without giving it away. */
 enum class Question {
-    IN_CHECK, FIND_THE_WIN, KING_IN_DANGER, THREAT, TAKE_BACK, CASTLE, DEVELOP, KING_ACTIVITY, WORST_PIECE,
+    IN_CHECK, FIND_THE_WIN, KING_IN_DANGER, THREAT, TAKE_BACK, CASTLE, DEVELOP, CENTRE, KING_ACTIVITY, PAWNS, WORST_PIECE,
 }
 
 /** Another candidate move and what it leads to. */
@@ -40,7 +41,9 @@ class Advice(val evaluated: Evaluated, val previous: Capture?, val threat: Threa
         threat != null -> Question.THREAT
         facts.any { it is MoveFact.Castles } -> Question.CASTLE
         facts.any { it is MoveFact.Develops } -> Question.DEVELOP
+        facts.any { it is MoveFact.TakesCentre } -> Question.CENTRE
         facts.any { it is MoveFact.ActivatesKing } -> Question.KING_ACTIVITY
+        position.pieceAt(best.move.from)?.type == PieceType.PAWN -> Question.PAWNS
         else -> Question.WORST_PIECE
     }
 

@@ -491,7 +491,9 @@ private val Question.text: Int
         Question.TAKE_BACK -> R.string.coach_ask_take_back
         Question.CASTLE -> R.string.coach_ask_castle
         Question.DEVELOP -> R.string.coach_ask_develop
+        Question.CENTRE -> R.string.coach_ask_centre
         Question.KING_ACTIVITY -> R.string.coach_ask_king_activity
+        Question.PAWNS -> R.string.coach_ask_pawns
         Question.WORST_PIECE -> R.string.coach_ask_worst_piece
     }
 

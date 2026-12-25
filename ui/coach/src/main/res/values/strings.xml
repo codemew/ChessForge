@@ -49,6 +49,8 @@
     <string name="coach_ask_take_back">Something has just been captured. How many ways do you have to answer?</string>
     <string name="coach_ask_castle">Where will your king be safest in the moves to come?</string>
     <string name="coach_ask_develop">Which of your pieces has not joined the game yet?</string>
+    <string name="coach_ask_centre">Who controls the middle of the board? What could you do about it?</string>
+    <string name="coach_ask_pawns">Look at your pawns. Could one of them take space, or make room for a piece?</string>
     <string name="coach_ask_king_activity">Few pieces are left. What could your king do to help?</string>
     <string name="coach_ask_worst_piece">Which of your pieces is doing the least? Can you find it a better square?</string>
 

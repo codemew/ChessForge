@@ -4,8 +4,8 @@ A chess trainer for Android tablets, foldables and phones. The board comes first
 on screen is made up: every move is checked by the rules and every evaluation comes from Stockfish.
 
 <p>
-  <img src="docs/screenshots/tablet-landscape.png" width="560" alt="A finished game on a tablet: the board on the left, moves and controls on the right">
-  <img src="docs/screenshots/phone.png" width="165" alt="A game on a phone: the board above the move list">
+  <img src="docs/screenshots/tablet-landscape.png" width="560" alt="A hint on a tablet: an arrow on the board shows the move, the coach explains the fork beside it">
+  <img src="docs/screenshots/phone.png" width="165" alt="Reviewing a mistake on a phone: the better move in green, the reply that punishes the mistake in red">
   <img src="docs/screenshots/foldable-tabletop.png" width="310" alt="A half-folded phone on a table: the board on the upper half, controls on the lower half">
 </p>
 

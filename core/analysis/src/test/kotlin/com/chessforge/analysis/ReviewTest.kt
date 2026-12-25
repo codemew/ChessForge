@@ -121,6 +121,20 @@ class ReviewTest {
     }
 
     @Test
+    fun `the question fits the kind of move that is best`() = runTest {
+        val centre = analyst.advise(game("e4 f6"))
+        assertThat(centre.best.move.uci).isEqualTo("d2d4")
+        assertThat(centre.question).isEqualTo(Question.CENTRE)
+        val moves = "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5 cxd4 Nxb5".split(' ')
+        for (ply in 0..moves.size step 2) {
+            val advice = analyst.advise(if (ply == 0) Game.new() else game(moves.take(ply).joinToString(" ")))
+            val mover = advice.position.pieceAt(advice.best.move.from)!!.type
+            if (advice.question == Question.WORST_PIECE) assertWithMessage("after $ply moves").that(mover).isNotEqualTo(PieceType.PAWN)
+            if (advice.question == Question.PAWNS) assertWithMessage("after $ply moves").that(mover).isEqualTo(PieceType.PAWN)
+        }
+    }
+
+    @Test
     fun `alternatives are measured against the best move`() = runTest {
         val advice = analyst.advise(game("e4 e5 Nf3 Nc6"))
         assertThat(advice.alternatives).isNotEmpty()
