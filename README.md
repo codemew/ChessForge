@@ -1,30 +1,35 @@
 # ChessForge
 
-A chess trainer for Android tablets, foldables and phones. The board comes first, everything works offline, and nothing
-on screen is made up: every move is checked by the rules and every evaluation comes from Stockfish.
+A friendly chess school for Android phones, foldables and tablets: a board with depth, animal opponents, and a calm teacher
+who talks in short cards. Everything works offline, and nothing on screen is made up: every move is checked by the rules
+and every evaluation comes from Stockfish.
 
 <p>
-  <img src="docs/screenshots/tablet-landscape.png" width="560" alt="A hint on a tablet: an arrow on the board shows the move, the coach explains the fork beside it">
-  <img src="docs/screenshots/phone.png" width="165" alt="Reviewing a mistake on a phone: the better move in green, the reply that punishes the mistake in red">
-  <img src="docs/screenshots/foldable-tabletop.png" width="310" alt="A half-folded phone on a table: the board on the upper half, controls on the lower half">
+  <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
+  <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
+  <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
+  <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
+  <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
 **Phases 1 to 3 of 8 are built.**
 
-- **Play** Stockfish at ten levels, or another person on the same device. Take moves back, replay them, look back
-  through a game, keep and share games as PGN.
-- **A coach** that is quiet until you ask or make a real mistake. A hint starts with a question, then shows where to
-  look, and explains the move last. After a mistake you can take the move back, ask why, or play on.
+- **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
+  level. Take moves back, replay them, look back through a game, keep and share games as PGN.
+- **Play a friend** on the same device, with or without clocks.
+- **A board on a table**, in perspective with carved pieces, or flat with one tap.
+- **Professor Hoot**, a coach who is quiet until you ask or make a real mistake. A hint starts with a question, then
+  shows where to look, and explains the move last. After a mistake you can take the move back, ask why, or play on.
 - **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
   line on the board.
 - **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
   on, which habits stand out. It opens the moves behind every statement, and stays silent until there are enough of them.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.
 - **A plan for today** that fits the time you have.
-- **Your look**: 6 colour themes in light and dark, 12 boards and your own colours, 4 sets of pieces.
+- **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. The academy,
-computer personalities and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
+opponents with their own style and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build

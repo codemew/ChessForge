@@ -165,7 +165,7 @@
     <string name="play_home_first_opponent">A good first opponent</string>
     <string name="play_home_next_opponent">Suggested opponent</string>
     <!-- Results against one opponent. -->
-    <string name="play_home_score">%1$d won, %2$d drawn, %3$d lost</string>
+    <string name="play_home_score">Won %1$d, drawn %2$d, lost %3$d</string>
     <string name="play_home_opponents_detail">Everyone here is the engine Stockfish, held back to a level. Only the last one plays with all its strength.</string>
     <string name="play_home_practice_kind">Practice</string>
     <string name="play_home_practice">Practise your mistakes</string>

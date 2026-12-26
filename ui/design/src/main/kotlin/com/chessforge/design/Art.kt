@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 
-/** The little pictures of the app: its teacher, its opponents and its signs. Fluent Emoji by Microsoft. */
+/** The little pictures of the app: its teacher, its opponents and its signs. Fluent Emoji by Microsoft; the pawns are our own. */
 enum class Art(@DrawableRes internal val picture: Int) {
     OWL(R.drawable.art_owl),
     CHICK(R.drawable.art_chick),

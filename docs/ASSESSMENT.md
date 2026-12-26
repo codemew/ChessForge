@@ -120,7 +120,8 @@ flowchart LR
     Settings --> Licences
 ```
 
-- **Play**: the position you left, one button to continue, two ways to start.
+- **Play**: how strong you play and what to work on, the game you left, today's exercises, ten opponents to pick from, and
+  a friend on the same device with or without clocks.
 - **Game**: board, players, moves, controls, and the coach when it has something to say. The same screen serves live
   play, looking back and going over a finished game with the coach.
 - **Games**: every game, with sharing and deletion that can be undone.
@@ -128,7 +129,7 @@ flowchart LR
   more often than others, and what has stayed with you from practice. Plain sentences with their numbers. Each one
   opens the moves it is based on, and each move opens its game.
 - **Practice**: positions from your own games in which you went wrong. Find something better, with hints if you want them.
-- **Settings**: light or dark, colour theme, text size, board colours, pieces, notation, board behaviour, how much the
+- **Settings**: light or dark, colour theme, text size, board on a table or flat, its colours, pieces, notation, how much the
   coach's explanations take for granted, export, and making the coach forget you.
 
 Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app shows only what works; there are no
@@ -137,12 +138,24 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
 **Planned.** "Learn" (academy) and "Train" (puzzles, drills) become tabs in phases 4 and 6. In phase 7 a "You" tab gathers
 progress, the journal and settings. That keeps it at five tabs, the most a phone can carry.
 
-**Visual direction.** The interface is quiet and almost colourless, so the board is the largest coloured surface and
-holds the eye. In every colour theme one colour marks what can be touched and another where you are in the game. The
-coach marks the board in blue for "look here", red for danger and green for the better move, always with a different
-shape as well as a different colour. The typeface is
-Atkinson Hyperlegible Next, drawn to keep look-alike characters apart: `B` and `8`, `b` and `6`, `1` and `l` are what
-chess notation is made of.
+**Visual direction.** A friendly chess school: playful, but tidy.
+
+- **Board.** It leans back like one on a table, with carved pieces standing on it, and one tap lays it flat. The perspective
+  is real: touches, drags, arrows and marks all go through the same projection (`TiltedView`), and the flat board is the
+  same code without it. Each game gets one of five boards, always the same one for the same game. Face to face the board
+  is always flat, because one of the two would see a leaning one from behind.
+- **Colour.** Backgrounds are quiet, pale lavender or deep navy. Purple marks the main button. The others mean something:
+  green is good, amber careful, red a mistake, magenta a trap, gold something learned. On the board each comes with its own
+  shape, so no meaning rests on colour alone. The other colour themes turn the quiet colours and leave the meanings.
+- **Voice.** Professor Hoot says one or two plain sentences on a card. What would give too much away waits behind "Show me"
+  or "Tell me more". The ten levels are animals from Pip the chick to Stockfish itself. They differ in strength only:
+  playing styles are phase 5, and the app does not pretend otherwise.
+- **Movement.** Pieces lift and glide, captured ones tip over, stars fly when something has been learned. With animations
+  switched off in Android everything simply appears.
+- **Play with a friend** shows the board, clocks, captured pieces and a draw button. No teacher, no hints, no engine.
+
+The typeface is Figtree. The pieces were modelled and rendered for ChessForge; the animals and signs are Microsoft's Fluent
+Emoji.
 
 ## 5. Chess engine integration
 
@@ -278,7 +291,7 @@ position, the findings and the level, never the journal or a name.
 
 | Table | Columns |
 |---|---|
-| `games` | id, mode, level, side, names, seating, coaching, start position, moves, thinking times, taken-back moves, result, times |
+| `games` | id, mode, level, side, names, seating, clocks, coaching, start position, moves, thinking times, taken-back moves, result, times |
 | `reviews` | game, the moves it covers, Stockfish's lines for every position, the version of the counting rules it was read with |
 | `hints` | game, move, the furthest step seen |
 | `warnings` | game, move, position, the move the coach stopped and the reply to it |
@@ -332,14 +345,13 @@ in phase 6.
 
 ## 8. Responsive design
 
-There are no device classes and no model names in the code. `chooseGameLayout(width, height, hinge)` works out the
+There are no device classes and no model names in the code. `chooseGameLayout(width, height, hinge, aspect)` works out the
 largest board each arrangement would allow and takes the arrangement with the best one:
 
 | Arrangement | Typical window |
 |---|---|
-| Stacked: board, then moves | Phones, tablets in portrait, narrow split screen |
-| Side by side | Phones in landscape, small tablets, unfolded foldables |
-| Three panes, board in the middle | Large tablets in landscape |
+| Stacked: opponent, board, you, moves, teacher, buttons | Phones, tablets in portrait, narrow split screen |
+| Side by side: board on the left, the rest beside it | Anything wide, from phones in landscape to large tablets |
 | Book: board on one half, moves on the other | Foldable half-opened with an upright fold |
 | Tabletop: board above, controls below | Foldable half-opened on a table |
 | Scrolling | Windows too small for anything else |
@@ -350,8 +362,9 @@ least 48 dp, and text can grow to 1.5 times.
 Folding, rotating and resizing redraw the screen in place. The activity is not restarted, and if the system does restart
 it, the game is reloaded from storage at the same move.
 
-The coach speaks beside the board and never over it. Where there is room, its card shares the panel with the moves; in
-tighter windows it takes their place; in the smallest it is one line that opens a sheet.
+The main buttons stay at the bottom, within reach of a thumb. The coach speaks beside the board and never over it. Where
+there is room, its card shares the panel with the moves; in tighter windows it takes their place; in the smallest it is one
+line that opens a sheet.
 
 ## 9. Development milestones
 
@@ -382,9 +395,9 @@ scope and exit criteria.
 | Practice and plan | Fixed days; scripted engine | Intervals, order, daily limit, wrong tries, help, engine failure |
 | The coach | Scripted engine | When it speaks, when it stays silent, take back, play on, failure |
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
-| Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from both earlier versions, forgetting |
+| Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
-| Layout | Real game and practice screens in 23 windows, 25 situations, 2 text sizes | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| Layout | Real game and practice screens in 23 windows, 29 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 

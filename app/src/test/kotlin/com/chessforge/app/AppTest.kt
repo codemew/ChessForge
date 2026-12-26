@@ -370,6 +370,7 @@ class AppTest {
 
     @Test
     fun `an opponent can be picked on the first page`() {
+        waitForText("Play the computer")
         compose.onNode(hasText("Opponents") and isSelectable()).performClick()
         waitForText("Talon").performScrollTo().performClick()
         waitForText("Play Talon").performClick()
@@ -380,6 +381,7 @@ class AppTest {
 
     @Test
     fun `friends can play with clocks and no way to take back moves`() {
+        waitForText("Play the computer")
         compose.onNode(hasText("Friend") and isSelectable()).performClick()
         waitForText("3 minutes + 2 s").performScrollTo().performClick()
         waitForText("Start game").performClick()

@@ -8,8 +8,10 @@ design behind these phases is in [ASSESSMENT.md](ASSESSMENT.md).
 Board, complete rules, Stockfish 19, ten computer levels, two-player games, move history, take-back and replay,
 layouts for phones, tablets and foldables, themes, storage, PGN sharing and export.
 
-Left out on purpose: clocks, PGN import, haptics beyond a
-light tick on each move.
+Added with the new look after phase 3: a board in perspective that can be laid flat, clocks for two players, and an animal
+for each level. Clocks against the computer are left out: its strength is measured without them.
+
+Left out on purpose: PGN import, haptics beyond a light tick on each move.
 
 ## Phase 2: the coach (built)
 
@@ -56,6 +58,7 @@ has reviewed the curriculum.
 
 ## Phase 5: opponents with character
 
+- Playing styles for the animals, which so far differ in strength only.
 - Personalities built from weights over real engine candidates: attacker, defender, trader, endgame player.
 - Playing against your Twin.
 

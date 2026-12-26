@@ -28,6 +28,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -180,7 +181,7 @@ fun NewTwoPlayerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, mod
     var seating by rememberSaveable { mutableStateOf(Seating.FIXED) }
     // The place in the list, as that can be kept while the screen is away; the first is a game without clocks.
     val times = listOf(null) + TimeControl.CHOICES
-    var time by rememberSaveable { mutableStateOf(times.indexOf(chosen).coerceAtLeast(0)) }
+    var time by rememberSaveable { mutableIntStateOf(times.indexOf(chosen).coerceAtLeast(0)) }
 
     SetupPage(stringResource(R.string.play_home_two), stringResource(R.string.play_setup_start), Art.SWORDS, onLeave, modifier, onStart = {
         onStart(GameMode.TwoPlayers(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack }, seating, times[time]))

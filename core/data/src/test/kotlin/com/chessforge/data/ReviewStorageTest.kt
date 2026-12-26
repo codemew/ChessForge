@@ -317,4 +317,20 @@ class ReviewStorageTest {
         assertThat(move.ply).isEqualTo(1)
         assertThat(move.help).isEqualTo(2)
     }
+
+    @Test
+    fun `games from before the clocks are kept and have none`() = runTest {
+        val fen = Game.new().start.fen
+        val file = earlier(3) {
+            execSQL("$games,coaching) VALUES ('friends',NULL,NULL,NULL,'Ann','Ben','FIXED','$fen','e2e4 e7e5','- 3000','',NULL,NULL,1,2,'$fen',2,0,NULL)")
+            execSQL("$games,coaching) VALUES ('computer','WHITE','LEVEL_3',1,NULL,NULL,NULL,'$fen','e2e4','-','',NULL,NULL,1,2,'$fen',1,0,'HINTS')")
+        }
+        val storage = open(file)
+        val friends = checkNotNull(storage.games.load("friends"))
+        assertThat(friends.mode).isEqualTo(GameMode.TwoPlayers("Ann", "Ben", Seating.FIXED, timeControl = null))
+        assertThat(friends.turnMillis).isEqualTo(0)
+        assertThat(friends.game.moves).hasSize(2)
+        assertThat(storage.games.load("computer")!!.mode)
+            .isEqualTo(GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.HINTS))
+    }
 }

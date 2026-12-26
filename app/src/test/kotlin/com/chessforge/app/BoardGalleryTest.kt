@@ -43,14 +43,21 @@ import java.io.File
 
 /** Draws every board with a last move, a chosen piece, its targets, a check and marks, for someone to look at. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w1400dp-h1130dp-land-mdpi")
+@Config(qualifiers = "w1400dp-h1480dp-port-mdpi")
 class BoardGalleryTest {
 
     @get:Rule val compose = createComposeRule()
 
-    @OptIn(ExperimentalLayoutApi::class)
+    private val boards = BoardColors.entries - BoardColors.CUSTOM - BoardColors.VARIED
+
     @Test
-    fun `every board can be drawn`() {
+    fun `every flat board can be drawn`() = draw(isTilted = false, "boards")
+
+    @Test
+    fun `every board on a table can be drawn`() = draw(isTilted = true, "boards on a table")
+
+    @OptIn(ExperimentalLayoutApi::class)
+    private fun draw(isTilted: Boolean, name: String) {
         val position = Fen.parse("r1b1k2r/pp1p1ppp/2n1p3/8/1b1NP2q/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 1")
         compose.setContent {
             ChessForgeTheme(darkTheme = true) {
@@ -59,13 +66,13 @@ class BoardGalleryTest {
                     Arrangement.spacedBy(14.dp),
                     Arrangement.spacedBy(8.dp),
                 ) {
-                    for (board in BoardColors.entries - BoardColors.CUSTOM) Column {
+                    for (board in boards) Column {
                         Text(board.name, color = MaterialTheme.colorScheme.onBackground)
                         Chessboard(
                             position,
                             Side.WHITE,
                             Modifier.size(330.dp),
-                            Settings(boardColors = board).toBoardStyle(),
+                            Settings(tiltedBoard = isTilted, boardColors = board).toBoardStyle(),
                             lastMove = Move.parseUci("d8h4"),
                             marks = BoardMarks(
                                 rings = mapOf(Square.parse("c3") to Mark.DANGER, Square.parse("e4") to Mark.FOCUS, Square.parse("c6") to Mark.GOOD),
@@ -77,14 +84,11 @@ class BoardGalleryTest {
                 }
             }
         }
-        // The knight on d4.
-        for (index in 0 until compose.onAllNodesWithTag("board").fetchSemanticsNodes().size) {
-            compose.onAllNodesWithTag("board")[index].performTouchInput { click(percentOffset(3.5f / 8, 4.5f / 8)) }
-        }
+        for (index in boards.indices) compose.onAllNodesWithTag("square:d4")[index].performTouchInput { click() }
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("d4, white knight") and isSelected())
-            .assertCountEquals(BoardColors.entries.size - 1)
-        val file = File("build/screenshots/boards.jpg")
+            .assertCountEquals(boards.size)
+        val file = File("build/screenshots/$name.jpg")
         file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
