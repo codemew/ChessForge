@@ -576,6 +576,8 @@ The shrunk release build was also run on an emulated Android 14 tablet:
   there after the app was killed.
 - A game saved by the first version was still there, and could be continued, after the update to the version with the
   coach.
+- After an update to the last phase, the first page came up, an entry was written into the journal and kept when the page was
+  left with the back key, and Stockfish answered in an endgame.
 - The coach gave a hint in three steps, stopped a premature queen move, explained it, let it be taken back, and let it
   be played. The finished game was reviewed and counted on the progress page.
 
@@ -587,7 +589,10 @@ again. Start-up on a real, slow device deserves a look.
 
 - No physical device has run the app. The ARM build of the engine compiles but has never been executed.
 - Folding is tested by reporting a hinge to the app, not by folding a device.
-- Frame rate, start-up time, battery and heat have not been measured.
+- Frame rate, battery and heat have not been measured, and start-up only on that emulator, where 20 seconds from the start on
+  now cost 15 seconds of processor time instead of 32: a trace had shown that all lessons were set up before the first page
+  asked for the name of one. The start-up profile made no difference there that could be told from chance (4.0 seconds with it, 3.9
+  without). What it does on a phone is open.
 - TalkBack users have not tried it. The board exposes every square and move to screen readers, and tests cover that.
 - Nobody has learned from the coach yet. Whether its questions and explanations help beginners needs beginners.
 

@@ -108,6 +108,7 @@ private fun Back(ui: RecordUi, actions: RecordActions) = SectionCard(null) {
     }
     if (back.isEmpty) {
         Quiet(stringResource(if (ui.isNow) R.string.progress_nothing_yet else R.string.progress_nothing))
+        if (ui.written > 0) Written(ui.written, actions)
         return@SectionCard
     }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
@@ -143,8 +144,11 @@ private fun Statements(ui: RecordUi, actions: RecordActions) = Column(verticalAr
             null, onClick = { actions.showEvidence(cause) },
         )
     }
-    if (ui.written > 0) PillButton(pluralStringResource(R.plurals.progress_back_written, ui.written, ui.written), actions::openJournal)
+    if (ui.written > 0) Written(ui.written, actions)
 }
+
+@Composable
+private fun Written(entries: Int, actions: RecordActions) = PillButton(pluralStringResource(R.plurals.progress_back_written, entries, entries), actions::openJournal)
 
 private const val MOST_NAMES = 4
 private const val MOST_CAUSES = 2

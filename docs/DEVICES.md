@@ -23,7 +23,7 @@ writes the results to `benchmark/build/outputs`. The budgets are targets, not re
 | Memory of Stockfish | 170 MB, and 0 when the app is not on the screen | `adb shell dumpsys meminfo` |
 | Battery for an hour of play against the computer, screen excluded | 3% of 5,000 mAh | `adb shell dumpsys batterystats --reset`, an hour of play unplugged, then `adb bugreport` |
 
-`startWithoutProfile` shows what the profile is worth. After larger changes write a new one:
+`startWithoutProfile` shows what the profile is worth. On the emulator it was worth nothing that could be told from chance. After larger changes write a new one:
 
 ```
 ./gradlew :app:generateReleaseBaselineProfile

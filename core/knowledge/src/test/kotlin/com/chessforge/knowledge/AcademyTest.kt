@@ -45,6 +45,12 @@ class AcademyTest {
     }
 
     @Test
+    fun `every lesson and every task has a name of its own`() {
+        val all = academy.lessons + academy.games.lessons
+        assertThat(all.map { it.id } + all.flatMap { lesson -> lesson.tasks.map { it.id } }).containsNoDuplicates()
+    }
+
+    @Test
     fun `famous games are shown whole and leave the great moves to the player`() {
         assertThat(academy.games.lessons.size).isAtLeast(15)
         for (game in academy.games.lessons) {

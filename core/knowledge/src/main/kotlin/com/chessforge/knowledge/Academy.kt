@@ -106,7 +106,7 @@ class Lesson internal constructor(
     /** What can be done afterwards that could not be done before. */
     val goal: String,
     val pun: String,
-    val steps: List<Step>,
+    makeSteps: () -> List<Step>,
     /** What new positions to look for later: themes of [Problems], or `reach:knight` and the like. */
     val drills: List<String>,
     val rating: IntRange,
@@ -115,13 +115,16 @@ class Lesson internal constructor(
     /** The openings that go with it; see [OpeningGuide.id]. */
     val openings: List<String> = emptyList(),
 ) {
-    internal constructor(block: Block, steps: List<Step>) : this(
-        block.id, block["name"], block["goal"], block["pun"], steps,
+    internal constructor(block: Block, makeSteps: () -> List<Step>) : this(
+        block.id, block["name"], block["goal"], block["pun"], makeSteps,
         drills = block.words("drills"),
         rating = block.find("rating")?.split(' ')?.map { it.toInt() }?.let { (from, to) -> from..to } ?: 400..1000,
         helps = block.words("helps"),
         openings = block.words("openings"),
     )
+
+    /** Set up when the lesson is opened: playing through all lessons takes a phone seconds, and the first page only wants a name. */
+    val steps: List<Step> by lazy(LazyThreadSafetyMode.PUBLICATION, makeSteps)
 
     val tasks: List<Step.Task> get() = steps.filterIsInstance<Step.Task>()
 
@@ -138,18 +141,13 @@ class Course internal constructor(block: Block, val lessons: List<Lesson>) {
 /** The curriculum, from the first move to advanced play. */
 class Academy internal constructor(
     val courses: List<Course>,
-    val problems: Problems,
+    problems: Lazy<Problems>,
     /** Famous games to guess along with. They are made like lessons, but nobody has to learn them. */
     val games: Course,
 ) {
 
+    val problems: Problems by problems
     val lessons: List<Lesson> = courses.flatMap { it.lessons }
-
-    init {
-        val all = lessons + games.lessons
-        val ids = all.map { it.id } + all.flatMap { lesson -> lesson.tasks.map { it.id } }
-        check(ids.size == ids.toSet().size) { "Used twice: ${ids.groupBy { it }.filter { it.value.size > 1 }.keys}" }
-    }
 
     fun find(id: String): Lesson? = lessons.firstOrNull { it.id == id } ?: games.lessons.firstOrNull { it.id == id }
 
@@ -199,10 +197,12 @@ class Academy internal constructor(
         /** A problem from the collection as something to find. */
         fun find(problem: Problem): Step.Find = Step.Find(problem, "", null, null, null, isGuided = false)
 
-        /** Takes a moment on a slow phone, so call this off the main thread. */
-        fun load(language: String = "en", problems: Problems = Problems.load()): Academy = 
-            Academy(COURSES.map { readCourse(readFile("academy/$it.txt", language)) } + trapCourse(Traps.load(language), readFile("academy/traps.txt", language)), problems,
-                readCourse(readFile("academy/games.txt", language)))
+        /** Takes a moment on a slow phone, so call this off the main thread. The same goes for the first use of [problems]. */
+        fun load(language: String = "en"): Academy = Academy(
+            COURSES.map { readCourse(readFile("academy/$it.txt", language)) } + trapCourse(Traps.read(language), readFile("academy/traps.txt", language)),
+            lazy { Problems.load() },
+            readCourse(readFile("academy/games.txt", language)),
+        )
     }
 }
 
@@ -218,7 +218,7 @@ private fun readCourse(lines: Sequence<String>): Course {
         val lesson = rest.first()
         check(lesson.kind == "lesson") { "${lesson.kind} stands outside a lesson of ${course.id}" }
         val steps = rest.drop(1).takeWhile { it.kind != "lesson" }
-        lessons += Lesson(lesson, readSteps(lesson.id, steps))
+        lessons += Lesson(lesson) { readSteps(lesson.id, steps) }
         rest = rest.drop(1 + steps.size)
     }
     return Course(course, lessons)

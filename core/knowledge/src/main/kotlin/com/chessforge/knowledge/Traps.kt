@@ -11,7 +11,7 @@ class Trap internal constructor(block: Block) {
 
     /** Who sets it. */
     val by: Side = block.side("by")
-    val moves: List<Move> = readMoves(block["line"])
+    val moves: List<Move> by lazy(LazyThreadSafetyMode.PUBLICATION) { readMoves(block["line"]) }
 
     /** The place in [moves] of the mistake that falls for it. */
     val slip: Int = block["line"].split(' ').indexOfFirst { it.endsWith("?") }
@@ -47,7 +47,7 @@ class TrapStage(val trap: Trap, val next: Int) {
 }
 
 class Traps internal constructor(lines: Sequence<String>) {
-    val all: List<Trap> = readBlocks(lines, setOf("trap")).map(::Trap)
+    val all: List<Trap> = readTraps(lines)
 
     private val stages: Map<Long, List<TrapStage>> = all.flatMap { trap ->
         // The first moves are shared by half of all games and say nothing yet.
@@ -61,5 +61,10 @@ class Traps internal constructor(lines: Sequence<String>) {
 
     companion object {
         fun load(language: String = "en"): Traps = Traps(readFile("traps.txt", language))
+
+        /** Only what the traps are called and about. Their moves are played through when somebody asks. */
+        internal fun read(language: String): List<Trap> = readTraps(readFile("traps.txt", language))
     }
 }
+
+private fun readTraps(lines: Sequence<String>): List<Trap> = readBlocks(lines, setOf("trap")).map(::Trap)
