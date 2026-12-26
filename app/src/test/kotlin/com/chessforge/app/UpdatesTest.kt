@@ -11,9 +11,12 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.data.Settings
@@ -88,6 +91,13 @@ class UpdatesTest {
         file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
 
+    private fun openSettings() {
+        compose.onNode(hasText("You") and isSelectable()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("progress").performScrollToIndex(0)
+        compose.onNodeWithText("Settings").performClick()
+    }
+
     @Test
     fun `an update that is ready asks for the permission it needs, and can be installed at once`() {
         waitForText("ChessForge 0.9.0 is ready")
@@ -104,7 +114,7 @@ class UpdatesTest {
     @Test
     fun `the settings say how updates come`() {
         waitForText("ChessForge 0.9.0 is ready")
-        compose.onNode(hasText("Settings") and isSelectable()).performClick()
+        openSettings()
         waitForText("Colour theme")
         button("Install now")
         picture("settings, updates")

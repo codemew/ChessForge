@@ -211,6 +211,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
         marks = currentMarks(ui),
         interactive = ui.boardIsPlayable,
         upsideDownSide = orientation.opposite.takeIf { ui.isFaceToFace },
+        seen = if (ui.isBlindfold) emptyMap() else null,
         onMove = actions::play,
     )
 
@@ -367,6 +368,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) StudyR.string.study_view_flat else StudyR.string.study_view_table, onClick = actions::changeView)
             }
             item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
+            if (ongoing) item(if (ui.isBlindfold) DesignR.drawable.ic_board else DesignR.drawable.ic_close, if (ui.isBlindfold) R.string.play_show_pieces else R.string.play_hide_pieces, onClick = actions::changeBlindfold)
             if (ui.canChooseCoaching) item(DesignR.drawable.ic_lightbulb, R.string.play_teacher) { onAsk(Question.COACHING) }
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_history, R.string.play_show_moves) { showMoves = true }
             if (ongoing) {

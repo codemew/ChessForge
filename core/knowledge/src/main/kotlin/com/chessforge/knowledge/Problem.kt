@@ -66,6 +66,12 @@ class Problems internal constructor(lines: List<String>) {
         val rating: Int = fields[1].toInt()
         val themes: Set<String> = fields[4].split(' ').filterTo(mutableSetOf()) { it.isNotEmpty() }
 
+        /** How many moves the player has to find. */
+        val length: Int get() = fields[3].count { it == ' ' }.let { (it + 1) / 2 }
+
+        /** Pieces on the board, before the other side's last move. */
+        val pieces: Int get() = fields[2].substringBefore(' ').count { it.isLetter() }
+
         fun open(): Problem {
             val (_, _, fen, moves) = fields
             val played = moves.split(' ').map(Move::parseUci)
@@ -77,18 +83,20 @@ class Problems internal constructor(lines: List<String>) {
     private val byId = entries.associateBy { it.id }
 
     fun find(id: String): Problem? = byId[id]?.open()
+    fun ratingOf(id: String): Int? = byId[id]?.rating
 
     /**
-     * Positions about any of [themes], those not seen yet first and then those seen longest ago, near [rating].
+     * Positions about any of [themes], or about anything if none is named, those not seen yet first and then those seen longest ago, near [rating].
      *
      * @param seenAt when each problem was last tried.
+     * @param isMeant leaves out what does not suit for another reason.
      */
-    fun choose(themes: Set<String>, rating: IntRange, target: Int, seenAt: Map<String, Long>, count: Int): List<Problem> {
-        val fitting = entries.filter { entry -> entry.themes.any { it in themes } && entry.rating in rating }
+    fun choose(themes: Set<String>, rating: IntRange, target: Int, seenAt: Map<String, Long>, count: Int, isMeant: (Entry) -> Boolean = { true }): List<Problem> {
+        val fitting = entries.filter { entry -> (themes.isEmpty() || entry.themes.any { it in themes }) && entry.rating in rating && isMeant(entry) }
         // Problems of nearly the same rating are equally good, so the order within a step of fifty is the file's.
         val order = compareBy<Entry> { seenAt[it.id] ?: 0L }.thenBy { abs(it.rating - target) / 50 }
         // Two themes should both come up, and not only the one with more problems.
-        val shares = themes.map { theme -> fitting.filter { theme in it.themes }.sortedWith(order).iterator() }.toMutableList()
+        val shares = if (themes.isEmpty()) mutableListOf(fitting.sortedWith(order).iterator()) else themes.map { theme -> fitting.filter { theme in it.themes }.sortedWith(order).iterator() }.toMutableList()
         val chosen = linkedSetOf<Entry>()
         while (chosen.size < count && shares.isNotEmpty()) {
             val share = shares.removeAt(0)

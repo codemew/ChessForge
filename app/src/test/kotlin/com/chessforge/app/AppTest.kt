@@ -16,16 +16,19 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -128,6 +131,13 @@ class AppTest {
     }
 
     private fun savedGames() = runBlocking { container.games.loadAll() }
+
+    private fun openSettings() {
+        compose.onNode(hasText("You") and isSelectable()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("progress").performScrollToIndex(0)
+        compose.onNodeWithText("Settings").performClick()
+    }
 
     @Test
     fun `Stockfish answers a move and a take-back returns to the player's turn`() {
@@ -256,7 +266,7 @@ class AppTest {
         assertThat(savedGames().first { it.id == "lost" }.game.plies).hasSize(8)
 
         compose.onNodeWithContentDescription("Back").performClick()
-        openTab("Progress")
+        openTab("You")
         waitForText("After 26 more reviewed moves of your own, the coach can say something about your play.")
         waitForText("Review it").performClick()
         // Leaving the app in the middle only pauses the work.
@@ -270,7 +280,7 @@ class AppTest {
     @Test
     fun `a mistake from a game is practised until it is solved`() {
         save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
-        openTab("Progress")
+        openTab("You")
         waitForText("Review it").performClick()
         waitForText("Practise 1 position").performClick()
         waitForText("You went wrong here")
@@ -303,16 +313,54 @@ class AppTest {
     @Test
     fun `what the coach knows can be erased`() {
         save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
-        openTab("Progress")
+        openTab("You")
         waitForText("Review it").performClick()
         waitForText("Practise 1 position")
-        openTab("Settings")
+        openSettings()
         waitForText("Forget what you know about me").performScrollTo().performClick()
         waitForText("Forget").performClick()
         waitFor("the review to be gone") { runBlocking { container.reviews.unreviewed.first() } == listOf("lost") }
         assertThat(savedGames()).hasSize(1)
-        openTab("Progress")
+        compose.onNodeWithContentDescription("Back").performClick()
         waitForText("Review it")
+    }
+
+    @Test
+    fun `a game can be played blindfold, and the pieces come back when asked for`() {
+        startTwoPlayerGame()
+        fromMenu("Play blindfold")
+        compose.waitForIdle()
+        compose.onNodeWithTag("square:e2").assertContentDescriptionEquals("e2, empty")
+        move("e2", "e4")
+        waitForText("Black to move")
+        fromMenu("Show the pieces")
+        compose.waitForIdle()
+        compose.onNodeWithTag("square:e4").assertContentDescriptionEquals("e4, white pawn")
+    }
+
+    @Test
+    fun `puzzles can be trained, and the strength is kept`() {
+        compose.onNode(hasText("Train") and isSelectable()).performClick()
+        waitForText("Solve ten puzzles").performClick()
+        waitForText("Hint")
+        repeat(10) { number ->
+            // Hint, which piece, and the solution.
+            for (help in listOf("Hint", "Which piece?", "Show me")) waitFor(help) {
+                val button = compose.onAllNodes(hasText(help) and hasClickAction() and isEnabled())
+                button.fetchSemanticsNodes().isNotEmpty().also { if (it) button.onFirst().performClick() }
+            }
+            val next = if (number == 9) "Finish" else "Next"
+            waitFor(next) {
+                val button = compose.onAllNodes(hasText(next) and hasClickAction() and isEnabled())
+                button.fetchSemanticsNodes().isNotEmpty().also { if (it) button.onFirst().performClick() }
+            }
+        }
+        waitForText("Well trained")
+        waitForText("Back to training").performScrollTo().performClick()
+        waitForText("Solve ten puzzles")
+        val tries = runBlocking { container.study.tries.first() }
+        assertThat(tries).hasSize(10)
+        waitForText("400")
     }
 
     @Test
@@ -469,7 +517,7 @@ class AppTest {
 
     @Test
     fun `settings apply at once and are remembered`() {
-        openTab("Settings")
+        openSettings()
         waitForText("Ink").performScrollTo().performClick()
         waitForText("Slate").performScrollTo().performClick()
         waitForText("Largest").performScrollTo().performClick()

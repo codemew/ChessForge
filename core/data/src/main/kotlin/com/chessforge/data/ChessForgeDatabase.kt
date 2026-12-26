@@ -18,10 +18,10 @@ import kotlinx.coroutines.flow.Flow
         GameEntity::class, ReviewEntity::class, WarningEntity::class, HintEntity::class, FindingEntity::class,
         ObservationEntity::class, PracticeEntity::class, AttemptEntity::class, TopicEntity::class, LessonEntity::class, TryEntity::class,
     ],
-    version = 7,
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6),
-        AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8),
     ],
 )
 internal abstract class ChessForgeDatabase : RoomDatabase() {

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.toSize
 import com.chessforge.analysis.Evaluated
@@ -64,6 +65,13 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     private fun openTab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
 
+    private fun openSettings() {
+        compose.onNode(hasText("You") and isSelectable()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("progress").performScrollToIndex(0)
+        compose.onNodeWithText("Settings").performClick()
+    }
+
     @Test
     fun `every screen fits`() {
         val container = (compose.activity.application as ChessForgeApplication).container
@@ -78,7 +86,10 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         openTab("Learn")
         waitForText("Next lesson")
         check("academy, first time")
-        openTab("Progress")
+        openTab("Train")
+        waitForText("Puzzle strength")
+        check("training, first time")
+        openTab("You")
         compose.waitForIdle()
         check("progress, first time")
         openTab("Play")
@@ -96,7 +107,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Unfinished")
         check("games")
 
-        openTab("Progress")
+        openTab("You")
         waitForText("Review it")
         check("progress, begun")
         // Four games with the same slip in the opening and the same oversight later on.
@@ -145,7 +156,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("lesson")
         compose.onNodeWithContentDescription("Leave").performClick()
 
-        openTab("Settings")
+        openSettings()
         waitForText("Colour theme")
         check("settings")
         compose.onNodeWithText("Tournament").performScrollTo().performClick()
@@ -159,6 +170,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.onNodeWithText("Open-source licences").performScrollTo().performClick()
         compose.waitForIdle()
         check("licences")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
         compose.onNodeWithContentDescription("Back").performClick()
 
         openTab("Play")

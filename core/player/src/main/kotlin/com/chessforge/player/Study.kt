@@ -31,6 +31,8 @@ data class Try(
     val outcome: Outcome,
     /** How long the player thought about it. */
     val millis: Long,
+    /** Null if nobody asked. */
+    val confidence: Confidence? = null,
 )
 
 /** Several tasks as one result: alone if at most one of four needed help, lost if fewer than half went well. */

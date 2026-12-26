@@ -148,8 +148,8 @@ internal class BoardArtist(
         if (upsideDown) rotate(180f, topLeft + Offset(pieceSize.width / 2, pieceSize.height / 2), draw) else draw()
     }
 
-    fun DrawScope.piecesAtRest(position: Position, except: Set<Square> = emptySet(), upsideDownSide: Side? = null) {
-        for ((square, piece) in position.pieces) {
+    fun DrawScope.piecesAtRest(pieces: Map<Square, Piece>, except: Set<Square> = emptySet(), upsideDownSide: Side? = null) {
+        for ((square, piece) in pieces) {
             if (square !in except) piece(piece, geometry.topLeft(square), upsideDown = piece.side == upsideDownSide)
         }
     }

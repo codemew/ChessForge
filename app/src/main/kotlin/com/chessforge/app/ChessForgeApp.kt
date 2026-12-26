@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -90,6 +91,7 @@ import com.chessforge.play.PracticeActions
 import com.chessforge.play.PracticeScreen
 import com.chessforge.play.PracticeViewModel
 import com.chessforge.player.Challenge
+import com.chessforge.player.Confidence
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
 import com.chessforge.progress.Claim
@@ -101,6 +103,9 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.train.TrainActions
+import com.chessforge.train.TrainScreen
+import com.chessforge.train.TrainViewModel
 import com.chessforge.update.Arrival
 import com.chessforge.update.UpdateActions
 import com.chessforge.update.UpdateNotice
@@ -108,6 +113,7 @@ import com.chessforge.update.UpdateSettings
 import com.chessforge.update.Updater
 import java.io.IOException
 import kotlin.reflect.KClass
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import com.chessforge.play.R as PlayR
@@ -118,6 +124,8 @@ import com.chessforge.play.R as PlayR
 
 /** [kind] is the name of a [StudyKind], [id] that of a lesson or a course. */
 @Serializable internal data class StudyRoute(val kind: String, val id: String)
+
+@Serializable internal data object TrainRoute
 
 @Serializable internal data object GamesRoute
 
@@ -144,9 +152,9 @@ import com.chessforge.play.R as PlayR
 private enum class Tab(val route: Any, val type: KClass<*>, val art: Art, @StringRes val label: Int) {
     PLAY(HomeRoute, HomeRoute::class, Art.PAWN, R.string.nav_play),
     LEARN(LearnRoute, LearnRoute::class, Art.BOOKS, R.string.nav_learn),
+    TRAIN(TrainRoute, TrainRoute::class, Art.TARGET, R.string.nav_train),
     GAMES(GamesRoute, GamesRoute::class, Art.SCROLL, R.string.nav_games),
-    PROGRESS(ProgressRoute, ProgressRoute::class, Art.CHART, R.string.nav_progress),
-    SETTINGS(SettingsRoute, SettingsRoute::class, Art.GEAR, R.string.nav_settings),
+    YOU(ProgressRoute, ProgressRoute::class, Art.CHART, R.string.nav_you),
 }
 
 /**
@@ -238,7 +246,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                         navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
-                    override fun showProgress() = navigator.open(Tab.PROGRESS)
+                    override fun showProgress() = navigator.open(Tab.YOU)
                 }
             }
             HomeScreen(state, actions, tabPage) {
@@ -302,6 +310,18 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             AcademyScreen(state, actions, tabPage)
         }
         composable<StudyRoute> { entry -> StudyDestination(entry.toRoute(), container, activity, navigator) }
+        composable<TrainRoute> {
+            val model = viewModel { TrainViewModel(container::academy, container.study, container.reviews, container.practice, container.settings, container.clock) }
+            val state by model.state.collectAsStateWithLifecycle()
+            val actions = remember(navigator, model) {
+                object : TrainActions {
+                    override fun train(kind: StudyKind, theme: String) = navigator.study(kind, theme)
+                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
+                }
+            }
+            TrainScreen(state, actions, tabPage)
+        }
         composable<GamesRoute> {
             val model = viewModel { LibraryViewModel(container.games) }
             val state by model.state.collectAsStateWithLifecycle()
@@ -328,6 +348,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val state by model.state.collectAsStateWithLifecycle()
             val actions = remember(model) {
                 object : ProgressActions {
+                    override fun openSettings() = navigator.navigate(SettingsRoute) { launchSingleTop = true }
                     override fun reviewAll() = model.reviewAll()
                     override fun stop() = model.stop()
                     override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
@@ -367,7 +388,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     onExportGames = export,
                     onForgetPlayer = container.reviews::forgetPlayer,
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
-                    modifier = tabPage,
+                    onLeave = dropUnlessResumed { navigator.popBackStack() },
+                    modifier = Modifier.safeDrawingPadding(),
                 ) {
                     val updater = container.updater ?: return@SettingsScreen
                     val update by updater.state.collectAsStateWithLifecycle()
@@ -410,6 +432,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         is GameScreenState.Ready -> {
             val actions = remember(model, leave) {
                 object : GameActions {
+                    override fun changeBlindfold() = model.changeBlindfold()
                     override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
                     override fun play(move: Move) = model.play(move)
                     override fun undo() = model.undo()
@@ -478,7 +501,13 @@ private fun NavHostController.study(next: NextLesson) = study(if (next is NextLe
 
 @Composable
 private fun StudyDestination(route: StudyRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
-    val model = viewModel { StudyViewModel(StudyKind.valueOf(route.kind), route.id, container::academy, container.study, container.analyst, container.clock) }
+    val model = viewModel { 
+        StudyViewModel(
+            StudyKind.valueOf(route.kind), route.id, container::academy, container.study, container.analyst, container.clock,
+            playing = { container.reviews.player.first().strength },
+            asksConfidence = { container.settings.settings.first().askConfidence },
+        )
+    }
     LifecycleStartEffect(model) {
         model.setVisible(true)
         onStopOrDispose { model.setVisible(false) }
@@ -496,9 +525,12 @@ private fun StudyDestination(route: StudyRoute, container: AppContainer, activit
             override fun back() = model.back()
             override fun changeView() = container.changeView()
             override fun leave() = leave()
-            override fun open(lesson: Lesson) = navigator.navigate(StudyRoute(StudyKind.LESSON.name, lesson.id)) {
-                popUpTo<StudyRoute> { inclusive = true }
-            }
+            override fun none() = model.none()
+            override fun sure(confidence: Confidence) = model.sure(confidence)
+            override fun open(lesson: Lesson) = replace(StudyRoute(StudyKind.LESSON.name, lesson.id))
+            override fun again() = replace(route)
+
+            private fun replace(next: StudyRoute) = navigator.navigate(next) { popUpTo<StudyRoute> { inclusive = true } }
         }
     }
     StudyScreen(state, actions, hinge = rememberHinge(activity))

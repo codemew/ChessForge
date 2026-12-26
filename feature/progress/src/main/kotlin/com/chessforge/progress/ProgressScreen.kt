@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,6 +74,7 @@ private const val MAX_WEAKNESSES = 3
 private const val MAX_HABITS = 4
 
 interface ProgressActions {
+    fun openSettings()
     fun reviewAll()
     fun stop()
     fun setMinutes(minutes: Int)
@@ -95,13 +97,16 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
     val isWorking = state.work is Work.Running
     LazyVerticalStaggeredGrid(
         StaggeredGridCells.Adaptive(minSize = 340.dp),
-        modifier.fillMaxSize().then(if (isWorking) Modifier.keepScreenOn() else Modifier),
+        modifier.fillMaxSize().testTag("progress").then(if (isWorking) Modifier.keepScreenOn() else Modifier),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalItemSpacing = 12.dp,
     ) {
         item(span = StaggeredGridItemSpan.FullLine) {
-            PageTitle(stringResource(R.string.progress_kind), stringResource(R.string.progress_title), Modifier.padding(bottom = 6.dp))
+            Row(Modifier.padding(bottom = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                PageTitle(stringResource(R.string.progress_kind), stringResource(R.string.progress_title), Modifier.weight(1f))
+                SecondaryButton(stringResource(R.string.progress_settings), actions::openSettings, art = Art.GEAR)
+            }
         }
         if (state.unreviewed > 0 || isWorking) {
             item(key = "work", span = StaggeredGridItemSpan.FullLine) { Reviewing(state, actions) }

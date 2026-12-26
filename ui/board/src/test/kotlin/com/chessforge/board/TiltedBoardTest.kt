@@ -71,10 +71,10 @@ class TiltedBoardTest {
         val alone = Fen.parse("4k3/8/8/8/8/8/8/4K3 w - - 0 1")
         val head = view.center(Square.parse("e1")) - Offset(0f, view.flat.squareSize * 1.15f)
         assertThat(view.squareAt(head)).isEqualTo(Square.parse("e2"))
-        assertThat(view.pick(head, alone) { it == Square.parse("e1") }).isEqualTo(Square.parse("e1"))
-        assertThat(view.pick(head, alone) { it == Square.parse("e2") }).isEqualTo(Square.parse("e2"))
-        assertThat(view.pick(head, start) { start.pieceAt(it)?.side == Side.WHITE }).isEqualTo(Square.parse("e2"))
-        assertThat(view.pick(Offset(2f, 2f), start) { true }).isNull()
+        assertThat(view.pick(head, alone.pieces) { it == Square.parse("e1") }).isEqualTo(Square.parse("e1"))
+        assertThat(view.pick(head, alone.pieces) { it == Square.parse("e2") }).isEqualTo(Square.parse("e2"))
+        assertThat(view.pick(head, start.pieces) { start.pieceAt(it)?.side == Side.WHITE }).isEqualTo(Square.parse("e2"))
+        assertThat(view.pick(Offset(2f, 2f), start.pieces) { true }).isNull()
     }
 
     @Test

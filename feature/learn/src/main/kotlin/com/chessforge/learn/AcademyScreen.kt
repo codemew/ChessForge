@@ -1,12 +1,10 @@
 package com.chessforge.learn
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,19 +25,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.chessforge.coach.label
 import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.ListRow
 import com.chessforge.design.Overline
 import com.chessforge.design.PageTitle
 import com.chessforge.design.PrimaryButton
@@ -193,7 +190,7 @@ private fun CourseCard(course: CourseUi, isOpen: Boolean, isInList: Boolean, onC
 @Composable
 private fun Lessons(course: CourseUi, actions: AcademyActions) = SectionCard(course.course.name, art = ARTS[course.course.id]) {
     Column {
-        for (each in course.lessons) LessonRow(
+        for (each in course.lessons) ListRow(
             when (each.studied?.mastery ?: Mastery.NEW) {
                 Mastery.NEW -> Art.BOOKS
                 Mastery.LEARNING -> if (each.studied?.isLearned == true) Art.CHECK else Art.SEEDLING
@@ -203,22 +200,9 @@ private fun Lessons(course: CourseUi, actions: AcademyActions) = SectionCard(cou
             each.lesson.goal,
             status(each),
             isFaded = each.studied?.isLearned != true && each.studied?.mastery != Mastery.LEARNING,
-        ) { if (each.isDue) actions.revise(each.lesson) else actions.open(each.lesson) }
-        LessonRow(Art.SCROLL, stringResource(R.string.learn_examination), stringResource(R.string.learn_examination_detail), null) { actions.examine(course.course) }
-    }
-}
-
-@Composable
-private fun LessonRow(art: Art, title: String, detail: String, status: String?, isFaded: Boolean = false, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(vertical = 8.dp),
-    Arrangement.spacedBy(14.dp),
-    Alignment.CenterVertically,
-) {
-    ArtImage(art, 32.dp, alpha = if (isFaded) 0.55f else 1f)
-    Column(Modifier.weight(1f)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Quiet(detail)
-        if (status != null) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            onClick = { if (each.isDue) actions.revise(each.lesson) else actions.open(each.lesson) },
+        )
+        ListRow(Art.SCROLL, stringResource(R.string.learn_examination), stringResource(R.string.learn_examination_detail), null, onClick = { actions.examine(course.course) })
     }
 }
 

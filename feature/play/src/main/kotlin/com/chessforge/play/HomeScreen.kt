@@ -161,9 +161,6 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         pluralStringResource(R.plurals.play_home_practice_detail, state.exercises, state.exercises),
         actions::practise,
     )
-    state.lesson?.let { next ->
-        ActionCard(Art.BOOKS, stringResource(R.string.play_home_academy, stringResource(next.title)), next.lesson.name, next.lesson.goal, { actions.learn(next) })
-    }
     if (state.unreviewed > 0) ActionCard(
         Art.OWL,
         stringResource(R.string.play_teacher),
@@ -179,6 +176,10 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         stringResource(R.string.play_home_two_detail),
         { actions.playFriend(null) },
     )
+    // Known a moment later than the rest, so it stands where nothing has to make room for it.
+    state.lesson?.let { next ->
+        ActionCard(Art.BOOKS, stringResource(R.string.play_home_academy, stringResource(next.title)), next.lesson.name, next.lesson.goal, { actions.learn(next) })
+    }
 }
 
 /** The opponent that teaches most now, and why it is this one. */

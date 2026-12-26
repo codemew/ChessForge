@@ -4,8 +4,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.unit.IntSize
+import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
-import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 
@@ -29,7 +29,7 @@ internal sealed interface BoardView {
      * What a finger at [point] means. On a leaning board a tall piece stands in front of the square behind it, so
      * the square counts first if touching it would do something, and otherwise the piece that is seen there.
      */
-    fun pick(point: Offset, position: Position, matters: (Square) -> Boolean): Square? = squareAt(point)
+    fun pick(point: Offset, pieces: Map<Square, Piece>, matters: (Square) -> Boolean): Square? = squareAt(point)
 }
 
 /** Seen from straight above. */
@@ -95,11 +95,11 @@ internal data class TiltedView(override val flat: BoardGeometry) : BoardView {
         return Rect(all.minOf { it.x }, far[0].y, all.maxOf { it.x }, near[0].y)
     }
 
-    override fun pick(point: Offset, position: Position, matters: (Square) -> Boolean): Square? {
+    override fun pick(point: Offset, pieces: Map<Square, Piece>, matters: (Square) -> Boolean): Square? {
         val below = squareAt(point)
         if (below != null && matters(below)) return below
         // From the front to the back, as the pieces hide each other.
-        val seen = position.pieces.entries.sortedByDescending { flat.row(it.key) }.firstOrNull { (square, piece) ->
+        val seen = pieces.entries.sortedByDescending { flat.row(it.key) }.firstOrNull { (square, piece) ->
             val foot = center(square)
             val scale = unit * scaleAt(flat.center(square).y)
             point.x in foot.x - 0.3f * scale..foot.x + 0.3f * scale && point.y in foot.y - piece.type.tallness * scale..foot.y + 0.25f * scale

@@ -87,6 +87,8 @@
     <string name="play_undo">Take back</string>
     <string name="play_redo">Replay</string>
     <string name="play_flip">Turn the board</string>
+    <string name="play_hide_pieces">Play blindfold</string>
+    <string name="play_show_pieces">Show the pieces</string>
     <string name="play_first">Go to the start</string>
     <string name="play_previous">Previous move</string>
     <string name="play_next">Next move</string>

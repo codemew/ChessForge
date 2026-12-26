@@ -316,7 +316,7 @@ fun ScreenHeader(
 /** The large title of a page that is reached by a tab. */
 @Composable
 fun PageTitle(overline: String, title: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
+    Column(modifier.fillMaxWidth()) {
         Overline(overline)
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
     }
@@ -401,6 +401,21 @@ fun SpeechBubble(words: String, modifier: Modifier = Modifier, textModifier: Mod
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+}
+
+/** One of several things to choose from inside a card. [status] says how it stands with it. */
+@Composable
+fun ListRow(art: Art?, title: String, detail: String, status: String?, modifier: Modifier = Modifier, isFaded: Boolean = false, onClick: () -> Unit) = Row(
+    modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(vertical = 8.dp),
+    Arrangement.spacedBy(14.dp),
+    Alignment.CenterVertically,
+) {
+    if (art != null) ArtImage(art, 32.dp, alpha = if (isFaded) 0.55f else 1f)
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Quiet(detail)
+        if (status != null) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    }
 }
 
 /** A number that was reached, in few words. */

@@ -2,6 +2,7 @@ package com.chessforge.knowledge
 
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
@@ -18,6 +19,20 @@ data class Pointers(
 
 /** A move that is shown, and why it matters. [isMistake] if it is played to see what goes wrong. */
 data class Told(val move: Move, val words: String?, val isMistake: Boolean = false)
+
+/** What to look for in a position nobody has written a text for. */
+sealed interface Look {
+    /** Own pieces that can be taken for nothing or for less. */
+    data object Loose : Look
+
+    /** Pieces of the other side that nothing protects. */
+    data object Unprotected : Look
+
+    /** Squares from which, or on which, a check can be given. */
+    data object Checks : Look
+
+    data class WhereIs(val piece: Piece) : Look
+}
 
 /** One page of a lesson: something to look at, or something to do. */
 sealed interface Step {
@@ -67,7 +82,7 @@ sealed interface Step {
         override val view: Side get() = position.sideToMove
     }
 
-    /** Touch all [squares]. [from] is the piece in question, if there is one. */
+    /** Touch all [squares]. [from] is the piece in question, if there is one. With a [look], there may be none to touch. */
     class Touch(
         override val id: String,
         override val position: Position,
@@ -76,6 +91,7 @@ sealed interface Step {
         val from: Square?,
         val squares: Set<Square>,
         override val praise: String?,
+        val look: Look? = null,
     ) : Task
 
     /** A question with one right answer, which comes first in [answers]. */

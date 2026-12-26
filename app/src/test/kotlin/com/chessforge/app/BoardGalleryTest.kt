@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
@@ -34,12 +34,12 @@ import com.chessforge.data.BoardColors
 import com.chessforge.data.Settings
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.settings.toBoardStyle
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Draws every board with a last move, a chosen piece, its targets, a check and marks, for someone to look at. */
 @RunWith(RobolectricTestRunner::class)

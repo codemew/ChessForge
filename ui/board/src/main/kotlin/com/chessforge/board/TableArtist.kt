@@ -115,8 +115,8 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         close()
     }
 
-    fun atRest(position: Position, except: Set<Square> = emptySet()): List<Standing> =
-        position.pieces.filterKeys { it !in except }.map { (square, piece) -> Standing(piece, view.flat.center(square)) }
+    fun atRest(pieces: Map<Square, Piece>, except: Set<Square> = emptySet()): List<Standing> =
+        pieces.filterKeys { it !in except }.map { (square, piece) -> Standing(piece, view.flat.center(square)) }
 
     /** Halfway through a move the piece is off the board; a taken one tips over as the other arrives. */
     fun travelling(change: BoardChange, progress: Float): List<Standing> =

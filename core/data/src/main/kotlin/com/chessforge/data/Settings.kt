@@ -64,6 +64,8 @@ data class Settings(
     val coaching: Coaching = Coaching.LIVELY,
     /** How long the player wants to spend on a day, for the plan. */
     val dailyMinutes: Int = 20,
+    /** Whether training asks how sure the player is before it says what was right. */
+    val askConfidence: Boolean = false,
     val updates: UpdateMode = UpdateMode.AUTOMATIC,
     val updatesOnMobileData: Boolean = false,
 ) {
@@ -100,6 +102,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
+            preferences[Keys.askConfidence] = updated.askConfidence
             preferences[Keys.updates] = updated.updates.name
             preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
         }
@@ -124,6 +127,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             coaching = preferences.enum(Keys.coaching, defaults.coaching),
             dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
+            askConfidence = preferences[Keys.askConfidence] ?: defaults.askConfidence,
             updates = preferences.enum(Keys.updates, defaults.updates),
             updatesOnMobileData = preferences[Keys.updatesOnMobileData] ?: defaults.updatesOnMobileData,
         )
@@ -152,6 +156,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val coachDetail = stringPreferencesKey("coach_detail")
         val coaching = stringPreferencesKey("coaching")
         val dailyMinutes = intPreferencesKey("daily_minutes")
+        val askConfidence = booleanPreferencesKey("ask_confidence")
         val updates = stringPreferencesKey("updates")
         val updatesOnMobileData = booleanPreferencesKey("updates_on_mobile_data")
     }

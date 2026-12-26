@@ -146,4 +146,142 @@
     <!-- Traps -->
     <string name="learn_trapped">That is the trap</string>
     <string name="learn_trap_hint">Something here only looks natural. What does the last move want you to do?</string>
+
+    <!-- Training -->
+    <string name="learn_kind_training">Training · task %1$d of %2$d</string>
+    <string name="learn_training_puzzles">Puzzles</string>
+    <string name="learn_training_thinking">Think it through</string>
+    <string name="learn_training_calculation">Look ahead</string>
+    <string name="learn_training_squares">Where can it go?</string>
+    <string name="learn_training_following">Follow the moves</string>
+    <string name="learn_training_still">Solve it in your head</string>
+    <string name="learn_training_blindfold">Blindfold</string>
+    <string name="learn_none">There is none</string>
+    <string name="learn_none_wrong">Look again: there is something.</string>
+    <string name="learn_look_checks">Before you look for a move: touch every square where you could give check.</string>
+    <string name="learn_look_unprotected">Touch every piece of the other side that nothing protects.</string>
+    <string name="learn_look_loose">Which of your own pieces could be taken for nothing, or for less?</string>
+    <string name="learn_look_where">Where does the %s stand now? If there are two, touch both.</string>
+    <string name="learn_sure">How sure are you?</string>
+    <string name="learn_sure_detail">I will tell you in a moment. First, be honest with yourself.</string>
+    <string name="learn_sure_guessing">I am guessing</string>
+    <string name="learn_sure_fairly">Fairly sure</string>
+    <string name="learn_sure_certain">Certain</string>
+    <string name="learn_predict">What will they answer?</string>
+    <string name="learn_predict_white">Good move. Now play the best answer for White.</string>
+    <string name="learn_predict_black">Good move. Now play the best answer for Black.</string>
+    <string name="learn_predict_right">You saw it coming</string>
+    <string name="learn_predict_right_detail">Whoever knows the answer can plan the next move already.</string>
+    <string name="learn_predict_other">That would hold just as well. In this game they chose %s.</string>
+    <string name="learn_predict_wrong">They have something better</string>
+    <string name="learn_predict_wrong_detail">The best answer is %s. Always expect the move that hurts you most.</string>
+    <string name="learn_show_board">Show the board</string>
+    <string name="learn_blind_white">You are White. Find the best move without seeing the pieces.</string>
+    <string name="learn_blind_black">You are Black. Find the best move without seeing the pieces.</string>
+    <string name="learn_blind_touch">Touch every square the %1$s on %2$s can go to.</string>
+    <string name="learn_still_begin">The pieces will stay where they are. Play your moves all the same, and keep the changes in your head.</string>
+    <string name="learn_still_told">So far: %s</string>
+    <string name="learn_following_told">From the start of a game: %s</string>
+    <string name="learn_side_white">White: %s.</string>
+    <string name="learn_side_black">Black: %s.</string>
+    <plurals name="learn_men_king">
+        <item quantity="one">king %s</item>
+        <item quantity="other">kings %s</item>
+    </plurals>
+    <plurals name="learn_men_queen">
+        <item quantity="one">queen %s</item>
+        <item quantity="other">queens %s</item>
+    </plurals>
+    <plurals name="learn_men_rook">
+        <item quantity="one">rook %s</item>
+        <item quantity="other">rooks %s</item>
+    </plurals>
+    <plurals name="learn_men_bishop">
+        <item quantity="one">bishop %s</item>
+        <item quantity="other">bishops %s</item>
+    </plurals>
+    <plurals name="learn_men_knight">
+        <item quantity="one">knight %s</item>
+        <item quantity="other">knights %s</item>
+    </plurals>
+    <plurals name="learn_men_pawn">
+        <item quantity="one">pawn %s</item>
+        <item quantity="other">pawns %s</item>
+    </plurals>
+    <string name="learn_man_white_king">white king</string>
+    <string name="learn_man_white_queen">white queen</string>
+    <string name="learn_man_white_rook">white rook</string>
+    <string name="learn_man_white_bishop">white bishop</string>
+    <string name="learn_man_white_knight">white knight</string>
+    <string name="learn_man_white_pawn">white pawn</string>
+    <string name="learn_man_black_king">black king</string>
+    <string name="learn_man_black_queen">black queen</string>
+    <string name="learn_man_black_rook">black rook</string>
+    <string name="learn_man_black_bishop">black bishop</string>
+    <string name="learn_man_black_knight">black knight</string>
+    <string name="learn_man_black_pawn">black pawn</string>
+    <string name="learn_training_over">Well trained</string>
+    <string name="learn_strength">Puzzle strength %1$d</string>
+    <string name="learn_strength_up">%1$d points up</string>
+    <string name="learn_strength_down">%1$d points down. The next ones will be a little easier.</string>
+    <plurals name="learn_foreseen">
+        <item quantity="one">You foresaw %1$d of %2$d answer.</item>
+        <item quantity="other">You foresaw %1$d of %2$d answers.</item>
+    </plurals>
+    <string name="learn_once_more">Once more</string>
+    <string name="learn_to_training">Back to training</string>
+
+    <!-- What puzzles are about -->
+    <string name="learn_themes_all">Everything mixed</string>
+    <string name="learn_themes_mates">Checkmates</string>
+    <string name="learn_themes_tactics">Tactics</string>
+    <string name="learn_themes_play">Attack and defence</string>
+    <string name="learn_themes_endgames">Endgames</string>
+    <string name="learn_themes_rules">Special moves</string>
+    <string name="learn_theme_mate_in1">Mate in one</string>
+    <string name="learn_theme_mate_in2">Mate in two</string>
+    <string name="learn_theme_mate_in3">Mate in three</string>
+    <string name="learn_theme_mate_in4">Mate in four</string>
+    <string name="learn_theme_back_rank_mate">Back rank</string>
+    <string name="learn_theme_smothered_mate">Smothered mate</string>
+    <string name="learn_theme_opera_mate">Opera mate</string>
+    <string name="learn_theme_anastasia_mate">Anastasia’s mate</string>
+    <string name="learn_theme_arabian_mate">Arabian mate</string>
+    <string name="learn_theme_hook_mate">Hook mate</string>
+    <string name="learn_theme_dovetail_mate">Dovetail mate</string>
+    <string name="learn_theme_boden_mate">Boden’s mate</string>
+    <string name="learn_theme_hanging_piece">Loose pieces</string>
+    <string name="learn_theme_fork">Forks</string>
+    <string name="learn_theme_pin">Pins</string>
+    <string name="learn_theme_skewer">Skewers</string>
+    <string name="learn_theme_discovered_attack">Discovered attacks</string>
+    <string name="learn_theme_double_check">Double check</string>
+    <string name="learn_theme_trapped_piece">Trapped pieces</string>
+    <string name="learn_theme_capturing_defender">Remove the defender</string>
+    <string name="learn_theme_deflection">Deflection</string>
+    <string name="learn_theme_attraction">Luring pieces</string>
+    <string name="learn_theme_interference">Interference</string>
+    <string name="learn_theme_intermezzo">In-between moves</string>
+    <string name="learn_theme_clearance">Clearance</string>
+    <string name="learn_theme_xray_attack">X-ray attacks</string>
+    <string name="learn_theme_sacrifice">Sacrifices</string>
+    <string name="learn_theme_quiet_move">Quiet moves</string>
+    <string name="learn_theme_defensive_move">Defence</string>
+    <string name="learn_theme_zugzwang">Zugzwang</string>
+    <string name="learn_theme_kingside_attack">Attack on the kingside</string>
+    <string name="learn_theme_queenside_attack">Attack on the queenside</string>
+    <string name="learn_theme_exposed_king">Exposed kings</string>
+    <string name="learn_theme_attacking_f7">The square f7</string>
+    <string name="learn_theme_pawn_endgame">Pawn endgames</string>
+    <string name="learn_theme_rook_endgame">Rook endgames</string>
+    <string name="learn_theme_bishop_endgame">Bishop endgames</string>
+    <string name="learn_theme_knight_endgame">Knight endgames</string>
+    <string name="learn_theme_queen_endgame">Queen endgames</string>
+    <string name="learn_theme_queen_rook_endgame">Queens and rooks</string>
+    <string name="learn_theme_advanced_pawn">Advanced pawns</string>
+    <string name="learn_theme_promotion">Promotion</string>
+    <string name="learn_theme_under_promotion">Underpromotion</string>
+    <string name="learn_theme_en_passant">En passant</string>
+    <string name="learn_theme_castling">Castling</string>
+    <string name="learn_theme_very_long">Long calculations</string>
 </resources>

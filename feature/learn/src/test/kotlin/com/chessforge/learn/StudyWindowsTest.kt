@@ -7,7 +7,9 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Square
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Lesson
+import com.chessforge.knowledge.Sight
 import com.chessforge.knowledge.Step
+import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
 import com.chessforge.testing.Window
 import com.chessforge.testing.Windows
@@ -38,6 +40,9 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
         override fun next() = Unit
         override fun back() = Unit
         override fun open(lesson: Lesson) = Unit
+        override fun again() = Unit
+        override fun none() = Unit
+        override fun sure(confidence: Confidence) = Unit
         override fun changeView() = Unit
         override fun leave() = Unit
     }
@@ -62,6 +67,10 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
             "lesson, found" to page("forks", Stage.Done(Outcome.ALONE), change = { it.copy(played = (it.step as Step.Find).problem.line.size, number = 4) }) { it is Step.Find },
             "lesson, squares" to page("knight", Stage.Thinking(), change = { it.copy(touched = (it.step as Step.Touch).squares.take(3).toSet(), missed = Square.parse("a1")) }) { it is Step.Touch },
             "lesson, question" to page("forks", Stage.Thinking(), change = { it.copy(ruledOut = setOf(1)) }) { it is Step.Ask },
+            "training, blindfold" to page("forks", Stage.Thinking(), StudyKind.BLINDFOLD, { it.copy(sight = Sight.Blind) }) { it is Step.Find },
+            "training, still" to page("forks", Stage.Thinking(), StudyKind.STILL, { it.copy(sight = Sight.Still(it.step.position, emptyList()), played = 2) }) { it is Step.Find && it.problem.line.size > 2 },
+            "training, how sure" to page("forks", Stage.Sure(Move.parseUci("f5e7")), StudyKind.PUZZLES, { it.copy(lesson = null, name = "fork") }) { it is Step.Find },
+            "training, answer" to page("forks", Stage.Predicting, StudyKind.CALCULATION, { it.copy(played = 1) }) { it is Step.Find },
             "examination" to page("lucena", Stage.Thinking(), StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided },
         )
 

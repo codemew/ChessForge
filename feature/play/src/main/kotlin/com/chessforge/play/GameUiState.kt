@@ -27,6 +27,8 @@ data class GameUiState(
     /** Whether the player has turned the board from its usual orientation. */
     val flipped: Boolean = false,
     val saveFailed: Boolean = false,
+    /** Whether the player wants to do without seeing the pieces. */
+    val hidesPieces: Boolean = false,
     val coach: CoachState = CoachState.Silent,
     /** Null unless a finished game is being looked at with the coach. */
     val review: ReviewUi? = null,
@@ -37,6 +39,9 @@ data class GameUiState(
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode
+
+    /** A finished game has nothing left to hide. */
+    val isBlindfold: Boolean get() = hidesPieces && !game.isOver
 
     val shownPly: Int get() = viewedPly ?: game.plies.size
     /** Taking back or replaying a move while going over the game would end the review by surprise. */
@@ -134,6 +139,9 @@ interface GameActions {
     fun undo()
     fun redo()
     fun flipBoard()
+
+    /** Takes the pieces out of sight, or brings them back. */
+    fun changeBlindfold()
 
     /** From the board on a table to the flat one, or back. */
     fun changeView()

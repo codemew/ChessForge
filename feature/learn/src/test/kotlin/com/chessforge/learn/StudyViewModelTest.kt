@@ -15,8 +15,10 @@ import com.chessforge.engine.SearchRequest
 import com.chessforge.engine.SearchResult
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Step
+import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
+import com.chessforge.player.Topic
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import kotlin.time.Duration.Companion.days
@@ -31,7 +33,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -73,19 +75,19 @@ class StudyViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun open(kind: StudyKind, id: String) = StudyViewModel(kind, id, { academy }, storage.study, Analyst(engine)) { now }
+    private fun open(kind: StudyKind, id: String) = StudyViewModel(kind, id, { academy }, storage.study, Analyst(engine), { now })
 
     private suspend fun <T> StudyViewModel.await(find: (StudyState) -> T?): T {
         main.scheduler.advanceUntilIdle()
-        return withTimeout(5.seconds) {
+        return withTimeoutOrNull(5.seconds) {
             // Whatever the storage or the engine brings may set pieces in motion.
             while (true) {
-                find(state.value)?.let { return@withTimeout it }
+                find(state.value)?.let { return@withTimeoutOrNull it }
                 kotlinx.coroutines.delay(2)
                 main.scheduler.advanceUntilIdle()
             }
             @Suppress("UNREACHABLE_CODE") error("Never")
-        }
+        } ?: error("Still ${(state.value as? StudyState.Ready)?.ui?.let { "${it.step.position.fen} ${it.stage}" } ?: state.value}")
     }
 
     private suspend fun StudyViewModel.ui() = await { (it as? StudyState.Ready)?.ui }
@@ -165,11 +167,14 @@ class StudyViewModelTest {
 
     @Test
     fun `a wrong move is explained, a good one only turned down, and only the former counts`() = runBlocking<Unit> {
+        // The engine looks ahead as soon as a page opens, so what it thinks has to be settled before.
+        val (problem, second) = academy.revision(academy.find("forks")!!, 0, emptyMap(), now.hashCode()).map { (it as? Step.Find)?.problem }.filterNotNull()
+        val good = problem.position.legalMoves.first { it != problem.line.first() }
+        val wrong = second.position.legalMoves.first { it != second.line.first() && it != good }
+        engine.bad += wrong
         val study = open(StudyKind.REVISION, "forks")
         val task = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
-        val problem = (task.step as Step.Find).problem
-        val (good, bad) = problem.position.legalMoves.filter { it != problem.line.first() }
-        engine.bad += bad
+        assertThat((task.step as Step.Find).id).isEqualTo(problem.id)
 
         study.play(good)
         assertThat(study.stage<Stage.AlmostRight>().move).isEqualTo(good)
@@ -179,9 +184,7 @@ class StudyViewModelTest {
         assertThat(study.stage<Stage.Done>().outcome).isEqualTo(Outcome.ALONE)
 
         study.next()
-        val next = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable && it.number == 2 } }
-        val wrong = (next.step as Step.Find).problem.let { other -> other.position.legalMoves.first { it != other.line.first() } }
-        engine.bad += wrong
+        study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable && it.number == 2 } }
         study.play(wrong)
         assertThat(study.stage<Stage.NotYet>().review!!.move).isEqualTo(wrong)
         study.tryAgain()
@@ -302,7 +305,139 @@ class StudyViewModelTest {
         val end = study.finished()
         assertThat(end.results.map { it.lesson }.toSet()).containsExactlyElementsIn(course.lessons)
         storage.study.seenAt()
-        assertThat(storage.study.lessons.first().keys).containsExactlyElementsIn(course.lessons.map { it.id } - first.lesson.id)
+        assertThat(storage.study.lessons.first().keys).containsExactlyElementsIn(course.lessons.map { it.id } - first.lesson!!.id)
+    }
+
+    @Test
+    fun `puzzles about a theme are as hard as they should be, and move the strength`() = runBlocking<Unit> {
+        val study = open(StudyKind.PUZZLES, "fork")
+        assertThat(study.ui().total).isEqualTo(10)
+        assertThat(study.ui().name).isEqualTo("fork")
+        val first = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+        val problem = (first.step as Step.Find).problem
+        assertThat(problem.themes).contains("fork")
+        assertThat(problem.rating).isIn(com.google.common.collect.Range.closed(180, 1180))
+        val end = study.solveAll()
+        assertThat(end.results.single().lesson).isNull()
+        assertThat(end.strength!!.first).isGreaterThan(end.strength.second + 50)
+        storage.study.seenAt()
+        assertThat(storage.study.tries.first().map { it.topic }.toSet()).containsExactly(Topic.PUZZLES)
+        // The next ones are others.
+        val again = open(StudyKind.PUZZLES, "fork")
+        assertThat((again.ui().step as Step.Find).id).isNotIn(storage.study.tries.first().map { it.task })
+    }
+
+    @Test
+    fun `whoever wants to is asked how sure they are, once for each puzzle and before anything is told`() = runBlocking<Unit> {
+        val task = open(StudyKind.PUZZLES, "").await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+        val problem = (task.step as Step.Find).problem
+        val wrong = problem.position.legalMoves.first { it != problem.line.first() && !problem.position.play(it).let { after -> after.isCheck && after.legalMoves.isEmpty() } }
+        engine.bad += wrong
+        // The same puzzles again, now that the engine knows what it will think of them.
+        val study = StudyViewModel(StudyKind.PUZZLES, "", { academy }, storage.study, Analyst(engine), { now }, asksConfidence = { true })
+        study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+        study.play(wrong)
+        assertThat(study.ui().stage).isEqualTo(Stage.Sure(wrong))
+        study.sure(Confidence.CERTAIN)
+        study.stage<Stage.NotYet>()
+        study.tryAgain()
+        study.play(problem.line.first())
+        assertThat(study.ui().stage).isNotInstanceOf(Stage.Sure::class.java)
+        study.solve()
+        study.stage<Stage.Done>()
+        storage.study.seenAt()
+        assertThat(storage.study.tries.first().single().confidence).isEqualTo(Confidence.CERTAIN)
+        assertThat(storage.study.tries.first().single().outcome).isEqualTo(Outcome.WITH_HELP)
+    }
+
+    @Test
+    fun `looking ahead means saying what the other side will do`() = runBlocking<Unit> {
+        val study = open(StudyKind.CALCULATION, "")
+        val total = study.ui().total
+        var asked = 0
+        for (number in 1..total) {
+            study.page(number)
+            var ui = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+            val line = (ui.step as Step.Find).problem.line
+            while (ui.stage !is Stage.Done) {
+                when (ui.stage) {
+                    is Stage.Thinking -> study.play(line[ui.played])
+                    Stage.Predicting -> {
+                        val real = line[ui.played]
+                        val others = ui.position.legalMoves - real
+                        when (asked++) {
+                            // Another move that is just as good counts, a worse one does not, and nobody has to guess.
+                            0 -> study.play(others.firstOrNull() ?: real)
+                            1 -> study.play(others.firstOrNull()?.also { engine.bad += it } ?: real)
+                            2 -> study.help()
+                            else -> study.play(real)
+                        }
+                    }
+                    is Stage.Predicted -> study.next()
+                    else -> Unit
+                }
+                ui = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.stage != Stage.Watching && it.stage !is Stage.Checking } }
+            }
+            assertThat(ui.stage.outcome).isEqualTo(Outcome.ALONE)
+            study.next()
+        }
+        val end = study.finished()
+        assertThat(end.outcomes).hasSize(total)
+        assertThat(end.predictions.occasions).isEqualTo(asked)
+        assertThat(end.predictions.hits).isAtLeast(asked - 2)
+        storage.study.seenAt()
+        assertThat(storage.study.tries.first().count { it.topic == Topic.PREDICTION }).isEqualTo(asked)
+    }
+
+    @Test
+    fun `the questions come before the move, and there may be nothing to find`() = runBlocking<Unit> {
+        val study = open(StudyKind.THINKING, "")
+        val total = study.ui().total
+        for (number in 1..total) {
+            val ui = study.page(number)
+            val step = ui.step
+            if (step is Step.Touch) {
+                assertThat(step.look).isNotNull()
+                if (step.squares.isEmpty()) {
+                    study.none()
+                } else {
+                    study.none()
+                    assertThat(study.ui().missedAll).isTrue()
+                    step.squares.forEach(study::touch)
+                }
+                study.stage<Stage.Done>()
+            } else {
+                study.solve()
+            }
+            study.next()
+        }
+        assertThat(study.finished().outcomes).hasSize(total)
+        assertThat(total).isGreaterThan(5)
+    }
+
+    @Test
+    fun `in the head nothing shows until the player asks for it, or is done`() = runBlocking<Unit> {
+        for (kind in listOf(StudyKind.SQUARES, StudyKind.FOLLOWING, StudyKind.STILL, StudyKind.BLINDFOLD)) {
+            val study = open(kind, "")
+            val total = study.ui().total
+            assertWithMessage("$kind").that(total).isEqualTo(6)
+            for (number in 1..total) {
+                val ui = study.page(number)
+                assertWithMessage("$kind").that(ui.isUnseen).isTrue()
+                val real = ui.position.pieces
+                assertWithMessage("$kind").that(ui.seen == real && kind != StudyKind.STILL).isFalse()
+                if (number == 2) {
+                    study.help()
+                    assertWithMessage("$kind").that(study.ui().seen).isNull()
+                }
+                study.solve()
+                val done = study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.stage is Stage.Done } }
+                assertWithMessage("$kind").that(done.seen).isNull()
+                assertWithMessage("$kind").that((done.stage as Stage.Done).outcome).isEqualTo(if (number == 2) Outcome.WITH_HELP else Outcome.ALONE)
+                study.next()
+            }
+            assertThat(study.finished().outcomes).hasSize(total)
+        }
     }
 
     private companion object {

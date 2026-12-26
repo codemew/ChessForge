@@ -1,0 +1,38 @@
+<resources>
+    <string name="train_kind">Practice makes patterns</string>
+    <string name="train_title">Train</string>
+    <string name="train_strength">Puzzle strength</string>
+    <string name="train_strength_new">A first guess. It finds your strength as you solve.</string>
+    <plurals name="train_solved">
+        <item quantity="one">%d puzzle solved without help</item>
+        <item quantity="other">%d puzzles solved without help</item>
+    </plurals>
+    <string name="train_puzzles">Solve ten puzzles</string>
+    <string name="train_mistakes_kind">From your games</string>
+    <string name="train_mistakes">Practise your mistakes</string>
+    <plurals name="train_mistakes_detail">
+        <item quantity="one">%d position is waiting</item>
+        <item quantity="other">%d positions are waiting</item>
+    </plurals>
+    <string name="train_thinking">Thinking</string>
+    <string name="train_thinking_detail">Checks, loose pieces, threats: ask the right questions first, then find the move.</string>
+    <string name="train_calculation_detail">Find the move, and say what they will answer.</string>
+    <string name="train_foreseen">%d %% of answers foreseen</string>
+    <string name="train_confidence">Ask how sure I am</string>
+    <string name="train_confidence_detail">Before you are told whether a move was right. It teaches you when to look twice.</string>
+    <string name="train_overconfident">You are often certain of moves that turn out wrong. Look for their best answer once more.</string>
+    <string name="train_hesitant">You are right more often than you think. Trust your eyes a little more.</string>
+    <string name="train_sound">You know quite well when you are right.</string>
+    <string name="train_head">In your head</string>
+    <string name="train_head_detail">Seeing the board without looking at it. You can always ask to see it. It gets harder as you get better.</string>
+    <string name="train_squares_detail">An empty board, and pieces told in words.</string>
+    <string name="train_following_detail">Hear the first moves of a game, and find a piece.</string>
+    <string name="train_still_detail">You play, but the pieces on the board stay where they were.</string>
+    <string name="train_blindfold_detail">Few pieces, none of them shown. Find the best move.</string>
+    <string name="train_level">Level %d</string>
+    <plurals name="train_theme_size">
+        <item quantity="one">%d position</item>
+        <item quantity="other">%d positions</item>
+    </plurals>
+    <string name="train_theme_share">%d %% of the latest solved</string>
+</resources>

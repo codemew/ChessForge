@@ -58,7 +58,7 @@ class GameViewModel(
     private val reviewAt: Int? = null,
 ) : ViewModel() {
 
-    private data class Viewing(val ply: Int? = null, val flipped: Boolean = false)
+    private data class Viewing(val ply: Int? = null, val flipped: Boolean = false, val blindfold: Boolean = false)
 
     private val mutableState = MutableStateFlow<GameScreenState>(GameScreenState.Loading)
     val state: StateFlow<GameScreenState> = mutableState.asStateFlow()
@@ -118,7 +118,7 @@ class GameViewModel(
         val known = if (coach == null) flowOf(emptyMap()) else reviews.player.map { player -> player.weaknesses.associate { it.cause to it.games } }
         combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
-            GameUiState(state, ply, viewing.flipped, saveFailed, advice, review)
+            GameUiState(state, ply, viewing.flipped, saveFailed, viewing.blindfold, advice, review)
         }.combine(known) { ui, knownMistakes -> ui.copy(knownMistakes = knownMistakes) }
             .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
                 GameScreenState.Ready(ui.copy(trap = trap))
@@ -165,6 +165,7 @@ class GameViewModel(
     }
 
     fun flipBoard() = viewing.update { it.copy(flipped = !it.flipped) }
+    fun changeBlindfold() = viewing.update { it.copy(blindfold = !it.blindfold) }
 
     fun view(ply: Int) {
         viewing.update { it.copy(ply = ply.coerceAtLeast(0)) }

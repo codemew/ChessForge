@@ -8,10 +8,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.dragAndDrop
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,9 +25,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.click
-import androidx.compose.ui.test.dragAndDrop
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Fen
@@ -139,6 +140,26 @@ class ChessboardTest(private val isTilted: Boolean) {
         square("e7").performSemanticsAction(SemanticsActions.OnClick)
         square("e5").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(played).containsExactly("b1c3", "e7e5").inOrder()
+    }
+
+    @Test
+    fun `a board can be played on without showing or telling where the pieces are`() {
+        position = Position.START
+        compose.setContent {
+            ChessForgeTheme {
+                Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true, seen = emptyMap()) {
+                    played += it.uci
+                    position = position.play(it)
+                }
+            }
+        }
+        square("g1").assertContentDescriptionEquals("g1, empty")
+        tap("g1")
+        square("f3").assert(hasStateDescription("legal move").not())
+        tap("f3")
+        square("e7").performSemanticsAction(SemanticsActions.OnClick)
+        square("e5").performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(played).containsExactly("g1f3", "e7e5").inOrder()
     }
 
     @Test

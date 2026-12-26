@@ -38,6 +38,7 @@ import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.write
 import com.chessforge.chess.Move
 import com.chessforge.chess.San
+import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.coach.Puns
 import com.chessforge.coach.Remark
@@ -52,7 +53,10 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.Stars
 import com.chessforge.knowledge.Lesson
+import com.chessforge.knowledge.Look
+import com.chessforge.knowledge.Sight
 import com.chessforge.knowledge.Step
+import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
 import com.chessforge.study.CardChoice
 import com.chessforge.study.CardContent
@@ -70,6 +74,10 @@ interface StudyActions {
     /** @param index as the lesson lists its answers. */
     fun answer(index: Int)
     fun help()
+
+    /** Nothing to touch. */
+    fun none()
+    fun sure(confidence: Confidence)
     fun tryAgain()
     fun next()
     fun back()
@@ -77,12 +85,15 @@ interface StudyActions {
     /** Another lesson, in place of what is finished. */
     fun open(lesson: Lesson)
 
+    /** The same training with new tasks. */
+    fun again()
+
     /** From the board on a table to the flat one, or back. */
     fun changeView()
     fun leave()
 }
 
-/** A lesson, a revision or an examination at the board, laid out like a game. */
+/** A lesson, a revision, an examination or a training at the board, laid out like a game. */
 @Composable
 fun StudyScreen(state: StudyState, actions: StudyActions, modifier: Modifier = Modifier, hinge: Hinge? = null) {
     when (state) {
@@ -90,19 +101,22 @@ fun StudyScreen(state: StudyState, actions: StudyActions, modifier: Modifier = M
         is StudyState.Finished -> ForgeBackground(modifier.fillMaxSize()) { Finished(state, actions) }
         is StudyState.Ready -> {
             val ui = state.ui
-            val remark = (ui.stage as? Stage.NotYet)?.review?.let { review ->
+            val review = (ui.stage as? Stage.NotYet)?.review ?: (ui.stage as? Stage.Predicted)?.takeIf { !it.isRight }?.review
+            // An explanation says where the pieces are, so it has to wait until they can be seen.
+            val remark = review?.takeIf { !ui.isUnseen }?.let {
                 val writer = rememberCoachWriter()
-                remember(writer, review) { writer.warning(review, 2) }
+                remember(writer, it) { writer.warning(it, 2) }
             }
-            StudyPage(ui.lesson.id, { StudyHeader(ui, actions) }, cardContent(ui, remark, actions), buttons(ui, actions), modifier, hinge) { place ->
+            StudyPage(ui.lesson?.id ?: "${ui.kind}", { StudyHeader(ui, actions) }, cardContent(ui, remark, actions), buttons(ui, actions), modifier, hinge) { place ->
                 Box(place) {
                     Chessboard(
                         position = ui.position,
                         orientation = ui.step.view,
                         modifier = Modifier.fillMaxSize(),
                         style = LocalBoardStyle.current,
-                        lastMove = ui.lastMove,
+                        lastMove = ui.lastMove.takeIf { !ui.isUnseen },
                         marks = remark?.marks ?: marks(ui),
+                        seen = ui.seen,
                         interactive = ui.isPlayable,
                         touch = (ui.step as? Step.Touch)?.takeIf { ui.stage is Stage.Thinking }?.let { BoardTouch(it.squares, actions::touch) },
                         onMove = actions::play,
@@ -122,15 +136,24 @@ private fun StudyHeader(ui: StudyUi, actions: StudyActions) = ScreenHeader(
             StudyKind.LESSON -> R.string.learn_kind_lesson
             StudyKind.REVISION -> R.string.learn_kind_revision
             StudyKind.EXAMINATION -> R.string.learn_kind_examination
+            else -> R.string.learn_kind_training
         },
         ui.number, ui.total,
     ),
-    ui.name,
+    studyName(ui.kind, ui.name),
     Modifier.height(GameMetrics.Header),
     onBack = actions::leave,
     backLabel = stringResource(R.string.learn_leave),
     titleModifier = Modifier.testTag("status"),
 ) { ViewButton(actions::changeView) }
+
+/** The lesson, or what the puzzles are about, or the kind of training. */
+@Composable
+private fun studyName(kind: StudyKind, name: String): String = when {
+    !kind.isTraining -> name
+    kind == StudyKind.PUZZLES && name.isNotEmpty() -> THEMES[name]?.let { stringResource(it) } ?: name
+    else -> stringResource(kind.label)
+}
 
 private fun marks(ui: StudyUi): BoardMarks {
     val stage = ui.stage
@@ -150,11 +173,11 @@ private fun marks(ui: StudyUi): BoardMarks {
             }
         }
         is Step.Find -> when {
-            (stage as? Stage.Thinking)?.help == 2 -> BoardMarks(mapOf(step.problem.line[ui.played].from to Mark.FOCUS))
+            (stage as? Stage.Thinking)?.help == 2 && !ui.isUnseen -> BoardMarks(mapOf(step.problem.line[ui.played].from to Mark.FOCUS))
             else -> BoardMarks.None
         }
         is Step.Touch -> BoardMarks(
-            listOfNotNull(step.from).associateWith { Mark.FOCUS } + ui.touched.associateWith { Mark.GOOD } + listOfNotNull(ui.missed).associateWith { Mark.DANGER },
+            listOfNotNull(step.from.takeIf { !ui.isUnseen }).associateWith { Mark.FOCUS } + ui.touched.associateWith { Mark.GOOD } + listOfNotNull(ui.missed).associateWith { Mark.DANGER },
         )
         is Step.Avoid, is Step.Ask -> BoardMarks.None
     }
@@ -164,14 +187,17 @@ private fun marks(ui: StudyUi): BoardMarks {
 private fun buttons(ui: StudyUi, actions: StudyActions): List<GameButton> {
     val back = GameButton(stringResource(R.string.learn_back), Art.BACK, onClick = actions::back).takeIf { ui.canGoBack }
     val stage = ui.stage
-    val isDone = stage is Stage.Reading || stage is Stage.Done
+    val isDone = stage is Stage.Reading || stage is Stage.Done || stage is Stage.Predicted
     val isEnd = ui.isLast && (stage is Stage.Done || stage is Stage.Reading && stage.told == (ui.step as Step.Show).moves.size)
     val next = GameButton(stringResource(if (isEnd) R.string.learn_finish else R.string.learn_next), if (isEnd) Art.FLAG else Art.PAWN, isMain = true, isEnabled = isDone, onClick = actions::next)
     val again = GameButton(stringResource(R.string.learn_again), Art.BACK, isMain = true, onClick = actions::tryAgain)
-    val help = GameButton(helpLabel(ui), Art.BULB, isEnabled = stage is Stage.Thinking, onClick = actions::help)
+    val help = GameButton(helpLabel(ui), Art.BULB, isEnabled = stage is Stage.Thinking || stage == Stage.Predicting, onClick = actions::help)
     return when (stage) {
         is Stage.Reading, is Stage.Done -> listOfNotNull(back, next)
         is Stage.NotYet, is Stage.AlmostRight -> listOf(again)
+        is Stage.Predicted -> listOf(next)
+        is Stage.Thinking if asksForAny(ui.step) ->
+            listOf(help, GameButton(stringResource(R.string.learn_none), Art.CHECK, onClick = actions::none))
         else -> listOf(help, next)
     }
 }
@@ -181,7 +207,8 @@ private fun helpLabel(ui: StudyUi): String {
     val help = (ui.stage as? Stage.Thinking)?.help ?: 0
     return stringResource(
         when {
-            ui.kind == StudyKind.EXAMINATION -> R.string.learn_no_idea
+            ui.kind == StudyKind.EXAMINATION || ui.stage == Stage.Predicting -> R.string.learn_no_idea
+            ui.isUnseen -> R.string.learn_show_board
             ui.step is Step.Avoid && help == 0 -> R.string.learn_hint
             ui.step !is Step.Find || help >= 2 -> R.string.learn_show_me
             help == 1 -> R.string.learn_which_piece
@@ -193,7 +220,18 @@ private fun helpLabel(ui: StudyUi): String {
 @Composable
 private fun cardContent(ui: StudyUi, remark: Remark?, actions: StudyActions): CardContent = when (val stage = ui.stage) {
     is Stage.Reading -> reading(ui, ui.step as Step.Show, stage)
-    Stage.Watching -> CardContent(stringResource(R.string.learn_watch), words(ui))
+    Stage.Watching -> if (ui.isUnseen) CardContent(stringResource(R.string.learn_your_turn), told(ui).orEmpty()) else CardContent(stringResource(R.string.learn_watch), words(ui))
+    is Stage.Sure -> CardContent(
+        stringResource(R.string.learn_sure),
+        stringResource(R.string.learn_sure_detail),
+        choices = listOf(Confidence.GUESSING to R.string.learn_sure_guessing, Confidence.FAIRLY to R.string.learn_sure_fairly, Confidence.CERTAIN to R.string.learn_sure_certain)
+            .map { (confidence, label) -> CardChoice(stringResource(label)) { actions.sure(confidence) } },
+    )
+    Stage.Predicting -> CardContent(
+        stringResource(R.string.learn_predict),
+        stringResource(if (ui.position.sideToMove == Side.WHITE) R.string.learn_predict_white else R.string.learn_predict_black),
+    )
+    is Stage.Predicted -> predicted(ui, stage, remark)
     is Stage.Thinking -> thinking(ui, stage, actions)
     is Stage.Checking -> CardContent(stringResource(R.string.learn_checking), progress = 0 to 0)
     is Stage.NotYet -> if (ui.step is Step.Avoid && stage.move == ui.step.slip) {
@@ -233,8 +271,43 @@ private fun reading(ui: StudyUi, step: Step.Show, stage: Stage.Reading): CardCon
     )
 }
 
+/** What the other side really answers, and why, if the player expected something else. */
 @Composable
-private fun words(ui: StudyUi): String = LocalResources.current.taskWords(ui.step as Step.Task)
+private fun predicted(ui: StudyUi, stage: Stage.Predicted, remark: Remark?): CardContent {
+    val problem = (ui.step as Step.Find).problem
+    val real = LocalMoveNotation.current.write(remember(ui) { San.format(problem.after(ui.played), problem.line[ui.played]) })
+    return when {
+        stage.move == problem.line[ui.played] -> CardContent(stringResource(R.string.learn_predict_right), stringResource(R.string.learn_predict_right_detail), meaning = Meaning.GOOD)
+        stage.isRight -> CardContent(stringResource(R.string.learn_predict_right), stringResource(R.string.learn_predict_other, real), meaning = Meaning.GOOD)
+        else -> CardContent(
+            stringResource(R.string.learn_predict_wrong),
+            stringResource(R.string.learn_predict_wrong_detail, real),
+            listOfNotNull(remark?.short) + remark?.more.orEmpty(),
+            Meaning.CAREFUL,
+        )
+    }
+}
+
+@Composable
+private fun words(ui: StudyUi): String {
+    val resources = LocalResources.current
+    val step = ui.step as Step.Task
+    val told = told(ui)
+    return when {
+        !ui.isUnseen -> resources.taskWords(step)
+        ui.sight == Sight.Blind -> listOfNotNull(resources.blindWords(step), told).joinToString(" ")
+        step is Step.Touch -> "$told ${resources.taskWords(step)}"
+        else -> "${resources.taskWords(step)} ${told ?: stringResource(R.string.learn_still_begin)}"
+    }
+}
+
+/** The moves that are not shown, or null while there are none. */
+@Composable
+private fun told(ui: StudyUi): String? {
+    val (start, moves) = ui.told?.takeIf { it.second.isNotEmpty() } ?: return null
+    val line = LocalMoveNotation.current.line(start, moves)
+    return stringResource(if (ui.kind == StudyKind.FOLLOWING) R.string.learn_following_told else R.string.learn_still_told, line)
+}
 
 @Composable
 private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions): CardContent {
@@ -250,7 +323,7 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
     return when (val step = ui.step as Step.Task) {
         is Step.Find -> CardContent(
             title,
-            if (ui.played > 0) stringResource(R.string.learn_find_more) else words(ui),
+            if (ui.played > 0 && !ui.isUnseen) stringResource(R.string.learn_find_more) else words(ui),
             next = if (stage.help > 0 && ui.played == 0) resources.hint(step) else null,
         )
         is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN)
@@ -259,8 +332,14 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             CardContent(
                 title,
                 words(ui),
-                next = ui.missed?.let { stringResource(R.string.learn_touch_wrong, "$it") } ?: pluralStringResource(R.plurals.learn_touch_left, left, left),
-                progress = ui.touched.size to step.squares.size,
+                next = when {
+                    ui.missedAll -> stringResource(R.string.learn_none_wrong)
+                    ui.missed != null -> stringResource(R.string.learn_touch_wrong, "${ui.missed}")
+                    // How many there are is part of the question.
+                    step.look != null -> null
+                    else -> pluralStringResource(R.plurals.learn_touch_left, left, left)
+                },
+                progress = if (step.look != null) null else ui.touched.size to step.squares.size,
             )
         }
         is Step.Ask -> CardContent(
@@ -312,6 +391,7 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                         when {
                             state.kind == StudyKind.LESSON -> R.string.learn_lesson_over
                             state.kind == StudyKind.EXAMINATION -> R.string.learn_examination_over
+                            state.kind.isTraining -> R.string.learn_training_over
                             isGood -> R.string.learn_revision_over
                             else -> R.string.learn_revision_faded
                         },
@@ -320,7 +400,7 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center,
                 )
-                Text(state.name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(studyName(state.kind, state.name), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 if (state.outcomes.isNotEmpty()) Text(
                     pluralStringResource(R.plurals.learn_result, state.outcomes.size, alone, state.outcomes.size),
                     style = MaterialTheme.typography.bodyLarge,
@@ -328,7 +408,7 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                 )
                 when (state.kind) {
                     StudyKind.LESSON -> {
-                        Text(state.results.single().lesson.pun, style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic), textAlign = TextAlign.Center)
+                        Text(state.results.single().lesson!!.pun, style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic), textAlign = TextAlign.Center)
                         Quiet(stringResource(R.string.learn_returns))
                     }
                     StudyKind.REVISION -> {
@@ -337,11 +417,15 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                         Quiet(Puns(LocalResources.current).pick(pun, state.name.hashCode() + alone))
                     }
                     StudyKind.EXAMINATION -> Report(state, actions)
+                    else -> Trained(state)
                 }
                 val next = state.next
                 if (next != null) PrimaryButton(stringResource(R.string.learn_following, next.name), { actions.open(next) }, Modifier.padding(top = 16.dp).fillMaxWidth())
-                if (state.kind == StudyKind.REVISION && !isGood) {
-                    PrimaryButton(stringResource(R.string.learn_open_lesson), { actions.open(state.results.single().lesson) }, Modifier.padding(top = 16.dp).fillMaxWidth())
+                if (state.kind.isTraining) {
+                    PrimaryButton(stringResource(R.string.learn_once_more), actions::again, Modifier.padding(top = 16.dp).fillMaxWidth())
+                    SecondaryButton(stringResource(R.string.learn_to_training), actions::leave, Modifier.fillMaxWidth())
+                } else if (state.kind == StudyKind.REVISION && !isGood) {
+                    PrimaryButton(stringResource(R.string.learn_open_lesson), { actions.open(state.results.single().lesson!!) }, Modifier.padding(top = 16.dp).fillMaxWidth())
                     SecondaryButton(stringResource(R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
                 } else if (next != null) {
                     SecondaryButton(stringResource(R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
@@ -354,14 +438,30 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
     }
 }
 
+/** What the training has changed. */
+@Composable
+private fun Trained(state: StudyState.Finished) {
+    state.strength?.let { (now, before) ->
+        Text(stringResource(R.string.learn_strength, now), style = MaterialTheme.typography.headlineSmall)
+        if (now > before) Quiet(stringResource(R.string.learn_strength_up, now - before))
+        if (now < before) Quiet(stringResource(R.string.learn_strength_down, before - now))
+    }
+    val (asked, foreseen) = state.predictions
+    if (asked > 0) Text(pluralStringResource(R.plurals.learn_foreseen, asked, foreseen, asked), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    Quiet(Puns(LocalResources.current).pick(CoachR.array.coach_pun_praise, state.outcomes.hashCode()))
+}
+
 /** What the examination says about every lesson. */
 @Composable
 private fun Report(state: StudyState.Finished, actions: StudyActions) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
     val (known, open) = state.results.partition { result -> result.outcomes.all { it == Outcome.ALONE } }
-    for (result in open) SecondaryButton(stringResource(R.string.learn_examination_open, result.lesson.name), { actions.open(result.lesson) }, Modifier.fillMaxWidth())
-    for (result in known) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+    for (lesson in open.mapNotNull { it.lesson }) SecondaryButton(stringResource(R.string.learn_examination_open, lesson.name), { actions.open(lesson) }, Modifier.fillMaxWidth())
+    for (lesson in known.mapNotNull { it.lesson }) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         ArtImage(Art.CHECK, 22.dp)
-        Text(result.lesson.name, style = MaterialTheme.typography.titleSmall)
+        Text(lesson.name, style = MaterialTheme.typography.titleSmall)
     }
     if (known.isNotEmpty()) Quiet(stringResource(R.string.learn_examination_good))
 }
+
+/** Whether "there is none" can be the answer. */
+private fun asksForAny(step: Step): Boolean = (step as? Step.Touch)?.look.let { it != null && it !is Look.WhereIs }

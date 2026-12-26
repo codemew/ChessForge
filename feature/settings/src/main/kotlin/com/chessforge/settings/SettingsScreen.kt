@@ -61,8 +61,8 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ColorThemeSample
-import com.chessforge.design.PageTitle
 import com.chessforge.design.Quiet
+import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.game.Coaching
@@ -82,18 +82,37 @@ fun SettingsScreen(
     onExportGames: () -> Unit,
     onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
+    onLeave: () -> Unit,
     modifier: Modifier = Modifier,
     /** The part about updates, which is not about how the app looks or plays. */
     updates: @Composable () -> Unit = {},
 ) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ScreenHeader(stringResource(R.string.settings_kind), stringResource(R.string.settings_title), Modifier.widthIn(max = 1200.dp), onLeave, stringResource(R.string.settings_back)) {
+            // As wide as the way back, so that the title is in the middle.
+            Box(Modifier.size(48.dp))
+        }
+        Choices(settings, version, onChange, onExportGames, onForgetPlayer, onLicences, updates)
+    }
+}
+
+@Composable
+private fun Choices(
+    settings: Settings,
+    version: String,
+    onChange: ((Settings) -> Settings) -> Unit,
+    onExportGames: () -> Unit,
+    onForgetPlayer: () -> Unit,
+    onLicences: () -> Unit,
+    updates: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val showBoard = maxWidth >= 720.dp && maxHeight >= 440.dp
         Row(Modifier.fillMaxSize(), Arrangement.Center) {
             Column(
                 Modifier.weight(1f, fill = false).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(16.dp),
                 Arrangement.spacedBy(12.dp),
             ) {
-                PageTitle(stringResource(R.string.settings_kind), stringResource(R.string.settings_title), Modifier.padding(bottom = 6.dp))
                 Look(settings, onChange)
                 BoardSection(settings, onChange)
                 CoachSection(settings, onChange)

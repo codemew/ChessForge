@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
 import com.chessforge.player.Studied
@@ -41,6 +42,7 @@ internal data class TryEntity(
     @ColumnInfo(name = "at") val atMillis: Long,
     val outcome: Outcome,
     val millis: Long,
+    val confidence: Confidence? = null,
 )
 
 @Dao
@@ -87,14 +89,14 @@ class StudyRepository internal constructor(private val dao: StudyDao, private va
 
     /** Oldest first. */
     val tries: Flow<List<Try>> = dao.observeTries().distinctUntilChanged()
-        .map { rows -> rows.map { Try(it.task, it.topic, it.atMillis, it.outcome, it.millis) } }
+        .map { rows -> rows.map { Try(it.task, it.topic, it.atMillis, it.outcome, it.millis, it.confidence) } }
 
     /** When each task was last tried, to choose others next time. */
     suspend fun seenAt(): Map<String, Long> = queue.read { dao.seen().associate { it.task to it.at } }
 
-    fun note(task: String, topic: String, outcome: Outcome, millis: Long) {
+    fun note(task: String, topic: String, outcome: Outcome, millis: Long, confidence: Confidence? = null) {
         val now = clock()
-        write { dao.add(TryEntity(task = task, topic = topic, atMillis = now, outcome = outcome, millis = millis)) }
+        write { dao.add(TryEntity(task = task, topic = topic, atMillis = now, outcome = outcome, millis = millis, confidence = confidence)) }
     }
 
     /** The player has come to page [step] of [lesson]. */
