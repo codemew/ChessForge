@@ -125,7 +125,10 @@ construction: their rating should be found, and nothing about them should stand 
 | True rating within the stated range | 76% |
 | The same, by single skills | 73% to 80% |
 | A strength or weakness that is not there | 4% |
-| A habit that is not there | 2% |
+| A habit that is not there | 4% |
+| A kind of position that suits them, or does not, without reason | 3% |
+| A taste for a kind of position that is not there | 6% |
+| A habit put right that never was one | 0% |
 | A trend in a skill that is not there | 5% |
 
 The ranges are meant to hold in 80% of cases, so they are slightly too narrow. Real people differ from an average of
@@ -157,8 +160,9 @@ shuf sample.txt > games.txt
 ./gradlew :core:player:baseline -Pstep=review -Pgames=$PWD/games.txt -Previews=$PWD/games.rev
 ./gradlew :core:player:baseline -Pstep=report -Previews=$PWD/games.rev
 ./gradlew :core:player:baseline -Pstep=check -Previews=$PWD/games.rev
+./gradlew :core:player:baseline -Pstep=lapses -Previews=$PWD/games.rev
 ```
 
 The first Gradle step took 3 seconds a game on three cores and can be stopped and started again. The second prints the
-values for `Baseline.kt`, the third the table above. Whoever changes what `readGame` counts has to raise
+values for `Baseline.kt`, the third the table above, the last how well the reasons for quiet mistakes fit. Whoever changes what `readGame` counts has to raise
 `READING_VERSION`, so that stored games are read again, and repeat the last two steps.

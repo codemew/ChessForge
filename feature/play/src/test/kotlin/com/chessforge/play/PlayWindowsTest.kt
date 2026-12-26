@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onRoot
+import com.chessforge.analysis.Cause
 import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
 import com.chessforge.board.LocalBoardStyle
@@ -81,7 +82,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
         val PICTURED = setOf(
             "start", "middlegame", "finished", "face to face", "two players", "greeting",
             "hint 1", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved",
-            "their turn", "your turn", "asleep", "their turn with large text",
+            "their turn", "your turn", "asleep", "aim", "their turn with large text",
             "middlegame on a flat board", "review of a mistake on a flat board", "hint 3 with large text", "warning 1 with large text",
         )
     }
@@ -123,6 +124,7 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
         "warning 3" to TestGames.warning(3),
         "their turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O"), TestGames.computer.copy(coaching = Coaching.MISTAKES), ComputerStatus.THINKING),
         "your turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 Bxf2 Rxf2 Ng4 h3 Nxf2"), TestGames.computer.copy(coaching = Coaching.LIVELY)),
+        "aim" to TestGames.ui(mode = TestGames.computer.copy(coaching = Coaching.LIVELY, style = Style.TRAPPER)).copy(aim = Cause.LEFT_LOOSE),
         "asleep" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6")),
     )
 
@@ -184,7 +186,7 @@ class WindowsResultTest(window: Window) : PlayWindowsTest(window) {
     private val opera = TestGames.opera
 
     @Test
-    fun `a win fits`() = end("won", TestGames.computer, opera.back(1), opera)
+    fun `a win fits`() = end("won", TestGames.computer.copy(coaching = Coaching.LIVELY), opera.back(1), opera)
 
     @Test
     fun `a loss fits`() = end("lost", TestGames.computer.copy(humanSide = Side.BLACK), opera.back(1), opera)
@@ -193,7 +195,7 @@ class WindowsResultTest(window: Window) : PlayWindowsTest(window) {
     fun `a lost game with a trap in it fits`() {
         val trap = Traps.load().find("legals-mate")!!
         val game = trap.moves.fold(Game.new(), Game::play)
-        end("trapped", TestGames.computer.copy(humanSide = Side.BLACK, style = Style.TRAPPER), game.back(1), game, trap)
+        end("trapped", TestGames.computer.copy(humanSide = Side.BLACK, style = Style.TRAPPER, coaching = Coaching.LIVELY), game.back(1), game, trap)
     }
 
     @Test

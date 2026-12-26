@@ -378,6 +378,9 @@ player's hand. `reactionTo` decides what he feels at each turn from two things o
 thinks of a move of the player that is over. A test makes sure that a mistake of the other side changes nothing in his
 face, because that would be a hint. With animations switched off he changes his expression and keeps still.
 
+**An aim.** The coach greets the player with what to pay attention to in this game: the remedy for the kind of mistake that costs them
+most. How the opponent likes to play waits behind "Tell me more".
+
 **Leaning on hints.** Whoever has asked at three of their last four moves is encouraged to try the next one alone.
 
 **Fairness.** The coach exists only in games against the computer. "Serious" games, without take-backs, keep it silent

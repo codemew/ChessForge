@@ -23,6 +23,7 @@ import com.chessforge.coach.Remark
 import com.chessforge.coach.TalkWriter
 import com.chessforge.coach.glyph
 import com.chessforge.coach.label
+import com.chessforge.coach.remedy
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.coach.retold
 import com.chessforge.design.Meaning
@@ -195,8 +196,9 @@ private fun greeting(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
         stringResource(R.string.play_teacher),
         stringResource(text),
         actions = listOf(stringResource(R.string.play_coaching_change) to { onAsk(Question.COACHING) }),
-        // Knowing the opponent is half the preparation.
-        next = if (mode.style == Style.UNIVERSAL) null else stringResource(R.string.play_about_opponent, stringResource(mode.label), stringResource(mode.style.about)),
+        // Knowing the opponent is half the preparation, and knowing oneself the other half.
+        more = listOfNotNull(if (mode.style == Style.UNIVERSAL) null else stringResource(R.string.play_about_opponent, stringResource(mode.label), stringResource(mode.style.about))),
+        next = ui.aim?.let { stringResource(R.string.play_aim, stringResource(it.remedy)) },
         pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_start, ui.punSeed),
         acts = listOf(Mood.WAVING, Mood.LAUGHING, Mood.WATCHING),
     )

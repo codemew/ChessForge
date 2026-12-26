@@ -3,6 +3,7 @@ package com.chessforge.play
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chessforge.analysis.Analyst
+import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Coach
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
@@ -134,11 +135,11 @@ class GameViewModel(
             }
         }
         // Only a coach that speaks during the game needs to know what went wrong before.
-        val known = if (coach == null) flowOf(emptyMap()) else reviews.player.map { player -> player.weaknesses.associate { it.cause to it.games } }
+        val known = if (coach == null) flowOf(emptyMap<Cause, Int>() to null) else reviews.player.map { player -> player.weaknesses.associate { it.cause to it.games } to player.focus }
         combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
             GameUiState(state, ply, viewing.flipped, saveFailed, viewing.blindfold, advice, review)
-        }.combine(known) { ui, knownMistakes -> ui.copy(knownMistakes = knownMistakes) }
+        }.combine(known) { ui, (mistakes, aim) -> ui.copy(knownMistakes = mistakes, aim = aim) }
             .combine(coach?.judged ?: MutableStateFlow(null)) { ui, judged -> ui.copy(judged = judged) }
             .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
                 ui.copy(trap = trap)

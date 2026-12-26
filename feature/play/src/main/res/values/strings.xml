@@ -42,6 +42,8 @@
     <string name="play_similar">More like this</string>
     <!-- The opponent, and how they play and what helps against it. -->
     <string name="play_about_opponent">About %1$s: %2$s</string>
+    <!-- What to pay attention to in this game, a whole sentence. -->
+    <string name="play_aim">Your aim: %1$s</string>
     <string name="play_hint_habit">You have asked nearly every move now. Try the next one alone, and I’ll look the other way.</string>
     <string name="play_review_learn">A lesson on this</string>
     <string name="play_review_sound_both">Sound moves: White %1$d of %2$d, Black %3$d of %4$d.</string>

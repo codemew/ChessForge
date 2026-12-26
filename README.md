@@ -10,7 +10,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Hey! That was ours.">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
-  <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
+  <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
   <img src="docs/screenshots/training.jpg" width="190" alt="Training: puzzles at your strength, questions to ask before a move, looking ahead">
   <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, and Stockfish's three best moves below it">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">

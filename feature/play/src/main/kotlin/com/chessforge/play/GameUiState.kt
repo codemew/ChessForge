@@ -37,6 +37,8 @@ data class GameUiState(
     val review: ReviewUi? = null,
     /** Kinds of mistakes that keep coming back, with the number of games they happened in. */
     val knownMistakes: Map<Cause, Int> = emptyMap(),
+    /** What the player is working on: the kind of mistake that costs them most. */
+    val aim: Cause? = null,
     /** What the coach thinks of the last move he has judged, for a coach who watches for mistakes. */
     val judged: MoveReview? = null,
     /** A well-known trap the player has fallen for in this game. */

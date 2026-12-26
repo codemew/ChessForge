@@ -177,12 +177,14 @@ fun Chessboard(
         val gaze = LocalGaze.current
         if (gaze != null) {
             var corner by remember { mutableStateOf(Offset.Zero) }
+            val own = remember { arrayOf<Offset?>(null) }
             val watched = Modifier.onGloballyPositioned { corner = it.positionInWindow() }
             Box(Modifier.size(boardSize).then(watched))
             LaunchedEffect(gaze, view, input, lastMove) {
-                snapshotFlow { corner + (input.dragPoint ?: (input.selected ?: lastMove?.to)?.let(view::center) ?: return@snapshotFlow null) }.collect { gaze.point = it }
+                snapshotFlow { corner + (input.dragPoint ?: (input.selected ?: lastMove?.to)?.let(view::center) ?: return@snapshotFlow null) }.collect { gaze.point = it; own[0] = it }
             }
-            DisposableEffect(gaze) { onDispose { gaze.point = null } }
+            // The board of the next page may have taken over already.
+            DisposableEffect(gaze) { onDispose { if (gaze.point == own[0]) gaze.point = null } }
         }
 
         var cursor by remember { mutableStateOf(Square.of(4, 3)) }
