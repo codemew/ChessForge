@@ -123,6 +123,7 @@ internal class Pose {
         const val BEAK = 15
         const val TASSEL = 21
         const val TILT = 3
+        const val TURN = 4
         const val LEAN = 2
     }
 }

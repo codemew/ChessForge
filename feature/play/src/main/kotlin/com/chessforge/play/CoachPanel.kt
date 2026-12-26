@@ -46,13 +46,13 @@ private fun currentRemark(ui: GameUiState): Remark? {
     val seed = ui.punSeed
     val review = ui.review
     val judged = review?.takeIf { !it.overview }?.found?.of(ui.shownPly)
-    return remember(writer, resources, seed, ui.coach, judged) {
+    return remember(writer, resources, seed, ui.coach, judged, ui.ambushStage) {
         val coach = ui.coach
         when {
             judged != null -> writer.review(judged, seed)
             coach is CoachState.Hint -> writer.hint(coach.advice, coach.step)
             coach is CoachState.Warning -> writer.warning(coach.review, coach.step, coach.trap, seed)
-            coach is CoachState.Talk -> TalkWriter(resources, writer, (ui.mode as GameMode.VersusComputer).humanSide, seed).talk(coach)
+            coach is CoachState.Talk && ui.ambushStage == null -> TalkWriter(resources, writer, (ui.mode as GameMode.VersusComputer).humanSide, seed).talk(coach)
             else -> null
         }
     }
@@ -102,7 +102,7 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
             acts = coach.acts,
         )
         CoachState.Thinking -> CardContent(stringResource(R.string.play_coach_thinking), onClose = actions::dismissCoach, progress = 0 to 0, acts = coach.acts)
-        is CoachState.Talk -> CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach, acts = coach.acts)
+        is CoachState.Talk -> ambushContent(ui, actions) ?: CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach, acts = coach.acts)
         CoachState.Silent -> ambushContent(ui, actions) ?: greeting(ui, onAsk) ?: aside(ui, onAsk)
     }
 }
@@ -150,13 +150,12 @@ private fun talkActions(talk: CoachState.Talk, actions: GameActions): List<Pair<
 /** A training game with something lurking: what it is about, and how it went. Never says where to look. */
 @Composable
 private fun ambushContent(ui: GameUiState, actions: GameActions): CardContent? {
-    val ambush = ui.ambush ?: return null
-    if (!ui.hasCoach || ui.game.isOver) return null
-    val moves = ui.game.moves
+    val stage = ui.ambushStage ?: return null
+    val ambush = checkNotNull(ui.ambush)
     val puns = Puns(LocalResources.current)
     val name = if (ambush.theme == Ambush.OPENING) null else THEMES[ambush.theme]?.let { stringResource(it) }
-    return when {
-        ambush.hasSprung(moves) && moves.size <= ambush.line.size + 1 -> CardContent(
+    return when (stage) {
+        AmbushStage.SPRUNG -> CardContent(
             stringResource(R.string.play_ambush_sprung),
             if (name == null) stringResource(R.string.play_ambush_sprung_opening) else stringResource(R.string.play_ambush_sprung_theme, name),
             listOf(stringResource(R.string.play_ambush_remember)),
@@ -168,15 +167,14 @@ private fun ambushContent(ui: GameUiState, actions: GameActions): CardContent? {
             ),
             pun = puns.pick(PunR.array.coach_pun_allowed_tactic, ui.punSeed),
         )
-        ambush.isAvoided(moves) && moves.size <= ambush.slip + 2 -> CardContent(
+        AmbushStage.AVOIDED -> CardContent(
             stringResource(R.string.play_ambush_avoided),
             if (name == null) stringResource(R.string.play_ambush_avoided_opening) else stringResource(R.string.play_ambush_avoided_theme, name),
             meaning = Meaning.GOOD,
             acts = listOf(Mood.CELEBRATING, Mood.PROUD),
             pun = puns.pick(PunR.array.coach_pun_praise, ui.punSeed),
         )
-        moves.size <= ambush.slip -> CardContent(stringResource(R.string.play_ambush), stringResource(if (name == null) R.string.play_ambush_opening else R.string.play_ambush_detail), meaning = Meaning.CAREFUL, acts = listOf(Mood.SNEAKY))
-        else -> null
+        AmbushStage.LURKING -> CardContent(stringResource(R.string.play_ambush), stringResource(if (name == null) R.string.play_ambush_opening else R.string.play_ambush_detail), meaning = Meaning.CAREFUL, acts = listOf(Mood.SNEAKY))
     }
 }
 

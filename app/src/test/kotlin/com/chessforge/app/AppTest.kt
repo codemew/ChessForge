@@ -534,6 +534,22 @@ class AppTest {
     }
 
     @Test
+    fun `an ambush is explained even by a teacher with much to say`() {
+        runBlocking { container.settings.update { it.copy(coaching = Coaching.EVERYTHING) } }
+        startAmbush("Forks")
+        val ambush = Ambush.of((savedGames().single().mode as GameMode.VersusComputer).opening)!!
+        val slip = ambush.line.first()
+        move("${slip.from}", "${slip.to}")
+        // Stopped first, like at any other mistake.
+        waitForText("Have another look")
+        waitForText("Play on").performClick()
+        waitForText("That was the ambush")
+        waitFor("the punishment") { savedGames().single().game.moves == ambush.line.take(2) }
+        compose.mainClock.advanceTimeBy(3_000)
+        waitForText("Practise this")
+    }
+
+    @Test
     fun `an endgame is won against Stockfish, and comes back`() {
         openTab("Train")
         waitForText("Puzzle strength")

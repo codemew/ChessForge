@@ -14,9 +14,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.InfiniteAnimationPolicy
@@ -29,6 +31,8 @@ import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /** A place in the window that is worth looking at, such as the square of the last move. Hoot's eyes follow it. */
 @Stable
@@ -56,6 +60,7 @@ fun Hoot(acts: List<Mood>, size: Dp, modifier: Modifier = Modifier, beat: Any? =
     val talks by rememberUpdatedState(isTalking)
     val gaze = LocalGaze.current
     var center by remember { mutableStateOf(Offset.Zero) }
+    var isSeen by remember { mutableStateOf(true) }
     LaunchedEffect(acts, beat, isCalm) {
         rig.begin(acts)
         if (isCalm || isTested()) {
@@ -63,10 +68,13 @@ fun Hoot(acts: List<Mood>, size: Dp, modifier: Modifier = Modifier, beat: Any? =
             return@LaunchedEffect
         }
         var last = 0L
-        while (true) withInfiniteAnimationFrameNanos { now ->
-            val passed = if (last == 0L) 0.016f else (now - last) / 1e9f
-            // Thirty pictures a second are plenty for somebody who only breathes.
-            if (last == 0L || !rig.isQuiet || talks() || passed >= 0.032f) {
+        while (true) {
+            // Nobody acts for an empty house.
+            if (!isSeen) snapshotFlow { isSeen }.first { it }
+            // Really asleep in between: to be woken for every frame only to skip it costs nearly as much as to draw it.
+            if (!talks()) delay(rig.restMillis)
+            withInfiniteAnimationFrameNanos { now ->
+                val passed = if (last == 0L) 0.016f else (now - last) / 1e9f
                 last = now
                 rig.advance(passed.coerceAtMost(0.1f), gaze?.point?.let { towards(it - center) } ?: Offset.Zero, talks())
             }
@@ -80,7 +88,13 @@ fun Hoot(acts: List<Mood>, size: Dp, modifier: Modifier = Modifier, beat: Any? =
             .size(size)
             .testTag("hoot")
             .semantics { this[MoodKey] = rig.mood }
-            .onGloballyPositioned { center = it.boundsInWindow().center },
+            .onGloballyPositioned { place ->
+                val bounds = place.boundsInWindow()
+                isSeen = !bounds.isEmpty
+                if (isSeen) center = bounds.center
+            }
+            // A layer of his own, or everything around him would be drawn again with every breath.
+            .graphicsLayer(),
     ) {
         // Reading the frame is what draws the next one.
         rig.frame
@@ -121,7 +135,12 @@ internal class Rig(private var acts: List<Mood>) {
     private var untilBlink = 0.8f + Random.nextFloat() * 3f
     private var talkTime = 0f
 
-    val isQuiet: Boolean get() = mood.isQuiet && time > 1.2f
+    /** How long to do nothing before the next picture. Fifteen a second are plenty for somebody who only breathes, but not for the blink of an eye. */
+    val restMillis: Long
+        get() = when {
+            !mood.isQuiet || time < 1.2f || untilBlink < 0.07f || abs(speed[Pose.OPEN_LEFT]) > 0.4f || abs(speed[Pose.TILT]) > 12f || abs(speed[Pose.TURN]) > 0.4f -> 0
+            else -> 66
+        }
 
     init {
         mood.aim(SETTLED, Offset.Zero, pose)

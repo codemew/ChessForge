@@ -52,6 +52,20 @@ data class GameUiState(
     /** What the player was sent into, in a training game that began with something lurking. */
     val ambush: Ambush? get() = Ambush.of((mode as? GameMode.VersusComputer)?.opening)
 
+    /** Where the player stands with it, as long as there is something to say about it. Then that comes before all small talk. */
+    val ambushStage: AmbushStage?
+        get() {
+            val ambush = ambush?.takeIf { hasCoach && !game.isOver && !isLookingBack } ?: return null
+            val moves = game.moves
+            return when {
+                ambush.hasSprung(moves) -> AmbushStage.SPRUNG.takeIf { moves.size <= ambush.line.size + 1 }
+                ambush.isAvoided(moves) -> AmbushStage.AVOIDED.takeIf { moves.size <= ambush.slip + 2 }
+                // On the way to an opening trap it is said once, and not at every move.
+                moves.size <= ambush.slip && (ambush.theme != Ambush.OPENING || moves.size < 2) -> AmbushStage.LURKING
+                else -> null
+            }
+        }
+
     /** A finished game has nothing left to hide. */
     val isBlindfold: Boolean get() = hidesPieces && !game.isOver
 
@@ -131,6 +145,8 @@ data class GameUiState(
         return game.plies.take(line.from).map { it.before to it.move } + line.line.positions.zip(line.line.moves).take(line.shown)
     }
 }
+
+enum class AmbushStage { LURKING, SPRUNG, AVOIDED }
 
 /** A finished game seen with the coach. */
 @Immutable

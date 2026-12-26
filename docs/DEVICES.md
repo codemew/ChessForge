@@ -29,8 +29,10 @@ writes the results to `benchmark/build/outputs`. The budgets are targets, not re
 ./gradlew :app:generateReleaseBaselineProfile
 ```
 
-**Professor Hoot** moves all the time a coached game is on the screen, at most 30 pictures a second while he only watches. What that costs has not been
-measured on a phone. Compare the battery for an hour with him watchful and asleep.
+**Professor Hoot** moves all the time he can be seen, about 12 pictures a second while he only watches. With animations switched off in the
+system settings he keeps still and costs nothing: 0 of 2,000 ticks of processor time in 20 seconds on the emulator. With them on
+he took a large part of an emulated core there, which without acceleration says nothing about a phone. **This has to be measured on one**:
+compare the battery for an hour with animations on and off.
 
 ## Things to try
 

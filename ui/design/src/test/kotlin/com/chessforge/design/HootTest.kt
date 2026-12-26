@@ -117,6 +117,17 @@ class HootTest {
     }
 
     @Test
+    fun `he rests between breaths, and not in the middle of a movement`() {
+        val calm = Rig(Mood.WATCHING)
+        val rests = (1..1200).map { calm.advance(1 / 60f, Offset.Zero, isTalking = false); calm.restMillis }
+        assertThat(rests.first()).isEqualTo(0)
+        // Most of the time there is nothing to hurry for, but every blink is drawn in full.
+        assertThat(rests.count { it > 0 } / 1200f).isGreaterThan(0.7f)
+        assertThat(rests.drop(120).count { it == 0L }).isGreaterThan(10)
+        for (mood in listOf(Mood.CELEBRATING, Mood.LAUGHING, Mood.THINKING)) assertThat(rig(mood, 2f).restMillis).isEqualTo(0)
+    }
+
+    @Test
     fun `one act follows the other, and the last one stays`() {
         val rig = Rig(Mood.WATCHING)
         rig.begin(listOf(Mood.SHOCKED, Mood.LAUGHING, Mood.COMFORTING))
