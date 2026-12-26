@@ -77,7 +77,8 @@ that they are explained well.
 - Twelve playing styles at every level, built from preferences among real engine candidates, each with its own openings.
 - A game with a chosen opening, for either side.
 - Challenges through all styles, with the one that punishes the player's weakness put forward.
-- Playing against your Twin.
+- Playing against your Twin. At first this was a level of Stockfish with some of the player's habits. Since December 2026 the Twin learns
+  from the player's own moves, plays at their strength, and opens only once it knows enough.
 - A course on 24 traps, and the lesson on a trap offered to whoever has just fallen for it.
 - Ambushes: training games from 359 positions in which the natural move goes wrong, for 14 themes, and from the 24 traps. This was
   missing until a check against the specification. The page for a new game shows which styles have been beaten.

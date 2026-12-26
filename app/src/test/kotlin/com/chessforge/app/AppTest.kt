@@ -76,6 +76,7 @@ import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Openings
 import com.chessforge.library.DRAGGED_GAME
+import com.chessforge.opponent.Twin
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
@@ -849,6 +850,37 @@ class AppTest {
         waitForText("Your move")
         val mode = savedGames().single().mode as GameMode.VersusComputer
         assertThat(mode.level).isEqualTo(ComputerLevel.LEVEL_7)
+    }
+
+    @Test
+    fun `the Twin learns from the player's games and then plays their opening`() {
+        val random = kotlin.random.Random(4)
+        val opening = listOf("b2b3" to 0, "c1b2" to 2, "e2e3" to 4)
+        repeat(Twin.GAMES_NEEDED) { number ->
+            var game = Game.new()
+            while (game.plies.size < 56 && !game.isOver) {
+                val wanted = opening.firstOrNull { it.second == game.plies.size }?.let { Move.parseUci(it.first) }?.takeIf(game.position::isLegal)
+                game = game.play(wanted ?: game.position.legalMoves.random(random))
+            }
+            if (!game.isOver) game = game.agreeDraw()
+            container.games.save(GameRecord("own$number", GameMode.Imported("Me", "Ben", Side.WHITE), game, number.toLong(), number.toLong()))
+        }
+        // It is on the first page until they have met.
+        waitForText("At your level").performScrollTo()
+        waitForText("Learned from ${Twin.GAMES_NEEDED} games", substring = true).performClick()
+        waitForText("At your level")
+        waitForText("Black").performScrollTo().performClick()
+        waitForText("Play Your Twin").performClick()
+        waitFor("the Twin's first move") { savedGames().any { (it.mode as? GameMode.VersusComputer)?.style == Style.TWIN && it.game.plies.size == 1 } }
+        assertThat(savedGames().single { it.mode is GameMode.VersusComputer }.game.moves.single().uci).isEqualTo("b2b3")
+
+        fromMenu("Resign")
+        waitForText("Resign this game?")
+        compose.onAllNodes(hasText("Resign") and hasClickAction()).onLast().performClick()
+        waitFor("the end of the game") { savedGames().all { it.game.isOver } }
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(hasText("Opponents") and isSelectable()).performClick()
+        waitForText("At your level · Won 0, drawn 0, lost 1")
     }
 
     @Test

@@ -46,4 +46,11 @@ class ChallengeTest {
         val best = Style.all.flatMap { listOf(won(it, ComputerLevel.LEVEL_10), lost(it, ComputerLevel.LEVEL_10)) }
         assertThat(nextChallenge(best, null).level).isEqualTo(ComputerLevel.LEVEL_10)
     }
+
+    @Test
+    fun `games against the Twin say nothing about the levels`() {
+        val others = listOf(won(Style.UNIVERSAL), lost(Style.MATERIALIST))
+        val twin = List(6) { won(Style.TWIN, ComputerLevel.LEVEL_8) }
+        assertThat(nextChallenge(others + twin, null)).isEqualTo(nextChallenge(others, null))
+    }
 }

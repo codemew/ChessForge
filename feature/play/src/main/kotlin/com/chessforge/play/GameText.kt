@@ -17,7 +17,8 @@ import com.chessforge.game.TimeControl
 
 @Composable
 fun gameTitle(mode: GameMode): String = when (mode) {
-    is GameMode.VersusComputer -> stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
+    is GameMode.VersusComputer ->
+        if (mode.style == Style.TWIN) stringResource(mode.label) else stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
     is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, mode.whiteName, mode.blackName)
     is GameMode.Imported -> stringResource(R.string.play_title_imported, mode.whiteName, mode.blackName)
 }

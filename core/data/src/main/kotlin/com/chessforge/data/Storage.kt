@@ -17,7 +17,8 @@ class Storage internal constructor(private val database: ChessForgeDatabase, sco
 
     private val queue = StorageQueue(scope)
     val games = GameRepository(database.games(), queue)
-    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), database.topics(), database.study(), queue)
+    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), database.topics(), database.study(), database.twin(), queue)
+    val twin = TwinRepository(database.twin(), database.games(), database.reviews(), queue)
     val practice = PracticeRepository(database.practice(), queue)
     val teaching = TeachingRepository(database.topics(), queue, clock)
     val study = StudyRepository(database.study(), queue, clock)

@@ -337,7 +337,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         exitTransition = { fadeOut(tween(FADE_MILLIS)) },
     ) {
         composable<HomeRoute> {
-            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.study, container::academy, container.clock) }
+            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.study, container.twin, container::academy, container.clock) }
             val state by model.state.collectAsStateWithLifecycle()
             val actions = remember(navigator) {
                 object : HomeActions {
@@ -362,12 +362,12 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<NewComputerGameRoute> { entry ->
             val route = entry.toRoute<NewComputerGameRoute>()
             // The results are read first, so that the level does not jump while the page is open.
-            val model = viewModel { NewGameViewModel(container.games, container.reviews) }
+            val model = viewModel { NewGameViewModel(container.games, container.reviews, container.twin) }
             val known by model.state.collectAsStateWithLifecycle()
             val openings by produceState(emptyList()) { value = container.openings() }
             val settings by container.settings.settings.collectAsStateWithLifecycle(null)
             val usual = settings?.coaching ?: return@composable
-            known?.let { (challenge, hasTwin, beaten) ->
+            known?.let { (challenge, twin, beaten) ->
                 NewComputerGameScreen(
                     suggested = challenge,
                     onStart = { mode ->
@@ -383,7 +383,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     // A position from the middle of a game has no opening.
                     openings = if (route.from == null) openings else emptyList(),
                     line = route.opening?.let { it to route.openingName.orEmpty() },
-                    hasTwin = hasTwin,
+                    twin = twin,
                     beaten = beaten,
                 )
             }

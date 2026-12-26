@@ -63,6 +63,7 @@ import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.forge
+import com.chessforge.data.TwinState
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
@@ -82,7 +83,7 @@ private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null)
  * @param openings to pick one from; empty while they are being read.
  * @param line another line to play along, chosen before coming here, and its name.
  * @param beaten the styles the player has won against, by level.
- * @param hasTwin whether enough is known about the player to play like them.
+ * @param twin what is known about the way the player plays. Only once that is enough can the Twin be chosen.
  */
 @Composable
 fun NewComputerGameScreen(
@@ -95,7 +96,7 @@ fun NewComputerGameScreen(
     usual: Coaching = Coaching.LIVELY,
     openings: List<OpeningGuide> = emptyList(),
     line: Pair<String, String>? = null,
-    hasTwin: Boolean = false,
+    twin: TwinState = TwinState.NONE,
     beaten: Map<ComputerLevel, Set<Style>> = emptyMap(),
 ) {
     var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: ComputerLevel.LEVEL_2) }
@@ -117,11 +118,15 @@ fun NewComputerGameScreen(
         modifier,
         onStart = { onStart(mode.copy(humanSide = side.side ?: Side.entries.random())) },
     ) {
-        OpponentPicker(mode, suggested) { level = it.level }
+        OpponentPicker(mode, suggested, twin) {
+            level = it.level
+            // The Twin is as strong as the player, whatever level is chosen for others.
+            if (wanted == Style.TWIN) wanted = null
+        }
         Section(stringResource(R.string.play_setup_style)) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val done = beaten[level].orEmpty()
-                Choices(if (hasTwin) Style.entries else Style.all, style, { wanted = it }, isDone = { it in done }) { stringResource(it.label) }
+                Choices(if (twin.isReady) Style.entries else Style.all, style, { wanted = it }, isDone = { it in done }) { stringResource(it.label) }
                 Quiet(stringResource(style.about), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
@@ -170,8 +175,9 @@ internal fun CoachingChoice(coaching: Coaching, onChange: (Coaching) -> Unit) {
 /** Everyone there is to play against, and the one chosen in large. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?, onChange: (Opponent) -> Unit) {
-    val opponent = mode.level.opponent
+private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?, twin: TwinState, onChange: (Opponent) -> Unit) {
+    val isTwin = mode.style == Style.TWIN
+    val opponent = mode.level.opponent.takeUnless { isTwin }
     ForgeCard(Modifier.fillMaxWidth(), background = MaterialTheme.forge.spotlight) {
         Row(
             Modifier.padding(16.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -180,9 +186,9 @@ private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?,
         ) {
             ArtImage(mode.art, 84.dp)
             Column(Modifier.weight(1f)) {
-                Overline(stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)))
+                Overline(if (isTwin) stringResource(R.string.play_twin_level) else stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)))
                 Text(stringResource(mode.label), style = MaterialTheme.typography.headlineMedium)
-                Quiet(levelDescription(opponent.level))
+                Quiet(if (isTwin) twinDetail(twin) else levelDescription(mode.level))
                 if (mode.level == suggested?.level && mode.style == suggested.style) {
                     Text(stringResource(R.string.play_setup_suggested), Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                 }

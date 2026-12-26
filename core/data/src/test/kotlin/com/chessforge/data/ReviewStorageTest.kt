@@ -373,6 +373,17 @@ class ReviewStorageTest {
     }
 
     @Test
+    fun `games from before the Twin learned from them are kept, and wait to be looked through`() = runTest {
+        val fen = Game.new().start.fen
+        val moves = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6"
+        val storage = open(earlier(10) {
+            execSQL("$games,coaching,lesson,style,opening) VALUES ('a','WHITE','LEVEL_3',1,NULL,NULL,NULL,'$fen','$moves','${"- ".repeat(10).trim()}','','BLACK','RESIGNATION',1,2,'$fen',10,1,'OFF',NULL,'UNIVERSAL',NULL)")
+        })
+        assertThat(storage.games.load("a")!!.game.moves).hasSize(10)
+        assertThat(storage.twin.state.first()).isEqualTo(TwinState(games = 0, moves = 0, waiting = 1))
+    }
+
+    @Test
     fun `games from before there were styles are played without one`() = runTest {
         val fen = Game.new().start.fen
         val file = earlier(6) {

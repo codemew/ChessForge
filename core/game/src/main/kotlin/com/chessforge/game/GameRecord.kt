@@ -102,7 +102,12 @@ data class GameRecord(
 
     /** [date] uses the PGN form `YYYY.MM.DD`. */
     fun toPgn(date: String, you: String = "Player", computer: String = "Stockfish"): String {
-        val computerName = (mode as? GameMode.VersusComputer)?.let { "$computer (level ${it.level.number}${if (it.style == Style.UNIVERSAL) "" else ", ${it.style.name.lowercase()}"})" } ?: computer
+        val computerName = when ((mode as? GameMode.VersusComputer)?.style) {
+            null -> computer
+            Style.UNIVERSAL -> "$computer (level ${mode.level.number})"
+            Style.TWIN -> "$computer (twin)"
+            else -> "$computer (level ${mode.level.number}, ${mode.style.name.lowercase()})"
+        }
         val result = game.result
         val tags = buildList {
             add(

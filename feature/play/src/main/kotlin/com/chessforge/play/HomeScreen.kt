@@ -217,6 +217,8 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         actions::showProgress,
     )
     ChallengeCard(state, actions)
+    // Until they have met, or nobody would notice that it is ready.
+    if (state.twin.isReady && state.twinScore == null) Twin(state, actions)
     ActionCard(
         Art.PEOPLE,
         stringResource(R.string.play_home_two_kind),
@@ -274,20 +276,13 @@ private fun Opponents(state: HomeState.Ready, actions: HomeActions) {
         ProgressLine(state.beaten.toFloat() / Style.all.size)
         Quiet(pluralStringResource(R.plurals.play_challenge_beaten, Style.all.size, state.beaten, Style.all.size, state.next.level.number))
     }
-    val hasTwin = state.player.isMeaningful
-    ActionCard(
-        Art.PARROT,
-        stringResource(R.string.play_setup_level_value, state.next.level.number),
-        stringResource(R.string.play_name_twin),
-        stringResource(if (hasTwin) R.string.play_style_twin_detail else R.string.play_twin_wait),
-        { if (hasTwin) actions.playComputer(state.next.level, Style.TWIN) else actions.showProgress() },
-    )
+    Twin(state, actions)
     for (opponent in Opponent.entries) {
         val score = state.scores[opponent.level]
         val level = stringResource(R.string.play_setup_style_value, opponent.level.number, stringResource(opponent.nature.label))
         ActionCard(
             opponent.art,
-            score?.let { "$level · " + stringResource(R.string.play_home_score, it.won, it.drawn, it.lost) } ?: level,
+            withScore(level, score),
             stringResource(opponent.label),
             levelDescription(opponent.level),
             { actions.playComputer(opponent.level, null) },
@@ -295,6 +290,18 @@ private fun Opponents(state: HomeState.Ready, actions: HomeActions) {
     }
     Quiet(stringResource(R.string.play_home_opponents_detail), Modifier.padding(horizontal = 4.dp))
 }
+
+/** Leads to a game against the Twin, or against somebody else while the Twin still has to learn. */
+@Composable
+private fun Twin(state: HomeState.Ready, actions: HomeActions) {
+    val isReady = state.twin.isReady
+    TwinCard(state.twin, state.twinScore) { actions.playComputer(state.next.level.takeIf { isReady }, Style.TWIN.takeIf { isReady }) }
+}
+
+/** How somebody is described, and how the games against them have gone if there were any. */
+@Composable
+internal fun withScore(what: String, score: Score?): String =
+    if (score == null) what else "$what · " + stringResource(R.string.play_home_score, score.won, score.drawn, score.lost)
 
 @Composable
 private fun Friends(actions: HomeActions) {

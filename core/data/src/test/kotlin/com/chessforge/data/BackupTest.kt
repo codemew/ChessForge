@@ -1,6 +1,7 @@
 package com.chessforge.data
 
 import android.content.Context
+import android.database.Cursor
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -59,7 +60,7 @@ class BackupTest {
                 .use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
             tables.associateWith { table ->
                 source.query("SELECT * FROM `$table`").use { rows ->
-                    buildList { while (rows.moveToNext()) add((0 until rows.columnCount).joinToString("|") { "${rows.getColumnName(it)}=${rows.getString(it)}" }) }.sorted()
+                    buildList { while (rows.moveToNext()) add((0 until rows.columnCount).joinToString("|") { "${rows.getColumnName(it)}=${if (rows.getType(it) == Cursor.FIELD_TYPE_BLOB) rows.getBlob(it).contentToString() else rows.getString(it)}" }) }.sorted()
                 }
             }
         }
@@ -83,6 +84,9 @@ class BackupTest {
     @Test
     fun `a backup brings everything to another device`() = runTest {
         val old = Device(this, "old").apply { fill() }
+        old.storage.games.loadAll()
+        old.database.twin().put(LooksEntity("b", "f2f3 e7e5 g2g4 d8h4", byteArrayOf(0, -1, 127, -128), own = 2))
+        old.database.twin().put(TwinEntity(0, "b", byteArrayOf(5, 0, -7)))
         old.settings.update { it.copy(themeMode = ThemeMode.DARK, textScale = 1.15f, dailyMinutes = 45, askConfidence = true) }
         val everything = old.everything()
         for ((table, rows) in everything) if (table !in setOf("reviews", "findings", "observations", "warnings")) assertWithMessage(table).that(rows).isNotEmpty()

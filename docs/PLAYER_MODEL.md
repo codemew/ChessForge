@@ -139,6 +139,58 @@ foresight is found in at least 80% of cases after 30 games, and another skill is
 are found in at least 80% after 40 games. An ordinary player is told about a habit or a weakness that is not there in
 at most 10%.
 
+## The Twin as an opponent
+
+The statements above say something about the player. The Twin that can be played against works in another way: it learns
+**which move this person would choose**. The code is in [`core/opponent`](../core/opponent/src/main/kotlin/com/chessforge/opponent).
+
+For every legal move it works out a chance, in three steps, and then draws one of the moves by these chances:
+
+1. **What the usual player goes by** (`Usual`). 41 cues describe a move: what it gives away at a glance and a few moves
+   deeper, whether it takes, retreats, castles, threatens, leaves something hanging, and so on. How much each counts
+   depends on the player's strength and on the phase of the game. The strength is the one that explains the player's own
+   moves best; results play no part in it.
+2. **What counts more or less for this person** (`leanings`). They are taken to be ordinary until their moves say
+   otherwise, so a few games change little.
+3. **What they keep doing** (`Habits`): how much more often than expected a piece goes to a square in this phase, after the
+   same move of their own, in answer to the same move, after the same two moves, and in the very same position.
+
+**Measured on 56 people** with longer games. What the usual player goes by was learned from others. A few settings, such as how
+soon to believe in a habit, were chosen with these people in view, which flatters the numbers a little. A Twin learned from
+some of their games and was then asked about their next six, about 210 moves each:
+
+| Games learned from | Moves | Better than the usual player of that strength | First choice right | Usual player | Same move |
+|---|---|---|---|---|---|
+| 1 | 39 | for 79% of people | 44.1% | 43.2% | 32.0% |
+| 2 | 75 | 86% | 44.4% | 43.2% | 32.6% |
+| 3 | 109 | 93% | 44.9% | 43.1% | 33.2% |
+| 5 | 181 | 96% | 45.7% | 43.1% | 34.1% |
+| 7 | 255 | 95% | 46.1% | 43.2% | 34.5% |
+| **10** | 362 | **100%** | 46.7% | 43.2% | 35.1% |
+
+- "Better" means that the moves that were played seemed likelier to it. "First choice" is how often the move it finds likeliest
+  is the one that was played. "Same move" is how often the move it makes is that one: it draws, so that no two games are the
+  same. The app shows this second, lower number, measured on the player's own latest games.
+- **It knows its player.** Among eleven Twins of about the same strength, a player's own fits their next games best for
+  54 of the 56.
+- **It errs like its player.** 2,164 of these positions were given to Stockfish at depth 12. The players gave away 4.5% of their
+  chance to win per move and the Twins 4.6%; 12.0% and 12.4% of the moves were mistakes, 8.3% and 7.4% blunders. A level of
+  Stockfish chosen by rating gave away 3.2%, with 4.9% blunders, and made the same move in 26% of cases where the Twin made
+  it in 36%. The Twin used to be such a level, with the player's openings and six of their habits on top.
+- **The threshold.** With ten games the Twin beat the usual player of the same strength for everybody, and placed their
+  strength within about 150 points. It also needs 250 moves, because ten very short games say little. It goes on getting
+  better: for 30 people with many blitz games the first choice was right in 46.6% of cases after 10 games, 47.9% after 20 and
+  48.3% after 30.
+
+What it cannot do:
+
+- **It is not a copy.** Two of three moves differ, and the player would not repeat all of their own either. "Exactly like you"
+  is out of reach for any program that has seen a few dozen games.
+- It looks four plies deep, plus captures, while strong players see more. That is made up for by drawing unlikely moves less
+  often, by an amount set on all 86 people. So it errs as often as they do, but not always in the same positions.
+- It knows nothing of clocks or moods, nor of what somebody has learned since: of the latest 60 games all count the same.
+- The people it was measured on play on Lichess. Somebody who only plays the computer may differ from them.
+
 ## What to keep in mind
 
 - **Strength against Stockfish's levels is not strength against people.** The curves come from people playing equals.
@@ -164,5 +216,19 @@ shuf sample.txt > games.txt
 ```
 
 The first Gradle step took 3 seconds a game on three cores and can be stopped and started again. The second prints the
-values for `Baseline.kt`, the third the table above, the last how well the reasons for quiet mistakes fit. Whoever changes what `readGame` counts has to raise
+values for `Baseline.kt`, the third the first table above, the last how well the reasons for quiet mistakes fit. Whoever changes what `readGame` counts has to raise
 `READING_VERSION`, so that stored games are read again, and repeat the last two steps.
+
+The Twins were measured on 3,537 sides of games from the same file. `learn` writes `usual.tsv` and only uses the rated games and the
+blitz players; the 56 players with longer games are for the other two steps.
+
+```
+python3 -I core/opponent/sample_people.py lichess_db_standard_rated_2026-11.pgn.zst people.txt
+./gradlew :core:opponent:twinLab -Pstep=look -Pgames=$PWD/people.txt -Plooks=$PWD/people.looks
+./gradlew :core:opponent:twinLab -Pstep=learn -Pgames=$PWD/people.txt -Plooks=$PWD/people.looks -Pout=$PWD/core/opponent/src/main/resources/twin/usual.tsv
+./gradlew :core:opponent:twinLab -Pstep=check -Pgames=$PWD/people.txt -Plooks=$PWD/people.looks
+./gradlew :core:opponent:twinLab -Pstep=strength -Pgames=$PWD/people.txt -Plooks=$PWD/people.looks
+```
+
+The first Gradle step took 13 minutes on four cores, the others one to three. Whoever changes the cues or the habits has to
+repeat the last three and raise `Twin.VERSION`, so that every Twin learns again.

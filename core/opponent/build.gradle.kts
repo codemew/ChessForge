@@ -27,3 +27,15 @@ tasks.register<JavaExec>("styleLadder") {
     jvmArgumentProviders.add { listOf("-Dchessforge.stockfish=${engine.get()}") }
     args(listOf("seconds", "levels", "styles").map { providers.gradleProperty(it).getOrElse("") })
 }
+
+tasks.register<JavaExec>("twinLab") {
+    group = "verification"
+    description = "Teaches Twins from real games and measures them: -Pstep=look -Pgames=games.txt -Plooks=looks.txt; see TwinLab in the test sources"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.chessforge.opponent.TwinLabKt"
+    maxHeapSize = "2g"
+    inputs.files(hostEngine)
+    val engine = hostEngine.elements.map { it.single().asFile.path }
+    jvmArgumentProviders.add { listOf("-Dchessforge.stockfish=${engine.get()}") }
+    args(listOf("step", "games", "looks", "out").map { providers.gradleProperty(it).getOrElse("") })
+}

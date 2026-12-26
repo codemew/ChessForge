@@ -146,6 +146,10 @@ internal interface ReviewDao {
     @Query("INSERT INTO hints VALUES (:gameId, :ply, :step) ON CONFLICT DO UPDATE SET step = MAX(step, :step)")
     suspend fun addHint(gameId: String, ply: Int, step: Int)
 
+    /** Before which moves of the game the coach helped. */
+    @Query("SELECT ply FROM hints WHERE game_id = :gameId AND step > 0")
+    suspend fun helped(gameId: String): List<Int>
+
     /** The first mistake on a move is the telling one. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addWarning(warning: WarningEntity)

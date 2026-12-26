@@ -17,7 +17,7 @@ The full licence texts ship inside the app (Settings, Open-source licences) from
 | Opening names | `core/knowledge` `names.tsv`, from lichess-org/chess-openings | Lichess | CC0-1.0 |
 | Positions of the academy | `core/knowledge` `puzzles.tsv`, a selection from the Lichess puzzle database | Lichess | CC0-1.0 |
 | Lichess puzzle sample | `core/analysis` `src/test/resources/puzzles.csv`, not part of the app | Lichess | CC0-1.0 |
-| Lichess rated games, November 2026 | Measured to find what is usual at each strength (`core/player` `Baseline.kt`); no games are included | Lichess | CC0-1.0 |
+| Lichess rated games, November 2026 | Measured to find what is usual at each strength (`core/player` `Baseline.kt`) and how people choose their moves (`core/opponent` `usual.tsv`); no games are included | Lichess | CC0-1.0 |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx | Gradle dependencies | Google, JetBrains and contributors | Apache-2.0 |
 
 Vendored Stockfish is the `sf_19` tag (commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d`), unmodified, without

@@ -62,8 +62,8 @@ interface Character {
     /** A move played from memory, or null to think. */
     suspend fun remember(game: Game, mode: GameMode.VersusComputer): Move?
 
-    /** How well the opponent plays at this moment. */
-    suspend fun levelIn(game: Game, mode: GameMode.VersusComputer): ComputerLevel = mode.level
+    /** What somebody does who goes by their own judgement, whatever the level. Null for everybody else. */
+    suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision? = null
 
     /** How much it likes each of [lines]: 0 for not caring, about 1 for a move after its own heart. */
     suspend fun appeal(game: Game, mode: GameMode.VersusComputer, lines: List<EngineLine>): List<Double>

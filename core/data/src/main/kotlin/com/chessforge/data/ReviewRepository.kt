@@ -41,6 +41,7 @@ class ReviewRepository internal constructor(
     private val practice: PracticeDao,
     private val topics: TopicDao,
     private val study: StudyDao,
+    private val twin: TwinDao,
     private val queue: StorageQueue,
 ) {
 
@@ -58,7 +59,6 @@ class ReviewRepository internal constructor(
     val verdicts: Flow<List<Verdict>> = dao.observeVerdicts().distinctUntilChanged()
     val decisions: Flow<List<GameDecisions>> = dao.observeDecisions().distinctUntilChanged()
 
-    /** The player's finished games that have not been reviewed as they stand, latest first. */
     /** Moves the coach has stopped, and how many of them were taken back for another. */
     val heeded: Flow<Count> = dao.observeStopped().distinctUntilChanged().map { rows ->
         // A game that ended there or was left says nothing.
@@ -66,6 +66,7 @@ class ReviewRepository internal constructor(
         Count(decided.size, decided.count { it })
     }
 
+    /** The player's finished games that have not been reviewed as they stand, latest first. */
     val unreviewed: Flow<List<String>> = dao.observeUnreviewed().distinctUntilChanged()
 
     fun noteHint(gameId: String, ply: Int, step: Int) = write { dao.addHint(gameId, ply, step) }
@@ -153,6 +154,7 @@ class ReviewRepository internal constructor(
         practice.clear()
         topics.clear()
         study.clear()
+        twin.clear()
         dao.clear()
     }
 
@@ -165,13 +167,13 @@ class ReviewRepository internal constructor(
     }
 }
 
-private suspend fun GameDao.readable(id: String): GameRecord? = try {
+internal suspend fun GameDao.readable(id: String): GameRecord? = try {
     find(id)?.toRecord()
 } catch (_: IllegalArgumentException) {
     null
 }
 
-private fun Game.movesText() = moves.joinToString(" ")
+internal fun Game.movesText() = moves.joinToString(" ")
 
 private fun Decision.toEntity(gameId: String) =
     FindingEntity(gameId, review.ply, review.position.repetitionKey, review.quality, review.cause, review.cost, wasStopped)

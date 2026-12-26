@@ -76,6 +76,7 @@ import com.chessforge.game.ComputerStatus
 import com.chessforge.game.DrawClaim
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import com.chessforge.game.Style
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
@@ -129,7 +130,7 @@ internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifie
                     if (lead > 0) Text("+$lead", color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.labelMedium)
                 }
                 opponent != null -> Text(
-                    stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)),
+                    if (mode.style == Style.TWIN) stringResource(R.string.play_twin_level) else stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

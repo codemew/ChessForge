@@ -165,6 +165,7 @@ class Backups internal constructor(
         notebook().observeRepertoire().first()
         journal().observeEntries().first()
         journal().observeRatings().first()
+        twin().observeSeen(Int.MAX_VALUE).first()
     }
 
     private fun ChessForgeDatabase.contents(madeAt: Long): BackupContents {
@@ -198,6 +199,7 @@ class Backups internal constructor(
                 Cursor.FIELD_TYPE_NULL -> values.putNull(name)
                 Cursor.FIELD_TYPE_INTEGER -> values.put(name, getLong(column))
                 Cursor.FIELD_TYPE_FLOAT -> values.put(name, getDouble(column))
+                Cursor.FIELD_TYPE_BLOB -> values.put(name, getBlob(column))
                 else -> values.put(name, getString(column))
             }
         }

@@ -78,8 +78,8 @@ flowchart TD
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
 | `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 90 lessons, 6,549 positions, 16 endgames, 15 famous games |
-| `core/opponent` | What a move is like (a trade, a threat, a sacrifice), and which kinds each playing style prefers |
-| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; how strong they are at puzzles, and how good their judgement is; the player's Twin as an opponent; the plan for the day |
+| `core/opponent` | What a move is like (a trade, a threat, a sacrifice), which kinds each playing style prefers, and the Twin, who learns to choose like the player |
+| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; how strong they are at puzzles, and how good their judgement is; the plan for the day |
 | `core/data` | Stored games, reviews, everything counted from them, practice, lessons, training, saved variations, the repertoire and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
 | `engine/stockfish` | The Android package that carries the engine |
@@ -427,6 +427,8 @@ position, the findings and the level, never the journal or a name.
 | `journal` | kind, the player's words, when, and the game, move and position they are about |
 | `ratings` | from where, how much, when |
 | `topics` | what the coach has already told the player, how often and when last |
+| `looks` | game, the moves it covers, what Stockfish makes of every legal move the player had, how many moves they found without help |
+| `twin` | what the Twin has learned, and from which games |
 
 Moves are stored in UCI. A review is only used while it covers exactly the moves of its game, so a game that goes on
 after a take-back is reviewed again. `findings` and `observations` can be worked out again from the rest, and are, whenever
@@ -523,10 +525,17 @@ each theme opens its entries. Erasing what the coach knows does not touch the jo
 |---|---|---|
 | Judging the plan somebody wrote down during a game | With the language model | It is quoted in the review. Judging it takes understanding free text |
 
-**The Twin as an opponent** plays at the level at which the player scores evenly. It repeats the openings of the player's own
-games, prefers moves by the player's habits (trades, early queen moves, castling late, hasty checks), and is weaker or
-stronger in the opening, the middlegame and the endgame where the player is. It needs the same number of reviewed moves
-as any statement about them. The moves are Stockfish's candidates like everybody else's.
+**The Twin as an opponent** is not a level with a style on top. For every legal move it works out how likely the player is to
+play it, and draws one by these chances, mistakes included. It learns that from the player's latest 60 finished games: how
+strong they are, what counts more or less for them than for others, and what they keep doing. Moves made after a hint are
+left out, and where the coach stopped a mistake, the mistake is what counts. Games between two people are never looked at.
+
+While the first page is open, Stockfish looks through finished games in the background, a few seconds for each. The Twin can be
+chosen once it knows 10 games and 250 of the player's moves. Until then the app shows how far it has come. It learns again
+after every game. [PLAYER_MODEL.md](PLAYER_MODEL.md#the-twin-as-an-opponent) says how it works and how well.
+
+An earlier version was a level of Stockfish with six habits and the player's openings, open after about two games. A check in
+December 2026 found that this was not what a Twin should be, and it was replaced.
 
 **Challenges** lead through all styles, the plainest first, at the level that makes for even games. A style that punishes the
 player's current weakness is put forward; one that keeps winning is left for later. After all twelve the next level begins.

@@ -13,6 +13,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.Storage
+import com.chessforge.data.TwinState
 import com.chessforge.data.played
 import com.chessforge.engine.ChessEngine
 import com.chessforge.game.Coaching
@@ -33,7 +34,6 @@ import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
 import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
-import com.chessforge.opponent.Twin
 import com.chessforge.play.GameStarter
 import com.chessforge.player.Ability
 import com.chessforge.player.Count
@@ -46,7 +46,6 @@ import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
 import com.chessforge.player.profile
 import com.chessforge.player.puzzleStrength
-import com.chessforge.player.twin
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.util.Locale
@@ -57,9 +56,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -135,14 +137,15 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {
-        val twin = scope.async(start = CoroutineStart.LAZY) { twin() }
+        val twin = scope.async(start = CoroutineStart.LAZY) { storage.twin.current() }
         return StockfishOpponent(engine, character = StyledCharacter(engine, library::await, twin::await))
     }
 
-    private suspend fun twin(): Twin? {
-        val played = games.loadAll().mapNotNull { record -> record.mode.ownSide?.let { it to record.game } }
-        return reviews.player.first().twin(played)
-    }
+    /** What the Twin knows. Whoever collects this also has it look through the games that it does not know yet. */
+    val twin: Flow<TwinState> = channelFlow {
+        launch { storage.twin.study(engine) }
+        storage.twin.state.collect(::send)
+    }.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     /**
      * A lesson that helps against this kind of mistake and that the player has not learned yet, if there is one. What the
@@ -181,7 +184,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     suspend fun teacherFor(record: GameRecord): Teacher? {
         val mode = record.mode as? GameMode.VersusComputer ?: return null
         val memory = Past(teaching.memoryFor(record.id), record.id)
-        return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers = mode.opening == null) }
+        // The Twin plays the player's own openings, so there is none to be taught.
+        val offers = mode.opening == null && mode.style != Style.TWIN
+        return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers) }
     }
 
     /** Also remembers the positions in which the player went wrong in other games. */

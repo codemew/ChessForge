@@ -5,6 +5,7 @@ import com.chessforge.chess.Position
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.EngineLine
 import com.chessforge.game.Character
+import com.chessforge.game.ComputerDecision
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
@@ -22,7 +23,7 @@ class Library(val repertoire: Repertoire, val openings: Openings, val traps: Tra
 class StyledCharacter(
     private val engine: ChessEngine,
     private val library: suspend () -> Library,
-    /** The player's own way of playing; null while too little is known about it. */
+    /** Plays like the player; null while too little is known about them. */
     private val twin: suspend () -> Twin?,
     private val random: Random = Random.Default,
 ) : Character {
@@ -34,10 +35,10 @@ class StyledCharacter(
         if (game.start != Position.START || game.plies.size >= MAX_BOOK) return null
         val library = library()
         heading(library, game, mode)?.let { return it }
+        if (mode.style == Style.TWIN) return null
         // Weak players do not know long lines.
         if (game.plies.size >= 2 + 2 * mode.level.number) return null
         val position = game.position
-        if (mode.style == Style.TWIN) return twin()?.remember(position, random)
         return traps(library, game, mode)?.takeIf { random.nextBoolean() }
             ?: library.repertoire.movesAt(position, mode.style.key).randomOrNull(random)
             ?: library.repertoire.movesAt(position, Style.UNIVERSAL.key).randomOrNull(random)
@@ -64,11 +65,11 @@ class StyledCharacter(
             .randomOrNull(random)?.moves?.get(moves.size)
     }
 
-    override suspend fun levelIn(game: Game, mode: GameMode.VersusComputer): ComputerLevel =
-        if (mode.style == Style.TWIN) twin()?.levelIn(game.position, mode.level) ?: mode.level else mode.level
+    override suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision? =
+        if (mode.style == Style.TWIN) twin()?.decide(engine, game, random) else null
 
     override suspend fun appeal(game: Game, mode: GameMode.VersusComputer, lines: List<EngineLine>): List<Double> {
-        val persona = if (mode.style == Style.TWIN) twin()?.persona else Persona.of(mode.style)
+        val persona = Persona.of(mode.style)
         if (persona == null || persona.isNeutral) return lines.map { 0.0 }
         val scene = Scene(game.position, persona.traits)
         // Every bait takes a search of its own, so only the best few moves are looked at that closely.

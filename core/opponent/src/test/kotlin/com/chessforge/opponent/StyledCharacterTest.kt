@@ -2,7 +2,6 @@ package com.chessforge.opponent
 
 import com.chessforge.knowledge.Ambushes
 import com.chessforge.knowledge.Ambush
-import com.chessforge.analysis.Phase
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
@@ -92,24 +91,6 @@ class StyledCharacterTest {
         assertThat(game("e4", "e5").let { it.write(character().remember(it, mode(Style.UNIVERSAL, opening = openingOf(line)))) }).isEqualTo("Ke2")
         val left = game("d4")
         assertThat(left.write(character().remember(left, mode(Style.DEFENDER, opening = guide.id)))).isNotNull()
-    }
-
-    @Test
-    fun `the Twin plays the player's openings with their habits, and is weaker where they are`() = runBlocking<Unit> {
-        val mine = game("e4", "c5")
-        val twin = Twin(Persona(Trait.EARLY_QUEEN to 1.5), mapOf(Phase.ENDGAME to -2), mapOf(mine.position.repetitionKey to listOf(San.parse(mine.position, "f4")!!)))
-        val character = character(twin = twin)
-        assertThat(mine.write(character.remember(mine, mode(Style.TWIN)))).isEqualTo("f4")
-        assertThat(character.remember(game("d4", "d5"), mode(Style.TWIN))).isNull()
-
-        val lines = engine.search(com.chessforge.engine.SearchRequest(Position.START, game("e4", "e5").moves, com.chessforge.engine.SearchLimits(depth = 3), 30)).lines
-        val liked = lines.zip(character.appeal(game("e4", "e5"), mode(Style.TWIN), lines)).filter { it.second > 0 }.map { game("e4", "e5").write(it.first.move) }
-        assertThat(liked).containsExactly("Qh5", "Qg4", "Qf3", "Qe2")
-
-        val endgame = game(start = Fen.parse("4k3/4p3/8/8/8/8/4P3/4K3 w - - 0 1"))
-        assertThat(character.levelIn(endgame, mode(Style.TWIN))).isEqualTo(ComputerLevel.LEVEL_4)
-        assertThat(character.levelIn(game(), mode(Style.TWIN))).isEqualTo(ComputerLevel.LEVEL_6)
-        assertThat(character().levelIn(endgame, mode(Style.TWIN))).isEqualTo(ComputerLevel.LEVEL_6)
     }
 
     @Test

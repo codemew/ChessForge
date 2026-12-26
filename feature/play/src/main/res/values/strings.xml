@@ -280,7 +280,6 @@
     <string name="play_setup_opening_white">White chooses it</string>
     <string name="play_setup_opening_black">Black chooses it</string>
     <string name="play_setup_opening_close">Close</string>
-    <string name="play_setup_level_value">Level %1$d</string>
     <string name="play_setup_suggested">Suggested for you, going by your last results</string>
     <string name="play_challenge_next">Next challenge</string>
     <string name="play_challenge_weakness">Good for your weak spot</string>
@@ -290,7 +289,18 @@
         <item quantity="one">%1$d of %2$d style beaten at level %3$d</item>
         <item quantity="other">%1$d of %2$d styles beaten at level %3$d</item>
     </plurals>
-    <string name="play_twin_wait">Your Twin has to know you first. Play a few games and have them reviewed.</string>
+    <string name="play_twin_level">At your level</string>
+    <string name="play_twin_watching">Watching how you play</string>
+    <string name="play_twin_learning">Learning from your games</string>
+    <plurals name="play_twin_games">
+        <item quantity="one">Knows %1$d of %2$d games. Finish %3$d more, or import one, and it can play like you.</item>
+        <item quantity="other">Knows %1$d of %2$d games. Finish %3$d more, or import some, and it can play like you.</item>
+    </plurals>
+    <plurals name="play_twin_moves">
+        <item quantity="one">It needs %d more move that you find without help.</item>
+        <item quantity="other">It needs %d more moves that you find without help.</item>
+    </plurals>
+    <string name="play_twin_ready" tools:ignore="PluralsCandidate">Learned from %1$d games and %2$d of your moves. In the latest ones it picks your very move %3$d%% of the time.</string>
     <string name="play_trap_fell">You walked into a trap: %1$s</string>
     <string name="play_trap_learn">Learn this trap</string>
     <string name="play_setup_side">Your pieces</string>

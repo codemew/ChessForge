@@ -42,9 +42,11 @@ fun beatenStyles(games: List<Played>, level: ComputerLevel): Set<Style> =
  * @param games finished ones, oldest first.
  */
 fun nextChallenge(games: List<Played>, focus: Cause?): Challenge {
-    val level = suggestLevel(games)
-    val known = games.filter { it.style != Style.TWIN && it.level >= level }
-    val open = Style.all - beatenStyles(games, level)
+    // The Twin is as strong as the player, whatever level its games are kept under.
+    val others = games.filter { it.style != Style.TWIN }
+    val level = suggestLevel(others)
+    val known = others.filter { it.level >= level }
+    val open = Style.all - beatenStyles(others, level)
     if (open.isEmpty()) {
         val next = ComputerLevel.entries.getOrNull(level.ordinal + 1)
         return if (next == null) Challenge(level, Style.UNIVERSAL, Challenge.Reason.NEXT) else Challenge(next, Style.UNIVERSAL, Challenge.Reason.STRONGER)

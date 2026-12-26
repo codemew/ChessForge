@@ -31,7 +31,8 @@ class StockfishOpponent(
 
     override suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision {
         character.remember(game, mode)?.takeIf(game.position::isLegal)?.let { return ComputerDecision.Play(it) }
-        val (move, best) = when (val play = character.levelIn(game, mode).play) {
+        character.decide(game, mode)?.let { return it }
+        val (move, best) = when (val play = mode.level.play) {
             is ComputerLevel.Play.Engine -> strong(game, mode, play)
             is ComputerLevel.Play.Sampled -> weak(game, mode, play)
         }
