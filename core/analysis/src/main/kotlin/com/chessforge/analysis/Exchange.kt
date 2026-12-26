@@ -19,14 +19,14 @@ val PieceType.points: Int
 fun Position.material(side: Side): Int = pieces.values.sumOf { if (it.side == side) it.type.points else 0 }
 
 /** What [move] takes, or null. */
-internal fun Position.captured(move: Move): PieceType? =
+fun Position.captured(move: Move): PieceType? =
     if (isCapture(move)) pieceAt(move.to)?.type ?: PieceType.PAWN else null
 
 /**
  * Counts out captures on a single square. Uses only legal moves, so a pinned piece neither captures nor
  * defends.
  */
-internal object Exchange {
+object Exchange {
 
     /** Points the side to move wins by capturing on [square], when both sides capture there only while it pays. */
     fun gain(position: Position, square: Square): Int =

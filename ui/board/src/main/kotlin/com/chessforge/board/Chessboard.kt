@@ -410,6 +410,7 @@ fun BoardDiagram(
     description: String?,
     modifier: Modifier = Modifier,
     style: BoardStyle = BoardStyle(),
+    marks: BoardMarks = BoardMarks.None,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val geometry = BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation)
@@ -424,6 +425,7 @@ fun BoardDiagram(
             with(artist) {
                 squares()
                 piecesAtRest(position)
+                marks(marks)
             }
         }
     }

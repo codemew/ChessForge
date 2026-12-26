@@ -55,9 +55,10 @@ import com.chessforge.design.R as DesignR
 /** Null [side] lets chance decide when the game starts. */
 private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null), BLACK(Side.BLACK) }
 
+/** @param suggested the level to begin with, or null while there are no results to go by. */
 @Composable
-fun NewComputerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) {
-    var level by rememberSaveable { mutableStateOf(ComputerLevel.LEVEL_2) }
+fun NewComputerGameScreen(suggested: ComputerLevel?, onStart: (GameMode) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) {
+    var level by rememberSaveable { mutableStateOf(suggested ?: ComputerLevel.LEVEL_2) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
     var coaching by rememberSaveable { mutableStateOf(Coaching.MISTAKES) }
@@ -65,7 +66,7 @@ fun NewComputerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, modi
     SetupPage(stringResource(R.string.play_home_computer), onLeave, modifier, onStart = {
         onStart(GameMode.VersusComputer(side.side ?: Side.entries.random(), level, takebacks, if (takebacks) coaching else Coaching.OFF))
     }) {
-        Section(stringResource(R.string.play_setup_level)) { LevelPicker(level) { level = it } }
+        Section(stringResource(R.string.play_setup_level)) { LevelPicker(level, suggested) { level = it } }
         Section(stringResource(R.string.play_setup_side)) {
             Choices(SideChoice.entries, side, { side = it }) {
                 when (it.side) {
@@ -100,7 +101,7 @@ fun NewComputerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, modi
 }
 
 @Composable
-private fun LevelPicker(level: ComputerLevel, onChange: (ComputerLevel) -> Unit) {
+private fun LevelPicker(level: ComputerLevel, suggested: ComputerLevel?, onChange: (ComputerLevel) -> Unit) {
     val levels = ComputerLevel.entries
     val name = stringResource(R.string.play_setup_level_value, level.number)
     val label = stringResource(R.string.play_setup_level)
@@ -121,6 +122,7 @@ private fun LevelPicker(level: ComputerLevel, onChange: (ComputerLevel) -> Unit)
         Text(stringResource(R.string.play_setup_easier), style = MaterialTheme.typography.labelMedium, color = color)
         Text(stringResource(R.string.play_setup_harder), style = MaterialTheme.typography.labelMedium, color = color)
     }
+    if (level == suggested) Text(stringResource(R.string.play_setup_suggested), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

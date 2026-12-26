@@ -44,6 +44,7 @@ import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
+import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -221,6 +222,54 @@ class AppTest {
         waitForText("After 23 more reviewed moves of your own, the coach can say something about your play.")
         waitFor("nothing left to review") { compose.onAllNodes(hasText("Review it")).fetchSemanticsNodes().isEmpty() }
         waitFor("both reviews") { runBlocking { container.reviews.unreviewed.first().isEmpty() } }
+    }
+
+    @Test
+    fun `a mistake from a game is practised until it is solved`() {
+        save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
+        openTab("Progress")
+        waitForText("Review it").performClick()
+        waitForText("Practise 1 position").performClick()
+        waitForText("You went wrong here")
+        waitForText("White is to move. This was move 4 in your game. Find something better than you played then.")
+        // The same mistake again.
+        move("g1", "f3")
+        waitForText("Not yet")
+        waitForText("Try again").performClick()
+        waitForText("You went wrong here")
+        move("d1", "e2")
+        waitForText("In your game it went like this:")
+        waitForText("Nf3 is a serious mistake")
+        val attempt = runBlocking { container.practice.attempts.first().single() }
+        assertThat(attempt.outcome).isEqualTo(Outcome.WITH_HELP)
+
+        // The game can be looked at, at the very move.
+        waitForText("Open the game").performClick()
+        waitForText("Overview")
+        waitForText("Nf3 is a serious mistake")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Next").performClick()
+        waitForText("You solved 0 of 1 position on your own.")
+        waitForText("Finish").performClick()
+        waitForText("1 position in training")
+        openTab("Play")
+        waitForText("New game")
+        compose.onNodeWithText("Practise your mistakes").assertDoesNotExist()
+    }
+
+    @Test
+    fun `what the coach knows can be erased`() {
+        save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
+        openTab("Progress")
+        waitForText("Review it").performClick()
+        waitForText("Practise 1 position")
+        openTab("Settings")
+        waitForText("Forget what you know about me").performScrollTo().performClick()
+        waitForText("Forget").performClick()
+        waitFor("the review to be gone") { runBlocking { container.reviews.unreviewed.first() } == listOf("lost") }
+        assertThat(savedGames()).hasSize(1)
+        openTab("Progress")
+        waitForText("Review it")
     }
 
     @Test

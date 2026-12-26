@@ -22,10 +22,16 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +73,7 @@ fun SettingsScreen(
     version: String,
     onChange: ((Settings) -> Settings) -> Unit,
     onExportGames: () -> Unit,
+    onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,6 +99,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     SecondaryButton(stringResource(R.string.settings_export), onExportGames, Modifier.padding(top = 12.dp))
+                    ForgetPlayer(onForgetPlayer)
                 }
                 Section(R.string.settings_about) {
                     Text(
@@ -227,6 +235,7 @@ private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) 
     Section(R.string.settings_coach) {
         Options(CoachDetail.entries, settings.coachDetail, { detail -> onChange { it.copy(coachDetail = detail) } }, {
             when (it) {
+                CoachDetail.AUTOMATIC -> R.string.settings_coach_automatic
                 CoachDetail.SIMPLE -> R.string.settings_coach_simple
                 CoachDetail.STANDARD -> R.string.settings_coach_standard
                 CoachDetail.ADVANCED -> R.string.settings_coach_advanced
@@ -234,6 +243,7 @@ private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) 
             }
         })
         val example = when (settings.coachDetail) {
+            CoachDetail.AUTOMATIC -> R.string.settings_coach_automatic_detail
             CoachDetail.SIMPLE -> R.string.settings_coach_simple_detail
             CoachDetail.STANDARD -> R.string.settings_coach_standard_detail
             CoachDetail.ADVANCED -> R.string.settings_coach_advanced_detail
@@ -246,6 +256,20 @@ private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Asks first, since practice cannot be brought back. */
+@Composable
+private fun ForgetPlayer(onForget: () -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    SecondaryButton(stringResource(R.string.settings_forget), { asking = true }, Modifier.padding(top = 8.dp))
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.settings_forget_title)) },
+        text = { Text(stringResource(R.string.settings_forget_detail)) },
+        confirmButton = { TextButton({ asking = false; onForget() }) { Text(stringResource(R.string.settings_forget_confirm)) } },
+        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.settings_forget_keep)) } },
+    )
 }
 
 @Composable

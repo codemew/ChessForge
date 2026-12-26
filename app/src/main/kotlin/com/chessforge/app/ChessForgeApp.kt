@@ -53,6 +53,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.chessforge.analysis.Cause
 import com.chessforge.chess.Move
 import com.chessforge.design.SecondaryButton
 import com.chessforge.library.LibraryScreen
@@ -64,7 +65,17 @@ import com.chessforge.play.GameViewModel
 import com.chessforge.play.HomeScreen
 import com.chessforge.play.HomeViewModel
 import com.chessforge.play.NewComputerGameScreen
+import com.chessforge.play.NewGameViewModel
 import com.chessforge.play.NewTwoPlayerGameScreen
+import com.chessforge.play.PracticeActions
+import com.chessforge.play.PracticeScreen
+import com.chessforge.play.PracticeViewModel
+import com.chessforge.player.Measure
+import com.chessforge.player.suggestLevel
+import com.chessforge.progress.Claim
+import com.chessforge.progress.EvidenceScreen
+import com.chessforge.progress.EvidenceViewModel
+import com.chessforge.progress.ProgressActions
 import com.chessforge.progress.ProgressScreen
 import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
@@ -91,7 +102,13 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object NewTwoPlayerGameRoute
 
-@Serializable internal data class GameRoute(val id: String)
+/** [reviewAt] opens a finished game with its review at that move, unless it is 0. */
+@Serializable internal data class GameRoute(val id: String, val reviewAt: Int = 0)
+
+@Serializable internal data object PracticeRoute
+
+/** The names of a [Cause] or else of a [Measure]. */
+@Serializable internal data class EvidenceRoute(val cause: String? = null, val measure: String? = null, val happened: Boolean = true)
 
 private enum class Tab(val route: Any, val type: KClass<*>, @DrawableRes val icon: Int, @StringRes val label: Int) {
     PLAY(HomeRoute, HomeRoute::class, DesignR.drawable.ic_play_arrow, R.string.nav_play),
@@ -178,21 +195,28 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         exitTransition = { fadeOut(tween(FADE_MILLIS)) },
     ) {
         composable<HomeRoute> {
-            val model = viewModel { HomeViewModel(container.games, container.starter) }
+            val model = viewModel { HomeViewModel(container.games, container.practice, container.clock) }
             val state by model.state.collectAsStateWithLifecycle()
             HomeScreen(
                 state,
                 onContinue = { navigator.navigate(GameRoute(it)) { launchSingleTop = true } },
                 onPlayComputer = { navigator.navigate(NewComputerGameRoute) { launchSingleTop = true } },
                 onTwoPlayers = { navigator.navigate(NewTwoPlayerGameRoute) { launchSingleTop = true } },
+                onPractise = { navigator.navigate(PracticeRoute) { launchSingleTop = true } },
                 modifier = tabPage,
             )
         }
         composable<NewComputerGameRoute> {
-            NewComputerGameScreen(
-                onStart = { mode -> navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() } },
-                onLeave = dropUnlessResumed { navigator.popBackStack() },
-            )
+            // The results are read first, so that the level does not jump while the page is open.
+            val model = viewModel { NewGameViewModel(container.games) }
+            val results by model.results.collectAsStateWithLifecycle()
+            results?.let { played ->
+                NewComputerGameScreen(
+                    suggested = played.takeIf { it.isNotEmpty() }?.let(::suggestLevel),
+                    onStart = { mode -> navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() } },
+                    onLeave = dropUnlessResumed { navigator.popBackStack() },
+                )
+            }
         }
         composable<NewTwoPlayerGameRoute> {
             NewTwoPlayerGameScreen(
@@ -205,7 +229,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
         ) { entry ->
-            GameDestination(entry.toRoute<GameRoute>().id, container, activity, navigator, files)
+            GameDestination(entry.toRoute(), container, activity, navigator, files)
         }
         composable<GamesRoute> {
             val model = viewModel { LibraryViewModel(container.games) }
@@ -221,14 +245,41 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             )
         }
         composable<ProgressRoute> {
-            val model = viewModel { ProgressViewModel(container.games, container.reviews, container.analyst) }
+            val model = viewModel {
+                ProgressViewModel(container.games, container.reviews, container.practice, container.settings, container.analyst, container.clock)
+            }
             LifecycleStartEffect(model) {
                 model.setVisible(true)
                 onStopOrDispose { model.setVisible(false) }
             }
             val state by model.state.collectAsStateWithLifecycle()
-            ProgressScreen(state, model::reviewAll, model::stop, tabPage)
+            val actions = remember(model) {
+                object : ProgressActions {
+                    override fun reviewAll() = model.reviewAll()
+                    override fun stop() = model.stop()
+                    override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
+                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun play() = navigator.navigate(NewComputerGameRoute) { launchSingleTop = true }
+                    override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
+                    override fun showEvidence(measure: Measure, happened: Boolean) =
+                        navigator.navigate(EvidenceRoute(measure = measure.name, happened = happened)) { launchSingleTop = true }
+                }
+            }
+            ProgressScreen(state, actions, tabPage)
         }
+        composable<EvidenceRoute> { entry ->
+            val route = entry.toRoute<EvidenceRoute>()
+            val claim = route.cause?.let { Claim.Mistake(Cause.valueOf(it)) } ?: Claim.Counted(Measure.valueOf(checkNotNull(route.measure)), route.happened)
+            val model = viewModel { EvidenceViewModel(claim, container.reviews) }
+            val examples by model.examples.collectAsStateWithLifecycle()
+            EvidenceScreen(
+                claim,
+                examples,
+                onOpen = { game, ply -> navigator.navigate(GameRoute(game, reviewAt = ply)) { launchSingleTop = true } },
+                onLeave = dropUnlessResumed { navigator.popBackStack() },
+            )
+        }
+        composable<PracticeRoute> { PracticeDestination(container, activity, navigator) }
         composable<SettingsRoute> {
             val model = viewModel { SettingsViewModel(container.settings) }
             val settings by model.settings.collectAsStateWithLifecycle()
@@ -239,6 +290,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     version = remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() },
                     onChange = model::change,
                     onExportGames = export,
+                    onForgetPlayer = container.reviews::forgetPlayer,
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
                     modifier = tabPage,
                 )
@@ -249,8 +301,13 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
 }
 
 @Composable
-private fun GameDestination(id: String, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
-    val model = viewModel { GameViewModel(id, container.games, container.reviews, container.opponent, container.analyst, container.clock) }
+private fun GameDestination(route: GameRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
+    val model = viewModel {
+        GameViewModel(
+            route.id, container.games, container.reviews, container.opponent, container.analyst, container.clock,
+            reviewAt = route.reviewAt.takeIf { it > 0 },
+        )
+    }
     LifecycleStartEffect(model) {
         model.setVisible(true)
         onStopOrDispose { model.setVisible(false) }
@@ -295,6 +352,28 @@ private fun GameDestination(id: String, container: AppContainer, activity: Activ
             GameScreen(current.ui, actions, hinge = rememberHinge(activity))
         }
     }
+}
+
+@Composable
+private fun PracticeDestination(container: AppContainer, activity: Activity, navigator: NavHostController) {
+    val model = viewModel { PracticeViewModel(container.practice, container.reviews, container.analyst, container.clock) }
+    LifecycleStartEffect(model) {
+        model.setVisible(true)
+        onStopOrDispose { model.setVisible(false) }
+    }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val state by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : PracticeActions {
+            override fun play(move: Move) = model.play(move)
+            override fun hint() = model.hint()
+            override fun tryAgain() = model.tryAgain()
+            override fun next() = model.next()
+            override fun openGame(gameId: String, ply: Int) = navigator.navigate(GameRoute(gameId, reviewAt = ply)) { launchSingleTop = true }
+            override fun leave() = leave()
+        }
+    }
+    PracticeScreen(state, actions, hinge = rememberHinge(activity))
 }
 
 @Composable

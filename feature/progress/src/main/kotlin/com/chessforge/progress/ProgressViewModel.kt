@@ -6,16 +6,33 @@ import androidx.lifecycle.viewModelScope
 import com.chessforge.analysis.Analyst
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
-import com.chessforge.analysis.PlayerProfile
 import com.chessforge.data.GameRepository
+import com.chessforge.data.GameSummary
+import com.chessforge.data.PracticeRepository
 import com.chessforge.data.ReviewRepository
+import com.chessforge.data.SettingsRepository
+import com.chessforge.data.played
 import com.chessforge.engine.EngineException
+import com.chessforge.game.GameMode
+import com.chessforge.player.Attempt
+import com.chessforge.player.Count
+import com.chessforge.player.Exercise
+import com.chessforge.player.Mastery
+import com.chessforge.player.PlayerModel
+import com.chessforge.player.Task
+import com.chessforge.player.Today
+import com.chessforge.player.planToday
+import com.chessforge.player.queue
+import com.chessforge.player.retention
+import com.chessforge.player.startOfDay
+import com.chessforge.player.suggestLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -25,7 +42,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Immutable
-data class ProgressState(val profile: PlayerProfile, val unreviewed: Int, val work: Work)
+data class ProgressState(
+    val player: PlayerModel,
+    val plan: List<Task>,
+    /** What the plan is made for. */
+    val minutes: Int,
+    val practice: PracticeRecord,
+    val unreviewed: Int,
+    val work: Work,
+)
+
+/** What practising has led to so far. */
+@Immutable
+data class PracticeRecord(
+    /** Positions that are due or new today. */
+    val waiting: Int,
+    val mastery: Map<Mastery, Int>,
+    /** Solved alone, of all that came back after a week or more. */
+    val kept: Count,
+)
 
 /** Reviewing the games that have not been reviewed yet. */
 sealed interface Work {
@@ -39,7 +74,10 @@ sealed interface Work {
 class ProgressViewModel(
     private val games: GameRepository,
     private val reviews: ReviewRepository,
+    practice: PracticeRepository,
+    private val settings: SettingsRepository,
     private val analyst: Analyst,
+    private val clock: () -> Long,
 ) : ViewModel() {
 
     private val work = MutableStateFlow<Work>(Work.None)
@@ -51,11 +89,44 @@ class ProgressViewModel(
     /** Games already dealt with, including any that cannot be read. */
     private val handled = mutableSetOf<String>()
 
+    private val practised = combine(practice.exercises, practice.attempts, ::Pair)
+    private val minutes = settings.settings.map { it.dailyMinutes }.distinctUntilChanged()
+
     /** Null until the first look at the database. */
     val state: StateFlow<ProgressState?> =
-        combine(reviews.moves.map(::PlayerProfile).flowOn(Dispatchers.Default), reviews.unreviewed, work) { profile, unreviewed, work ->
-            ProgressState(profile, unreviewed.size, work)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        combine(reviews.player, practised, games.summaries, minutes) { player, (exercises, attempts), summaries, minutes ->
+            describe(player, exercises, attempts, summaries, minutes)
+        }.flowOn(Dispatchers.Default).combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
+            .combine(work) { state, work -> state.copy(work = work) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun describe(
+        player: PlayerModel,
+        exercises: List<Exercise>,
+        attempts: List<Attempt>,
+        summaries: List<GameSummary>,
+        minutes: Int,
+    ): ProgressState {
+        val now = clock()
+        val dayStart = startOfDay(now)
+        val waiting = queue(exercises, attempts, player.focus, now, dayStart).size
+        val today = Today(
+            exercises = attempts.filter { it.atMillis >= dayStart }.distinctBy { it.gameId to it.ply }.size,
+            games = summaries.count { it.mode is GameMode.VersusComputer && it.result != null && it.updatedAtMillis >= dayStart },
+        )
+        return ProgressState(
+            player,
+            planToday(minutes, waiting, player.focus, suggestLevel(summaries.played()), today),
+            minutes,
+            PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
+            unreviewed = 0,
+            Work.None,
+        )
+    }
+
+    fun setMinutes(minutes: Int) {
+        viewModelScope.launch { settings.update { it.copy(dailyMinutes = minutes) } }
+    }
 
     fun reviewAll() {
         if (job?.isActive == true) return

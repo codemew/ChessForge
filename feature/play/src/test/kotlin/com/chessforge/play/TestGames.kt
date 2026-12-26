@@ -1,6 +1,7 @@
 package com.chessforge.play
 
 import com.chessforge.analysis.Advice
+import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
@@ -12,6 +13,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
+import com.chessforge.data.Example
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
 import com.chessforge.game.Coaching
@@ -22,6 +24,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
+import com.chessforge.player.Exercise
 
 /** Builds real games from move text, so that tests can only show legal positions. */
 internal object TestGames {
@@ -109,7 +112,48 @@ internal object TestGames {
         return ui(opera, coached.copy(humanSide = Side.BLACK), viewedPly = at).copy(review = ReviewUi(found, overview = at == null, variation = variation))
     }
 
+    // --- Practice: Black's ninth move in the opera game, 9…b5, and White's just before it. ---
+
+    private fun practise(ply: Int, step: PracticeStep, times: Int = 1): PracticeUi {
+        val shown = review()
+        val example = Example(shown.session.record, shown.review!!.found.of(ply)!!)
+        val exercise = Exercise("test", ply, Cause.OPENING_CHOICE, 0.2, example.review.position.repetitionKey, 0, null, times)
+        return PracticeUi(2, 5, exercise, example, step)
+    }
+
+    private fun shownHint(step: Int) = practise(17, PracticeStep.Hint((hint(1).coach as CoachState.Hint).advice, step))
+
+    /** Black finds 9…Na6 instead. */
+    private fun solution(mistake: MoveReview): MoveReview {
+        val best = mistake.better.moves.first()
+        val after = mistake.position.play(best)
+        return MoveReview.of(18, best, mistake.before, evaluated(after, line(after, 190, "Bxf6 gxf6 Bxa6 bxa6 Qa4")), mistake.previous)
+    }
+
+    val practice: Map<String, PracticeUi> by lazy {
+        val mistake = practise(18, PracticeStep.Finding).example.review
+        mapOf(
+            "practice" to practise(18, PracticeStep.Finding, times = 3),
+            "practice, checking" to practise(18, PracticeStep.Working(mistake.move)),
+            "practice, hint 1" to shownHint(1),
+            "practice, hint 2" to shownHint(2),
+            "practice, hint 3" to shownHint(3),
+            "practice, not yet" to practise(18, PracticeStep.NotYet(mistake)),
+            "practice, solved" to practise(18, PracticeStep.Solved(solution(mistake))),
+            "practice, engine failed" to practise(18, PracticeStep.Failed(mistake.move)),
+        )
+    }
+
     fun Game.back(plies: Int): Game = (1..plies).fold(this) { game, _ -> game.undo() }
+}
+
+internal object NoPracticeActions : PracticeActions {
+    override fun play(move: Move) = Unit
+    override fun hint() = Unit
+    override fun tryAgain() = Unit
+    override fun next() = Unit
+    override fun openGame(gameId: String, ply: Int) = Unit
+    override fun leave() = Unit
 }
 
 internal open class NoActions : GameActions {

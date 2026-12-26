@@ -13,6 +13,7 @@ import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
 import com.chessforge.design.ColorTheme
+import com.chessforge.player.Level
 
 /** Turns stored preferences into what the board draws. */
 fun Settings.toBoardStyle(): BoardStyle = BoardStyle(
@@ -54,7 +55,14 @@ fun AppColors.toColorTheme(): ColorTheme = when (this) {
     AppColors.MONOCHROME -> ColorTheme.MONOCHROME
 }
 
-fun CoachDetail.toDetail(): Detail = when (this) {
+/** @param strength how strong the player's games are, or null while that is not known. */
+fun CoachDetail.toDetail(strength: Level?): Detail = when (this) {
+    CoachDetail.AUTOMATIC -> when (strength) {
+        Level.BEGINNER -> Detail.SIMPLE
+        null, Level.DEVELOPING, Level.INTERMEDIATE -> Detail.STANDARD
+        Level.ADVANCED -> Detail.ADVANCED
+        Level.EXPERT -> Detail.EXPERT
+    }
     CoachDetail.SIMPLE -> Detail.SIMPLE
     CoachDetail.STANDARD -> Detail.STANDARD
     CoachDetail.ADVANCED -> Detail.ADVANCED

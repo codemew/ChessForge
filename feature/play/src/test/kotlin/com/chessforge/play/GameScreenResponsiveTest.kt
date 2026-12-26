@@ -1,6 +1,7 @@
 package com.chessforge.play
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,20 +90,28 @@ class GameScreenResponsiveTest(private val window: Window) {
     @Test
     fun `the coach finds room in every window`() = visit(coached)
 
-    private fun visit(situations: Map<String, GameUiState>) {
+    @Test
+    fun `a position to practise finds room in every window`() {
+        var practice by mutableStateOf(TestGames.practice.values.first())
+        visit(TestGames.practice, { practice = it }) { PracticeScreen(PracticeState.Ready(practice), NoPracticeActions, hinge = window.hinge) }
+    }
+
+    private fun visit(situations: Map<String, GameUiState>) = visit(situations, { ui = it }) { GameScreen(ui, NoActions(), hinge = window.hinge) }
+
+    private fun <T> visit(situations: Map<String, T>, show: (T) -> Unit, screen: @Composable () -> Unit) {
         compose.setContent {
             // The longest texts, in the largest size, have to fit as well.
             CompositionLocalProvider(LocalCoachDetail provides if (textScale == 1f) Detail.STANDARD else Detail.EXPERT) {
-                ChessForgeTheme(darkTheme, textScale) { GameScreen(ui, NoActions(), hinge = window.hinge) }
+                ChessForgeTheme(darkTheme, textScale) { screen() }
             }
         }
         for ((name, situation) in situations) {
-            ui = situation
+            show(situation)
             darkTheme = name != "middlegame" && !name.startsWith("hint") && !name.startsWith("review")
             textScale = 1f
             compose.waitForIdle()
             verify(name)
-            if (name in setOf("middlegame", "finished", "face to face", "hint 2", "hint 3", "warning 2", "review", "review of a mistake")) screenshot(name)
+            if (name in setOf("middlegame", "finished", "face to face", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved")) screenshot(name)
             // The largest text size in Settings on top of a large system size.
             textScale = 1.5f
             compose.waitForIdle()
@@ -127,7 +136,7 @@ class GameScreenResponsiveTest(private val window: Window) {
             .filterNot { it.tag().startsWith("square:") }
             // Rows of a list may be scrolled partly out of view; the list itself is checked below.
             .filterNot { it.isInsideList() }
-        assertWithMessage("$where: controls exist").that(controls.size).isAtLeast(4)
+        assertWithMessage("$where: controls exist").that(controls.size).isAtLeast(if (situation.startsWith("practice")) 1 else 4)
         for (control in controls) {
             val bounds = control.unclippedBounds()
             val label = "$where: ${control.label()} at $bounds"

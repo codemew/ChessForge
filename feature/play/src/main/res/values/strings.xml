@@ -100,6 +100,11 @@
     <string name="play_home_new">New game</string>
     <string name="play_home_computer">Play Stockfish</string>
     <string name="play_home_computer_detail">Ten levels, from first games to full strength</string>
+    <string name="play_home_practice">Practise your mistakes</string>
+    <plurals name="play_home_practice_detail">
+        <item quantity="one">%d position from your games is waiting</item>
+        <item quantity="other">%d positions from your games are waiting</item>
+    </plurals>
     <string name="play_home_two">Two players</string>
     <string name="play_home_two_detail">Share this device, with no engine involved</string>
     <string name="play_home_board">Position in your game: %1$s</string>
@@ -110,6 +115,7 @@
 
     <string name="play_setup_level">Level</string>
     <string name="play_setup_level_value">Level %1$d</string>
+    <string name="play_setup_suggested">Suggested for you, going by your last results</string>
     <string name="play_setup_easier">Easier</string>
     <string name="play_setup_harder">Harder</string>
     <string name="play_setup_side">Your pieces</string>
@@ -140,6 +146,11 @@
     <string name="play_coach_why">What’s wrong?</string>
     <string name="play_coach_better">What’s better?</string>
     <string name="play_coach_play_on">Play on</string>
+    <!-- Below what went wrong. The number is of games in which the same kind of mistake happened. -->
+    <plurals name="play_coach_again">
+        <item quantity="one">You know this kind of mistake: it happened in %d of your last games.</item>
+        <item quantity="other">You know this kind of mistake: it happened in %d of your last games.</item>
+    </plurals>
     <string name="play_coach_open">Open</string>
     <string name="play_coach_close">Close</string>
 
@@ -160,6 +171,30 @@
     <string name="play_review_not_yet">Not looked at yet</string>
     <string name="play_review_variation">The better line</string>
     <string name="play_review_variation_detail">Use the arrows to step through it. Your game stays as it was.</string>
+
+    <string name="play_practice_number">Position %1$d of %2$d</string>
+    <string name="play_practice_title">You went wrong here</string>
+    <!-- For example "White is to move. This was move 14 in your game. …" -->
+    <string name="play_practice_task">%1$s is to move. This was move %2$d in your game. Find something better than you played then.</string>
+    <plurals name="play_practice_times">
+        <item quantity="one">This position went wrong in %d game.</item>
+        <item quantity="other">This position went wrong in %d of your games.</item>
+    </plurals>
+    <string name="play_practice_checking">Looking at your move</string>
+    <string name="play_practice_not_yet">Not yet</string>
+    <string name="play_practice_before">In your game it went like this:</string>
+    <string name="play_practice_failed">Stockfish stopped while looking at the position. Nothing is lost.</string>
+    <string name="play_practice_next">Next</string>
+    <string name="play_practice_open">Open the game</string>
+    <string name="play_practice_done">Done for now</string>
+    <plurals name="play_practice_result">
+        <item quantity="one">You solved %1$d of %2$d position on your own.</item>
+        <item quantity="other">You solved %1$d of %2$d positions on your own.</item>
+    </plurals>
+    <string name="play_practice_returns">What you solved comes back in a few days, then after longer and longer. What you did not solve comes back sooner.</string>
+    <string name="play_practice_nothing">Nothing to practise now</string>
+    <string name="play_practice_nothing_detail">Positions come from mistakes in your reviewed games, a few new ones each day.</string>
+    <string name="play_practice_leave">Finish</string>
 
     <string name="play_level_1">Moves almost at random and often gives pieces away</string>
     <string name="play_level_2">Sees simple captures but blunders often</string>

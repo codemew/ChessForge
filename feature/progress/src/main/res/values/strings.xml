@@ -19,7 +19,6 @@
         <item quantity="one">After %d more reviewed move of your own, the coach can say something about your play.</item>
         <item quantity="other">After %d more reviewed moves of your own, the coach can say something about your play.</item>
     </plurals>
-    <string name="progress_moves">Your moves</string>
     <string name="progress_sound">%1$d%% of your moves were sound.</string>
     <!-- For example "Counted from 214 moves in 6 games." -->
     <string name="progress_counted">Counted from %1$s in %2$s.</string>
@@ -37,14 +36,126 @@
     </plurals>
     <string name="progress_habits">What to work on</string>
     <string name="progress_no_habits">No kind of mistake keeps coming back.</string>
-    <!-- For example "7 times in 4 games". -->
-    <string name="progress_habit_count">%1$s in %2$s</string>
+    <!-- For example "7 times in 4 games, 31% of everything your mistakes cost". -->
+    <string name="progress_habit_count">%1$s in %2$s, %3$d%% of everything your mistakes cost</string>
     <plurals name="progress_times">
         <item quantity="one">%d time</item>
         <item quantity="other">%d times</item>
     </plurals>
-    <string name="progress_phases">Parts of the game</string>
-    <!-- For example "88% sound, 120 moves". -->
-    <string name="progress_phase">%1$d%% sound, %2$s</string>
-    <string name="progress_weakest">This is where you lose the most ground.</string>
+    <string name="progress_back">Back</string>
+    <string name="progress_show_moves">Show the moves</string>
+    <string name="progress_better">Better lately</string>
+    <string name="progress_worse">Worse lately</string>
+
+    <string name="progress_plan">Today</string>
+    <string name="progress_plan_done">Done</string>
+    <string name="progress_plan_minutes">Time a day</string>
+    <plurals name="progress_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="progress_plan_practise">
+        <item quantity="one">Practise %d position</item>
+        <item quantity="other">Practise %d positions</item>
+    </plurals>
+    <string name="progress_plan_practise_detail">They come from mistakes in your own games.</string>
+    <!-- For example "What to work on first: Overlooking a threat" -->
+    <string name="progress_plan_first">What to work on first: %1$s</string>
+    <string name="progress_plan_play">Play Stockfish, level %1$d</string>
+    <string name="progress_plan_play_detail">Going by your results, this should be an even game.</string>
+
+    <string name="progress_overall">How you play</string>
+    <string name="progress_overall_detail">Mistakes while the game was still open.</string>
+    <string name="progress_level_beginner">Beginner</string>
+    <string name="progress_level_developing">Developing</string>
+    <string name="progress_level_intermediate">Intermediate</string>
+    <string name="progress_level_advanced">Advanced</string>
+    <string name="progress_level_expert">Expert</string>
+    <!-- For example "Developing to Intermediate" -->
+    <string name="progress_strength_between">%1$s to %2$s</string>
+    <string name="progress_strength_open">Too early to tell</string>
+    <string name="progress_strength_detail">You go wrong about as often as people rated %1$d to %2$d on Lichess in games of ten minutes and more. Each reviewed game narrows this down.</string>
+
+    <string name="progress_skills">Skills</string>
+    <string name="progress_skill_opening">Opening</string>
+    <string name="progress_skill_opening_detail">Getting out of the first ten moves without losing ground.</string>
+    <string name="progress_skill_tactics">Tactics</string>
+    <string name="progress_skill_tactics_detail">Finding the one move that wins something.</string>
+    <string name="progress_skill_defence">Meeting threats</string>
+    <string name="progress_skill_defence_detail">Seeing what your opponent is about to take.</string>
+    <string name="progress_skill_foresight">Foresight</string>
+    <string name="progress_skill_foresight_detail">Not letting a move of your own give something away.</string>
+    <string name="progress_skill_endgame">Endgame</string>
+    <string name="progress_skill_endgame_detail">Playing well with few pieces left.</string>
+    <string name="progress_strongest">Your strongest side, better than the rest of your play.</string>
+    <string name="progress_weakest">This holds you back the most, compared with the rest of your play.</string>
+    <plurals name="progress_skill_needed">
+        <item quantity="one">Shows after %d more chance to judge it.</item>
+        <item quantity="other">Shows after %d more chances to judge it.</item>
+    </plurals>
+    <plurals name="progress_wrong">
+        <item quantity="one">Went wrong %1$d of %2$d time.</item>
+        <item quantity="other">Went wrong %1$d of %2$d times.</item>
+    </plurals>
+    <plurals name="progress_happened">
+        <item quantity="one">Happened %1$d of %2$d time.</item>
+        <item quantity="other">Happened %1$d of %2$d times.</item>
+    </plurals>
+    <!-- "At your strength": among people who go wrong about as often overall. -->
+    <string name="progress_usual">That is %1$d%%; at your strength %2$d%% is usual.</string>
+    <string name="progress_not_judged">Planning in quiet positions, visualising and remembering patterns are not judged: games alone do not show them reliably.</string>
+
+    <string name="progress_tendencies">Habits</string>
+    <string name="progress_no_tendencies">Nothing you do stands out clearly from other people of your strength. Habits take many games to show.</string>
+    <string name="progress_habit_queen_more">Your queen comes out early</string>
+    <string name="progress_habit_queen_less">Your queen waits for the other pieces</string>
+    <string name="progress_habit_queen_advice">Bring out two knights or bishops first. Your opponent wins time by chasing a lone queen.</string>
+    <string name="progress_habit_castle_more">You castle late or not at all</string>
+    <string name="progress_habit_castle_less">You castle in good time</string>
+    <string name="progress_habit_castle_advice">Try to castle within the first ten moves, before the centre opens.</string>
+    <string name="progress_habit_edge_more">You often move the pawns at the edge early on</string>
+    <string name="progress_habit_edge_less">You leave the pawns at the edge alone early on</string>
+    <string name="progress_habit_edge_advice">Unless one stops something, use the move for a piece or the centre.</string>
+    <string name="progress_habit_shield_more">You move the pawns in front of your king</string>
+    <string name="progress_habit_shield_less">You keep the pawns in front of your king in place</string>
+    <string name="progress_habit_shield_advice">Pawns cannot go back. While the queens are on, leave them where they protect the king.</string>
+    <string name="progress_habit_trades_more">You take most trades you are offered</string>
+    <string name="progress_habit_trades_less">You avoid trades</string>
+    <string name="progress_habit_trades_advice">Before you trade, ask whose remaining pieces will be better.</string>
+    <string name="progress_habit_check_more">You give checks that help your opponent</string>
+    <string name="progress_habit_check_less">Your checks have a point</string>
+    <string name="progress_habit_check_advice">Look where the king goes next. A check that only drives it to safety costs a move.</string>
+    <string name="progress_habit_slip_more">Winning positions slip away</string>
+    <string name="progress_habit_slip_less">You bring winning positions home</string>
+    <string name="progress_habit_slip_advice">When you are ahead, first ask what your opponent still wants, then trade pieces.</string>
+    <string name="progress_habit_second_more">One mistake brings on the next</string>
+    <string name="progress_habit_second_less">You steady yourself after a mistake</string>
+    <string name="progress_habit_second_advice">After a mistake, stop and look at the position as if you had just sat down at it.</string>
+    <string name="progress_habit_quick_more">Quick moves cost you</string>
+    <string name="progress_habit_quick_less">You know when you can move quickly</string>
+    <string name="progress_habit_quick_advice">Moves made within five seconds go wrong more often than usual. Look once at every check and capture first.</string>
+
+    <string name="progress_practice">Practice</string>
+    <plurals name="progress_mastery_learning">
+        <item quantity="one">%d position in training</item>
+        <item quantity="other">%d positions in training</item>
+    </plurals>
+    <plurals name="progress_mastery_reliable">
+        <item quantity="one">%d position still known after a week</item>
+        <item quantity="other">%d positions still known after a week</item>
+    </plurals>
+    <plurals name="progress_mastery_mastered">
+        <item quantity="one">%d position still known after a month</item>
+        <item quantity="other">%d positions still known after a month</item>
+    </plurals>
+    <plurals name="progress_kept">
+        <item quantity="one">When something came back after a week or more, you solved it alone %1$d of %2$d time.</item>
+        <item quantity="other">When something came back after a week or more, you solved it alone %1$d of %2$d times.</item>
+    </plurals>
+
+    <string name="progress_evidence">These moves are what this is based on, the latest first. Open one to see it in its game.</string>
+    <string name="progress_evidence_none">There are no such moves in your last games.</string>
+    <!-- For example "Move 14 against level 3, 12 Dec" -->
+    <string name="progress_example">Move %1$d against level %2$d, %3$s</string>
+    <string name="progress_example_stopped">Move %1$d against level %2$d, %3$s. The coach stopped you.</string>
 </resources>

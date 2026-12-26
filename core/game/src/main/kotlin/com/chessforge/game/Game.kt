@@ -66,6 +66,9 @@ class Game private constructor(
     val canUndo: Boolean get() = plies.isNotEmpty() && declared == null
     val canRedo: Boolean get() = undone.isNotEmpty() && declared == null
 
+    /** The game as it stood after [ply] moves. */
+    fun upTo(ply: Int): Game = Game(start, plies.take(ply), emptyList(), null)
+
     /** The position after the first [ply] moves; `positionAt(0)` is the start. */
     fun positionAt(ply: Int): Position = if (ply == 0) start else plies[ply - 1].after
 

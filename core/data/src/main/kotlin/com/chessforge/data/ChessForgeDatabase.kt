@@ -8,21 +8,66 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /** Schemas are exported to `core/data/schemas`; every version change needs a migration and a test for it. */
 @Database(
-    entities = [GameEntity::class, ReviewEntity::class, FindingEntity::class, HintEntity::class],
-    version = 2,
+    entities = [
+        GameEntity::class, ReviewEntity::class, WarningEntity::class, HintEntity::class, FindingEntity::class,
+        ObservationEntity::class, PracticeEntity::class, AttemptEntity::class,
+    ],
+    version = 3,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 internal abstract class ChessForgeDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun reviews(): ReviewDao
+    abstract fun practice(): PracticeDao
 
     companion object {
         fun open(context: Context): ChessForgeDatabase =
-            Room.databaseBuilder(context, ChessForgeDatabase::class.java, "chessforge.db").build()
+            configure(Room.databaseBuilder(context, ChessForgeDatabase::class.java, "chessforge.db"))
+
+        fun configure(builder: Builder<ChessForgeDatabase>): ChessForgeDatabase = builder.addMigrations(PLAYER_MODEL).build()
+    }
+}
+
+/** Version 3 keeps the facts apart from what is worked out from them, so that the latter can always be made anew. */
+private val PLAYER_MODEL = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        fun create(table: String, columns: String) = db.execSQL(
+            "CREATE TABLE `$table` ($columns, FOREIGN KEY(`game_id`) REFERENCES `games`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+        )
+        create(
+            "warnings",
+            "`game_id` TEXT NOT NULL, `ply` INTEGER NOT NULL, `position` TEXT NOT NULL, `move` TEXT NOT NULL, `reply` TEXT NOT NULL, " +
+                "PRIMARY KEY(`game_id`, `ply`, `position`)",
+        )
+        // Which move was stopped was not kept until now; see WarningEntity.isKnown.
+        db.execSQL("INSERT INTO `warnings` SELECT `game_id`, `ply`, '', '', '' FROM `findings` WHERE `warned`")
+        db.execSQL("DROP TABLE `findings`")
+        create(
+            "findings",
+            "`game_id` TEXT NOT NULL, `ply` INTEGER NOT NULL, `position` TEXT NOT NULL, `quality` TEXT NOT NULL, `cause` TEXT, " +
+                "`cost` REAL NOT NULL, `warned` INTEGER NOT NULL, PRIMARY KEY(`game_id`, `ply`)",
+        )
+        create(
+            "observations",
+            "`game_id` TEXT NOT NULL, `ply` INTEGER NOT NULL, `measure` TEXT NOT NULL, `happened` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`game_id`, `ply`, `measure`)",
+        )
+        create(
+            "practice",
+            "`game_id` TEXT NOT NULL, `ply` INTEGER NOT NULL, `stage` INTEGER NOT NULL, `due_at` INTEGER NOT NULL, PRIMARY KEY(`game_id`, `ply`)",
+        )
+        create(
+            "attempts",
+            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `game_id` TEXT NOT NULL, `ply` INTEGER NOT NULL, `at` INTEGER NOT NULL, `outcome` TEXT NOT NULL",
+        )
+        db.execSQL("CREATE INDEX `index_attempts_game_id_ply` ON `attempts` (`game_id`, `ply`)")
+        db.execSQL("ALTER TABLE `reviews` ADD COLUMN `read_as` INTEGER NOT NULL DEFAULT 0")
     }
 }
 

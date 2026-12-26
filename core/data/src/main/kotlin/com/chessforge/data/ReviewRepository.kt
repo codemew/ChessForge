@@ -1,54 +1,133 @@
 package com.chessforge.data
 
 import android.database.SQLException
+import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.MoveReview
-import com.chessforge.analysis.ReviewedMove
 import com.chessforge.chess.Move
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
+import com.chessforge.player.Count
+import com.chessforge.player.Decision
+import com.chessforge.player.GameCounts
+import com.chessforge.player.JudgedMove
+import com.chessforge.player.Measure
+import com.chessforge.player.PlayerModel
+import com.chessforge.player.READING_VERSION
+import com.chessforge.player.readGame
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+
+/** A move from one of the player's games that shows something about them. */
+data class Example(val record: GameRecord, val review: MoveReview)
 
 /**
- * Keeps what the engine found in finished games and where the coach helped. Nothing here is lost for good if
- * it cannot be written: a game can always be reviewed again.
+ * Keeps what the engine found in finished games and where the coach helped, and what follows from it about the
+ * player. Nothing here is lost for good if it cannot be written: a game can always be reviewed again.
  */
-class ReviewRepository internal constructor(private val dao: ReviewDao, private val queue: StorageQueue) {
+class ReviewRepository internal constructor(
+    private val dao: ReviewDao,
+    private val games: GameDao,
+    private val practice: PracticeDao,
+    private val queue: StorageQueue,
+) {
 
-    /** The player's own moves from all reviewed games, oldest first. */
-    val moves: Flow<List<ReviewedMove>> = dao.observeMoves().distinctUntilChanged()
+    /** The player's own moves from the latest reviewed games, oldest first. */
+    val moves: Flow<List<JudgedMove>> = dao.observeMoves(PlayerModel.WINDOW).distinctUntilChanged()
+
+    /** What the player's games say about them. */
+    val player: Flow<PlayerModel> = combine(dao.observeCounts(PlayerModel.WINDOW).distinctUntilChanged(), moves) { counts, moves ->
+        val games = counts.groupBy { it.gameId }
+            .map { (id, rows) -> GameCounts(id, rows.associate { it.measure to Count(it.occasions, it.hits) }) }
+        PlayerModel(games, moves)
+    }.flowOn(Dispatchers.Default)
 
     /** Finished games against the computer that have not been reviewed as they stand, latest first. */
     val unreviewed: Flow<List<String>> = dao.observeUnreviewed().distinctUntilChanged()
 
     fun noteHint(gameId: String, ply: Int, step: Int) = write { dao.addHint(gameId, ply, step) }
 
-    fun noteWarning(gameId: String, review: MoveReview) = write { dao.addFindings(listOf(review.toEntity(gameId, warned = true))) }
+    fun noteWarning(gameId: String, review: MoveReview) = write {
+        dao.addWarning(WarningEntity(gameId, review.ply, review.position.fen, review.move.uci, encodeLines(review.after.lines)))
+    }
 
     /** @throws IllegalArgumentException if the review is incomplete or of a two-player game. */
     fun save(record: GameRecord, review: GameReview) {
-        val mode = record.mode
-        require(review.isComplete && mode is GameMode.VersusComputer)
-        write {
-            dao.put(
-                ReviewEntity(record.id, record.game.movesText(), review.evaluations.joinToString("\n") { encodeLines(it.lines) }),
-                review.moves.filter { it.position.sideToMove == mode.humanSide }.map { it.toEntity(record.id, warned = false) },
-            )
+        require(review.isComplete && record.mode is GameMode.VersusComputer)
+        write { store(record, review, review.evaluations.joinToString("\n") { encodeLines(it.lines) }) }
+    }
+
+    private suspend fun store(record: GameRecord, review: GameReview, evaluations: String) {
+        val warnings = dao.warnings(record.id)
+        val decisions = decisions(record, review, warnings)
+        val unknown = warnings.filterNot { it.isKnown }.map { it.ply }
+        dao.put(
+            ReviewEntity(record.id, record.game.movesText(), evaluations, READING_VERSION),
+            // Without a finding the observations of that move do not count either.
+            decisions.filterNot { it.review.ply in unknown }.map { it.toEntity(record.id) },
+            readGame(decisions).map { ObservationEntity(record.id, it.ply, it.measure, it.happened) },
+        )
+    }
+
+    /** The player's moves. Where the coach stopped a mistake, that is the decision and not what was played instead. */
+    private fun decisions(record: GameRecord, review: GameReview, warnings: List<WarningEntity>): List<Decision> {
+        val side = (record.mode as GameMode.VersusComputer).humanSide
+        return review.moves.filter { it.position.sideToMove == side }.map { played ->
+            val warning = warnings.firstOrNull { it.isKnown && it.ply == played.ply && it.position == played.position.fen }
+                ?: return@map Decision(played, record.game.plies[played.ply - 1].thinkTimeMillis)
+            val move = Move.parseUci(warning.move)
+            val after = Evaluated.of(played.position.play(move), decodeLines(warning.reply))
+            Decision(MoveReview.of(played.ply, move, played.before, after, played.previous), thinkTimeMillis = null, wasStopped = true)
         }
     }
 
     /** Null if the game has not been reviewed as it stands. */
-    suspend fun load(record: GameRecord): GameReview? = queue.read {
+    suspend fun load(record: GameRecord): GameReview? = queue.read { find(record) }
+
+    private suspend fun find(record: GameRecord): GameReview? {
         val game = record.game
-        val stored = dao.find(record.id)?.takeIf { it.moves == game.movesText() } ?: return@read null
+        val stored = dao.find(record.id)?.takeIf { it.moves == game.movesText() } ?: return null
         val positions = stored.evaluations.split('\n')
-        if (positions.size != game.plies.size + 1) return@read null
-        GameReview(game, positions.mapIndexed { ply, lines -> Evaluated.of(game.positionAt(ply), decodeLines(lines)) })
+        if (positions.size != game.plies.size + 1) return null
+        return GameReview(game, positions.mapIndexed { ply, lines -> Evaluated.of(game.positionAt(ply), decodeLines(lines)) })
+    }
+
+    /** The player's decision at move number [ply], or null if the game or its review is gone. */
+    suspend fun example(gameId: String, ply: Int): Example? = queue.read { findExample(gameId, ply) }
+
+    private suspend fun findExample(gameId: String, ply: Int): Example? {
+        val record = games.readable(gameId) ?: return null
+        val review = find(record) ?: return null
+        return decisions(record, review, dao.warnings(gameId)).firstOrNull { it.review.ply == ply }?.let { Example(record, it.review) }
+    }
+
+    /** Moves behind a statement of the player model, latest game first. */
+    suspend fun examples(measure: Measure, happened: Boolean, limit: Int): List<Example> = queue.read { dao.examples(measure, happened, PlayerModel.WINDOW, limit).load() }
+
+    suspend fun examples(cause: Cause, limit: Int): List<Example> = queue.read { dao.examples(cause, PlayerModel.WINDOW, limit).load() }
+
+    private suspend fun List<ExampleRow>.load(): List<Example> = mapNotNull { findExample(it.gameId, it.ply) }
+
+    /** Reads stored games again if that is done differently now than when they were reviewed. Needs no engine. */
+    fun refresh() = write {
+        for (id in dao.outdated(READING_VERSION)) {
+            val record = games.readable(id) ?: continue
+            val review = find(record) ?: continue
+            store(record, review, checkNotNull(dao.find(id)).evaluations)
+        }
+    }
+
+    /** Forgets everything about the player but the games themselves. */
+    fun forgetPlayer() = write {
+        practice.clear()
+        dao.clear()
     }
 
     private fun write(change: suspend () -> Unit) = queue.write {
@@ -60,9 +139,16 @@ class ReviewRepository internal constructor(private val dao: ReviewDao, private 
     }
 }
 
+private suspend fun GameDao.readable(id: String): GameRecord? = try {
+    find(id)?.toRecord()
+} catch (_: IllegalArgumentException) {
+    null
+}
+
 private fun Game.movesText() = moves.joinToString(" ")
 
-private fun MoveReview.toEntity(gameId: String, warned: Boolean) = FindingEntity(gameId, ply, quality, cause, phase, cost, warned)
+private fun Decision.toEntity(gameId: String) =
+    FindingEntity(gameId, review.ply, review.position.repetitionKey, review.quality, review.cause, review.cost, wasStopped)
 
 /** Enough of a variation to explain it; engines go on much longer. */
 private const val STORED_MOVES = 18

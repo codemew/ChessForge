@@ -17,7 +17,8 @@ class Storage internal constructor(database: ChessForgeDatabase, scope: Coroutin
 
     private val queue = StorageQueue(scope)
     val games = GameRepository(database.games(), queue)
-    val reviews = ReviewRepository(database.reviews(), queue)
+    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), queue)
+    val practice = PracticeRepository(database.practice(), queue)
 }
 
 /** Runs reads and writes one after the other, in the order they were requested. */

@@ -16,6 +16,8 @@ open class ChessForgeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, createEngine())
+        // After an update, stored games may have to be read anew.
+        container.reviews.refresh()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             // The engine holds well over 100 MB. It starts again by itself when next needed.
             override fun onStop(owner: LifecycleOwner) {

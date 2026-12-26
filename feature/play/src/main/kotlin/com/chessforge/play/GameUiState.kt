@@ -1,6 +1,7 @@
 package com.chessforge.play
 
 import androidx.compose.runtime.Immutable
+import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.Line
@@ -27,6 +28,8 @@ data class GameUiState(
     val coach: CoachState = CoachState.Silent,
     /** Null unless a finished game is being looked at with the coach. */
     val review: ReviewUi? = null,
+    /** Kinds of mistakes that keep coming back, with the number of games they happened in. */
+    val knownMistakes: Map<Cause, Int> = emptyMap(),
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode

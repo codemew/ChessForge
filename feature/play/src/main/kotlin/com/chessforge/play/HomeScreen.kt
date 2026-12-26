@@ -48,6 +48,7 @@ fun HomeScreen(
     onContinue: (String) -> Unit,
     onPlayComputer: () -> Unit,
     onTwoPlayers: () -> Unit,
+    onPractise: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state !is HomeState.Ready) return
@@ -71,6 +72,7 @@ fun HomeScreen(
                     Heading(state.unfinished, onContinue)
                     Spacer(Modifier.height(36.dp))
                     NewGameChoices(onPlayComputer, onTwoPlayers)
+                    Practice(state.exercises, onPractise)
                 }
             }
         } else {
@@ -84,6 +86,7 @@ fun HomeScreen(
                     Heading(state.unfinished, onContinue)
                     Spacer(Modifier.height(28.dp))
                     NewGameChoices(onPlayComputer, onTwoPlayers)
+                    Practice(state.exercises, onPractise)
                 }
             }
         }
@@ -136,6 +139,19 @@ private fun NewGameChoices(onPlayComputer: () -> Unit, onTwoPlayers: () -> Unit)
     Choice(DesignR.drawable.ic_smart_toy, stringResource(R.string.play_home_computer), stringResource(R.string.play_home_computer_detail), onPlayComputer)
     Spacer(Modifier.height(10.dp))
     Choice(DesignR.drawable.ic_group, stringResource(R.string.play_home_two), stringResource(R.string.play_home_two_detail), onTwoPlayers)
+}
+
+/** Only offered when there is something to do. */
+@Composable
+private fun Practice(exercises: Int, onPractise: () -> Unit) {
+    if (exercises == 0) return
+    Spacer(Modifier.height(10.dp))
+    Choice(
+        DesignR.drawable.ic_target,
+        stringResource(R.string.play_home_practice),
+        pluralStringResource(R.plurals.play_home_practice_detail, exercises, exercises),
+        onPractise,
+    )
 }
 
 @Composable

@@ -6,6 +6,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameResult
 import com.chessforge.game.GameStore
+import com.chessforge.player.Played
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,20 @@ data class GameSummary(
     val result: GameResult?,
     val updatedAtMillis: Long,
 )
+
+/** The results against the computer, oldest first. */
+fun List<GameSummary>.played(): List<Played> = sortedBy { it.updatedAtMillis }.mapNotNull { game ->
+    val mode = game.mode as? GameMode.VersusComputer ?: return@mapNotNull null
+    val result = game.result ?: return@mapNotNull null
+    Played(
+        mode.level,
+        score = when (result.winner) {
+            null -> 0.5
+            mode.humanSide -> 1.0
+            else -> 0.0
+        },
+    )
+}
 
 /**
  * Stores games on the device. Opening a game always sees its latest move, even if the screen that saved it

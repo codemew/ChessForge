@@ -19,6 +19,7 @@ class AppContainer(context: Context, val engine: ChessEngine) {
     private val storage = Storage(context, scope)
     val games = storage.games
     val reviews = storage.reviews
+    val practice = storage.practice
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
     val opponent: ComputerOpponent = StockfishOpponent(engine)

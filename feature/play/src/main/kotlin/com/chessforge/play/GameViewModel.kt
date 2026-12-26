@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,7 +36,11 @@ sealed interface GameScreenState {
     data class Ready(val ui: GameUiState) : GameScreenState
 }
 
-/** Outlives rotation, folding and resizing, so none of them can interrupt a game or a computer's turn. */
+/**
+ * Outlives rotation, folding and resizing, so none of them can interrupt a game or a computer's turn.
+ *
+ * @param reviewAt opens a finished game with its review at this move number.
+ */
 class GameViewModel(
     gameId: String,
     private val games: GameRepository,
@@ -42,6 +48,7 @@ class GameViewModel(
     private val opponent: ComputerOpponent,
     private val analyst: Analyst,
     private val clock: () -> Long,
+    private val reviewAt: Int? = null,
 ) : ViewModel() {
 
     private data class Viewing(val ply: Int? = null, val flipped: Boolean = false)
@@ -86,6 +93,10 @@ class GameViewModel(
         this.coach = coach
         this.session = session
         if (visible) session.resume()
+        if (reviewAt != null) {
+            review()
+            view(reviewAt)
+        }
         val coachState = coach?.state ?: MutableStateFlow(CoachState.Silent)
         viewModelScope.launch {
             session.state.collect { current ->
@@ -94,10 +105,13 @@ class GameViewModel(
                 if (reviewing.value?.let { it.found.game != current.game } == true) closeReview()
             }
         }
+        // Only a coach that speaks during the game needs to know what went wrong before.
+        val known = if (coach == null) flowOf(emptyMap()) else reviews.player.map { player -> player.weaknesses.associate { it.cause to it.games } }
         combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
-            GameScreenState.Ready(GameUiState(state, ply, viewing.flipped, saveFailed, advice, review))
-        }.collect { mutableState.value = it }
+            GameUiState(state, ply, viewing.flipped, saveFailed, advice, review)
+        }.combine(known) { ui, knownMistakes -> GameScreenState.Ready(ui.copy(knownMistakes = knownMistakes)) }
+            .collect { mutableState.value = it }
     }
 
     private inner class CoachLog(private val gameId: String) : Coach.Log {

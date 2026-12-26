@@ -26,6 +26,7 @@ import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toDetail
 import com.chessforge.settings.toMoveNotation
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 class MainActivity : ComponentActivity() {
@@ -55,10 +56,11 @@ class MainActivity : ComponentActivity() {
             val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
             enableEdgeToEdge(bars, bars)
         }
+        val strength by remember { container.reviews.player.map { it.level } }.collectAsStateWithLifecycle(null)
         CompositionLocalProvider(
             LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
-            LocalCoachDetail provides settings.coachDetail.toDetail(),
+            LocalCoachDetail provides settings.coachDetail.toDetail(strength),
         ) {
             ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { ChessForgeApp(container, this) }
         }

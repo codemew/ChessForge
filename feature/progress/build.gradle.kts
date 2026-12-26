@@ -9,6 +9,7 @@ android {
 dependencies {
     api(projects.core.data)
     implementation(projects.ui.design)
+    implementation(projects.ui.board)
     // Shares the names of mistakes and their remedies with the coach.
     implementation(projects.ui.coach)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

@@ -25,8 +25,8 @@ enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
 enum class Notation { LETTERS, FIGURINES }
 
-/** How much the coach's explanations take for granted. */
-enum class CoachDetail { SIMPLE, STANDARD, ADVANCED, EXPERT }
+/** How much the coach's explanations take for granted. [AUTOMATIC] goes by how strong the player's games are. */
+enum class CoachDetail { AUTOMATIC, SIMPLE, STANDARD, ADVANCED, EXPERT }
 
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -43,10 +43,13 @@ data class Settings(
     val hapticFeedback: Boolean = true,
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
-    val coachDetail: CoachDetail = CoachDetail.STANDARD,
+    val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
+    /** How long the player wants to spend on a day, for the plan. */
+    val dailyMinutes: Int = 20,
 ) {
     companion object {
         val TEXT_SCALES = listOf(0.85f, 1f, 1.15f, 1.3f)
+        val DAILY_MINUTES = listOf(10, 20, 30, 45)
     }
 }
 
@@ -74,6 +77,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
+            preferences[Keys.dailyMinutes] = updated.dailyMinutes
         }
     }
 
@@ -93,6 +97,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
+            dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
         )
     }
 
@@ -114,5 +119,6 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val haptics = booleanPreferencesKey("haptic_feedback")
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
+        val dailyMinutes = intPreferencesKey("daily_minutes")
     }
 }

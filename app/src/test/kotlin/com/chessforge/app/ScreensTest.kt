@@ -94,10 +94,25 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             container.games.save(record)
             container.reviews.save(record, reviewed(record.game, slips = setOf(5, 23)))
         }
-        waitForText("Your moves")
+        waitForText("Today")
         check("progress")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("What to work on"))
-        check("progress, further down")
+        for ((heading, name) in listOf("How you play" to "strength", "What to work on" to "mistakes", "Skills" to "skills", "Habits" to "habits")) {
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(heading))
+            check("progress, $name")
+        }
+        val mistake = "Losing ground in the opening"
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mistake))
+        compose.onNodeWithText(mistake).performClick()
+        waitForText("These moves are what this is based on, the latest first. Open one to see it in its game.")
+        check("evidence")
+        compose.onNodeWithContentDescription("Back").performClick()
+        openTab("Play")
+        waitForText("Practise your mistakes")
+        check("home, with practice")
+        compose.onNodeWithText("Practise your mistakes").performScrollTo().performClick()
+        waitForText("Position 1 of 2")
+        check("practice")
+        compose.onNodeWithContentDescription("Back").performClick()
 
         openTab("Settings")
         waitForText("Colour theme")

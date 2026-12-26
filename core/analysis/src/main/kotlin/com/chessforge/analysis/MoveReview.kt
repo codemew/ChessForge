@@ -137,5 +137,5 @@ class MoveReview private constructor(
     }
 }
 
-internal fun isMating(score: Score) = score is Score.Mate && score.moves > 0
-internal fun isMated(score: Score) = score is Score.Mate && score.moves <= 0
+fun isMating(score: Score) = score is Score.Mate && score.moves > 0
+fun isMated(score: Score) = score is Score.Mate && score.moves <= 0

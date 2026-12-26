@@ -20,10 +20,14 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
+import com.chessforge.player.Attempt
+import com.chessforge.player.Outcome
+import com.chessforge.player.Progress
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertThrows
 import org.junit.Rule
@@ -116,14 +120,16 @@ class ReviewStorageTest {
         assertThrows(IllegalArgumentException::class.java) { storage.reviews.save(friends, review(foolsMate)) }
     }
 
+    /** Move 3 was first tried as h2h4, a blunder; the coach spoke up and g2g4 was played instead. */
+    private val tried =
+        MoveReview.of(3, Move.parseUci("h2h4"), review(foolsMate).evaluations[2], worse(game("f2f3", "e7e5", "h2h4")), null)
+
     @Test
     fun `the mistake the coach stopped counts, not the move played instead`() = runTest {
         val storage = storage()
         val record = GameRecord("a", mode, foolsMate, 0, 0)
         storage.games.save(record)
         val review = review(foolsMate)
-        // Move 3 was first tried as h2h4, a blunder; the coach spoke up and g2g4 was played instead.
-        val tried = MoveReview.of(3, Move.parseUci("h2h4"), review.evaluations[2], worse(game("f2f3", "e7e5", "h2h4")), null)
         assertThat(tried.quality).isEqualTo(Quality.BLUNDER)
         storage.reviews.noteWarning("a", tried)
         storage.reviews.noteHint("a", 1, 2)
@@ -139,6 +145,65 @@ class ReviewStorageTest {
         assertThat(moves.getValue(3).cause).isEqualTo(Cause.OPENING_CHOICE)
         // The hint came after the mistake.
         assertThat(moves.getValue(3).help).isEqualTo(0)
+        assertThat(checkNotNull(storage.reviews.example("a", 3)).review.move).isEqualTo(tried.move)
+        assertThat(storage.reviews.examples(Cause.OPENING_CHOICE, 5).map { it.review.ply }).containsExactly(3)
+    }
+
+    @Test
+    fun `a warning on a line that was abandoned does not count`() = runTest {
+        val storage = storage()
+        val record = GameRecord("a", mode, foolsMate, 0, 0)
+        storage.games.save(record)
+        val before = Evaluated.of(game("e2e4", "e7e5").position, review(foolsMate).evaluations[2].lines.map { it.copy(moves = listOf(Move.parseUci("g1f3"))) })
+        storage.reviews.noteWarning("a", MoveReview.of(3, Move.parseUci("h2h4"), before, worse(game("e2e4", "e7e5", "h2h4")), null))
+        storage.reviews.save(record, review(foolsMate))
+        assertThat(checkNotNull(storage.reviews.example("a", 3)).review.move).isEqualTo(Move.parseUci("g2g4"))
+    }
+
+    @Test
+    fun `what was counted reaches the player model, without the moves that had help`() = runTest {
+        val storage = storage()
+        val record = GameRecord("a", mode, foolsMate, 0, 0)
+        storage.games.save(record)
+        storage.reviews.save(record, review(foolsMate))
+        storage.reviews.load(record)
+        val alone = storage.reviews.player.first()
+        assertThat(alone.games).isEqualTo(1)
+        assertThat(alone.decisions).isEqualTo(2)
+        assertThat(alone.overall.count.occasions).isGreaterThan(0)
+        assertThat(alone.isMeaningful).isFalse()
+
+        storage.reviews.noteHint("a", 1, 1)
+        storage.reviews.load(record)
+        val helped = storage.reviews.player.first()
+        assertThat(helped.decisions).isEqualTo(1)
+        assertThat(helped.helpedMoves).isEqualTo(1)
+        assertThat(helped.overall.count.occasions).isLessThan(alone.overall.count.occasions)
+    }
+
+    @Test
+    fun `a mistake becomes an exercise that comes back, until the player model is erased`() = runTest {
+        val storage = storage()
+        val record = GameRecord("a", mode, foolsMate, 7, 7)
+        storage.games.save(record)
+        storage.reviews.noteWarning("a", tried)
+        storage.reviews.save(record, review(foolsMate))
+        storage.reviews.load(record)
+        val exercise = storage.practice.exercises.first().single()
+        assertThat(exercise.progress).isNull()
+        assertThat(exercise.playedAtMillis).isEqualTo(7)
+
+        storage.practice.note(exercise, Outcome.ALONE, 1_000)
+        storage.reviews.load(record)
+        assertThat(storage.practice.exercises.first().single().progress).isEqualTo(Progress.after(null, Outcome.ALONE, 1_000))
+        assertThat(storage.practice.attempts.first()).containsExactly(Attempt("a", exercise.ply, 1_000, Outcome.ALONE))
+
+        storage.reviews.forgetPlayer()
+        assertThat(storage.reviews.load(record)).isNull()
+        assertThat(storage.practice.exercises.first()).isEmpty()
+        assertThat(storage.practice.attempts.first()).isEmpty()
+        assertThat(storage.reviews.unreviewed.first()).containsExactly("a")
+        assertThat(storage.games.load("a")).isNotNull()
     }
 
     private fun worse(game: Game) =
@@ -158,34 +223,70 @@ class ReviewStorageTest {
         assertThat(storage.games.saveFailed.first()).isFalse()
     }
 
-    /** Builds the first version's database from its exported schema, puts a game in it and opens it with today's code. */
-    @Test
-    fun `games from before the coach are kept`() = runTest {
+    /** Builds an earlier version's database from its exported schema and lets [fill] put something in it. */
+    private fun earlier(version: Int, fill: SQLiteDatabase.() -> Unit): File {
         val file = folder.newFile("games.db")
-        val schema = JSONObject(File("schemas/com.chessforge.data.ChessForgeDatabase/1.json").readText()).getJSONObject("database")
+        val schema = JSONObject(File("schemas/com.chessforge.data.ChessForgeDatabase/$version.json").readText()).getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
-            val games = schema.getJSONArray("entities").getJSONObject(0)
-            old.execSQL(games.getString("createSql").replace("\${TABLE_NAME}", "games"))
-            val index = games.getJSONArray("indices").getJSONObject(0)
-            old.execSQL(index.getString("createSql").replace("\${TABLE_NAME}", "games"))
+            val entities = schema.getJSONArray("entities").objects()
+            for (entity in entities) {
+                for (sql in listOf(entity) + entity.optJSONArray("indices").orEmpty().objects()) {
+                    old.execSQL(sql.getString("createSql").replace("\${TABLE_NAME}", entity.getString("tableName")))
+                }
+            }
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) old.execSQL(setup.getString(i))
-            val fen = Game.new().start.fen
-            for ((id, side, name) in listOf(Triple("computer", "'BLACK','LEVEL_3',1", "NULL,NULL,NULL"), Triple("friends", "NULL,NULL,NULL", "'Ann','Ben','FIXED'"))) {
-                old.execSQL(
-                    "INSERT INTO games (id,human_side,level,takebacks_allowed,white_name,black_name,seating,start_fen,moves,think_times,undone," +
-                        "winner,end_reason,started_at,updated_at,current_fen,ply_count,is_over) " +
-                        "VALUES ('$id',$side,$name,'$fen','e2e4 e7e5','- -','',NULL,NULL,1,2,'$fen',2,0)",
-                )
-            }
-            old.version = 1
+            old.fill()
+            old.version = version
         }
+        return file
+    }
 
-        val storage = Storage(Room.databaseBuilder(context, ChessForgeDatabase::class.java, file.path).build(), backgroundScope)
+    private fun JSONArray?.orEmpty() = this ?: JSONArray()
+    private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
+
+    private fun TestScope.open(file: File) = Storage(
+        ChessForgeDatabase.configure(Room.databaseBuilder(context, ChessForgeDatabase::class.java, file.path)),
+        backgroundScope,
+    )
+
+    private val games = "INSERT INTO games (id,human_side,level,takebacks_allowed,white_name,black_name,seating,start_fen,moves,think_times,undone," +
+        "winner,end_reason,started_at,updated_at,current_fen,ply_count,is_over"
+
+    @Test
+    fun `games from before the coach are kept`() = runTest {
+        val fen = Game.new().start.fen
+        val file = earlier(1) {
+            for ((id, mode) in listOf("computer" to "'BLACK','LEVEL_3',1,NULL,NULL,NULL", "friends" to "NULL,NULL,NULL,'Ann','Ben','FIXED'")) {
+                execSQL("$games) VALUES ('$id',$mode,'$fen','e2e4 e7e5','- -','',NULL,NULL,1,2,'$fen',2,0)")
+            }
+        }
+        val storage = open(file)
         assertThat(storage.games.load("computer")!!.mode)
             .isEqualTo(GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.OFF))
         assertThat(storage.games.load("friends")!!.mode).isEqualTo(GameMode.TwoPlayers("Ann", "Ben", Seating.FIXED))
         assertThat(storage.games.load("friends")!!.game.moves).hasSize(2)
         assertThat(storage.reviews.moves.first()).isEmpty()
+    }
+
+    @Test
+    fun `reviews from before the player model are read again, but not where a stopped move was forgotten`() = runTest {
+        val fen = Game.new().start.fen
+        val moves = foolsMate.moves.joinToString(" ")
+        val evaluations = review(foolsMate).evaluations.joinToString("\n") { encodeLines(it.lines) }
+        val file = earlier(2) {
+            execSQL("$games,coaching) VALUES ('a','WHITE','LEVEL_3',1,NULL,NULL,NULL,'$fen','$moves','- - - -','','BLACK','CHECKMATE',1,2,'$fen',4,1,'MISTAKES')")
+            execSQL("INSERT INTO reviews VALUES ('a',?,?)", arrayOf(moves, evaluations))
+            execSQL("INSERT INTO hints VALUES ('a',1,2)")
+            execSQL("INSERT INTO findings VALUES ('a',1,'GOOD',NULL,'OPENING',0.01,0),('a',3,'BLUNDER','LEFT_LOOSE','OPENING',0.4,1)")
+        }
+        val storage = open(file)
+        assertThat(storage.reviews.moves.first()).isEmpty()
+        storage.reviews.refresh()
+        val record = checkNotNull(storage.games.load("a"))
+        assertThat(checkNotNull(storage.reviews.load(record)).isComplete).isTrue()
+        val move = storage.reviews.moves.first().single()
+        assertThat(move.ply).isEqualTo(1)
+        assertThat(move.help).isEqualTo(2)
     }
 }
