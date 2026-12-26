@@ -6,6 +6,8 @@ lesson centre
 name The centre
 goal Claim the middle of the board from the first move.
 pun If you want to be the centre of attention, start with e4.
+drills made:centre
+rating 500 1200
 helps OPENING_CHOICE
 openings italian queens-gambit-declined
 show
@@ -49,6 +51,8 @@ lesson development
 name Bringing pieces out
 goal Get every piece into play before you attack.
 pun A bishop at home is only good for the wallpaper.
+drills made:asleep
+rating 500 1200
 helps OPENING_CHOICE
 openings italian four-knights
 show
@@ -137,6 +141,8 @@ lesson tempo
 name Winning time
 goal Make moves that force an answer, and do not waste any.
 pun Time flies like an arrow. Knights fly like an L.
+drills made:chased
+rating 500 1200
 helps OPENING_CHOICE
 openings scandinavian vienna
 show

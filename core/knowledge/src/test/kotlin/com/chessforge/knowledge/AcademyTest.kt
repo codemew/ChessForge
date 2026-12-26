@@ -10,19 +10,52 @@ import org.junit.Test
 class AcademyTest {
 
     /** What the specification of the academy asks of every lesson. */
+    /** What the specification asks of every lesson, without exceptions for those that happen to lack something. */
     @Test
     fun `every lesson explains, shows, lets the player try, warns, asks and comes back`() {
         assertThat(academy.courses).hasSize(9)
         for (course in academy.courses) assertWithMessage("$course").that(course.lessons.size).isAtLeast(5)
         for (lesson in academy.lessons) {
             val shown = lesson.steps.filterIsInstance<Step.Show>()
-            assertWithMessage("$lesson shows moves").that(shown.any { it.moves.isNotEmpty() } || lesson.id == "board").isTrue()
+            assertWithMessage("$lesson shows moves").that(shown.any { it.moves.isNotEmpty() }).isTrue()
             assertWithMessage("$lesson warns of a mistake").that(shown.any { it.isWarning }).isTrue()
+            // Where there are no moves to make yet, touching the squares is the exercise.
             assertWithMessage("$lesson has a guided exercise").that(lesson.steps.any { it is Step.Find && it.hint != null } || lesson.id == "board").isTrue()
-            assertWithMessage("$lesson has an exercise to do alone").that(lesson.steps.any { it is Step.Find && !it.isGuided || it is Step.Touch } || lesson.drills.isNotEmpty()).isTrue()
+            assertWithMessage("$lesson has an exercise of its own to do alone").that(lesson.steps.any { it is Step.Find && !it.isGuided || it is Step.Touch || it is Step.Avoid }).isTrue()
             assertWithMessage("$lesson asks a question").that(lesson.steps.any { it is Step.Ask }).isTrue()
+            assertWithMessage("$lesson has something to come back to").that(lesson.drills).isNotEmpty()
             assertWithMessage("$lesson comes back").that(academy.revision(lesson, 1, emptyMap(), 1).size).isAtLeast(Academy.REVISION - 1)
         }
+    }
+
+    @Test
+    fun `every revision has tasks the player has not seen`() {
+        for (lesson in academy.lessons) {
+            val seen = lesson.tasks.associate { it.id to 1L }.toMutableMap()
+            for (round in 1..3) {
+                val fresh = academy.revision(lesson, round, seen, seed = round).filter { it.id !in seen }
+                assertWithMessage("$lesson, revision $round").that(fresh.size).isAtLeast(2)
+                for (task in fresh) seen[task.id] = round + 1L
+            }
+        }
+    }
+
+    /** Module by module, what the specification names. */
+    @Test
+    fun `the curriculum leaves nothing out`() {
+        val lessons = academy.lessons.map { it.id }
+        assertThat(lessons).containsAtLeastElementsIn(
+            (
+                "knight king-and-pawn lines check checkmate stalemate castling special-pawns notation first-mates " +
+                    "centre development king-safety tempo opening-mistakes initiative " +
+                    "forks pins skewers discoveries combinations sacrifices lures overworked lines-open in-between mating-nets calculation " +
+                    "pawn-structure outposts open-files bishops space coordination prophylaxis " +
+                    "italian-game queens-gambit against-e4 against-d4 leaving-the-book structures traps " +
+                    "plans candidates exchanges breaks king-attack worst-piece " +
+                    "pawn-square opposition key-squares rooks minor-pieces lucena philidor zugzwang " +
+                    "deep-calculation imbalances positional-sacrifice restraint defence decisions"
+                ).split(' '),
+        )
     }
 
     @Test
@@ -74,7 +107,7 @@ class AcademyTest {
 
     @Test
     fun `every kind of position that lessons ask for is in the collection`() {
-        for (lesson in academy.lessons) for (theme in lesson.drills.filterNot { it.startsWith("reach:") }) {
+        for (lesson in academy.lessons) for (theme in lesson.drills.filterNot(Made::isMade)) {
             assertWithMessage("$lesson: $theme").that(academy.problems.entries.count { theme in it.themes && it.rating in lesson.rating }).isAtLeast(4)
         }
     }
@@ -166,7 +199,8 @@ class AcademyTest {
     fun `positions to touch are made as asked`() {
         for (lesson in academy.lessons) for (step in academy.revision(lesson, 0, emptyMap(), 7)) {
             if (step is Step.Touch) {
-                assertThat(step.squares).isNotEmpty()
+                // Castling may be impossible, and finding that out is part of the task.
+                if (step.look != Look.Castling) assertThat(step.squares).isNotEmpty()
                 if (step.from != null) assertThat(step.squares).isEqualTo(step.position.legalMovesFrom(step.from).map { it.to }.toSet())
             }
         }

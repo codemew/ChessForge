@@ -233,6 +233,9 @@ sealed interface StudyState {
         val predictions: Count = Count.NONE,
     ) : StudyState {
         val outcomes: List<Outcome> get() = results.flatMap { it.outcomes }
+
+        /** At least three of four tasks of an examination were right. */
+        val isPassed: Boolean get() = kind == StudyKind.EXAMINATION && overall(outcomes) == Outcome.ALONE
     }
 }
 
@@ -697,7 +700,9 @@ class StudyViewModel(
             else -> null
         }?.let { all -> all.getOrNull(all.indexOf(results.single().lesson) + 1) }
         if (!kind.isTraining) {
-            mutableState.value = StudyState.Finished(kind, name, results, next)
+            val end = StudyState.Finished(kind, name, results, next)
+            if (end.isPassed) study.finish(academy.courses.first { it.id == id }.examination, end.outcomes)
+            mutableState.value = end
             return
         }
         viewModelScope.launch {

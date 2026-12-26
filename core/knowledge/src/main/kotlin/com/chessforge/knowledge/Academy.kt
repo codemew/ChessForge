@@ -22,6 +22,9 @@ data class Told(val move: Move, val words: String?, val isMistake: Boolean = fal
 
 /** What to look for in a position nobody has written a text for. */
 sealed interface Look {
+    /** Whether finding out how many there are, and whether there are any, is part of the task. */
+    val isOpen: Boolean get() = true
+
     /** Own pieces that can be taken for nothing or for less. */
     data object Loose : Look
 
@@ -31,7 +34,34 @@ sealed interface Look {
     /** Squares from which, or on which, a check can be given. */
     data object Checks : Look
 
-    data class WhereIs(val piece: Piece) : Look
+    data class WhereIs(val piece: Piece) : Look {
+        override val isOpen get() = false
+    }
+
+    /** Squares that are only named. */
+    data class Names(val squares: List<Square>) : Look {
+        override val isOpen get() = false
+    }
+
+    /** The piece that moves and the square it goes to, when the move is only written down. */
+    data class Written(val move: Move) : Look {
+        override val isOpen get() = false
+    }
+
+    /** Where the queen must not go, or the other side has no move left. */
+    data object Stalemate : Look
+
+    /** Where White's king can go by castling. */
+    data object Castling : Look
+
+    /** Knights and bishops of [side] that have not moved. */
+    data class Asleep(val side: Side) : Look
+
+    /** Squares in the middle that [side] looks at. */
+    data class Centre(val side: Side) : Look
+
+    /** What [move], played in the position [before], attacks although it is worth more. */
+    data class Chased(val before: Position, val move: Move) : Look
 }
 
 /** One page of a lesson: something to look at, or something to do. */
@@ -107,7 +137,7 @@ class Lesson internal constructor(
     val goal: String,
     val pun: String,
     makeSteps: () -> List<Step>,
-    /** What new positions to look for later: themes of [Problems], or `reach:knight` and the like. */
+    /** What new positions to look for later: themes of [Problems], or something to be [Made]. */
     val drills: List<String>,
     val rating: IntRange,
     /** The mistakes in games that this helps against, by the names of `Cause`. */
@@ -135,6 +165,9 @@ class Course internal constructor(block: Block, val lessons: List<Lesson>) {
     val id: String = block.id
     val name: String = block["name"]
     val about: String = block["about"]
+
+    /** What its examination is called among everything the player has learned. */
+    val examination: String get() = "examination:$id"
     override fun toString() = name
 }
 
@@ -163,13 +196,13 @@ class Academy internal constructor(
         val random = Random(seed)
         val span = lesson.rating
         val target = span.first + (span.last - span.first) * stage.coerceIn(0, 4) / 4
-        val (made, themes) = lesson.drills.partition { it.startsWith(Reach.PREFIX) }
+        val (made, themes) = lesson.drills.partition(Made::isMade)
         val question = lesson.tasks.filterIsInstance<Step.Ask>().minByOrNull { seenAt[it.id] ?: 0L }
         // The trap itself comes back every time, since it has to be seen in a game as well.
         val traps = lesson.tasks.filterIsInstance<Step.Avoid>()
         val rest = count - traps.size - if (question == null) 0 else 1
         val fresh = if (themes.isEmpty()) emptyList() else problems.choose(themes.toSet(), span, target, seenAt, rest - if (made.isEmpty()) 0 else rest / 2).map(::find)
-        val reached = if (made.isEmpty()) emptyList() else List(rest - fresh.size) { Reach.make(made[it % made.size], random) }
+        val reached = if (made.isEmpty()) emptyList() else List(rest - fresh.size) { Made.make(made[it % made.size], random) }
         // A lesson about something no collection has is asked with its own positions.
         val own = lesson.tasks.filter { it !is Step.Ask && it !is Step.Avoid }.sortedBy { seenAt[it.id] ?: 0L }.take(rest - fresh.size - reached.size)
         return (traps + fresh + reached + own).shuffled(random) + listOfNotNull(question)

@@ -33,7 +33,7 @@ and every evaluation comes from Stockfish.
 - **Openings, traps and plans on the way.** Hoot names your opening, smells traps, notices what the position asks for, and
   every few games offers to teach you an opening, with the computer playing along. He knows 33 openings, 24 traps and
   far too many puns.
-- **An academy** of 84 lessons in 9 courses, from the first knight move to breaking a fortress. Every lesson is played on
+- **An academy** of 90 lessons in 9 courses, from the names of the squares to positional sacrifices. Every lesson is played on
   the board: look, try it with a hint, spot the mistake, then find it alone in positions you have not seen. What you
   learned comes back before you forget it, and an examination lets you skip what you know. One course is all traps: walk
   past them, set them, and know when not to.

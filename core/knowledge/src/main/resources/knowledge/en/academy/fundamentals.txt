@@ -17,6 +17,8 @@ lesson board
 name The board
 goal Find any square by its name.
 pun Every square has a file and a rank. It is the best-organised office I know.
+drills made:squares
+rating 400 700
 show
 say The board has 64 squares. White starts at the bottom, and each player has a light square at the right-hand corner.
 good h1 a8
@@ -29,7 +31,14 @@ look a4 b4 c4 d4 e4 f4 g4 h4
 show
 say A square is named after its file and its rank, letter first. This is e4.
 good e4
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say With these names people tell each other what was played.
+play e4: The pawn goes to e4.
+play e5: The black one to e5.
+play Nf3: And a knight to f3.
 touch
+at 4k3/8/8/8/8/8/8/4K3 w - - 0 1
 say Touch f3.
 squares f3
 right Right. A knight likes to go there.
@@ -341,6 +350,8 @@ lesson stalemate
 name Stalemate
 goal Avoid the most annoying draw in chess, or find it when you are losing.
 pun A stale mate is like stale bread: all that work, and nobody gets to enjoy it.
+drills made:stalemate
+rating 400 900
 show
 at 7k/5Q2/8/8/8/8/8/6K1 b - - 0 1
 say Black is to move. The king is not in check, but every square around him is guarded.
@@ -373,6 +384,8 @@ lesson castling
 name Castling
 goal Bring the king to safety and the rook into play in one move.
 pun Every king deserves a castle. Yours comes with a free rook.
+drills made:castling
+rating 400 900
 show
 at 4k3/8/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0 1
 say Once in a game you may move two pieces at the same time.
@@ -458,6 +471,63 @@ yes Not at all, only on the very next move
 no Until the pawn moves again
 no As long as you like
 right Now or never.
+
+lesson notation
+name Reading and writing moves
+goal Read any chess move, and write down your own games.
+pun Good players take notes. Bad ones take poisoned pawns.
+drills made:notation
+rating 400 900
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say Every piece has a letter: K king, Q queen, R rook, B bishop. The knight is N, because K was taken. Pawns have none.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A move is the letter of the piece and the square it goes to.
+play Nf3: A knight goes to f3.
+play d5: No letter, so it is a pawn.
+play g3: And another one.
+touch
+after e4 e5 Nf3 Nc6
+say White plays Bb5. Touch the square the piece goes to.
+squares b5
+right The capital B is the bishop, and the small b is the file.
+show
+after e4 d5
+say There are signs for what happens on the way.
+play exd5: The x means that something is taken. A pawn is called by the file it comes from.
+play Qxd5: The queen takes back on d5.
+show
+at 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
+say A plus is a check, and # is checkmate. O-O is castling short, O-O-O castling long, and =Q makes a queen.
+play Rd8#: Rook to d8, checkmate.
+slip
+at r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1
+say Sometimes that is not enough. “Rd1” could be either rook here, so the file is added: Rad1 or Rfd1.
+arrows a1d1 f1d1
+danger d1
+touch
+say The move is Rfd1. Touch the rook that moves.
+squares f1
+right The small f says where it comes from.
+try
+at 4k3/8/8/4q3/8/5N2/8/4K3 w - - 0 1
+say Play the move Nxe5.
+hint N is the knight, and x means that it takes something.
+line Nxe5
+right Knight takes on e5.
+find
+at 1n2k3/2P5/8/8/8/8/8/4K3 w - - 0 1
+say Now a long one. Play cxb8=Q+.
+line cxb8=Q+
+other Strong as well. But the paper says that the pawn takes on b8.
+right The pawn from the c-file takes on b8, becomes a queen and gives check.
+ask
+say What does Qxf7# mean?
+yes The queen takes on f7, and it is mate
+no The queen is taken on f7
+no The queen goes to f7 and gives check
+right With this you can read any chess book in the world.
 
 lesson first-mates
 name Three mates to know

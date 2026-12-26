@@ -24,7 +24,12 @@ import kotlinx.coroutines.flow.stateIn
 data class LessonUi(val lesson: Lesson, val studied: Studied?, val isDue: Boolean, val returnsInDays: Int)
 
 @Immutable
-data class CourseUi(val course: Course, val lessons: List<LessonUi>) {
+data class CourseUi(
+    val course: Course,
+    val lessons: List<LessonUi>,
+    /** When its examination was last passed, or null. */
+    val passedAtMillis: Long? = null,
+) {
     val learned: Int get() = lessons.count { it.studied?.isLearned == true }
 }
 
@@ -50,6 +55,7 @@ class AcademyViewModel(load: suspend () -> Academy, study: StudyRepository, revi
                         val wait = (own?.progress?.dueAtMillis ?: now) - now
                         LessonUi(lesson, own, own?.isDue(now) == true, ((wait + DAY - 1) / DAY).toInt().coerceAtLeast(1))
                     },
+                    passedAtMillis = studied[course.examination]?.let { it.revisedAtMillis ?: it.learnedAtMillis },
                 )
             },
         )

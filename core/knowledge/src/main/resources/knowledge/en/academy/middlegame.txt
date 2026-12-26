@@ -29,6 +29,12 @@ after d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3 b6 Bg5 Bb7
 say The first question always comes first, even if the plan is good.
 play e4?: The whole centre! A fine plan.
 play Nxe4: But the knight was not really pinned: if White takes the queen, Black takes White’s.
+find
+after d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nf3 c6 O-O Re8 Qc2 Nf8 Rab1 a5 a3 g6
+say White wants to make the pawn on c6 weak. The rook on b1 is ready to help. Which move carries the plan on?
+line b4
+other That can be played. But the plan needs a pawn to go forward.
+right Next comes b5, and whatever Black does, a weak pawn is left behind.
 ask
 say How long should a plan last?
 yes A few moves, then look again
@@ -62,6 +68,12 @@ at 3r2k1/5ppp/8/8/8/8/1p3PPP/1R4K1 w - - 0 1
 say The more obvious a move is, the more it deserves a second look.
 play Rxb2?: Obviously.
 play Rd1#: Obviously not.
+find
+after e4 e5 Nf3 Nc6 Bb5 a6 Bxc6
+say You are Black. Two pawns can take back. See what each of them opens, and choose.
+line dxc6
+other That keeps the pawns closer to the middle, but it opens nothing for your bishop.
+right Queen and bishop get open lines at once, and the pawn on e5 cannot be taken for nothing.
 ask
 say How many moves should you compare?
 yes Two or three serious ones
@@ -175,6 +187,11 @@ show
 after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O
 say Kings on opposite sides: now pawns may storm forward, because your own king does not live there. The faster one wins.
 arrows h2h4 h4h5 a7a5
+find
+at r1b2rk1/pp2b1p1/2n1p3/5pPQ/1P6/3B4/6P1/qNB2K2 w - - 2 22
+say Black’s queen is far away. One quiet move, and mate cannot be stopped.
+line g6
+right The pawn takes f7 from the king and guards h7. Now the queen goes in.
 ask
 say Both kings have castled on the same side. Should you storm with your pawns there?
 yes Rarely, because your own king loses its cover
@@ -208,6 +225,12 @@ view black
 say How did it begin? With a pin that does not hold. Black cannot even take back.
 play dxe5?: The natural move.
 play Qxd8+ Kxd8 Nxe5: The queens are gone, the pin is gone, and so is the pawn. So Black had to give up the bishop.
+find
+after e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3 Nf6 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3
+say White is a knight and a pawn behind. Do not take back at once: keep Black busy.
+line d5
+other That takes back something, but now Black has time to castle.
+right The knight is attacked, the bishop too, and Black’s king is still in the middle.
 ask
 say You have the initiative. What must you not do?
 yes Give the other side time for quiet moves

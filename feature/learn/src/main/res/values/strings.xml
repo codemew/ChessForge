@@ -131,6 +131,9 @@
     <string name="learn_revision_over">Still there</string>
     <string name="learn_revision_faded">It has faded a little</string>
     <string name="learn_examination_over">Examination finished</string>
+    <string name="learn_examination_passed">Examination passed!</string>
+    <!-- The date, for example "Passed on Dec 26". -->
+    <string name="learn_examination_passed_on">Passed on %s</string>
     <plurals name="learn_result">
         <item quantity="one">%1$d of %2$d task without help.</item>
         <item quantity="other">%1$d of %2$d tasks without help.</item>
@@ -171,6 +174,18 @@
     <string name="learn_look_checks">Before you look for a move: touch every square where you could give check.</string>
     <string name="learn_look_unprotected">Touch every piece of the other side that nothing protects.</string>
     <string name="learn_look_loose">Which of your own pieces could be taken for nothing, or for less?</string>
+    <!-- Names of squares, for example "b6, g3, d7". -->
+    <string name="learn_look_names">Touch these squares: %s.</string>
+    <!-- A move, for example "Nxd5". -->
+    <string name="learn_look_written">Somebody writes down %s. Touch the piece that moves, and the square it goes to.</string>
+    <string name="learn_look_stalemate">White is winning. Where must the queen not go, because it would be stalemate? Touch every such square.</string>
+    <string name="learn_look_castling">White’s king and rooks have not moved yet. Touch every square the king can go to by castling now.</string>
+    <string name="learn_look_asleep_white">Which of White’s knights and bishops have not moved yet?</string>
+    <string name="learn_look_asleep_black">Which of Black’s knights and bishops have not moved yet?</string>
+    <string name="learn_look_centre_white">Which of the four squares in the middle does White look at, with a piece or a pawn?</string>
+    <string name="learn_look_centre_black">Which of the four squares in the middle does Black look at, with a piece or a pawn?</string>
+    <!-- The last move. -->
+    <string name="learn_look_chased">The last move was %s. What does that piece attack although it is worth more?</string>
     <string name="learn_look_where">Where does the %s stand now? If there are two, touch both.</string>
     <string name="learn_sure">How sure are you?</string>
     <string name="learn_sure_detail">I will tell you in a moment. First, be honest with yourself.</string>

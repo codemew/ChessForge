@@ -53,7 +53,6 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.Stars
 import com.chessforge.knowledge.Lesson
-import com.chessforge.knowledge.Look
 import com.chessforge.knowledge.Sight
 import com.chessforge.knowledge.Step
 import com.chessforge.player.Confidence
@@ -294,12 +293,13 @@ private fun words(ui: StudyUi): String {
     val resources = LocalResources.current
     val step = ui.step as Step.Task
     val told = told(ui)
+    val notation = LocalMoveNotation.current
     return when {
         ui.kind == StudyKind.REPERTOIRE -> stringResource(if (step.view == Side.WHITE) R.string.learn_line_white else R.string.learn_line_black, step.words)
-        !ui.isUnseen -> resources.taskWords(step)
+        !ui.isUnseen -> resources.taskWords(step, notation)
         ui.sight == Sight.Blind -> listOfNotNull(resources.blindWords(step), told).joinToString(" ")
-        step is Step.Touch -> "$told ${resources.taskWords(step)}"
-        else -> "${resources.taskWords(step)} ${told ?: stringResource(R.string.learn_still_begin)}"
+        step is Step.Touch -> "$told ${resources.taskWords(step, notation)}"
+        else -> "${resources.taskWords(step, notation)} ${told ?: stringResource(R.string.learn_still_begin)}"
     }
 }
 
@@ -338,10 +338,10 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
                     ui.missedAll -> stringResource(R.string.learn_none_wrong)
                     ui.missed != null -> stringResource(R.string.learn_touch_wrong, "${ui.missed}")
                     // How many there are is part of the question.
-                    step.look != null -> null
+                    step.look?.isOpen == true -> null
                     else -> pluralStringResource(R.plurals.learn_touch_left, left, left)
                 },
-                progress = if (step.look != null) null else ui.touched.size to step.squares.size,
+                progress = if (step.look?.isOpen == true) null else ui.touched.size to step.squares.size,
             )
         }
         is Step.Ask -> CardContent(
@@ -393,6 +393,7 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                         when {
                             state.kind == StudyKind.LESSON -> R.string.learn_lesson_over
                             state.kind == StudyKind.GAME -> R.string.learn_game_over
+                            state.isPassed -> R.string.learn_examination_passed
                             state.kind == StudyKind.EXAMINATION -> R.string.learn_examination_over
                             state.kind.isTraining -> R.string.learn_training_over
                             isGood -> R.string.learn_revision_over
@@ -467,4 +468,4 @@ private fun Report(state: StudyState.Finished, actions: StudyActions) = Column(M
 }
 
 /** Whether "there is none" can be the answer. */
-private fun asksForAny(step: Step): Boolean = (step as? Step.Touch)?.look.let { it != null && it !is Look.WhereIs }
+private fun asksForAny(step: Step): Boolean = (step as? Step.Touch)?.look?.isOpen == true

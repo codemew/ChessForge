@@ -193,6 +193,12 @@ view black
 say Leaving the rank too early is a mistake.
 play Rh5?: It attacks the pawn, but nothing holds the king back any more.
 play Kd6: White does not even protect it. The king stands in front, and mate is threatened.
+find
+at 1R6/8/8/8/3kp3/8/7r/4K3 w - - 0 1
+say The same from the other side: now you are White and a pawn behind. Put your rook where it belongs.
+line Rb3
+other That may hold too. But remember the easy way: keep the king from coming forward.
+right The third rank is closed. Now wait until the pawn moves to e3, and give checks from behind.
 ask
 say When does the rook leave the sixth rank?
 yes When the pawn moves there
@@ -265,6 +271,12 @@ at 8/pp3ppp/4b1k1/3p4/3N4/4K3/PP3PPP/8 w - - 0 1
 say When the pawns are fixed on the bishop’s colour, the knight is better. It can use the dark squares, and the bishop cannot.
 good d4
 danger d5
+find
+at 8/8/8/4b3/5k1p/8/4K3/8 w - - 0 1
+say Black has a bishop and a pawn more. Look at the corner the pawn is heading for, and save yourself.
+line Kf1
+also Kf2
+right h1 is a light square, and this bishop only sees dark ones. The king sits down in the corner.
 ask
 say Pawns on both sides of an open board: which is usually better?
 yes The bishop
@@ -295,6 +307,11 @@ at 8/8/8/3Kp3/4Pk2/8/7P/8 w - - 0 1
 say Without counting, it goes wrong.
 play Kd6?: The king gives way.
 play Kxe4: And the pawn is gone.
+find
+at 8/4K3/8/5p1k/5P2/8/8/8 w - - 2 50
+say White wins the pawn, but only if Black has to move at the right moment. Choose the way.
+line Kf6 Kg4 Ke5
+right Now Black has to let go of his pawn. One step the other way, and it is a draw.
 ask
 say What does it mean to have a tempo in reserve?
 yes A move that changes nothing, kept for the right moment

@@ -17,13 +17,21 @@ import com.chessforge.knowledge.Step
 import com.chessforge.coach.R as CoachR
 
 /** Words for tasks that nobody has written any for: those from the collection and those that are made up. */
-internal fun Resources.taskWords(step: Step.Task): String = when {
+internal fun Resources.taskWords(step: Step.Task, notation: MoveNotation = MoveNotation.LETTERS): String = when {
     step.words.isNotEmpty() -> step.words
-    step is Step.Touch && step.look != null -> when (val look = step.look) {
+    step is Step.Touch && step.look != null -> when (val look = checkNotNull(step.look)) {
         Look.Checks -> getString(R.string.learn_look_checks)
         Look.Unprotected -> getString(R.string.learn_look_unprotected)
         is Look.WhereIs -> getString(R.string.learn_look_where, getString(look.piece.label))
-        else -> getString(R.string.learn_look_loose)
+        Look.Loose -> getString(R.string.learn_look_loose)
+        is Look.Names -> getString(R.string.learn_look_names, look.squares.joinToString())
+        // Written with letters and not with pictures, since reading them is what is asked for.
+        is Look.Written -> getString(R.string.learn_look_written, San.format(step.position, look.move))
+        Look.Stalemate -> getString(R.string.learn_look_stalemate)
+        Look.Castling -> getString(R.string.learn_look_castling)
+        is Look.Asleep -> getString(if (look.side == Side.WHITE) R.string.learn_look_asleep_white else R.string.learn_look_asleep_black)
+        is Look.Centre -> getString(if (look.side == Side.WHITE) R.string.learn_look_centre_white else R.string.learn_look_centre_black)
+        is Look.Chased -> getString(R.string.learn_look_chased, notation.write(San.format(look.before, look.move)))
     }
     step is Step.Touch -> getString(checkNotNull(step.from?.let(step.position::pieceAt)).type.touch)
     else -> getString(if (step.view == Side.WHITE) R.string.learn_find_white else R.string.learn_find_black)

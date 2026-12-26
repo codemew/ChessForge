@@ -18,7 +18,7 @@ class TaskTextTest {
 
     @Test
     fun `every task says what is wanted, in one or two short sentences`() {
-        for (lesson in academy.lessons) for (step in lesson.steps.filterIsInstance<Step.Task>()) {
+        for (lesson in academy.lessons) for (step in lesson.steps.filterIsInstance<Step.Task>() + academy.revision(lesson, 1, emptyMap(), 3)) {
             val words = resources.taskWords(step)
             assertWithMessage(step.id).that(words).isNotEmpty()
             assertWithMessage(step.id).that(words.length).isAtMost(160)

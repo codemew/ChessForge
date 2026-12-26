@@ -172,6 +172,45 @@ no In closed positions
 no When there are many pawns in the centre
 right They reach both sides at once, on both colours.
 
+lesson coordination
+name Pieces that work together
+goal Let your pieces help each other instead of going alone.
+pun Teamwork makes the dream work. Ask any pair of rooks.
+helps MIDDLEGAME_CHOICE MISSED_TACTIC
+drills operaMate kingsideAttack doubleCheck
+rating 700 1800
+show
+at 3r2k1/pp3ppp/8/8/8/8/PP2RPPP/4R1K1 w - - 0 1
+say Two rooks on one file are a team: the first may be taken, and the second takes back.
+play Re8+ Rxe8 Rxe8#: One rook alone would have been stopped.
+try
+at r2q1rk1/pb1nbppp/1p2p3/8/3P4/P1N2N2/1PB2PPP/R1BQ1RK1 w - - 0 1
+say The bishop on c2 looks at h7. Put the queen on the same line.
+hint Two squares in front of where she stands now.
+line Qd3
+other A good move. But bring queen and bishop together.
+right Now mate on h7 is threatened, and Black has to weaken the pawns around his king.
+slip
+after e4 e5 Qh5 Nc6
+say One piece alone is no attack.
+play Qxf7+?: With a bishop on c4 this would be mate.
+play Kxf7: Without him, it is only a lost queen.
+touch
+at r5k1/5ppp/8/8/3B4/6Q1/8/6K1 w - - 0 1
+say Which two white pieces look at g7 together?
+squares d4 g3
+right One goes there, and the other guards her.
+find
+say Finish it.
+line Qxg7#
+right The bishop did nothing but stand there, and it was enough.
+ask
+say Your queen attacks, and no other piece can help her. What do you do?
+yes Bring another piece closer
+no Give a few checks
+no Trade her
+right An attack needs more pieces than the defence.
+
 lesson space
 name Space
 goal Use more room, or fight for it when you have less.

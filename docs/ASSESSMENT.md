@@ -77,7 +77,7 @@ flowchart TD
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
-| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 84 lessons, 6,549 positions, 16 endgames, 15 famous games |
+| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 90 lessons, 6,549 positions, 16 endgames, 15 famous games |
 | `core/opponent` | What a move is like (a trade, a threat, a sacrifice), and which kinds each playing style prefers |
 | `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; how strong they are at puzzles, and how good their judgement is; the player's Twin as an opponent; the plan for the day |
 | `core/data` | Stored games, reviews, everything counted from them, practice, lessons, training, saved variations, the repertoire and settings |
@@ -438,6 +438,14 @@ what was begun, what helps against the current focus, what comes next for somebo
 A move that is not the answer goes to Stockfish. If it is as good, the lesson says so and asks for the other; if not, the
 coach explains what is wrong with it. An examination gives no help and no second try. Lessons passed in it count as
 learned.
+
+No collection has positions about names of squares, written moves, stalemate, castling, sleeping pieces, the centre or winning time.
+Tasks about these are made up by the rules, from openings people have really played, so that there is always another one.
+
+A check against the specification found that the first version of the academy never taught how moves are written, had no lesson
+on overworked defenders, on opening and closing lines, on combinations, on famous mates or on pieces working together, and that
+14 lessons had no exercise of their own to do alone. The test had let that pass, because any theme of the collection counted as
+one. It now asks every lesson for every part, and the curriculum for every topic.
 
 The collection of 6,549 positions is a selection from the Lichess puzzle database, chosen by theme, rating, popularity and length, and
 packed as text. Every puzzle has one solution there. The tests replay all lines by the rules, and let Stockfish check every

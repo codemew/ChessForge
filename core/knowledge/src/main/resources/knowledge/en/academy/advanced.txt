@@ -59,6 +59,12 @@ after e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 Ng5 O-O
 say Six points for six points is not always an even trade.
 play Nxf7?: A rook and a pawn for bishop and knight.
 play Rxf7 Bxf7+ Kxf7: Early in the game two active pieces are stronger than a rook that is still at home.
+find
+after e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5
+say You are Black. You have two bishops, and White has just taken a pawn. Get it back.
+line Qd4
+other Good as well: it also wins the pawn back.
+right The knight is attacked, and so is the pawn on e4. You keep the bishops.
 ask
 say You have a bishop and a knight against a rook and a pawn, with many pieces left. What do you want?
 yes To keep the pieces and attack
@@ -99,11 +105,18 @@ say A sacrifice needs targets. Without them it is only a loss.
 play Bxa6?: A pawn, and the rook has to come out.
 play Rxa6: There is no king to attack and no weakness to press.
 try
-at 6k1/5ppp/4p3/3pP3/1r1n4/2R1N3/5PPP/2R3K1 w - - 0 1
-say First things first. Before you think about sacrifices, look at what can simply be won.
-hint The back rank.
-line Rc8+
-right The best positional idea is worth less than a mate.
+after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 h4 h5 Bh6 Bxh6 Qxh6
+say You are Black, and White’s queen is close to your king. Take away what holds his own king’s house together.
+hint The knight on c3 guards more than any other piece.
+line Rxc3
+other That can be tried. But White’s attack is quicker, unless you break his king’s cover first.
+right After the pawn takes back, White has to think about his own king.
+find
+after d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 b6 cxd5 exd5 Bb2 c4 Bc2 Bg4 Qe1 Ne4 Nd2 Nxd2 Qxd2 Bh5 f3 Bg6 e4 Qd7 Rae1 dxe4 fxe4 Rfe8 Qf4 b5 Bd1 Re7 Bg4 Qe8 e5 a5 Re3 Rd8 Rfe1
+say White’s pawns are about to roll. Tigran Petrosian was Black here, and gave something to stop them. What?
+line Re6
+other That does not stop the pawn on e5.
+right The rook stands in the way and may be taken. The knight goes to d5 by way of e7, and nobody ever drives it away.
 ask
 say How do you test a positional sacrifice?
 yes Ask what the other side can do about it in ten moves
@@ -170,6 +183,11 @@ after e4 e5 Nf3 Nc6 Bc4 Nf6 O-O Nxe4 Nc3 Nxc3 dxc3
 view black
 say Restraint also means leaving some things alone.
 play d6? Ng5: Black is a pawn ahead and has no time to enjoy it. First stop the attack on f7.
+find
+at 4r1k1/ppp2ppp/8/8/8/4P3/PPP2PPb/3R1K2 w - - 0 1
+say Black’s bishop has just taken a pawn on h2. Do not attack it. Do something better.
+line g3
+right The way back is shut, and the king comes to fetch the bishop. It happened to Bobby Fischer in a match for the world title.
 ask
 say How do you find out whether a piece can be trapped?
 yes Count the safe squares it has left
@@ -209,6 +227,12 @@ view black
 say After a mistake, the next one is close behind. Do not try to win everything back at once.
 play Qxb2?: Material, quickly.
 play Qxb2: Take a breath instead.
+find
+after e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6
+say You are Black. Taking back looks natural. Is there something you can do first?
+line Qf6
+other That is sound too. But first look for a move that threatens something.
+right Mate on f2 is threatened, so White has to answer, and the knight does not run away.
 ask
 say Two moves look equally good, and you cannot decide. What do you do?
 yes Play the one you understand better

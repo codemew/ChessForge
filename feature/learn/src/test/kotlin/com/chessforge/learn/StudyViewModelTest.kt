@@ -110,7 +110,7 @@ class StudyViewModelTest {
                 play(step.position.legalMoves.first { it != step.slip })
                 stage<Stage.Done>()
             }
-            is Step.Touch -> step.squares.forEach(::touch)
+            is Step.Touch -> if (step.squares.isEmpty()) none() else step.squares.forEach(::touch)
             is Step.Ask -> answer(0)
         }
     }
@@ -305,7 +305,32 @@ class StudyViewModelTest {
         val end = study.finished()
         assertThat(end.results.map { it.lesson }.toSet()).containsExactlyElementsIn(course.lessons)
         storage.study.seenAt()
-        assertThat(storage.study.lessons.first().keys).containsExactlyElementsIn(course.lessons.map { it.id } - first.lesson!!.id)
+        // One mistake among so many is no reason to fail.
+        assertThat(end.isPassed).isTrue()
+        assertThat(storage.study.lessons.first().keys).containsExactlyElementsIn(course.lessons.map { it.id } - first.lesson!!.id + course.examination)
+    }
+
+    @Test
+    fun `an examination that went badly is not passed`() = runBlocking<Unit> {
+        val course = academy.courses.first { it.id == "opening" }
+        val study = open(StudyKind.EXAMINATION, "opening")
+        val total = study.await { state -> (state as? StudyState.Ready)?.ui }.total
+        for (number in 1..total) {
+            study.page(number)
+            if (number * 2 > total) study.solve() else study.help()
+            study.next()
+        }
+        assertThat(study.finished().isPassed).isFalse()
+        storage.study.seenAt()
+        assertThat(storage.study.lessons.first().keys).doesNotContain(course.examination)
+    }
+
+    @Test
+    fun `a revision that is made up can be done, whatever it asks`() = runBlocking<Unit> {
+        for (id in listOf("board", "notation", "stalemate", "castling", "centre", "development", "tempo")) {
+            val study = open(StudyKind.REVISION, id)
+            assertThat(study.solveAll().outcomes).isNotEmpty()
+        }
     }
 
     @Test

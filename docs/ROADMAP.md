@@ -52,11 +52,14 @@ sample; deleting derived data and recomputing gives the same result. All three a
 
 ## Phase 4: academy (built)
 
-- 60 lessons in 8 courses, from first moves to advanced play, as text files, not code.
+- 90 lessons in 9 courses, from first moves to advanced play and traps, as text files, not code.
 - Lessons that are played on the board: look, try, spot the mistake, find it in a new position, answer a question.
-- 2,427 positions from the Lichess puzzle database, so that every lesson ends with something the player has not seen.
+- Every lesson has all that was asked for: explanation, moves to watch, a guided exercise, one to do alone, a common mistake,
+  a question, and something new for every revision.
+- 6,549 positions from the Lichess puzzle database. Where no collection has any, tasks are made up by the rules: names of
+  squares, written moves, stalemate, castling, and the first moves of a game.
 - Lessons come back at growing intervals. Mastery is decided by results over time, not by finishing a page.
-- Examinations, which also let experienced players skip what they know.
+- Examinations, which also let experienced players skip what they know. The academy shows which have been passed.
 - What to learn next follows from the player's own games, and is part of the plan for the day.
 
 **Exit:** every position and answer in the content is checked by the rules and Stockfish in the build: done, in

@@ -278,6 +278,87 @@ no How many points it is worth
 no Whether it was an accident
 right Then count, and then take it with a good conscience.
 
+lesson overworked
+name Overworked defenders
+goal Find the piece that has two jobs, and give it a third.
+pun He guarded the queen and the back rank. Nobody asked how he felt.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills deflection capturingDefender
+rating 700 1800
+show
+at R4rk1/1B4pp/8/8/8/1PPn4/6K1/8 w - - 3 28
+say Only the king guards the rook on f8. But he also has to step out of every check.
+play Bd5+: Check. He cannot do both.
+play Kh8 Rxf8#: He had to leave his rook.
+try
+at 5nk1/p5pp/2N5/8/8/7P/r5P1/5RK1 w - - 0 31
+say The king guards the knight on f8. Give him something else to do.
+hint A check that he cannot answer by staying near f8.
+line Ne7+ Kh8 Rxf8#
+right First the check, then the prey.
+slip
+at 1rr3k1/6b1/2q5/8/2P2Q2/4P1NP/P5P1/3R2K1 b - - 10 40
+view black
+say Before you take something, ask what your pieces are already guarding.
+play Qxc4?: A free pawn? The rook on c8 now guards the queen and the back rank.
+play Rd8+ Rxd8 Qxc4+: It can only do one of the two.
+find
+at 4r2k/7p/6p1/1q6/8/2bQ1B2/P4R2/3R1K2 b - - 7 33
+say You are Black. White’s queen is guarded once, by the rook on d1. Find out what else that rook has to do.
+line Re1+ Rxe1 Qxd3+
+right It had to take on e1, and nobody was left to look after the queen.
+ask
+say How do you recognise an overworked piece?
+yes If it moves, two things go wrong
+no It stands in the corner
+no It is worth more than the others
+right Then ask which of the two can be forced.
+
+lesson lines-open
+name Opening and closing lines
+goal Clear the way for one piece, or block it for another.
+pun Excuse me, may I get through? Thank you. Checkmate.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills clearance interference
+rating 900 2000
+show
+at 3N1kb1/3R4/5Kp1/8/5p2/3n1r2/8/8 w - - 0 69
+say The rook wants to go to d8, but a knight of its own is in the way. So the knight leaves with a check.
+play Ne6+: That gives Black no time.
+play Bxe6 Rd8#: The way is clear. Whether the knight is lost does not matter any more.
+try
+at 3Q1K2/5ppk/8/5PP1/8/8/q7/1q6 w - - 0 48
+say Black has two queens. White has a pawn in the way of his only one. Move it so that Black has no choice.
+hint The queen would like to go to h4.
+line g6+ fxg6 Qh4#
+right The pawn opened the diagonal, and shut in the king as well.
+show
+at 3k4/1r4r1/6P1/5Q2/8/8/8/6K1 w - - 5 99
+say Lines can be closed too. Black’s rooks guard each other along the seventh rank.
+play Qf8+: The king has to go to the seventh rank.
+play Kc7 Qxg7+: And stands between his own rooks.
+slip
+at rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+say A line that you open is open for both sides.
+play g4?: The diagonal from e1 to h4 has no cover left.
+play Qh4#: And somebody else was quicker to use it.
+find
+at 8/5R2/6pp/5p1k/6nP/7K/B7/3b4 w - - 0 45
+say The bishop would like the square of the rook. Make room for it, with tempo.
+line Rxf5+ gxf5 Bf7#
+right The rook left with a check, and the bishop did the rest.
+find
+at 4Q1rk/8/8/8/7P/5K2/6r1/8 w - - 4 79
+say The rook on g2 is guarded by the one on g8. Close the line between them.
+line Qh5+ Kg7 Kxg2
+right The king himself stepped into the line.
+ask
+say One of your own pieces stands in the way of another. What do you look for?
+yes A move with check that clears the way
+no A way round
+no A trade of queens
+right With check, the other side cannot use the time.
+
 lesson sacrifices
 name Sacrifices
 goal Give something up for more than it was worth.
@@ -302,12 +383,58 @@ after e4 e5 Nf3 Nc6 Bc4 Bc5
 say A sacrifice without helpers is only a present.
 play Bxf7+?: It looks like the same idea.
 play Kxf7 Ng5+ Qxg5: The queen was guarding g5 all along.
+find
+at 8/6rk/6rb/p6R/4Q3/1p1P2P1/2q2P2/5RK1 w - - 0 38
+say Your turn to give something. Both black rooks stand beside the king and cannot help him.
+line Rxh6+ Kxh6 Qh4#
+right The rook pulled the king forward, and the queen was waiting.
 ask
 say What do you need before you sacrifice?
 yes A line you have seen to its end
 no A good feeling
 no An open file
 right Feelings find sacrifices. Calculation decides about them.
+
+lesson mating-nets
+name Famous mates
+goal Know four mates by sight, and see them coming.
+pun Anastasia and Boden walk into a bar. Black resigns.
+helps MISSED_MATE ALLOWED_MATE
+drills smotheredMate anastasiaMate arabianMate bodenMate hookMate
+rating 700 1700
+show
+at 7k/7p/Q7/8/3q4/8/PP3nPP/5RK1 b - - 3 34
+view black
+say The smothered mate: a king who is shut in by his own pieces cannot escape from a knight.
+play Nh3+ Kh1 Qg1+: Black gives his queen, so that the last free square is taken.
+play Rxg1 Nf2#: No white piece can take the knight.
+try
+at 5bk1/R7/8/3K4/3PN1p1/8/8/6r1 w - - 2 56
+say The Arabian mate: rook and knight against a king in the corner. Drive him there.
+hint The knight gives a check and later guards the rook.
+line Nf6+ Kh8 Rh7#
+right The knight guards the rook on h7 and the square g8. Knights did this a thousand years ago.
+slip
+at 4k3/R7/8/P3Nr2/1P1P4/2n5/6P1/6K1 w - - 0 50
+say Anastasia’s mate: a knight on e2 takes g1 and g3 away from the king, and a rook comes along the h-file.
+play a6?: The pawn runs, and the king is alone.
+play Ne2+ Kh2 Rh5#: His own pawn on g2 shuts the door.
+find
+at 8/8/P2R2R1/4k3/3n1r2/8/6P1/6K1 b - - 0 41
+say You are Black. You have just seen this one.
+line Ne2+ Kh2 Rh4#
+right Anastasia again. Once seen, never forgotten.
+find
+at 3rk2r/3n1p2/1p2q1p1/4p2p/1B2B3/7Q/5PPP/1R4K1 w k - 2 26
+say Boden’s mate needs two bishops on crossing diagonals. The queen opens the second one.
+line Qxe6+ fxe6 Bxg6#
+right The king’s own rook and knight are in his way.
+ask
+say Which question finds these mates?
+yes Which squares can the king still go to?
+no How many pieces do I have?
+no Is my queen attacked?
+right If the answer is “one” or “none”, look for a check.
 
 lesson in-between
 name In-between moves
@@ -342,6 +469,42 @@ yes Look for a check or a threat that is even stronger
 no Take back at once
 no Offer a draw
 right Most of the time you will take back. The other times decide games.
+
+lesson combinations
+name Putting ideas together
+goal Join two simple ideas into one that wins.
+pun One idea is a trick. Two ideas are a combination. Three are a coincidence.
+helps MISSED_TACTIC ALLOWED_TACTIC
+drills attraction fork sacrifice
+rating 900 2000
+show
+at 8/8/2q2kp1/6R1/8/5NK1/5P2/8 w - - 17 53
+say A fork from e5 would hit the queen, but not the king. So the king has to be led to a better square. Better for you.
+play Rxg6+: First idea: draw him to g6.
+play Kxg6 Ne5+: Second idea: the fork.
+play Kf5 Nxc6: The rook was well spent.
+try
+at 6k1/2Pq2p1/8/3N4/2PK4/8/8/8 w - - 3 62
+say The knight would like to give a check on e7, but the queen pins it. Lead her away first.
+hint The pawn on c7 has a great offer to make.
+line c8=Q+ Qxc8 Ne7+ Kf7 Nxc8
+right The pin was gone, and the fork was there. Two small ideas, one queen.
+slip
+at 8/8/2q2kp1/6R1/8/5NK1/5P2/8 w - - 17 53
+say The order matters. The same position, the second idea first.
+play Ne5?: The fork without a check.
+play Qe4: The queen simply steps aside, and nothing has been won.
+find
+at 8/4k3/8/8/2KNq3/2P2R2/8/8 w - - 9 76
+say Black’s queen pins your knight. Offer her something that she cannot refuse.
+line Re3 Qxe3 Nf5+ Ke6 Nxe3
+right Pinned, lured and forked: three lessons in three moves.
+ask
+say You see a fork that almost works. What next?
+yes Look for a forcing move that makes it work
+no Play it and hope
+no Forget it
+right Most combinations begin with “if only that piece stood there”.
 
 lesson calculation
 name Calculating

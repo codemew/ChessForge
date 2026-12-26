@@ -1,5 +1,6 @@
 package com.chessforge.learn
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -202,7 +204,11 @@ private fun Lessons(course: CourseUi, actions: AcademyActions) = SectionCard(cou
             isFaded = each.studied?.isLearned != true && each.studied?.mastery != Mastery.LEARNING,
             onClick = { if (each.isDue) actions.revise(each.lesson) else actions.open(each.lesson) },
         )
-        ListRow(Art.SCROLL, stringResource(R.string.learn_examination), stringResource(R.string.learn_examination_detail), null, onClick = { actions.examine(course.course) })
+        val passed = course.passedAtMillis?.let { DateUtils.formatDateTime(LocalContext.current, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH) }
+        ListRow(
+            if (passed == null) Art.SCROLL else Art.TROPHY, stringResource(R.string.learn_examination), stringResource(R.string.learn_examination_detail),
+            passed?.let { stringResource(R.string.learn_examination_passed_on, it) }, onClick = { actions.examine(course.course) },
+        )
     }
 }
 

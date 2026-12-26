@@ -245,6 +245,11 @@ say You are Black. Finish the game.
 hint The king has no square at all. A knight would do.
 line Nd3#
 right A pinned pawn cannot protect anything.
+find
+after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Ng4
+say White has only made good moves, and Black chases the bishop. That was careless. Why?
+line Bb5+
+right Whatever goes in between, a piece is lost, and after Kf8 comes Ne6+. A trap that cost nothing.
 ask
 say You see a trap, but the move it needs is weak if the other side sees it too. What do you do?
 yes Play the better move
@@ -288,6 +293,12 @@ after e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6
 say If the other side attacks the foot of your pawn chain, support it. Do not take.
 play dxc5?: Now the pawn on e5 stands alone.
 play Bxc5: And the bishop comes out with an attack on f2, helped by the queen.
+find
+after d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Nd3
+say You are Black, and the centre is closed. Look where your pawns point, and begin.
+line f5
+other Useful too. But which pawn starts your attack?
+right The pawns point to the king’s side, so that is where Black has room.
 ask
 say Where should you attack, as a rule?
 yes Where your pawns point and you have more room
