@@ -14,6 +14,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.knowledge.Academy
 import com.chessforge.player.Attempt
 import com.chessforge.player.Challenge
+import com.chessforge.player.Curriculum
 import com.chessforge.player.Exercise
 import com.chessforge.player.Mastery
 import com.chessforge.player.NextLesson
@@ -22,6 +23,7 @@ import com.chessforge.player.PlayerModel
 import com.chessforge.player.beatenStyles
 import com.chessforge.player.nextChallenge
 import com.chessforge.player.nextLesson
+import com.chessforge.player.profile
 import com.chessforge.player.queue
 import com.chessforge.player.startOfDay
 import kotlinx.coroutines.Dispatchers
@@ -75,9 +77,10 @@ class HomeViewModel(
             describe(summaries, exercises, attempts, player, unreviewed.size)
         }.combine(
             // Nobody has to wait for the academy to start a game.
-            combine(flow<Academy?> { emit(null); emit(load()) }, study.lessons, ::Pair),
-        ) { state, (academy, studied) ->
-            if (academy == null) state else state.copy(lesson = nextLesson(academy, studied, state.player.focus, state.player.strength, clock()))
+            combine(flow { emit(null); emit(load().let { it to Curriculum(it) }) }, study.lessons, study.tries, ::Triple),
+        ) { state, (known, studied, tries) ->
+            val (academy, curriculum) = known ?: return@combine state
+            state.copy(lesson = nextLesson(academy, studied, state.player.focus, state.player.strength, clock(), profile(state.player, tries, studied, curriculum)))
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState.Loading)
 
     private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState.Ready {

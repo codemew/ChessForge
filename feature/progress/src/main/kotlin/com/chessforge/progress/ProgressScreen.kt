@@ -55,14 +55,18 @@ import com.chessforge.design.ListRow
 import com.chessforge.design.Mood
 import com.chessforge.design.PageTitle
 import com.chessforge.design.Pill
+import com.chessforge.design.PillButton
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
+import com.chessforge.learn.detail
+import com.chessforge.learn.label
 import com.chessforge.play.label
 import com.chessforge.play.opponent
+import com.chessforge.player.Ability
 import com.chessforge.player.Advice
 import com.chessforge.player.Challenge
 import com.chessforge.player.Count
@@ -70,12 +74,15 @@ import com.chessforge.player.Drill
 import com.chessforge.player.Estimate
 import com.chessforge.player.Goal
 import com.chessforge.player.Habit
+import com.chessforge.player.MIN_TASKS
 import com.chessforge.player.Mastery
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
 import com.chessforge.player.PlayerModel
 import com.chessforge.player.Skill
+import com.chessforge.player.Source
 import com.chessforge.player.Span
+import com.chessforge.player.Standing
 import com.chessforge.player.Task
 import com.chessforge.player.Trend
 import com.chessforge.player.Weakness
@@ -102,6 +109,12 @@ interface ProgressActions {
     fun follow(advice: Advice)
     fun openRecord()
     fun openJournal()
+
+    /** Opens all of the player's mistakes. */
+    fun openLibrary()
+
+    /** Opens what makes the player better at this. */
+    fun improve(ability: Ability)
 
     /** Shows the moves behind a statement. */
     fun showEvidence(cause: Cause)
@@ -137,7 +150,6 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
             player.isMeaningful -> {
                 item(key = "overall") { Overall(player, state.rating) }
                 item(key = "weaknesses") { Weaknesses(player, actions) }
-                item(key = "skills") { Skills(player, actions) }
                 item(key = "habits") { Habits(player, actions) }
             }
             player.games > 0 -> item(key = "needed") {
@@ -150,6 +162,8 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
                 SectionCard(stringResource(R.string.progress_overall), art = Art.SEEDLING) { Quiet(stringResource(R.string.progress_empty)) }
             }
         }
+        // New tasks say something as well, long before there are enough games.
+        if (player.isMeaningful || state.profile.standings.any { it.estimate != null }) item(key = "skills") { Abilities(state, actions) }
         if (state.practice.mastery.isNotEmpty()) item(key = "practice") { Practice(state.practice) }
     }
 }
@@ -245,6 +259,7 @@ private fun Way(state: ProgressState, actions: ProgressActions) = SectionCard(st
             ),
             null, onClick = actions::openRecord,
         )
+        ListRow(Art.TARGET, stringResource(R.string.progress_library), stringResource(R.string.progress_library_open), null, onClick = actions::openLibrary)
         ListRow(
             Art.SCROLL, stringResource(R.string.progress_journal),
             if (state.written == 0) stringResource(R.string.progress_journal_detail) else pluralStringResource(R.plurals.progress_entries, state.written, state.written),
@@ -409,37 +424,56 @@ private fun numbers(weakness: Weakness): String = stringResource(
     weakness.shareOfCost.percent,
 )
 
+/** Twelve things that make up playing chess, each judged by its own evidence. The one to work on comes first. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Skills(player: PlayerModel, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_skills), art = Art.BRAIN) {
-    for (skill in player.skills) {
-        val standing = when (skill) {
-            player.strongest -> R.string.progress_strongest
-            player.weakest -> R.string.progress_weakest
-            else -> null
-        }
+private fun Abilities(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_skills), art = Art.BRAIN) {
+    val profile = state.profile
+    Quiet(stringResource(R.string.progress_skills_detail))
+    for (standing in profile.standings.sortedByDescending { it.ability == profile.behind }) {
+        val ability = standing.ability
+        val measured = ability.measures.map { state.player.skillOf(it) }
         Statement(
-            stringResource(skill.measure.text.name),
-            stringResource(standing ?: skill.measure.text.detail),
-            numbers(skill),
-            skill.trend,
-            { skill.estimate?.let { Range(it) } },
-            { actions.showEvidence(skill.measure, happened = true) }.takeIf { skill.count.hits > 0 },
+            stringResource(R.string.progress_ability, stringResource(ability.label), stringResource(standing.level?.label ?: R.string.progress_strength_open)),
+            stringResource(if (ability == profile.behind) R.string.progress_ability_behind else ability.detail),
+            "",
+            measured.firstNotNullOfOrNull { it.trend },
+            {
+                standing.estimate?.let { Range(it) }
+                Quiet(evidence(standing))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillButton(stringResource(R.string.progress_ability_improve), { actions.improve(ability) })
+                    val shown = ability.measures.firstOrNull { state.player.count(it).hits > 0 }
+                    if (shown != null) PillButton(stringResource(R.string.progress_ability_moves), { actions.showEvidence(shown, happened = true) })
+                }
+            },
+            null,
         )
     }
-    Quiet(stringResource(R.string.progress_not_judged))
+    Quiet(stringResource(R.string.progress_skills_basis))
+}
+
+/** What was counted, and what is still missing. */
+@Composable
+private fun evidence(standing: Standing): String {
+    val games = standing.games
+    val tasks = standing.tasks
+    val short = PlayerModel.MIN_OCCASIONS - games.occasions
+    val fresh = MIN_TASKS - tasks.occasions
+    return listOfNotNull(
+        if (games.occasions > 0) pluralStringResource(R.plurals.progress_ability_games, games.occasions, games.hits, games.occasions) else null,
+        if (tasks.occasions > 0) pluralStringResource(R.plurals.progress_ability_tasks, tasks.occasions, tasks.hits, tasks.occasions) else null,
+        if (Source.TASKS in standing.missing && standing.estimate == null) pluralStringResource(R.plurals.progress_ability_need_tasks, fresh, fresh) else null,
+        if (Source.GAMES in standing.missing && standing.estimate == null) pluralStringResource(R.plurals.progress_ability_need_games, short, short) else null,
+        if (standing.isHeldBack) stringResource(if (Source.GAMES in standing.missing) R.string.progress_ability_show_games else R.string.progress_ability_show_tasks) else null,
+    ).joinToString(" ")
 }
 
 @Composable
 private fun numbers(skill: Skill): String {
-    val usual = skill.usual
-    if (skill.estimate == null || usual == null) {
-        val needed = PlayerModel.MIN_OCCASIONS - skill.count.occasions
-        return if (needed > 0) pluralStringResource(R.plurals.progress_skill_needed, needed, needed) else ""
-    }
+    val usual = skill.usual ?: return ""
     val counted = pluralStringResource(R.plurals.progress_wrong, skill.count.occasions, skill.count.hits, skill.count.occasions)
-    val compared = stringResource(R.string.progress_usual, skill.count.share.percent, usual.percent)
-    val estimate = skill.estimate!!.takeIf { it.isTelling } ?: return "$counted $compared"
-    return "$counted $compared ${strength(estimate)}."
+    return "$counted ${stringResource(R.string.progress_usual, skill.count.share.percent, usual.percent)}"
 }
 
 @Composable

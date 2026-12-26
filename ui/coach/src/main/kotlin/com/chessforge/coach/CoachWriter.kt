@@ -12,8 +12,10 @@ import com.chessforge.analysis.Advice
 import com.chessforge.analysis.Alternative
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Evaluated
+import com.chessforge.analysis.Ground
 import com.chessforge.analysis.Haul
 import com.chessforge.analysis.Idea
+import com.chessforge.analysis.Lapse
 import com.chessforge.analysis.Line
 import com.chessforge.analysis.MoveFact
 import com.chessforge.analysis.MoveReview
@@ -171,7 +173,8 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         val rings = advice.candidates.associateWith { Mark.FOCUS } +
             advice.squares.associateWith { if (advice.position.pieceAt(it)?.side == advice.position.sideToMove) Mark.DANGER else Mark.FOCUS } +
             advice.loose.associateWith { Mark.DANGER }
-        return BoardMarks(rings, listOfNotNull(threat).associateWith { Mark.DANGER })
+        val arrows = advice.defenders.associateWith { Mark.GOOD } + advice.attackers.associateWith { Mark.DANGER } + listOfNotNull(threat).associateWith { Mark.DANGER }
+        return BoardMarks(rings, arrows)
     }
 
     private fun parried(advice: Advice): String? {
@@ -259,7 +262,12 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         val best = review.better.moves.first()
         val isMissedChance = cause == Cause.MISSED_TACTIC || cause == Cause.MISSED_MATE
         val losesSomething = review.played.haul.points < 0 || cause == Cause.ALLOWED_MATE
-        val shown = if (losesSomething && !isMissedChance) punishment(review) else BoardMarks.None
+        val now = review.after.position
+        val shown = when {
+            losesSomething && !isMissedChance -> punishment(review)
+            // What only happens later in the line cannot be pointed at yet.
+            else -> BoardMarks(review.lapse?.squares.orEmpty().filter { now.pieceAt(it) != null || review.lapse?.ground == Ground.WEAK_SQUARE }.associateWith { Mark.DANGER })
+        }
         return Remark(
             text(review.quality.verdict, move),
             paragraphs(
@@ -308,14 +316,32 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
                 }
             }
             Cause.OVERLOOKED_THREAT -> text(R.string.coach_overlooks, reply, wins(review.played.haul))
-            Cause.ALLOWED_TACTIC -> text(R.string.coach_allows, reply, wins(review.played.haul))
+            Cause.ALLOWED_TACTIC -> text(R.string.coach_allows, reply, wins(review.played.haul)) + if (review.isMiscounted) " " + text(R.string.coach_miscounted) else ""
             Cause.MISSED_TACTIC -> text(R.string.coach_misses, better, gain(review.better.haul, R.string.coach_verb_won))
             Cause.OPENING_CHOICE, Cause.MIDDLEGAME_CHOICE, Cause.ENDGAME_CHOICE -> {
                 val mover = review.position.sideToMove
                 val from = Standing.of(review.betterScore, mover)
                 val to = Standing.of(review.playedScore, mover)
-                if (from == to) text(R.string.coach_slips_within) else text(R.string.coach_slips, standing(from), standing(to))
+                val slip = if (from == to) text(R.string.coach_slips_within) else text(R.string.coach_slips, standing(from), standing(to))
+                listOfNotNull(slip, review.lapse?.let { lapse(review, it) }).joinToString(" ")
             }
+        }
+    }
+
+    /** What a quiet move was careless about. Only what can be seen on the board, in this line. */
+    private fun lapse(review: MoveReview, lapse: Lapse): String {
+        val square = lapse.squares.first()
+        return when (lapse.ground) {
+            Ground.CASTLING_LOST -> text(R.string.coach_lapse_castling)
+            Ground.KING_SHIELD -> text(R.string.coach_lapse_shield)
+            Ground.KING_UNDER_FIRE -> text(R.string.coach_lapse_fire, square)
+            Ground.LONELY_PAWN -> text(R.string.coach_lapse_lonely, square)
+            Ground.DOUBLED_PAWNS -> text(R.string.coach_lapse_doubled, square.fileLetter)
+            Ground.THEIR_PASSED_PAWN -> text(R.string.coach_lapse_passed, square)
+            Ground.WEAK_SQUARE -> text(R.string.coach_lapse_weak, square)
+            Ground.BISHOP_PAIR -> text(R.string.coach_lapse_bishops)
+            Ground.DEVELOPMENT -> text(R.string.coach_lapse_development, list(lapse.squares.map { piece(review.position, it) }))
+            Ground.PASSIVE_PIECES -> text(R.string.coach_lapse_passive)
         }
     }
 

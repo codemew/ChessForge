@@ -1,12 +1,14 @@
 package com.chessforge.data
 
 import android.database.SQLException
+import com.chessforge.chess.Position
 import com.chessforge.player.Attempt
 import com.chessforge.player.Exercise
 import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** The player's own mistakes as exercises, when each comes back, and how it went every time. */
@@ -19,6 +21,9 @@ class PracticeRepository internal constructor(private val dao: PracticeDao, priv
             Exercise(row.gameId, row.ply, row.cause, row.cost, row.position, row.playedAt, progress)
         }
     }
+
+    /** The mistakes that were made in [position], however the games came to it. */
+    suspend fun mistakesIn(position: Position): List<Exercise> = position.repetitionKey.let { key -> exercises.first().filter { it.position == key } }
 
     /** Oldest first. */
     val attempts: Flow<List<Attempt>> = dao.observeAttempts().distinctUntilChanged()

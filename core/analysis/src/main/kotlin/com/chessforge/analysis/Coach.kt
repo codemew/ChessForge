@@ -26,8 +26,11 @@ sealed interface CoachState {
     /** Working out a hint the player asked for. */
     data object Thinking : CoachState
 
-    /** [step] 1 asks a question, 2 shows where to look, 3 explains the best move. */
-    data class Hint(val advice: Advice, val step: Int = 1) : CoachState
+    /**
+     * [step] 1 asks a question, 2 shows where to look, 3 explains the best move.
+     * [isHabit] once the player has asked at most of the last moves.
+     */
+    data class Hint(val advice: Advice, val step: Int = 1, val isHabit: Boolean = false) : CoachState
 
     /**
      * [step] 1 asks the player to look again, 2 shows what the move allows, 3 explains the better move.
@@ -202,7 +205,7 @@ class Coach(
         // The player may have asked for something in the meantime, or closed the card.
         val now = state.value
         if (current != game || now != CoachState.Silent && now !is CoachState.Talk) return
-        val thought = withContext(Dispatchers.Default) { teacher.lookAhead(current, advice, coaching) } ?: return
+        val thought = withContext(Dispatchers.Default) { teacher.beenHere(current, advice) ?: teacher.lookAhead(current, advice, coaching) } ?: return
         if (current != game) return
         when (val then = state.value) {
             CoachState.Silent -> mutableState.value = CoachState.Talk(null, thought)
@@ -210,7 +213,7 @@ class Coach(
             else -> return
         }
         // Knowing that there is something to find is half the way to finding it.
-        if (advice.isTense || thought.isAboutTrap) log.hinted(current.plies.size + 1, 1)
+        if (advice.isTense || thought.isAboutTrap || thought is Thought.BeenHere) log.hinted(current.plies.size + 1, 1)
     }
 
     private val Thought.isAboutTrap get() = this is Thought.TrapIdea || this is Thought.TrapNear || this is Thought.TrapSprung
@@ -231,6 +234,7 @@ class Coach(
     private fun askAbout(ahead: Thought?) = when (ahead) {
         is Thought.Nudge -> show(CoachState.Hint(ahead.advice, step = 2))
         is Thought.Moment -> show(CoachState.Hint(ahead.advice))
+        is Thought.BeenHere -> show(CoachState.Hint(ahead.advice))
         is Thought.TrapSprung -> show(CoachState.Hint(ahead.advice, step = 2))
         is Thought.LessonMove -> reveal()
         else -> startHint()
@@ -266,9 +270,15 @@ class Coach(
         }
     }
 
+    /** The moves at which the player has asked for help, by their number in the game. */
+    private val asked = sortedSetOf<Int>()
+
     private fun show(hint: CoachState.Hint) {
-        mutableState.value = hint
-        log.hinted((game?.plies?.size ?: 0) + 1, hint.step)
+        val ply = (game?.plies?.size ?: 0) + 1
+        asked += ply
+        // Three of the last four own moves. Whoever leans on somebody does not learn to stand.
+        mutableState.value = hint.copy(isHabit = asked.count { it in ply - 6..ply } >= 3)
+        log.hinted(ply, hint.step)
     }
 
     /** Ends what the coach is saying. After a warning, this means playing on. */

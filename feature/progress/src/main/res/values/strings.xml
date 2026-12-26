@@ -102,12 +102,7 @@
     <string name="progress_skill_foresight_detail">Not letting a move of your own give something away.</string>
     <string name="progress_skill_endgame">Endgame</string>
     <string name="progress_skill_endgame_detail">Playing well with few pieces left.</string>
-    <string name="progress_strongest">Your strongest side, better than the rest of your play.</string>
     <string name="progress_weakest">This holds you back the most, compared with the rest of your play.</string>
-    <plurals name="progress_skill_needed">
-        <item quantity="one">Shows after %d more chance to judge it.</item>
-        <item quantity="other">Shows after %d more chances to judge it.</item>
-    </plurals>
     <plurals name="progress_wrong">
         <item quantity="one">Went wrong %1$d of %2$d time.</item>
         <item quantity="other">Went wrong %1$d of %2$d times.</item>
@@ -118,7 +113,49 @@
     </plurals>
     <!-- "At your strength": among people who go wrong about as often overall. -->
     <string name="progress_usual">That is %1$d%%; at your strength %2$d%% is usual.</string>
-    <string name="progress_not_judged">Planning in quiet positions, visualising and remembering patterns are not judged: games alone do not show them reliably.</string>
+    <string name="progress_skills_detail">What you have shown so far: in games, and in tasks you had never seen, without help.</string>
+    <string name="progress_skills_basis">A level is only named once it is likely nine times out of ten. Quiet moves in games say little about anybody, so position, pawns and planning are judged by tasks alone. Puzzle ratings are taken as 200 points higher than ratings in games, which is a rule of thumb.</string>
+    <!-- For example "Tactics: Intermediate" -->
+    <string name="progress_ability">%1$s: %2$s</string>
+    <string name="progress_ability_behind">Clearly behind the rest. Your next lessons will be about this.</string>
+    <string name="progress_ability_improve">Work on it</string>
+    <string name="progress_ability_moves">Your moves</string>
+    <plurals name="progress_ability_games">
+        <item quantity="one">In games it went wrong %1$d of %2$d time.</item>
+        <item quantity="other">In games it went wrong %1$d of %2$d times.</item>
+    </plurals>
+    <plurals name="progress_ability_tasks">
+        <item quantity="one">You did %1$d of %2$d new task alone.</item>
+        <item quantity="other">You did %1$d of %2$d new tasks alone.</item>
+    </plurals>
+    <plurals name="progress_ability_need_tasks">
+        <item quantity="one">%d more new task will tell.</item>
+        <item quantity="other">%d more new tasks will tell.</item>
+    </plurals>
+    <plurals name="progress_ability_need_games">
+        <item quantity="one">%d more chance in your games will tell.</item>
+        <item quantity="other">%d more chances in your games will tell.</item>
+    </plurals>
+    <string name="progress_ability_show_games">To go higher, show it in your games too.</string>
+    <string name="progress_ability_show_tasks">To go higher, show it with new tasks too.</string>
+
+    <string name="progress_library_kind">Learning from yourself</string>
+    <string name="progress_library">Your mistakes</string>
+    <string name="progress_library_open">Every serious one, and what has become of it.</string>
+    <string name="progress_library_detail">Each comes back until you find the better move alone, after a day, after a week and after a month.</string>
+    <string name="progress_library_empty">Nothing here yet. Once your games have been reviewed, their mistakes are collected here.</string>
+    <string name="progress_library_all">All · %1$d</string>
+    <string name="progress_library_new">New</string>
+    <string name="progress_library_learning">In training</string>
+    <string name="progress_library_reliable">Known after a week</string>
+    <string name="progress_library_mastered">Mastered</string>
+    <plurals name="progress_library_tries">
+        <item quantity="one">%1$d of %2$d try alone</item>
+        <item quantity="other">%1$d of %2$d tries alone</item>
+    </plurals>
+    <string name="progress_library_practise">Do it better</string>
+    <string name="progress_library_similar">More like this</string>
+    <string name="progress_library_lesson">A lesson on this</string>
 
     <string name="progress_tendencies">Habits</string>
     <string name="progress_no_tendencies">Nothing you do stands out clearly from other people of your strength. Habits take many games to show.</string>

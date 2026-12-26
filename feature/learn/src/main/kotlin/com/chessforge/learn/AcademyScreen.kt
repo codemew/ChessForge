@@ -154,7 +154,7 @@ val NextLesson.title: Int
     get() = when (this) {
         is NextLesson.Revise -> R.string.learn_next_revise
         is NextLesson.Continue -> R.string.learn_next_continue
-        is NextLesson.Helps -> R.string.learn_next_helps
+        is NextLesson.Helps, is NextLesson.CatchUp -> R.string.learn_next_helps
         is NextLesson.Learn -> R.string.learn_next_learn
     }
 
@@ -165,6 +165,7 @@ private fun reason(next: NextLesson): String? = when (next) {
         stringResource(R.string.learn_next_revise_detail) + if (next.others > 0) " " + pluralStringResource(R.plurals.learn_next_revise_more, next.others, next.others) else ""
     is NextLesson.Continue -> stringResource(R.string.learn_next_continue_detail, next.step + 1)
     is NextLesson.Helps -> stringResource(R.string.learn_next_helps_detail, stringResource(next.cause.label))
+    is NextLesson.CatchUp -> stringResource(R.string.learn_next_catch_up_detail, stringResource(next.ability.label))
     is NextLesson.Learn -> null
 }
 

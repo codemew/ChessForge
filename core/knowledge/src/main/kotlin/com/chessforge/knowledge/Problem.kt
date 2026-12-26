@@ -84,6 +84,8 @@ class Problems internal constructor(lines: List<String>) {
 
     fun find(id: String): Problem? = byId[id]?.open()
     fun ratingOf(id: String): Int? = byId[id]?.rating
+    fun themesOf(id: String): Set<String> = byId[id]?.themes.orEmpty()
+    fun lengthOf(id: String): Int = byId[id]?.length ?: 0
 
     /**
      * Positions about any of [themes], or about anything if none is named, those not seen yet first and then those seen longest ago, near [rating].

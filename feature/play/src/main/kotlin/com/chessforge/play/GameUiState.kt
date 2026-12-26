@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.Ground
 import com.chessforge.analysis.Line
 import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.points
@@ -165,7 +166,7 @@ interface GameActions {
     fun decideAgain()
 
     /** Opens a lesson that helps against this kind of mistake. */
-    fun learnAbout(cause: Cause)
+    fun learnAbout(cause: Cause, ground: Ground?)
 
     /** Opens puzzles about [theme]. */
     fun practise(theme: String)

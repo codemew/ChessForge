@@ -87,6 +87,7 @@ sealed interface PracticeState {
  * Goes through the exercises that are due. The list is settled at the start, so a session has an end.
  *
  * @param gameId goes through the decisions that mattered in this game instead, in order.
+ * @param ply only the mistake at this move of the game.
  */
 class PracticeViewModel(
     private val practice: PracticeRepository,
@@ -94,11 +95,14 @@ class PracticeViewModel(
     private val analyst: Analyst,
     private val clock: () -> Long,
     private val gameId: String? = null,
+    private val ply: Int? = null,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow<PracticeState>(PracticeState.Loading)
     val state: StateFlow<PracticeState> = mutableState.asStateFlow()
 
+    /** One mistake is only itself, whatever game it comes from. */
+    private val isOneGame = gameId != null && ply == null
     private var waiting = emptyList<Exercise>()
     private var total = 0
     private val outcomes = mutableListOf<Outcome>()
@@ -112,7 +116,7 @@ class PracticeViewModel(
 
     init {
         viewModelScope.launch {
-            waiting = if (gameId != null) reviews.criticalMoments(gameId) else queue(
+            waiting = if (ply != null) practice.exercises.first().filter { it.gameId == gameId && it.ply == ply } else if (gameId != null) reviews.criticalMoments(gameId) else queue(
                 practice.exercises.first(),
                 practice.attempts.first(),
                 reviews.player.first().focus,
@@ -131,11 +135,11 @@ class PracticeViewModel(
             waiting = waiting.drop(1)
             // The game may have been deleted in the meantime.
             val example = reviews.example(exercise.gameId, exercise.ply) ?: continue
-            mutableState.value = PracticeState.Ready(PracticeUi(total - waiting.size, total, exercise, example, isOneGame = gameId != null))
+            mutableState.value = PracticeState.Ready(PracticeUi(total - waiting.size, total, exercise, example, isOneGame = isOneGame))
             prepare()
             return
         }
-        mutableState.value = PracticeState.Finished(outcomes.toList(), isOneGame = gameId != null)
+        mutableState.value = PracticeState.Finished(outcomes.toList(), isOneGame = isOneGame)
     }
 
     /** Looks at the position while the player does, so that the answer comes at once. */

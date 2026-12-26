@@ -3,6 +3,7 @@ package com.chessforge.progress
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,7 +75,7 @@ fun EvidenceScreen(claim: Claim, examples: List<Example>?, onOpen: (String, Int)
 }
 
 @Composable
-private fun ExampleCard(example: Example, onOpen: (String, Int) -> Unit) {
+internal fun ExampleCard(example: Example, onOpen: (String, Int) -> Unit, more: @Composable ColumnScope.() -> Unit = {}) {
     val review = example.review
     val record = example.record
     val writer = rememberCoachWriter()
@@ -98,6 +99,7 @@ private fun ExampleCard(example: Example, onOpen: (String, Int) -> Unit) {
                     stringResource(if (stopped) R.string.progress_example_stopped else R.string.progress_example, gameTitle(record.mode), review.position.fullmoveNumber, played),
                     style = MaterialTheme.typography.bodySmall,
                 )
+                more()
             }
         }
     }

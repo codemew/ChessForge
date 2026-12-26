@@ -39,6 +39,10 @@
         <item quantity="one">This time you found %1$d of %2$d by yourself.</item>
         <item quantity="other">This time you found %1$d of %2$d by yourself.</item>
     </plurals>
+    <string name="play_similar">More like this</string>
+    <!-- The opponent, and how they play and what helps against it. -->
+    <string name="play_about_opponent">About %1$s: %2$s</string>
+    <string name="play_hint_habit">You have asked nearly every move now. Try the next one alone, and I’ll look the other way.</string>
     <string name="play_review_learn">A lesson on this</string>
     <string name="play_review_sound_both">Sound moves: White %1$d of %2$d, Black %3$d of %4$d.</string>
     <string name="play_review_opening">Opening: %1$s.</string>

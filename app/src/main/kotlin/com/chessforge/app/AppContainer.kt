@@ -6,7 +6,11 @@ import android.os.Build
 import android.os.PowerManager
 import com.chessforge.analysis.Analyst
 import com.chessforge.analysis.Cause
+import com.chessforge.analysis.Ground
+import com.chessforge.analysis.Memory
 import com.chessforge.analysis.Teacher
+import com.chessforge.chess.Move
+import com.chessforge.chess.Position
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.Storage
 import com.chessforge.data.played
@@ -30,11 +34,16 @@ import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
 import com.chessforge.opponent.Twin
 import com.chessforge.play.GameStarter
+import com.chessforge.player.Ability
 import com.chessforge.player.Count
+import com.chessforge.player.Curriculum
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
+import com.chessforge.player.lesson
+import com.chessforge.player.lessonAbout
 import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
+import com.chessforge.player.profile
 import com.chessforge.player.puzzleStrength
 import com.chessforge.player.twin
 import com.chessforge.train.AmbushUi
@@ -134,8 +143,24 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
         return reviews.player.first().twin(played)
     }
 
-    /** A lesson that helps against this kind of mistake and that the player has not learned yet, if there is one. */
-    suspend fun lessonFor(cause: Cause): NextLesson? = newLesson(academy(), study.lessons.first(), cause, reviews.player.first().strength)
+    /**
+     * A lesson that helps against this kind of mistake and that the player has not learned yet, if there is one. What the
+     * mistake was careless about comes first, even if the lesson about it has been learned: then it is time to read it again.
+     */
+    suspend fun lessonFor(cause: Cause, ground: Ground?): NextLesson? = withContext(Dispatchers.Default) {
+        val studied = study.lessons.first()
+        val lesson = ground?.let { academy().find(it.lesson) }
+        if (lesson != null) return@withContext if (studied[lesson.id]?.isLearned == true) NextLesson.Revise(lesson, others = 0) else NextLesson.Helps(lesson, cause)
+        val player = reviews.player.first()
+        newLesson(academy(), studied, cause, player.strength, profile(player, study.tries.first(), studied, Curriculum(academy())))
+    }
+
+    /** The next lesson about one ability, or null if there is none left. */
+    suspend fun lessonAbout(ability: Ability): NextLesson? = withContext(Dispatchers.Default) {
+        val studied = study.lessons.first()
+        val profile = profile(reviews.player.first(), study.tries.first(), studied, Curriculum(academy()))
+        lessonAbout(ability, academy(), studied, profile)?.let { NextLesson.CatchUp(it, ability) }
+    }
 
     /** The curriculum. Read once, when it is first wanted. */
     suspend fun academy(): Academy = lessons.await()
@@ -146,8 +171,17 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     /** Knows what the player has already heard in other games. */
     suspend fun teacherFor(record: GameRecord): Teacher? {
         val mode = record.mode as? GameMode.VersusComputer ?: return null
-        val memory = teaching.memoryFor(record.id)
+        val memory = Past(teaching.memoryFor(record.id), record.id)
         return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers = mode.opening == null) }
+    }
+
+    /** Also remembers the positions in which the player went wrong in other games. */
+    private inner class Past(memory: Memory, private val gameId: String) : Memory by memory {
+        override suspend fun mistakeIn(position: Position): Pair<Move, Int>? {
+            val same = practice.mistakesIn(position).filter { it.gameId != gameId }
+            val last = same.maxByOrNull { it.playedAtMillis } ?: return null
+            return reviews.example(last.gameId, last.ply)?.let { it.review.move to same.distinctBy { mistake -> mistake.gameId }.size }
+        }
     }
 
     fun setCoaching(coaching: Coaching) {

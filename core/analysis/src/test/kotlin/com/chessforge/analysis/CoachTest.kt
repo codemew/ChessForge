@@ -1,5 +1,6 @@
 package com.chessforge.analysis
 
+import com.chessforge.chess.San
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
@@ -150,6 +151,45 @@ class CoachTest {
         coach.watch(game("e4"))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)
         coach.pause()
+    }
+
+    @Test
+    fun `whoever asks at nearly every move is encouraged to try alone`() = coached(FakeEngine(), Coaching.HINTS) { coach, _ ->
+        var current = Game.new()
+        for ((white, black) in listOf("e4" to "e5", "Nf3" to "Nc6", "Bc4" to "Bc5", "d3" to "d6")) {
+            coach.watch(current)
+            coach.ask()
+            val hint = coach.state.first { it is CoachState.Hint } as CoachState.Hint
+            assertThat(hint.isHabit).isEqualTo(current.plies.size >= 4)
+            for (san in listOf(white, black)) current = current.play(checkNotNull(San.parse(current.position, san)))
+        }
+        // One hint now and then is what hints are for.
+        for ((white, black) in listOf("Nc3" to "Nf6", "h3" to "h6", "a3" to "a6")) for (san in listOf(white, black)) current = current.play(checkNotNull(San.parse(current.position, san)))
+        coach.watch(current)
+        coach.ask()
+        assertThat((coach.state.first { it is CoachState.Hint } as CoachState.Hint).isHabit).isFalse()
+        coach.pause()
+    }
+
+    @Test
+    fun `the coach remembers a position in which it went wrong before`() {
+        val known = game("e4 e5 Nf3 Nc6").position
+        val memory = object : Memory by Memory.Fresh() {
+            override val gamesSinceOffer = 0
+            override suspend fun mistakeIn(position: Position) = (Move.parseUci("f3e5") to 2).takeIf { position.repetitionKey == known.repetitionKey }
+        }
+        taught(Coaching.LIVELY, memory = memory) { coach, log ->
+            // By another order of moves.
+            coach.watch(game("Nf3 Nc6 e4 e5"))
+            val thought = coach.talk { it.ahead is Thought.BeenHere }.ahead as Thought.BeenHere
+            assertThat(thought.then.uci).isEqualTo("f3e5")
+            assertThat(thought.times).isEqualTo(2)
+            // To be told is a help.
+            assertThat(log.hints).contains(5 to 1)
+            coach.ask()
+            assertThat((coach.state.value as CoachState.Hint).step).isEqualTo(1)
+            coach.pause()
+        }
     }
 
     @Test

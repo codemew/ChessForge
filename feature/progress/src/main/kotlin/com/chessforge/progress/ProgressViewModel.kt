@@ -22,6 +22,7 @@ import com.chessforge.knowledge.Lesson
 import com.chessforge.player.Advice
 import com.chessforge.player.Attempt
 import com.chessforge.player.Count
+import com.chessforge.player.Curriculum
 import com.chessforge.player.Diary
 import com.chessforge.player.Drill
 import com.chessforge.player.Exercise
@@ -30,6 +31,7 @@ import com.chessforge.player.LookBack
 import com.chessforge.player.Mastery
 import com.chessforge.player.NEW_PER_DAY
 import com.chessforge.player.PlayerModel
+import com.chessforge.player.Profile
 import com.chessforge.player.Span
 import com.chessforge.player.Stretch
 import com.chessforge.player.Task
@@ -42,6 +44,7 @@ import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
 import com.chessforge.player.planAhead
 import com.chessforge.player.planToday
+import com.chessforge.player.profile
 import com.chessforge.player.queue
 import com.chessforge.player.retention
 import com.chessforge.player.startOfDay
@@ -66,6 +69,7 @@ import kotlinx.coroutines.withContext
 @Immutable
 data class ProgressState(
     val player: PlayerModel,
+    val profile: Profile,
     val plan: List<Task>,
     /** What the plan is made for. */
     val minutes: Int,
@@ -158,7 +162,8 @@ class ProgressViewModel(
         val ids = academy?.lessons.orEmpty().mapTo(mutableSetOf()) { it.id }
         val waiting = queue(exercises, attempts, player.focus, now, dayStart).size
         val due = academy?.let { dueLessons(it, lessons, now) }.orEmpty()
-        val next = academy?.let { newLesson(it, lessons, player.focus, player.strength) }
+        val profile = profile(player, diary.tries, lessons, academy?.let(::curriculumOf))
+        val next = academy?.let { newLesson(it, lessons, player.focus, player.strength, profile) }
         fun learned(isMeant: (String) -> Boolean) = lessons.count { (id, own) -> isMeant(id) && (own.learnedAtMillis ?: 0) >= dayStart }
         fun revised(isMeant: (String) -> Boolean) = lessons.count { (id, own) -> isMeant(id) && (own.revisedAtMillis ?: 0) >= dayStart }
         fun practised(prefix: String) = learned { it.startsWith(prefix) } + revised { it.startsWith(prefix) }
@@ -193,6 +198,7 @@ class ProgressViewModel(
         }
         return ProgressState(
             player,
+            profile,
             planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus), today, player.weakest?.measure),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
@@ -208,6 +214,9 @@ class ProgressViewModel(
             rating = null,
         )
     }
+
+    private var curriculum: Pair<Academy, Curriculum>? = null
+    private fun curriculumOf(academy: Academy): Curriculum = curriculum?.takeIf { it.first === academy }?.second ?: Curriculum(academy).also { curriculum = academy to it }
 
     private companion object {
         /** How the storage calls lines of the repertoire, and endgames. */

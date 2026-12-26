@@ -198,6 +198,25 @@
     <string name="coach_misses">It misses %1$s, which %2$s.</string>
     <string name="coach_slips">No material is lost, but before the move %1$s, and now %2$s.</string>
     <string name="coach_slips_within">No material is lost, but the position gets worse.</string>
+    <!-- What a quiet mistake was careless about. Said of either player. -->
+    <string name="coach_lapse_castling">It gives up castling, so the king has to stay in the middle.</string>
+    <string name="coach_lapse_shield">It opens the door in front of the king, and a pawn can’t go back.</string>
+    <string name="coach_lapse_fire">More and more pieces take aim at the king on %1$s.</string>
+    <string name="coach_lapse_lonely">It leads to a lonely pawn on %1$s, with no neighbour to protect it.</string>
+    <string name="coach_lapse_doubled">It leads to doubled pawns on the %1$s-file.</string>
+    <string name="coach_lapse_passed">It lets the pawn on %1$s run: no other pawn can stop it any more.</string>
+    <string name="coach_lapse_weak">No pawn can guard %1$s any more, so the other side can settle there.</string>
+    <string name="coach_lapse_bishops">It gives up the pair of bishops.</string>
+    <!-- One or more pieces, for example "the knight on b1 and the bishop on c1". -->
+    <string name="coach_lapse_development">It takes time, and these are still waiting at home: %1$s.</string>
+    <string name="coach_lapse_passive">Afterwards the pieces see much less of the board.</string>
+    <string name="coach_miscounted">Count an exchange to its very end before you begin it.</string>
+    <string name="coach_been_here_title">You have been here before</string>
+    <!-- How many games, and the move that went wrong. -->
+    <plurals name="coach_been_here">
+        <item quantity="one">In an earlier game you played %2$s here, and it went wrong. What is better?</item>
+        <item quantity="other">In %1$d games it went wrong from here, last time with %2$s. What is better?</item>
+    </plurals>
     <string name="coach_better">Better was %1$s.</string>
 
     <!-- The verdict on a move in a finished game. -->

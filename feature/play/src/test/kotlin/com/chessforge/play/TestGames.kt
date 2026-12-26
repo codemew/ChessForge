@@ -5,6 +5,7 @@ import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.Ground
 import com.chessforge.analysis.Line
 import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.Strategy
@@ -191,6 +192,7 @@ internal object NoPracticeActions : PracticeActions {
     override fun tryAgain() = Unit
     override fun next() = Unit
     override fun openGame(gameId: String, ply: Int) = Unit
+    override fun similar(theme: String) = Unit
     override fun changeView() = Unit
     override fun leave() = Unit
 }
@@ -202,7 +204,7 @@ internal open class NoActions : GameActions {
     override fun changeBlindfold() = Unit
     override fun decideAgain() = Unit
     override fun explore() = Unit
-    override fun learnAbout(cause: Cause) = Unit
+    override fun learnAbout(cause: Cause, ground: Ground?) = Unit
     override fun revealTalk() = Unit
     override fun acceptLesson() = Unit
     override fun setCoaching(coaching: Coaching) = Unit

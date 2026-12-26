@@ -2,7 +2,9 @@ package com.chessforge.player
 
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
+import com.chessforge.analysis.Ground
 import com.chessforge.analysis.Quality
+import com.chessforge.analysis.findLapse
 import com.chessforge.chess.Move
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
@@ -13,9 +15,6 @@ import com.chessforge.engine.SearchLimits
 import com.chessforge.engine.SearchRequest
 import com.chessforge.engine.UciEngine
 import com.chessforge.game.Game
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.stream.Collectors
@@ -23,6 +22,9 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /** A rated game: `whiteRating blackRating result|SAN moves|seconds for each move`. */
 internal class RatedGame(val white: Int, val black: Int, val game: Game) {
@@ -184,11 +186,28 @@ private fun check(reviews: File) {
 
 private const val GAMES = 20
 
+/** Whether the reasons given for quiet mistakes fit them better than other quiet moves, which would be told off for nothing. */
+private fun lapses(reviews: File) {
+    val moves = reviews.readLines().parallelStream().flatMap { row ->
+        ReviewedGame.parse(row).review.moves.filter {
+            !it.isForced && it.played.haul.points == 0 && it.better.haul.points == 0 && it.move != it.better.moves.first() && it.betterScore is Score.Centipawns && it.playedScore is Score.Centipawns
+        }.map { (it.quality >= Quality.INACCURACY) to findLapse(it)?.ground }.stream()
+    }.collect(Collectors.toList())
+    val (mistakes, others) = moves.partition { it.first }
+    fun share(all: List<Pair<Boolean, Ground?>>, isMeant: (Ground?) -> Boolean) = 100.0 * all.count { isMeant(it.second) } / all.size
+    println("%d quiet mistakes, %.0f%% with a reason; %d other quiet moves, %.0f%%".format(mistakes.size, share(mistakes) { it != null }, others.size, share(others) { it != null }))
+    for (ground in Ground.entries) {
+        val (wrong, right) = share(mistakes) { it == ground } to share(others) { it == ground }
+        println("%-18s %5.1f%% of mistakes %5.1f%% of others, %4.1f times as often".format(ground, wrong, right, wrong / right))
+    }
+}
+
 fun main(args: Array<String>) {
     val (step, games, reviews) = args
     when (step) {
         "review" -> review(File(games), File(reviews))
         "report" -> report(File(reviews))
         "check" -> check(File(reviews))
+        "lapses" -> lapses(File(reviews))
     }
 }

@@ -137,6 +137,7 @@ private val Thought.acts: List<Mood>
         is Thought.TrapNear -> listOf(ALERT, WORRIED)
         is Thought.TrapSprung -> listOf(CELEBRATING, SNEAKY)
         is Thought.Moment -> listOf(ALERT, CURIOUS)
+        is Thought.BeenHere -> listOf(SHOCKED, THINKING)
         is Thought.Nudge -> listOf(CURIOUS)
         is Thought.Advise -> listOf(SPEAKING, WATCHING)
         is Thought.Offer -> listOf(WAVING, CURIOUS)

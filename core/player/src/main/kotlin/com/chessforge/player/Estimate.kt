@@ -1,9 +1,8 @@
 package com.chessforge.player
 
-import kotlin.math.roundToInt
 import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Occasions for a measure and how often it happened. */
@@ -49,12 +48,11 @@ data class Estimate(val rating: Double, val deviation: Double, val low: Double, 
         private const val SPREAD = 450.0
 
         /** Asks of every strength how well it explains what was counted. */
-        fun of(count: Count, norm: Norm): Estimate {
-            val logs = grid.map { rating ->
-                val rate = norm.rate(rating)
-                val fit = (count.hits * ln(rate) + (count.occasions - count.hits) * ln(1 - rate)) / norm.clumping
-                fit - ((rating - USUAL) / SPREAD).pow(2) / 2
-            }
+        fun of(count: Count, norm: Norm): Estimate = of { norm.fit(count, it) }
+
+        /** @param fit the logarithm of how likely everything that was seen is for somebody of a strength. */
+        fun of(fit: (Double) -> Double): Estimate {
+            val logs = grid.map { rating -> fit(rating) - ((rating - USUAL) / SPREAD).pow(2) / 2 }
             val top = logs.max()
             val weights = logs.map { exp(it - top) }
             val total = weights.sum()

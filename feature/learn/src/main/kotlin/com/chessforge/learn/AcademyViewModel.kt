@@ -8,9 +8,11 @@ import com.chessforge.data.StudyRepository
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Course
 import com.chessforge.knowledge.Lesson
+import com.chessforge.player.Curriculum
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Studied
 import com.chessforge.player.nextLesson
+import com.chessforge.player.profile
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,10 +45,10 @@ data class AcademyUi(val next: NextLesson?, val courses: List<CourseUi>) {
 class AcademyViewModel(load: suspend () -> Academy, study: StudyRepository, reviews: ReviewRepository, private val clock: () -> Long) : ViewModel() {
 
     /** Null until everything has been read. */
-    val state: StateFlow<AcademyUi?> = combine(flow { emit(load()) }, study.lessons, reviews.player) { academy, studied, player ->
+    val state: StateFlow<AcademyUi?> = combine(flow { emit(load().let { it to Curriculum(it) }) }, study.lessons, study.tries, reviews.player) { (academy, curriculum), studied, tries, player ->
         val now = clock()
         AcademyUi(
-            nextLesson(academy, studied, player.focus, player.strength, now),
+            nextLesson(academy, studied, player.focus, player.strength, now, profile(player, tries, studied, curriculum)),
             academy.courses.map { course ->
                 CourseUi(
                     course,

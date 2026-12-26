@@ -56,12 +56,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.chessforge.analysis.Cause
+import com.chessforge.analysis.Ground
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.data.EntryKind
+import com.chessforge.data.Example
 import com.chessforge.data.JournalEntry
 import com.chessforge.data.Note
 import com.chessforge.data.Rating
@@ -117,10 +119,12 @@ import com.chessforge.play.NewTwoPlayerGameScreen
 import com.chessforge.play.PracticeActions
 import com.chessforge.play.PracticeScreen
 import com.chessforge.play.PracticeViewModel
+import com.chessforge.player.Ability
 import com.chessforge.player.Advice
 import com.chessforge.player.Challenge
 import com.chessforge.player.Confidence
 import com.chessforge.player.Drill
+import com.chessforge.player.Mastery
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Span
@@ -133,6 +137,9 @@ import com.chessforge.progress.EvidenceViewModel
 import com.chessforge.progress.JournalActions
 import com.chessforge.progress.JournalScreen
 import com.chessforge.progress.JournalViewModel
+import com.chessforge.progress.MistakesActions
+import com.chessforge.progress.MistakesScreen
+import com.chessforge.progress.MistakesViewModel
 import com.chessforge.progress.ProgressActions
 import com.chessforge.progress.ProgressScreen
 import com.chessforge.progress.ProgressViewModel
@@ -232,7 +239,9 @@ import com.chessforge.play.R as PlayR
 @Serializable internal data class EntryRoute(val id: String, val kind: String? = null, val fen: String? = null, val gameId: String? = null, val ply: Int = -1)
 
 /** Own mistakes that are due or, with a [gameId], the decisions of one game. */
-@Serializable internal data class PracticeRoute(val gameId: String? = null)
+@Serializable internal data class PracticeRoute(val gameId: String? = null, val ply: Int? = null)
+
+@Serializable internal data object MistakesRoute
 
 /** The names of a [Cause] or else of a [Measure]. */
 @Serializable internal data class EvidenceRoute(val cause: String? = null, val measure: String? = null, val happened: Boolean = true)
@@ -467,6 +476,10 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun follow(advice: Advice) = navigator.follow(advice)
                     override fun openRecord() = navigator.navigate(RecordRoute) { launchSingleTop = true }
                     override fun openJournal() = navigator.navigate(JournalRoute) { launchSingleTop = true }
+                    override fun openLibrary() = navigator.navigate(MistakesRoute) { launchSingleTop = true }
+                    override fun improve(ability: Ability) {
+                        scope.launch { navigator.improve(ability, container) }
+                    }
                     override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
                     override fun showEvidence(measure: Measure, happened: Boolean) =
                         navigator.navigate(EvidenceRoute(measure = measure.name, happened = happened)) { launchSingleTop = true }
@@ -526,6 +539,25 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 onOpen = { game, ply -> navigator.navigate(GameRoute(game, reviewAt = ply)) { launchSingleTop = true } },
                 onLeave = dropUnlessResumed { navigator.popBackStack() },
             )
+        }
+        composable<MistakesRoute> {
+            val model = viewModel { MistakesViewModel(container.practice, container.reviews) }
+            val state by model.state.collectAsStateWithLifecycle()
+            val leave = dropUnlessResumed { navigator.popBackStack() }
+            val actions = remember(model, leave) {
+                object : MistakesActions {
+                    override fun choose(mastery: Mastery?) = model.choose(mastery)
+                    override fun choose(cause: Cause?) = model.choose(cause)
+                    override fun open(gameId: String, ply: Int) = navigator.navigate(GameRoute(gameId, reviewAt = ply)) { launchSingleTop = true }
+                    override fun practise(gameId: String, ply: Int) = navigator.navigate(PracticeRoute(gameId, ply)) { launchSingleTop = true }
+                    override fun similar(theme: String) = navigator.study(StudyKind.PUZZLES, theme)
+                    override fun learn(example: Example) {
+                        scope.launch { example.review.cause?.let { container.lessonFor(it, example.review.lapse?.ground) }?.let(navigator::study) }
+                    }
+                    override fun leave() = leave()
+                }
+            }
+            MistakesScreen(state, model::example, actions)
         }
         composable<PracticeRoute> { entry -> PracticeDestination(entry.toRoute(), container, activity, navigator) }
         composable<ImportRoute> { ImportDestination(container, navigator, files) }
@@ -658,8 +690,8 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                         navigator.write(if (ui.game.isOver) EntryKind.LESSON else EntryKind.PLAN, ui.game.positionAt(ui.shownPly), route.id, ui.shownPly)
                     }
                     override fun decideAgain() = navigator.navigate(PracticeRoute(route.id)) { launchSingleTop = true }
-                    override fun learnAbout(cause: Cause) {
-                        scope.launch { container.lessonFor(cause)?.let(navigator::study) }
+                    override fun learnAbout(cause: Cause, ground: Ground?) {
+                        scope.launch { container.lessonFor(cause, ground)?.let(navigator::study) }
                     }
                     override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
                     override fun practise(theme: String) = navigator.study(StudyKind.PUZZLES, theme)
@@ -765,6 +797,20 @@ private fun NavHostController.train(drill: Drill) = when (drill) {
     Drill.THINKING -> study(StudyKind.THINKING, "")
     Drill.OPENINGS -> study(StudyKind.REPERTOIRE, "")
     Drill.ENDGAMES -> navigate(EndgamesRoute) { launchSingleTop = true }
+}
+
+/** What makes somebody better at one thing: the training for it, or the next lesson, or simply a game. */
+private suspend fun NavHostController.improve(ability: Ability, container: AppContainer) {
+    when (ability) {
+        Ability.TACTICS, Ability.PATTERNS -> study(StudyKind.PUZZLES, "")
+        Ability.CALCULATION -> study(StudyKind.CALCULATION, "")
+        Ability.DEFENCE -> study(StudyKind.PUZZLES, "defensiveMove")
+        Ability.VISION -> study(StudyKind.STILL, "")
+        Ability.TIME -> study(StudyKind.THINKING, "")
+        Ability.ENDGAMES -> navigate(EndgamesRoute) { launchSingleTop = true }
+        Ability.DECISIONS -> navigate(NewComputerGameRoute()) { launchSingleTop = true }
+        Ability.OPENINGS, Ability.POSITION, Ability.PAWNS, Ability.PLANNING -> container.lessonAbout(ability)?.let(::study) ?: open(Tab.LEARN)
+    }
 }
 
 /** Where a piece of advice can be put into practice. */
@@ -883,7 +929,7 @@ private fun ImportDestination(container: AppContainer, navigator: NavHostControl
 
 @Composable
 private fun PracticeDestination(route: PracticeRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
-    val model = viewModel { PracticeViewModel(container.practice, container.reviews, container.analyst, container.clock, route.gameId) }
+    val model = viewModel { PracticeViewModel(container.practice, container.reviews, container.analyst, container.clock, route.gameId, route.ply) }
     LifecycleStartEffect(model) {
         model.setVisible(true)
         onStopOrDispose { model.setVisible(false) }
@@ -897,6 +943,7 @@ private fun PracticeDestination(route: PracticeRoute, container: AppContainer, a
             override fun tryAgain() = model.tryAgain()
             override fun next() = model.next()
             override fun openGame(gameId: String, ply: Int) = navigator.navigate(GameRoute(gameId, reviewAt = ply)) { launchSingleTop = true }
+            override fun similar(theme: String) = navigator.study(StudyKind.PUZZLES, theme)
             override fun changeView() = container.changeView()
             override fun leave() = leave()
         }

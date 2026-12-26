@@ -95,6 +95,13 @@ class MoveReview private constructor(
     /** Null unless the move was at least an inaccuracy. */
     val cause: Cause? by lazy(LazyThreadSafetyMode.PUBLICATION) { if (quality < Quality.INACCURACY) null else findCause() }
 
+    /** What the move was careless about, for a mistake that loses nothing at once. Null as well if the board does not plainly show it. */
+    val lapse: Lapse? by lazy(LazyThreadSafetyMode.PUBLICATION) { if (cause in QUIET) findLapse(this) else null }
+
+    /** The move began a sequence of forcing moves, and it ends badly: something was counted wrongly. */
+    val isMiscounted: Boolean
+        get() = (cause == Cause.ALLOWED_TACTIC || cause == Cause.LEFT_LOOSE) && (position.isCapture(move) || after.position.isCheck) && played.length >= 2
+
     private fun findCause(): Cause {
         val lost = played.haul.points
         val possible = better.haul.points
@@ -129,6 +136,8 @@ class MoveReview private constructor(
     }
 
     companion object {
+        private val QUIET = setOf(Cause.OPENING_CHOICE, Cause.MIDDLEGAME_CHOICE, Cause.ENDGAME_CHOICE)
+
         /** @throws IllegalArgumentException if the game was already over before the move. */
         fun of(ply: Int, move: Move, before: Evaluated, after: Evaluated, previous: Capture?): MoveReview {
             require(before.lines.isNotEmpty()) { "No move can be judged in ${before.position}" }

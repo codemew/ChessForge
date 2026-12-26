@@ -28,8 +28,10 @@ import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
+import com.chessforge.game.Style
 import com.chessforge.knowledge.Ambush
 import com.chessforge.learn.THEMES
+import com.chessforge.player.theme
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.coach.R as PunR
@@ -70,7 +72,7 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
     if (review != null) return reviewContent(ui, review, remark, actions)
     return when (val coach = ui.coach) {
         is CoachState.Hint -> CardContent(
-            checkNotNull(remark),
+            checkNotNull(remark).let { if (coach.isHabit && coach.step == 1) it.copy(next = stringResource(R.string.play_hint_habit)) else it },
             actions = when (coach.step) {
                 1 -> listOf(stringResource(R.string.play_coach_where) to actions::askCoach)
                 2 -> listOf(stringResource(R.string.play_coach_move) to actions::askCoach)
@@ -136,7 +138,7 @@ private fun talkActions(talk: CoachState.Talk, actions: GameActions): List<Pair<
             is Thought.LessonMove -> if (ahead.isRecall && !ahead.isOpen) add(stringResource(R.string.play_talk_show_me) to actions::revealTalk)
             is Thought.TrapIdea -> if (!ahead.isOpen) add(stringResource(R.string.play_talk_trap) to actions::revealTalk)
             is Thought.TrapSprung, is Thought.Nudge -> add(stringResource(R.string.play_coach_where) to actions::askCoach)
-            is Thought.Moment -> add(stringResource(R.string.play_talk_hint) to actions::askCoach)
+            is Thought.Moment, is Thought.BeenHere -> add(stringResource(R.string.play_talk_hint) to actions::askCoach)
             else -> if (back is Thought.Slip && !back.isOpen) add(stringResource(R.string.play_coach_better) to actions::revealTalk)
         }
     }
@@ -191,6 +193,8 @@ private fun greeting(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
         stringResource(R.string.play_teacher),
         stringResource(text),
         actions = listOf(stringResource(R.string.play_coaching_change) to { onAsk(Question.COACHING) }),
+        // Knowing the opponent is half the preparation.
+        next = if (mode.style == Style.UNIVERSAL) null else stringResource(R.string.play_about_opponent, stringResource(mode.label), stringResource(mode.style.about)),
         pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_start, ui.punSeed),
         acts = listOf(Mood.WAVING, Mood.LAUGHING, Mood.WATCHING),
     )
@@ -241,7 +245,8 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
                 if (written == null) remark else remark.copy(next = written),
                 actions = listOfNotNull(
                     (stringResource(R.string.play_review_play) to { actions.showVariation(true) }).takeIf { hasBetter },
-                    judged.cause?.let { cause -> stringResource(R.string.play_review_learn) to { actions.learnAbout(cause) } }
+                    judged.theme?.takeIf { judged.quality >= Quality.MISTAKE }?.let { theme -> stringResource(R.string.play_similar) to { actions.practise(theme) } },
+                    judged.cause?.let { cause -> stringResource(R.string.play_review_learn) to { actions.learnAbout(cause, judged.lapse?.ground) } }
                         .takeIf { judged.quality >= Quality.MISTAKE && ui.mode.ownSide.let { it == null || it == judged.position.sideToMove } },
                 ),
                 onClose = actions::dismissCoach,

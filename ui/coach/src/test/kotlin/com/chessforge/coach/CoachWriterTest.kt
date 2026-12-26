@@ -194,7 +194,30 @@ class CoachWriterTest {
         )
         assertThat(slip.cause).isEqualTo(Cause.OPENING_CHOICE)
         assertThat(writer().review(slip).paragraphs[0])
-            .isEqualTo("No material is lost, but before the move the position is about even, and now White is clearly better.")
+            .isEqualTo("No material is lost, but before the move the position is about even, and now White is clearly better. Afterwards the pieces see much less of the board.")
+    }
+
+    /** `Bd2`, after which the pawn on d4 loses both its neighbours. */
+    @Test
+    fun `a quiet mistake is explained by what can be seen on the board`() {
+        val fen = "r1bq1rk1/pp2bppp/2n1pn2/2pp4/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 8"
+        val slip = review(fen, "c1d2", listOf(cp(60, "d4c5 e7c5 c4d5 e6d5 h2h3 h7h6")), listOf(cp(40, "c5d4 e3d4 d5c4 e2c4 h7h6")))
+        val remark = writer().review(slip)
+        assertThat(remark.paragraphs.first()).endsWith("It leads to a lonely pawn on d4, with no neighbour to protect it.")
+        assertThat(remark.marks.rings).containsExactly(square("d4"), Mark.DANGER)
+    }
+
+    @Test
+    fun `the second step shows who attacks a piece and who protects it`() {
+        // The bishop on c4 is attacked by the queen and protected by nobody.
+        val start = Fen.parse("4k3/8/8/2q5/2B5/8/PPP2PPP/4K3 w - - 0 1")
+        val marks = writer().hint(Advice(evaluated(start, cp(20, "c4b3"), cp(-300, "h2h3")), null, null), 2).marks
+        assertThat(marks.arrows).containsExactly(Move.parseUci("c5c4"), Mark.DANGER)
+        // A pawn takes a knight, whoever takes back.
+        val guarded = Fen.parse("4k3/8/8/3p4/2N5/1P6/P1P2PPP/4K3 w - - 0 1")
+        val both = writer().hint(Advice(evaluated(guarded, cp(20, "c4e5"), cp(-300, "h2h3")), null, null), 2).marks
+        assertThat(both.arrows.filterValues { it == Mark.GOOD }.keys).containsExactly(Move.parseUci("b3c4"))
+        assertThat(both.arrows.filterValues { it == Mark.DANGER }.keys).containsExactly(Move.parseUci("d5c4"))
     }
 
     @Test

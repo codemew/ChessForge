@@ -66,7 +66,13 @@ class Advice(val evaluated: Evaluated, val previous: Capture?, val threat: Threa
         else -> emptyList()
     }.filter { position.pieceAt(it)?.type != null }
 
+    /** Who attacks what can be taken, and who protects it. */
+    val attackers: Set<Move> get() = loose.take(MOST_SHOWN).flatMapTo(linkedSetOf()) { square -> position.attackers(square, position.sideToMove.opposite).map { Move(it, square) } }
+    val defenders: Set<Move> get() = loose.take(MOST_SHOWN).flatMapTo(linkedSetOf()) { square -> position.attackers(square, position.sideToMove).map { Move(it, square) } }
+
     private companion object {
+        /** More arrows than this and nobody sees any. */
+        const val MOST_SHOWN = 2
         const val CLOSE_ENOUGH = 0.03
     }
 }

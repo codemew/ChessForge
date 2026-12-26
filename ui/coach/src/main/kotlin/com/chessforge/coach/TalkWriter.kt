@@ -73,6 +73,12 @@ class TalkWriter(private val resources: Resources, private val writer: CoachWrit
             meaning = Meaning.GOOD,
             pun = thought.trap.pun,
         )
+        is Thought.BeenHere -> Remark(
+            text(R.string.coach_been_here_title),
+            listOf(listOf(resources.getQuantityString(R.plurals.coach_been_here, thought.times, thought.times, writer.san(thought.advice.position, thought.then)))),
+            BoardMarks(arrows = mapOf(thought.then to Mark.DANGER)),
+            Meaning.CAREFUL,
+        )
         is Thought.Moment -> Remark(
             text(R.string.coach_moment_title),
             listOf(listOf(text(R.string.coach_moment))),

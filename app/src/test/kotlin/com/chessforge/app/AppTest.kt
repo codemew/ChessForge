@@ -335,6 +335,28 @@ class AppTest {
     }
 
     @Test
+    fun `every mistake has its place among the mistakes, and leads to a better move and to others like it`() {
+        save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
+        openTab("You")
+        waitForText("Review it").performClick()
+        waitForText("Practise 1 position")
+        compose.onNodeWithTag("progress").performScrollToNode(hasText("Every serious one, and what has become of it."))
+        tap("Your mistakes")
+        waitForText("All · 1")
+        compose.onNodeWithTag("mistakes").performScrollToNode(hasText("Do it better"))
+        waitForText("More like this").performScrollTo().performClick()
+        waitFor("a puzzle") { compose.onAllNodes(hasTestTag("status")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Leave").performClick()
+        waitForText("Do it better").performScrollTo().performClick()
+        waitForText("You went wrong here")
+        compose.onNodeWithContentDescription("Back").performClick()
+        // One that is not chosen is not shown.
+        compose.onNodeWithTag("mistakes").performScrollToNode(hasText("New · 1"))
+        waitForText("New · 1").performClick()
+        compose.onNodeWithTag("mistakes").performScrollToNode(hasText("Do it better"))
+    }
+
+    @Test
     fun `what the coach knows can be erased`() {
         save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
         openTab("You")

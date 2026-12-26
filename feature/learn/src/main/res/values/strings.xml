@@ -10,6 +10,8 @@
     <string name="learn_next_continue">Where you left off</string>
     <string name="learn_next_helps">Picked for you</string>
     <string name="learn_next_learn">Next lesson</string>
+    <!-- An ability, for example "Endgames". -->
+    <string name="learn_next_catch_up_detail">This is behind the rest of what you can do: %1$s.</string>
     <string name="learn_next_revise_detail">You learned this a while ago. A few new tasks will keep it fresh.</string>
     <plurals name="learn_next_revise_more">
         <item quantity="one">%d more lesson is waiting to be revised.</item>
@@ -314,4 +316,30 @@
     <string name="learn_theme_en_passant">En passant</string>
     <string name="learn_theme_castling">Castling</string>
     <string name="learn_theme_very_long">Long calculations</string>
+
+    <!-- What playing chess is made of. -->
+    <string name="learn_ability_openings">Openings</string>
+    <string name="learn_ability_openings_detail">Getting through the first moves without losing ground.</string>
+    <string name="learn_ability_tactics">Tactics</string>
+    <string name="learn_ability_tactics_detail">Finding the move that wins something.</string>
+    <string name="learn_ability_position">Position</string>
+    <string name="learn_ability_position_detail">Telling good pieces from bad ones, and knowing where they belong.</string>
+    <string name="learn_ability_calculation">Calculation</string>
+    <string name="learn_ability_calculation_detail">Seeing where a line ends before it begins.</string>
+    <string name="learn_ability_defence">Defence</string>
+    <string name="learn_ability_defence_detail">Seeing what the other side is about to do.</string>
+    <string name="learn_ability_endgames">Endgames</string>
+    <string name="learn_ability_endgames_detail">Playing well with few pieces left.</string>
+    <string name="learn_ability_pawns">Pawn structure</string>
+    <string name="learn_ability_pawns_detail">Knowing which pawns are strong, weak or free to run.</string>
+    <string name="learn_ability_planning">Planning</string>
+    <string name="learn_ability_planning_detail">Finding something useful to do when nothing is happening.</string>
+    <string name="learn_ability_patterns">Patterns</string>
+    <string name="learn_ability_patterns_detail">Recognising at a glance what you have seen before.</string>
+    <string name="learn_ability_vision">Visualisation</string>
+    <string name="learn_ability_vision_detail">Seeing the board without looking at it.</string>
+    <string name="learn_ability_time">Time</string>
+    <string name="learn_ability_time_detail">Stopping to think when it matters.</string>
+    <string name="learn_ability_decisions">Cool head</string>
+    <string name="learn_ability_decisions_detail">Holding on to a win, and not following one mistake with another.</string>
 </resources>

@@ -180,6 +180,12 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(heading))
             check("progress, $name")
         }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your mistakes"))
+        compose.onNodeWithText("Your mistakes").performClick()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasText("Do it better")).fetchSemanticsNodes().isNotEmpty() }
+        check("mistakes")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         val mistake = "Losing ground in the opening"
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mistake))
         compose.onNodeWithText(mistake).performClick()

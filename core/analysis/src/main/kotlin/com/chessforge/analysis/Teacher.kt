@@ -43,6 +43,9 @@ sealed interface Thought {
     /** The opponent has fallen for it. */
     data class TrapSprung(val trap: Trap, val advice: Advice) : Thought
 
+    /** The player has been in this very position before, and went wrong with [then]. */
+    data class BeenHere(val advice: Advice, val then: Move, val times: Int) : Thought
+
     /** Something is there to be won or lost. Which of the two, and what, is for the player to find out. */
     data class Moment(val advice: Advice) : Thought
 
@@ -73,6 +76,9 @@ interface Memory {
 
     /** Games against the computer since an opening was last offered. */
     val gamesSinceOffer: Int
+
+    /** The last mistake the player made in this position in another game, and in how many games it went wrong. */
+    suspend fun mistakeIn(position: Position): Pair<Move, Int>? = null
 
     /** For players and tests without a past. */
     class Fresh : Memory {
@@ -198,6 +204,12 @@ class Teacher(
     }
 
     // --- Before the player's move ---
+
+    /** Whether the player went wrong in this very position before. Nothing teaches more than the same crossroads again. */
+    suspend fun beenHere(game: Game, advice: Advice): Thought? {
+        val (move, times) = memory.mistakeIn(game.position)?.takeIf { (move, _) -> game.position.isLegal(move) } ?: return null
+        return if (told.add("before:${game.plies.size}")) speak(ownMoves(game) + 1, Thought.BeenHere(advice, move, times)) else null
+    }
 
     /** Something to think about before the next move. */
     fun lookAhead(game: Game, advice: Advice, coaching: Coaching): Thought? {

@@ -90,6 +90,9 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
 
     val skills: List<Skill> = Measure.skills.map(::skill)
 
+    /** How it stands with anything that is counted. */
+    fun skillOf(measure: Measure): Skill = skills.firstOrNull { it.measure == measure } ?: skill(measure)
+
     /** The skills that go clearly better or worse than the player's overall strength would suggest. */
     val strongest: Skill? = skills.filter { surprise(it.measure, it.count) <= -OUTSTANDING }.minByOrNull { surprise(it.measure, it.count) }
     val weakest: Skill? = skills.filter { surprise(it.measure, it.count) >= OUTSTANDING }.maxByOrNull { surprise(it.measure, it.count) }
@@ -102,6 +105,9 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
 
     /** The one thing to work on now. */
     val focus: Cause? get() = weaknesses.firstOrNull { it.trend != Trend.BETTER }?.cause ?: weaknesses.firstOrNull()?.cause
+
+    /** What was counted in the games that are looked at. */
+    fun count(measure: Measure): Count = count(window, measure)
 
     private fun count(games: List<GameCounts>, measure: Measure) = games.mapNotNull { it.counts[measure] }.fold(Count.NONE, Count::plus)
     private fun gamesWith(measure: Measure) = window.count { (it.counts[measure]?.hits ?: 0) > 0 }

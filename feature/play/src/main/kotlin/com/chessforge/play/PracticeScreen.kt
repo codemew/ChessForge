@@ -43,6 +43,7 @@ import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.player.Outcome
+import com.chessforge.player.theme
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
@@ -59,6 +60,9 @@ interface PracticeActions {
 
     /** Opens the game the position comes from, at the mistake. */
     fun openGame(gameId: String, ply: Int)
+
+    /** Opens other positions about the same thing. */
+    fun similar(theme: String)
 
     /** From the board on a table to the flat one, or back. */
     fun changeView()
@@ -164,6 +168,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             remark.short,
             remark.more + "${stringResource(R.string.play_practice_before)} ${before.title}" + before.paragraphs.take(1),
             Meaning.LEARNED,
+            actions = listOfNotNull(ui.example.review.theme?.let { theme -> stringResource(R.string.play_similar) to { actions.similar(theme) } }),
             acts = listOf(Mood.CELEBRATING, Mood.PROUD),
             pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_learned, ui.example.record.id.hashCode() + ui.exercise.ply),
         )
