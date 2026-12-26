@@ -14,7 +14,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
-**Phases 1 to 5 of 8 are built.**
+**Phases 1 to 7 of 8 are built.**
 
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
@@ -36,13 +36,26 @@ and every evaluation comes from Stockfish.
   line on the board.
 - **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
   on, which habits stand out. It opens the moves behind every statement, and stays silent until there are enough of them.
+- **Training**: 6,500 puzzles by theme at your strength; warm-up questions before a move; saying what the other side will
+  answer; and playing in your head, up to solving positions you are only told about. If you like, Hoot asks how sure you
+  are before he tells you whether you were right.
+- **Endgames** to win or hold against Stockfish at full strength, and **famous games** that stop before their great moves.
+- **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask. Set up any
+  position, save your ideas, play on from there.
+- **Openings**: find any of 3,900 by name, code or moves, see why its moves are played, and learn your own repertoire by heart.
+- **Your games from elsewhere**: import PGN from a file, the clipboard or another app, review it, and make its decisions again.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.
-- **A plan for today** that fits the time you have.
+- **A plan** for today, this week and this month that fits the time you have, and makes room for what you forget.
+- **Look back** at any week or month in plain sentences: what you played, what cost you most, what you solved alone. Four
+  charts show the year. No points, no streaks.
+- **A journal** for plans, ideas and lessons, with the position they are about. A review quotes what you had planned. It stays
+  on the device.
+- **Everything in one file**, to be kept or to go on with on another device.
 - **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
-Two people playing each other get none of the coach: a two-player game has no engine to ask. Free training
-(puzzles, blindfold, a what-if board, your own opening repertoire) is planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
+Two people playing each other get none of the coach: a two-player game has no engine to ask. What is left is
+work on real devices. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build
@@ -96,13 +109,14 @@ yourself, pass `-PappVersion=0.2.0` to Gradle.
 | `./gradlew :core:player:baseline -Pstep=check -Previews=/path/games.rev` | Tests the player model on rated games; [how to make the file](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
 
-The layout tests save screenshots in `build/screenshots` of `feature/play`, `feature/learn` and `app`.
+The layout tests save screenshots in `build/screenshots` of `app`, `feature/play`, `feature/learn`, `feature/train` and
+`feature/lab`.
 
 ## Layout
 
 ```
 app/              navigation, folds, sharing
-feature/          play, learn, library, progress, settings, update screens
+feature/          play, learn, train, lab (what if, openings), library, progress, settings, update screens
 ui/               design (theme), board (chessboard), coach (its words), study (pages with a board and a card),
                   testing (windows for layout tests)
 core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps, academy),

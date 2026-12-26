@@ -75,7 +75,7 @@ interface RecordActions {
 
 /** Where the player comes from: one week or month in plain sentences, and the way so far in charts. */
 @Composable
-fun RecordScreen(ui: RecordUi?, actions: RecordActions, modifier: Modifier = Modifier) = Page(stringResource(R.string.progress_record), actions::leave, modifier) {
+fun RecordScreen(ui: RecordUi?, actions: RecordActions, modifier: Modifier = Modifier) = Page(stringResource(R.string.progress_record), actions::leave, modifier, width = 1100.dp) {
     if (ui == null) return@Page
     LazyVerticalStaggeredGrid(
         StaggeredGridCells.Adaptive(minSize = 340.dp),

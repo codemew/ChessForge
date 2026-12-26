@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardMarks
@@ -204,10 +205,17 @@ private val EntryKind.art: Art
     }
 
 @Composable
-internal fun Page(title: String, onLeave: () -> Unit, modifier: Modifier, trailing: @Composable () -> Unit = { Box(Modifier.size(48.dp)) }, content: @Composable () -> Unit) =
+internal fun Page(
+    title: String,
+    onLeave: () -> Unit,
+    modifier: Modifier,
+    width: Dp = 680.dp,
+    trailing: @Composable () -> Unit = { Box(Modifier.size(48.dp)) },
+    content: @Composable () -> Unit,
+) =
     ForgeBackground(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            ScreenHeader(stringResource(R.string.progress_title), title, Modifier.widthIn(max = 680.dp), onLeave, stringResource(R.string.progress_back)) { trailing() }
+            ScreenHeader(stringResource(R.string.progress_title), title, Modifier.widthIn(max = width), onLeave, stringResource(R.string.progress_back)) { trailing() }
             content()
         }
     }

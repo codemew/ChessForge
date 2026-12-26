@@ -187,16 +187,17 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
         // Half a year of games, getting better, and something written.
         val now = System.currentTimeMillis()
+        val day = 24 * 3_600_000L
         for (month in 0..6) for (number in 0..3) {
-            val at = now - (6 - month) * 30 * DAY - number * DAY / 2
+            val at = now - (6 - month) * 30 * day - number * day / 2
             val record = GameRecord("$month-$number", computer, game(opera33), at, at)
             container.games.save(record)
             container.reviews.save(record, reviewed(record.game, slips = (0..6 - month).map { 5 + 4 * it }.toSet()))
         }
         val journal = container.journal
         journal.save(JournalEntry("1", EntryKind.PLAN, "Put a knight on d5, then see what the bishop on f8 can still do.", now, game("e4 e5 Nf3 Nc6").position, "c", 4))
-        journal.save(JournalEntry("2", EntryKind.MISTAKE, "Hurried again, and left the bishop hanging.", now - DAY))
-        journal.save(JournalEntry("3", EntryKind.LESSON, "Look at the clock less. I only hurry when I look at it.", now - 2 * DAY))
+        journal.save(JournalEntry("2", EntryKind.MISTAKE, "Hurried again, and left the bishop hanging.", now - day))
+        journal.save(JournalEntry("3", EntryKind.LESSON, "Look at the clock less. I only hurry when I look at it.", now - 2 * day))
         journal.rate("The club’s own rating list", 1450)
         container.study.note("tactics:1", "forks", Outcome.ALONE, 30_000, Confidence.CERTAIN)
         container.study.finish("forks", listOf(Outcome.ALONE))

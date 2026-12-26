@@ -74,20 +74,36 @@ that they are explained well.
 **Exit:** styles differ measurably (trades, king attacks, threats) and strength stays within its band: measured, see section 5
 of the assessment. That people can tell the styles apart is not tested.
 
-## Phase 6: training
+## Phase 6: training (built)
 
-- Puzzles by theme from the academy's collection.
-- Visualisation, calculation, defence and endgame drills against Stockfish.
-- Opening repertoire; PGN reader; full backup and restore.
+- 6,549 puzzles by theme, at the player's own strength.
+- Questions to ask before a move; predicting the other side's answer; how sure are you?
+- Four trainings in the head, and any game blindfold.
+- The laboratory: what if, any position, Stockfish on request, saved variations.
+- Openings: search, explanations, own results, a repertoire learned by heart, any line against the computer.
+- 16 endgames against Stockfish, 15 famous games to guess along with.
+- PGN from files, the clipboard and other apps; the decisions of a game once more.
 
-**Exit:** each puzzle has one solution, confirmed by the engine; export then import returns the same data.
+The puzzles have one solution each in the Lichess database, from which they were taken as they are; they have not been
+checked again. Backup and restore moved to phase 7, where the journal joins what has to be kept.
 
-## Phase 7: development
+**Exit:** every move asked for in endgames and famous games is confirmed by the engine; a game or a tree of variations that is
+written and read again is the same. Both are tests.
 
-- Weekly and monthly reflection.
-- Journal, confidence calibration, progress in plain statements instead of points and streaks.
+## Phase 7: development (built)
 
-**Exit:** every progress statement can be traced to its data; the journal never appears in a network request.
+- One file with everything, to be kept or moved to another device.
+- Looking back at weeks and months; a year in four charts; what is solved alone and what has stayed.
+- How sure you were, and how often you were right.
+- A journal with positions, quoted in reviews; what you keep writing about, found by its words.
+- Plans for the week and the month that change with what is remembered; advice with its numbers.
+- Ratings from elsewhere, typed in by hand and never mixed with the app's own estimate.
+
+A plan stated during a game is quoted in the review but not judged. Judging it would take understanding free text, which is
+left to the optional language model.
+
+**Exit:** every progress statement shows the numbers it comes from, and those about mistakes open the moves; a test reads the
+source code to make sure that only the updater goes online and that it knows neither games nor journal.
 
 ## Phase 8: devices
 

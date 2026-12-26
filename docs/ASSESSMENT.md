@@ -37,6 +37,8 @@ flowchart TD
     app[":app<br/>navigation, folds, sharing"]
     play[":feature:play"]
     learn[":feature:learn"]
+    train[":feature:train"]
+    lab[":feature:lab"]
     library[":feature:library"]
     progress[":feature:progress"]
     settings[":feature:settings"]
@@ -55,8 +57,9 @@ flowchart TD
     stockfish[":engine:stockfish<br/>Android binary"]
     native[":engine:native<br/>Stockfish source"]
 
-    app --> play & learn & library & progress & settings & stockfish
-    library & progress --> play --> learn --> study --> coach
+    app --> play & learn & train & lab & library & progress & settings & stockfish
+    library & progress & lab --> play --> learn --> study --> coach
+    train --> learn
     settings --> coach
     coach --> board & analysis
     board --> design & chess
@@ -70,14 +73,14 @@ flowchart TD
 
 | Module | Holds |
 |---|---|
-| `core/chess` | Positions, legal moves, draw rules, FEN, SAN, PGN writing |
+| `core/chess` | Positions, legal moves, draw rules, FEN, SAN, PGN reading and writing, trees of variations |
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
-| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 84 lessons and 2,427 positions |
+| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 84 lessons, 6,549 positions, 16 endgames, 15 famous games |
 | `core/opponent` | What a move is like (a trade, a threat, a sacrifice), and which kinds each playing style prefers |
-| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; the player's Twin as an opponent; the plan for the day |
-| `core/data` | Stored games, reviews, everything counted from them, practice, lessons and settings |
+| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; how strong they are at puzzles, and how good their judgement is; the player's Twin as an opponent; the plan for the day |
+| `core/data` | Stored games, reviews, everything counted from them, practice, lessons, training, saved variations, the repertoire and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
 | `engine/stockfish` | The Android package that carries the engine |
 | `ui/design`, `ui/board` | Theme and components; the board with touch, mouse, keyboard and screen-reader input |
@@ -86,8 +89,6 @@ flowchart TD
 | `ui/testing` | Windows and checks for layout tests; not part of the app |
 | `feature/*` | Screens |
 | `app` | Wiring |
-
-Later phases add modules beside these, such as `feature/training`.
 
 Dependencies are wired by hand in `AppContainer`. It holds about ten objects; a framework would cost more than it saves.
 
@@ -142,10 +143,20 @@ flowchart LR
     Play -- next lesson --> Lesson
     Learn --> Lesson & Revision & Examination
     Lesson -- finished --> Next[Next lesson]
+    Train --> Puzzles & Thinking[Questions, looking ahead] & Head[In your head] & Endgames & Famous[Famous games] & Practice
+    Train --> Openings & Lab[What if?]
+    Openings --> Lab --> NewComputer
+    Lab --> SetUp[Set up a position] --> Lab
+    Review --> Lab
+    Review --> Again[Decide again]
+    Games --> Import
     Progress -- today's plan --> Practice & NewComputer & Lesson & Revision
     Progress -- any statement --> Evidence[The moves behind it] --> Review
     Practice -- solved --> Review
-    Settings --> Licences
+    Progress --> LookBack[Look back] --> Journal & Evidence
+    Progress --> Journal --> Entry --> Lab
+    Computer & Lab --> Entry
+    Progress --> Settings --> Licences
 ```
 
 - **Play**: how strong you play and what to work on, the game you left, today's exercises, the next challenge, ten opponents, the Twin, and
@@ -154,19 +165,24 @@ flowchart LR
   play, looking back and going over a finished game with the coach.
 - **Learn**: what to learn next and why, then nine courses with their lessons and an examination each. Nothing is locked.
 - **Lesson**, **revision**, **examination**: one page after the other on the same kind of page as a game.
-- **Games**: every game, with sharing and deletion that can be undone.
-- **Progress**: the Chess Twin. A plan for today, how strong you play, what to work on, how your skills compare, what you do
+- **Train**: puzzles by theme, the questions to ask before a move, looking ahead, four ways of doing without the board,
+  endgames against Stockfish, famous games, openings and the laboratory.
+- **Games**: every game, with sharing, deletion that can be undone, and games from elsewhere.
+- **What if?** A tree of variations beside a copy of the game. The game's moves, the player's ideas and Stockfish's have
+  colours of their own, and Stockfish says nothing until it is asked.
+- **You**: the Chess Twin. A plan for today, the week and the month, how strong you play, what to work on, how your skills compare, what you do
   more often than others, and what has stayed with you from practice. Plain sentences with their numbers. Each one
   opens the moves it is based on, and each move opens its game.
+- **Look back**: any week or month in sentences, a year in charts, what you solve alone and what has stayed, how sure you were,
+  what you have learned, and ratings from elsewhere.
+- **Journal**: your own words, with the position they are about. Games and the laboratory open it with the position on the
+  board, and it saves itself however you leave it.
 - **Practice**: positions from your own games in which you went wrong. Find something better, with hints if you want them.
 - **Settings**: light or dark, colour theme, text size, board on a table or flat, its colours, pieces, notation, how much the
-  coach's explanations take for granted, export, and making the coach forget you.
+  coach's explanations take for granted, export, backup, and making the coach forget you.
 
 Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app shows only what works; there are no
 "coming soon" entries.
-
-**Planned.** "Train" (puzzles, drills) becomes a tab in phase 6. By then a "You" tab gathers progress and settings, and in
-phase 7 the journal. That keeps it at five tabs, the most a phone can carry.
 
 **Visual direction.** A friendly chess school: playful, but tidy.
 
@@ -381,7 +397,11 @@ position, the findings and the level, never the journal or a name.
 | `practice` | game, move, stage, when it is due |
 | `attempts` | game, move, when, how it went |
 | `lessons` | lesson, the page reached, when learned, when last revised, stage, when it is due |
-| `tries` | which task, its topic, when, how it went, how long it took |
+| `tries` | which task, its topic, when, how it went, how long it took, how sure the player was |
+| `notes` | saved variations as PGN, with the game they came from |
+| `repertoire` | side, line, name, when it was added |
+| `journal` | kind, the player's words, when, and the game, move and position they are about |
+| `ratings` | from where, how much, when |
 | `topics` | what the coach has already told the player, how often and when last |
 
 Moves are stored in UCI. A review is only used while it covers exactly the moves of its game, so a game that goes on
@@ -418,20 +438,46 @@ A move that is not the answer goes to Stockfish. If it is as good, the lesson sa
 coach explains what is wrong with it. An examination gives no help and no second try. Lessons passed in it count as
 learned.
 
-The collection is a selection from the Lichess puzzle database, chosen by theme, rating, popularity and length, and
+The collection of 6,549 positions is a selection from the Lichess puzzle database, chosen by theme, rating, popularity and length, and
 packed as text. Every puzzle has one solution there. The tests replay all lines by the rules, and let Stockfish check every
 answer, mistake and claim of the lessons.
 
+**Training.** The strength at puzzles is worked out like a rating in games: each puzzle is an opponent, and only the first try at
+it counts. The next ones lie a little below, so that about two of three are solved. Trainings that grow step by step (the
+questions before a move, everything in the head) go up after three successes and down after two failures. Predictions of the
+other side's answer are counted apart from the player's own moves. An answer that holds as well as the best one counts as
+foreseen. Confidence is asked before anything is told; somebody who is certain and right less than 70% of the time is told so.
+
+**Imported games** count for the player model and for practice only if the player says which side was theirs. An imported game
+is always over, whether or not its record says how it ended.
+
+**Endgames.** After each move Stockfish says whether the win or the draw is still there. The limits are chances to win of
+0.58 and 0.28, because the hardest win (bishop and knight) begins at about 0.7. Holding a draw for 20 moves counts.
+
 **The plan** fits the minutes the player has: what is due from the academy first, then exercises, a new lesson, and the rest for a
-game at the level at which they neither win nor lose nearly everything.
+game at the level at which they neither win nor lose nearly everything. From 20 minutes on, five of them go to a training: own
+openings and endgames that are due, otherwise what the weakest skill asks for, otherwise puzzles. Goals for a week count on five
+days, those for a month on twenty. They come from what will be due by then and from the time there is. When less than 60% of
+what was learned is still there a week later, there are half as many new lessons.
+
+**Looking back.** Everything about a week or a month is counted when it is looked at; nothing is stored about it. "Better than the
+week before" is said only when chance is an unlikely explanation (two standard deviations, with the spread between games taken
+into account). The strength of a past month is worked out from the 40 games before its end, in the same way as today's. What
+the engine says about moves in games and what the player solves alone are shown apart, because a good move can also be luck.
+Six days are enough for "a week later", since nobody comes back at the same hour.
+
+**Advice** needs at least ten cases of whatever it is about, brings its numbers, and leads to the training that helps.
+
+**The journal** is read by three things only: its own pages, the review of the game it was written in, and a backup the player asks
+for. What somebody keeps writing about is found by a list of words that anyone can read, in `knowledge/en/journal.txt`, and
+each theme opens its entries. Erasing what the coach knows does not touch the journal.
 
 **Planned**
 
 | What | Phase | Why not now |
 |---|---|---|
-| Stated confidence and intentions, compared with what happened | 7 | Needs asking the player during a game, which has to be designed with care |
+| Judging the plan somebody wrote down during a game | With the language model | It is quoted in the review. Judging it takes understanding free text |
 | Attacking too early, avoiding complications, favourite kinds of position | 5 or 6 | No definition has been found yet that can be measured reliably |
-| Journal | 7 | Private, never analysed or sent anywhere without being asked |
 
 **The Twin as an opponent** plays at the level at which the player scores evenly. It repeats the openings of the player's own
 games, prefers moves by the player's habits (trades, early queen moves, castling late, hasty checks), and is weaker or
@@ -444,8 +490,13 @@ player's current weakness is put forward; one that keeps winning is left for lat
 ### Backup
 
 Today: PGN export of every game, and direct transfer to a new device. Cloud backup is switched off in the manifest so
-that games never leave the device unasked. Planned: one file with everything, and import, when the PGN reader arrives
-in phase 6.
+that games never leave the device unasked. PGN files can be imported.
+
+"Save everything" writes one ZIP with a database in the app's own format, the settings as text, and what is in it. A backup from
+an earlier version is therefore brought up to date by the same migrations as the app. A file that is to be restored comes from
+outside: it is unpacked under names of our own and only up to 300 MB, read from beginning to end, and compared with its own
+summary. Then the app says what is in it and asks. Rows are copied in one transaction, so it replaces everything or nothing. The file
+is not encrypted, and the settings page says that whoever has it can read the journal.
 
 ## 8. Responsive design
 
@@ -482,8 +533,8 @@ scope and exit criteria.
 | 3 | Player model, Chess Twin, practice | Built |
 | 4 | Academy | Built; not yet reviewed by a chess teacher |
 | 5 | Computer personalities, traps, playing the Twin | Built |
-| 6 | Training: puzzles, openings, endgames, PGN import | Planned |
-| 7 | Daily plan, journal, calibration, progress | Planned |
+| 6 | Training: puzzles, thinking, blindfold, laboratory, openings, endgames, famous games, PGN import | Built |
+| 7 | Plans, looking back, calibration, journal, backup | Built |
 | 8 | Stylus, performance, polish on real devices | Planned |
 
 ## 10. Testing strategy
@@ -501,11 +552,17 @@ scope and exit criteria.
 | The coach | Scripted engine | When it speaks, when it stays silent, take back, play on, failure |
 | What it knows by heart | Real Stockfish on every opening and trap | Legal moves, playable openings, mistakes that are mistakes, honest risks |
 | Academy | The rules and real Stockfish on every page; every lesson, a revision and an examination gone through | Answers that are best, mistakes that are mistakes, no page without a way on |
+| Training | Scripted engine; invented players of known strength | Levels, predictions, hidden boards, strength found within 220 points |
+| Famous games and endgames | Real Stockfish on every move asked for; both sides of every endgame | Best moves that are best, goals that can be reached |
+| PGN | Files with comments, variations, mistakes and rubbish | What is read, where it breaks off, writing and reading back |
+| Looking back and planning | Made-up weeks and months; the calendar in another time zone | What belongs to a week, changes that are none, goals that hold still while they are reached |
+| Backup | Two devices with every table filled; ten kinds of damaged files | The same rows on both; nothing changed by a file that is no good |
+| Privacy | Reads the source code | Only the updater goes online, and it knows neither games nor journal |
 | How much it talks | Real Stockfish on whole games between weak players | Share of moves with a word at each step, at most two calls for attention |
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
-| Layout | Real game, practice and lesson screens in 23 windows, 49 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 
