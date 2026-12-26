@@ -24,6 +24,10 @@ internal fun Resources.taskWords(step: Step.Task, notation: MoveNotation = MoveN
         Look.Unprotected -> getString(R.string.learn_look_unprotected)
         is Look.WhereIs -> getString(R.string.learn_look_where, getString(look.piece.label))
         Look.Loose -> getString(R.string.learn_look_loose)
+        Look.Forcing -> getString(R.string.learn_look_forcing)
+        is Look.Exchange -> getString(R.string.learn_look_exchange, "${look.square}")
+        Look.Weak -> getString(R.string.learn_look_weak)
+        Look.Idle -> getString(R.string.learn_look_idle)
         is Look.Names -> getString(R.string.learn_look_names, look.squares.joinToString())
         // Written with letters and not with pictures, since reading them is what is asked for.
         is Look.Written -> getString(R.string.learn_look_written, San.format(step.position, look.move))
@@ -47,6 +51,13 @@ private val PieceType.touch: Int
         PieceType.QUEEN -> R.string.learn_touch_queen
         PieceType.KING -> R.string.learn_touch_king
     }
+
+/** Where all the pieces stand, and which one comes next; the first part only until it has been heard. */
+internal fun Resources.placeWords(step: Step.Place, placed: Int, hearsAgain: Boolean): String {
+    val question = step.pieces.getOrNull(placed)?.let { getString(R.string.learn_place_next, getString(it.label)) }.orEmpty()
+    val isTold = placed == 0 || !step.isHeardOnce || hearsAgain
+    return if (isTold) "${pieces(step.position, Side.WHITE)} ${pieces(step.position, Side.BLACK)} $question" else question
+}
 
 /** The same for somebody who does not see the pieces: where they all are, and what to do. */
 internal fun Resources.blindWords(step: Step.Task): String {

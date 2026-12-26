@@ -7,6 +7,7 @@ and every evaluation comes from Stockfish.
 <p>
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
+  <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Hey! That was ours.">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
@@ -28,8 +29,13 @@ and every evaluation comes from Stockfish.
   your habits.
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat with one tap.
-- **Professor Hoot**, a coach with a dial from asleep to chatty. A hint starts with a question, then shows where to look,
-  and explains the move last. After a mistake you can take the move back, ask why, or play on.
+- **Professor Hoot**, an owl who is alive: he follows the pieces with his eyes and has a look for every move, yours and
+  theirs, from a proud nod to his cap flying off. His face never gives away that there is something to find. Tap him for a joke.
+- **A coach with a dial** from asleep to chatty. A hint starts with a question, then shows where to look, and explains the
+  move last. After a mistake you can take the move back, ask why, or play on. He knows when you have been in the same
+  position before.
+- **Ambushes**: games that begin where something is lurking, by theme or as a famous opening trap. Walk past it, or see at once
+  how it works.
 - **Openings, traps and plans on the way.** Hoot names your opening, smells traps, notices what the position asks for, and
   every few games offers to teach you an opening, with the computer playing along. He knows 33 openings, 24 traps and
   far too many puns.
@@ -39,11 +45,16 @@ and every evaluation comes from Stockfish.
   past them, set them, and know when not to.
 - **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
   line on the board.
-- **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
-  on, which habits stand out. It opens the moves behind every statement, and stays silent until there are enough of them.
-- **Training**: 6,500 puzzles by theme at your strength; warm-up questions before a move; saying what the other side will
-  answer; and playing in your head, up to solving positions you are only told about. If you like, Hoot asks how sure you
-  are before he tells you whether you were right.
+- **Chess Twin**: what your games say about you, compared with people of your strength: your character, your habits, the kinds
+  of positions that suit you and those that do not, and what you have put right. It opens the moves behind every statement, and
+  stays silent until there are enough of them.
+- **Twelve skills**, each judged on its own by your games and by tasks you had never seen. What is behind comes next in the
+  academy.
+- **Your mistakes**, every serious one in one place with what has become of it: do it better, see others like it, or open the
+  lesson about it.
+- **Training**: 6,500 puzzles by theme at your strength; the seven questions of a good thinker before a move; saying what the
+  other side will answer; and playing in your head, from setting up a position from words to solving one you are only told about.
+  If you like, Hoot asks how sure you are before he tells you whether you were right.
 - **Endgames** to win or hold against Stockfish at full strength, and **famous games** that stop before their great moves.
 - **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask. Set up any
   position, save your ideas, play on from there.

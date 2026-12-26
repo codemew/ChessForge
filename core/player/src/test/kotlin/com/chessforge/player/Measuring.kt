@@ -178,6 +178,9 @@ private fun check(reviews: File) {
         for (skill in model.skills) skill.estimate?.let { note("the same, by ${skill.measure}", real in it.low..it.high) }
         note("false strength or weakness", model.strongest != null || model.weakest != null)
         note("false habit", model.habits.isNotEmpty())
+        note("false home ground or thin ice", model.homeGround != null || model.thinIce != null)
+        note("false taste", model.tastes.isNotEmpty())
+        note("false correction", model.corrected.isNotEmpty())
         note("false trend in a skill", model.skills.any { it.trend != null })
     }
     println("typical miss of the overall rating: %.0f points".format(misses.average()))

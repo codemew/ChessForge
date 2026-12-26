@@ -170,11 +170,21 @@
     <string name="learn_training_squares">Where can it go?</string>
     <string name="learn_training_following">Follow the moves</string>
     <string name="learn_training_still">Solve it in your head</string>
+    <string name="learn_training_placing">Set up from words</string>
     <string name="learn_training_blindfold">Blindfold</string>
     <string name="learn_none">There is none</string>
     <string name="learn_none_wrong">Look again: there is something.</string>
     <string name="learn_look_checks">Before you look for a move: touch every square where you could give check.</string>
     <string name="learn_look_unprotected">Touch every piece of the other side that nothing protects.</string>
+    <string name="learn_look_forcing">Candidate moves first: touch every piece of yours that can take something or give check.</string>
+    <!-- A square. -->
+    <string name="learn_look_exchange">Imagine that everything is taken on %1$s, and taken back, to the very end. Touch the piece you should begin with, if it is worth it at all.</string>
+    <string name="learn_look_weak">Which squares in the middle of your own half can no pawn of yours guard any more?</string>
+    <string name="learn_look_idle">Which of your pieces sees the least of the board? Pawns and the king do not count.</string>
+    <!-- A piece, for example "white queen". -->
+    <string name="learn_place_next">Where does the %1$s stand?</string>
+    <string name="learn_place_again">Say it again</string>
+    <string name="learn_place_wrong">Not on %1$s.</string>
     <string name="learn_look_loose">Which of your own pieces could be taken for nothing, or for less?</string>
     <!-- Names of squares, for example "b6, g3, d7". -->
     <string name="learn_look_names">Touch these squares: %s.</string>

@@ -36,6 +36,20 @@ sealed interface Look {
     /** Squares from which, or on which, a check can be given. */
     data object Checks : Look
 
+    /** Own pieces with something to take, or a check to give: where candidate moves begin. */
+    data object Forcing : Look
+
+    /** The own piece that should begin taking on [square], if it is worth it once everything has been taken back. */
+    data class Exchange(val square: Square) : Look
+
+    /** Squares in front of the own pawns in the middle that no pawn can guard any more. */
+    data object Weak : Look
+
+    /** The own piece that sees the least of the board. */
+    data object Idle : Look {
+        override val isOpen get() = false
+    }
+
     data class WhereIs(val piece: Piece) : Look {
         override val isOpen get() = false
     }
@@ -125,6 +139,20 @@ sealed interface Step {
         override val praise: String?,
         val look: Look? = null,
     ) : Task
+
+    /**
+     * Put the pieces of [position] on an empty board, in the order of [pieces], after hearing where they are.
+     *
+     * @param isHeardOnce the words are gone as soon as the first piece stands.
+     */
+    class Place(override val id: String, override val position: Position, override val view: Side, val isHeardOnce: Boolean) : Task {
+        override val words: String get() = ""
+        override val praise: String? get() = null
+        val pieces: List<Piece> = position.pieces.values.sortedWith(compareBy({ it.side }, { -it.type.ordinal }))
+
+        /** Where the next piece may go after [placed]: pieces of a kind are all the same. */
+        fun next(placed: Set<Square>): Set<Square> = pieces.getOrNull(placed.size)?.let { piece -> position.pieces.filterValues { it == piece }.keys - placed }.orEmpty()
+    }
 
     /** A question with one right answer, which comes first in [answers]. */
     class Ask(override val id: String, override val position: Position, override val view: Side, override val words: String, val answers: List<String>, override val praise: String?) :

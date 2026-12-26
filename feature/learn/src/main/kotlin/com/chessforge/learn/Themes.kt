@@ -79,5 +79,6 @@ val StudyKind.label: Int
         StudyKind.SQUARES -> R.string.learn_training_squares
         StudyKind.FOLLOWING -> R.string.learn_training_following
         StudyKind.STILL -> R.string.learn_training_still
+        StudyKind.PLACING -> R.string.learn_training_placing
         StudyKind.BLINDFOLD -> R.string.learn_training_blindfold
     }

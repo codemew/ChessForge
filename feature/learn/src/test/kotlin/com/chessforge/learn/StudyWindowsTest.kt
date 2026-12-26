@@ -69,6 +69,10 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
             "lesson, question" to page("forks", Stage.Thinking(), change = { it.copy(ruledOut = setOf(1)) }) { it is Step.Ask },
             "training, blindfold" to page("forks", Stage.Thinking(), StudyKind.BLINDFOLD, { it.copy(sight = Sight.Blind) }) { it is Step.Find },
             "training, still" to page("forks", Stage.Thinking(), StudyKind.STILL, { it.copy(sight = Sight.Still(it.step.position, emptyList()), played = 2) }) { it is Step.Find && it.problem.line.size > 2 },
+            "training, placing" to page("forks", Stage.Thinking(), StudyKind.PLACING, { ui ->
+                val place = Step.Place("p", ui.step.position, ui.step.view, isHeardOnce = false)
+                ui.copy(lesson = null, step = place, touched = place.position.pieces.keys.take(4).toSet(), missed = Square.parse("a1"))
+            }) { it is Step.Find },
             "training, how sure" to page("forks", Stage.Sure(Move.parseUci("f5e7")), StudyKind.PUZZLES, { it.copy(lesson = null, name = "fork") }) { it is Step.Find },
             "training, answer" to page("forks", Stage.Predicting, StudyKind.CALCULATION, { it.copy(played = 1) }) { it is Step.Find },
             "examination" to page("lucena", Stage.Thinking(), StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided },

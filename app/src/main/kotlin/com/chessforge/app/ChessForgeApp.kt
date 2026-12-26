@@ -538,6 +538,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 examples,
                 onOpen = { game, ply -> navigator.navigate(GameRoute(game, reviewAt = ply)) { launchSingleTop = true } },
                 onLeave = dropUnlessResumed { navigator.popBackStack() },
+                onSimilar = { navigator.study(StudyKind.PUZZLES, it) },
+                onAmbush = { theme -> scope.launch { navigator.navigate(GameRoute(container.startAmbush(theme))) { launchSingleTop = true } } },
             )
         }
         composable<MistakesRoute> {
@@ -581,7 +583,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<GreatGamesRoute> {
             val studied by container.study.lessons.collectAsStateWithLifecycle(emptyMap())
             val games by produceState(emptyList()) { value = container.academy().games.lessons }
-            GreatGamesScreen(games, studied, onOpen = { navigator.study(StudyKind.GAME, it.id) }, onLeave = dropUnlessResumed { navigator.popBackStack() })
+            val picked by produceState<String?>(null) { value = container.gameToStudy()?.id }
+            GreatGamesScreen(games, studied, onOpen = { navigator.study(StudyKind.GAME, it.id) }, onLeave = dropUnlessResumed { navigator.popBackStack() }, picked = picked)
         }
         composable<LabRoute> { entry -> LabDestination(entry.toRoute(), container, activity, navigator, files) }
         composable<EditorRoute> { entry ->

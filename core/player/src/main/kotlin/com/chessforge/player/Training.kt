@@ -24,6 +24,9 @@ object Topic {
     /** Solving something while the pieces on the board stay where they were. */
     const val STILL = "training:still"
 
+    /** Setting up a position from words. */
+    const val PLACING = "training:placing"
+
     /** Solving something on an empty board. */
     const val BLINDFOLD = "training:blindfold"
 }

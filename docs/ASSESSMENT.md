@@ -362,12 +362,28 @@ worse. Moves made after a hint are kept out of the progress figures.
 king" to whole variations with evaluations and pawn structure. Unless the player chooses one, it follows the strength
 their games show.
 
-**Memory.** When the coach stops a mistake of a kind that keeps coming back, it says so.
+**Memory.** When the coach stops a mistake of a kind that keeps coming back, it says so. When the player is in a position in which
+they went wrong in another game, by whatever order of moves, it says that too, with the move that went wrong.
+
+**Quiet mistakes.** Where nothing is lost at once, `Ground` compares what the move and the better move did to the lasting things:
+castling, the pawns before the king, pieces aiming at the king, lonely and doubled pawns, passed pawns, squares no pawn can guard,
+the pair of bishops, development, and how much of the board the pieces see. Each reason was tried on 2,763 quiet mistakes and 7,354
+other quiet moves of rated games. Those kept fit mistakes 1.5 to 2.7 times as often. Four that had seemed just as sensible fitted
+good moves as often as bad ones ("castling was better" among them) and were dropped. About a third of quiet mistakes get a
+reason; for the rest the coach says what changed, and does not pretend to know why.
+
+**Expressions.** Professor Hoot is drawn in code: 22 joints, each on a spring, and 19 moods that say where they should be. One mood
+flows into the next, which pictures could not do. He breathes, blinks, and looks at the last move or the piece in the
+player's hand. `reactionTo` decides what he feels at each turn from two things only: what everybody can see on the board, and what he
+thinks of a move of the player that is over. A test makes sure that a mistake of the other side changes nothing in his
+face, because that would be a hint. With animations switched off he changes his expression and keeps still.
+
+**Leaning on hints.** Whoever has asked at three of their last four moves is encouraged to try the next one alone.
 
 **Fairness.** The coach exists only in games against the computer. "Serious" games, without take-backs, keep it silent
 until the game is over. Two-player games have neither coach nor review.
 
-### Planned: language-model text
+### Prepared: language-model text
 
 Templates are exact but plain. A language model could make the same findings read more naturally. It would never be
 required, and never a source of facts.
@@ -376,7 +392,11 @@ required, and never a source of facts.
 lines only by their ids in the findings. Any move, square, evaluation or tactic in the prose that is not in the
 findings rejects the answer, and the template text is shown instead. The player is never shown an unchecked claim.
 
-**Providers** would sit behind one interface, beside today's `CoachWriter`: on-device models where the device offers
+**Built so far:** the interface (`Storyteller`), what it gets to know (`Findings`: the position and the coach's own sentences), and
+a first validator. It turns down any move, square, number or chess word that the coach did not use, anything too long, and
+anything that takes more than four seconds. The app comes without a storyteller, so nothing of this is active.
+
+**Providers** would sit behind that interface: on-device models where the device offers
 one, and cloud text through a ChessForge backend. Provider keys live only on that backend; the app holds a short-lived
 token for it and nothing else. Cloud text is off until the player turns it on, and the setting says what is sent: the
 position, the findings and the level, never the journal or a name.
@@ -425,6 +445,19 @@ compares with and how well that holds up is in [PLAYER_MODEL.md](PLAYER_MODEL.md
 **Practice.** Every mistake can come back as an exercise. Solved alone, it returns after 1, 3, 7, 30 and 90 days; solved with
 help it steps back; shown the answer, it starts again. At most five new ones a day, those of the current focus first.
 "Reliable" means solved alone after a week, "mastered" after a month.
+
+**Twelve abilities** (`Profile`). Openings, tactics, position, calculation, defence, endgames, pawn structure, planning, patterns,
+visualisation, time and a cool head. Each is judged by what belongs to it: counts from games where games say something, and
+tasks from the collection, from revisions and from examinations. A task counts only the first time, only without having been learned
+on the same day, and weighs by its difficulty. The level shown is one the player has reached with a probability of nine in ten, and nothing above
+"intermediate" is said until it has been shown both in games and with new tasks, where both are possible. Ratings of puzzles are taken as
+200 points higher than those of games; that is a rule of thumb and has not been measured. The ability that lies clearly
+behind the others decides the next lessons, the training in the daily plan and the famous game to look at.
+
+**Character.** Taste is told apart from faults. Whoever takes the forcing one of two equally good moves is a Fighter, whoever trades
+at every chance a Trader, and so on, but only if it stands out from others of the same strength. How well the player does in
+open and closed positions, with kings on opposite wings and without queens is compared in the same way. A bad habit that stood out in
+the 30 games before the last ten and is gone counts as put right.
 
 **The academy.** The curriculum is text, in `core/knowledge/src/main/resources/knowledge/en/academy`, one file for each course.
 A lesson is a list of pages: `show` (look, with a line to play through), `try` (guided), `slip` (a mistake and its
@@ -486,7 +519,6 @@ each theme opens its entries. Erasing what the coach knows does not touch the jo
 | What | Phase | Why not now |
 |---|---|---|
 | Judging the plan somebody wrote down during a game | With the language model | It is quoted in the review. Judging it takes understanding free text |
-| Attacking too early, avoiding complications, favourite kinds of position | 5 or 6 | No definition has been found yet that can be measured reliably |
 
 **The Twin as an opponent** plays at the level at which the player scores evenly. It repeats the openings of the player's own
 games, prefers moves by the player's habits (trades, early queen moves, castling late, hasty checks), and is weaker or

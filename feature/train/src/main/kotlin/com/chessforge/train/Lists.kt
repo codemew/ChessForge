@@ -50,13 +50,14 @@ fun EndgamesScreen(endgames: List<Endgame>, studied: Map<String, Studied>, nowMi
 
 /** Famous games to guess along with. */
 @Composable
-fun GreatGamesScreen(games: List<Lesson>, studied: Map<String, Studied>, onOpen: (Lesson) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) =
+fun GreatGamesScreen(games: List<Lesson>, studied: Map<String, Studied>, onOpen: (Lesson) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier, /** One that shows what the player should learn next. */ picked: String? = null) =
     ListPage(stringResource(R.string.train_games), stringResource(R.string.train_games_about), onLeave, modifier) {
-        items(games, key = { it.id }) { game ->
+        items(games.sortedByDescending { it.id == picked }, key = { it.id }) { game ->
             val own = studied[game.id]
             val status = when {
                 own?.isLearned == true && own.step == 0 -> stringResource(R.string.train_seen)
                 own != null -> stringResource(R.string.train_begun)
+                game.id == picked -> stringResource(R.string.train_picked)
                 else -> null
             }
             ActionCard(if (own?.isLearned == true) Art.STAR else Art.TROPHY, status, game.name, game.goal, { onOpen(game) })

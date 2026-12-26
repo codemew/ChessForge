@@ -79,10 +79,47 @@ private fun readMove(view: View): List<Observation> = buildList {
     val checks = view.position.legalMoves.any { view.position.play(it).isCheck }
     if (checks) note(Measure.HASTY_CHECK, view.isSlip && review.after.position.isCheck)
 
+    if (view.isOpen && review.phase == Phase.MIDDLEGAME) for (terrain in view.terrains()) note(terrain, view.isSlip)
+
+    // Two moves of the same worth say more about taste than a good and a bad one.
+    val lines = review.before.lines
+    if (lines.size > 1 && !view.isRecapture && !view.position.isCheck && view.chance - WinChance.of(lines[1].score) < EQUAL) {
+        val (first, second) = lines.take(2).map { it.moves.first() }
+        val forcing = listOf(first, second).filter(view::isForcing)
+        if (forcing.size == 1 && (review.move == first || review.move == second)) note(Measure.SHARP_CHOICE, review.move == forcing.single())
+    }
+    if (review.phase == Phase.OPENING && view.isQuiet && view.minorsAtHome() >= 3) {
+        note(Measure.EARLY_ATTACK, quietMove && view.piece != PieceType.PAWN && view.piece != PieceType.KING && view.advanced(review.move.to) >= 4)
+    }
+    if (review.phase == Phase.MIDDLEGAME && view.isQuiet && quietMove && view.piece != PieceType.PAWN && view.piece != PieceType.KING) {
+        note(Measure.RETREAT, view.advanced(review.move.to) < view.advanced(review.move.from))
+    }
+
     val time = view.decision.thinkTimeMillis
     if (time != null && time < Measure.QUICK_MILLIS && review.phase != Phase.OPENING && !view.isRecapture) {
         note(Measure.QUICK_MISTAKE, view.isMistake)
     }
+}
+
+private fun View.isForcing(move: Move): Boolean = position.isCapture(move) || position.play(move).isCheck
+
+/** 0 on the side's own first rank, 7 on the last. */
+private fun View.advanced(square: Square): Int = if (side == Side.WHITE) square.rank else 7 - square.rank
+
+private fun View.minorsAtHome(): Int = position.pieces.count { (square, piece) ->
+    piece.side == side && square.rank == homeRank && (piece.type == PieceType.KNIGHT || piece.type == PieceType.BISHOP)
+}
+
+/** What kind of position this is; most are none of these. */
+private fun View.terrains(): List<Measure> = buildList {
+    val pawns = position.pieces.filterValues { it.type == PieceType.PAWN }
+    val middle = pawns.filterKeys { it.file in 2..5 }
+    val rams = middle.count { (square, piece) -> piece.side == Side.WHITE && square.rank < 7 && position.pieceAt(Square.of(square.file, square.rank + 1)).let { it?.type == PieceType.PAWN && it.side == Side.BLACK } }
+    val queens = position.pieces.values.count { it.type == PieceType.QUEEN }
+    if (rams >= 2) add(Measure.IN_CLOSED) else if (rams == 0 && middle.count { it.key.file in 3..4 } <= 1) add(Measure.IN_OPEN)
+    if (queens == 0) add(Measure.WITHOUT_QUEENS)
+    val (own, other) = position.kingSquare(side).file to position.kingSquare(side.opposite).file
+    if (queens == 2 && (own <= 2 && other >= 5 || own >= 5 && other <= 2)) add(Measure.KINGS_APART)
 }
 
 private fun View.isEvenTrade(move: Move): Boolean {
@@ -115,6 +152,7 @@ private fun readSequence(views: List<View>): List<Observation> = buildList {
     earlyQueen(views)?.let(::add)
     kingInCentre(views)?.let(::add)
     winSlips(views)?.let(::add)
+    addAll(tastes(views))
     for ((before, now) in views.zipWithNext()) {
         if (before.isMistake && now.isOpen && !now.review.isForced) add(Observation(now.review.ply, Measure.SECOND_MISTAKE, now.isMistake))
     }
@@ -141,6 +179,18 @@ private fun kingInCentre(views: List<View>): Observation? {
     if (queens < 2) return null
     return Observation(last.review.ply, Measure.KING_IN_CENTRE, opening.none { it.position.isCastling(it.review.move) })
 }
+
+/** Where the opening has led to. */
+private fun tastes(views: List<View>): List<Observation> {
+    val settled = views.firstOrNull { it.ownMove == Measure.SETTLED } ?: return emptyList()
+    val found = settled.terrains()
+    return listOf(
+        Measure.IN_OPEN to Measure.GETS_OPEN, Measure.IN_CLOSED to Measure.GETS_CLOSED, Measure.KINGS_APART to Measure.GETS_KINGS_APART, Measure.WITHOUT_QUEENS to Measure.GETS_WITHOUT_QUEENS,
+    ).map { (terrain, taste) -> Observation(settled.review.ply, taste, terrain in found) }
+}
+
+/** Chances to win that differ by less than this are the same. */
+private const val EQUAL = 0.02
 
 private fun winSlips(views: List<View>): Observation? {
     val winning = views.indexOfFirst { it.chance >= 0.80 }.takeIf { it >= 0 } ?: return null

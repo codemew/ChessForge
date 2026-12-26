@@ -83,6 +83,9 @@ enum class StudyKind {
     /** Solving something while the pieces on the board stay where they are. */
     STILL,
 
+    /** Setting up a position from words. */
+    PLACING,
+
     /** Solving something without seeing any pieces. */
     BLINDFOLD;
 
@@ -193,6 +196,7 @@ data class StudyUi(
     /** The pieces to show, or null for those that are really there. */
     val seen: Map<Square, Piece>?
         get() = when {
+            step is Step.Place && stage !is Stage.Done -> step.position.pieces.filterKeys { it in touched }
             !isUnseen -> null
             sight is Sight.Still -> sight.position.pieces
             else -> emptyMap()
@@ -369,6 +373,13 @@ class StudyViewModel(
                 val length = 2 + level(Topic.STILL, 6) / 3
                 choose(emptySet(), 6, target - 200) { it.length == length }.map { Page(null, Academy.find(it), Topic.STILL, Sight.Still(it.position, emptyList())) }
             }
+            StudyKind.PLACING -> {
+                val level = level(Topic.PLACING, 6)
+                // A few pieces to look up while they are placed, and later more of them, heard only once.
+                choose(emptySet(), 6, target) { it.pieces in 3 + level..5 + 2 * level }.map { problem ->
+                    Page(null, Step.Place("place:${problem.id}", problem.position, problem.side, isHeardOnce = level >= 2), Topic.PLACING)
+                }
+            }
             StudyKind.BLINDFOLD -> {
                 val pieces = BLIND_PIECES + 2 * level(Topic.BLINDFOLD, 6)
                 val easy = choose(emptySet(), 6, target - 300) { it.pieces <= pieces && it.length <= 2 }
@@ -401,7 +412,7 @@ class StudyViewModel(
             StudyUi(
                 kind, name, page + 1, pages.size, lesson, step, stage,
                 played = if (done != null && problem != null) problem.line.size else if (stage == Stage.Watching) -1 else 0,
-                touched = if (done != null && step is Step.Touch) step.squares else emptySet(),
+                touched = if (done == null) emptySet() else (step as? Step.Touch)?.squares ?: (step as? Step.Place)?.position?.pieces?.keys.orEmpty(),
                 answers = (step as? Step.Ask)?.answers?.indices?.shuffled(Random(step.id.hashCode())).orEmpty(),
                 sight = sight,
             ),
@@ -541,7 +552,7 @@ class StudyViewModel(
 
     fun touch(square: Square) {
         val ui = ui?.takeIf { it.stage is Stage.Thinking } ?: return
-        val step = ui.step as? Step.Touch ?: return
+        val step = ui.step as? Step.Touch ?: return place(ui, square)
         when {
             square in ui.touched || square == step.from -> return
             square !in step.squares -> {
@@ -551,6 +562,21 @@ class StudyViewModel(
             else -> {
                 val now = ui.copy(touched = ui.touched + square, missed = null, missedAll = false)
                 if (now.touched == step.squares) finish(now) else show(now)
+            }
+        }
+    }
+
+    private fun place(ui: StudyUi, square: Square) {
+        val step = ui.step as? Step.Place ?: return
+        when (square) {
+            in ui.touched -> Unit
+            in step.next(ui.touched) -> {
+                val now = ui.copy(touched = ui.touched + square, missed = null, stage = Stage.Thinking())
+                if (now.touched.size == step.pieces.size) finish(now) else show(now)
+            }
+            else -> {
+                hadHelp = true
+                show(ui.copy(missed = square))
             }
         }
     }
@@ -628,6 +654,12 @@ class StudyViewModel(
                 move(moves + { finish(ui.copy(played = line.size), outcome = Outcome.SHOWN) })
             }
             step is Step.Touch -> finish(ui.copy(touched = step.squares), outcome = Outcome.SHOWN)
+            // To hear it again comes first.
+            step is Step.Place && step.isHeardOnce && ui.touched.isNotEmpty() && (ui.stage as? Stage.Thinking)?.help == 0 -> {
+                hadHelp = true
+                show(ui.copy(stage = Stage.Thinking(help = 1)))
+            }
+            step is Step.Place -> finish(ui.copy(touched = step.position.pieces.keys), outcome = Outcome.SHOWN)
             else -> finish(ui, outcome = Outcome.SHOWN)
         }
     }

@@ -176,7 +176,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         }
         waitForText("Practise 2 positions")
         check("progress")
-        for ((heading, name) in listOf("How you play" to "strength", "What to work on" to "mistakes", "Skills" to "skills", "Habits" to "habits")) {
+        for ((heading, name) in listOf("How you play" to "strength", "What to work on" to "mistakes", "Your character" to "character", "Skills" to "skills", "Habits" to "habits")) {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(heading))
             check("progress, $name")
         }

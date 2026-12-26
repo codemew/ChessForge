@@ -87,6 +87,8 @@ data class ProgressState(
     /** Entries in the journal. */
     val written: Int,
     val rating: Rating?,
+    /** Moves the coach has stopped, and how many of them were taken back. */
+    val heeded: Count = Count.NONE,
 )
 
 /** What practising has led to so far. */
@@ -144,6 +146,7 @@ class ProgressViewModel(
             describe(player, exercises, attempts, diary, academy, lines, minutes)
         }.flowOn(Dispatchers.Default).combine(own) { state, (written, rating) -> state.copy(written = written, rating = rating) }
             .combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
+            .combine(reviews.heeded) { state, heeded -> state.copy(heeded = heeded) }
             .combine(work) { state, work -> state.copy(work = work) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -199,7 +202,7 @@ class ProgressViewModel(
         return ProgressState(
             player,
             profile,
-            planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus), today, player.weakest?.measure),
+            planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus), today, player.weakest?.measure, profile.behind),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
             due.firstOrNull(),

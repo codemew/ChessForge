@@ -21,6 +21,17 @@ internal object Baseline {
         Measure.LETS_WIN_SLIP to Norm(0.10, -0.44, 1.00),
         Measure.SECOND_MISTAKE to Norm(-0.87, -0.27, 1.00),
         Measure.QUICK_MISTAKE to Norm(-1.64, -0.31, 1.41),
+        Measure.SHARP_CHOICE to Norm(0.88, -0.15, 1.03),
+        Measure.EARLY_ATTACK to Norm(-3.11, -0.10, 1.00),
+        Measure.RETREAT to Norm(-1.98, 0.24, 1.00),
+        Measure.IN_OPEN to Norm(-0.43, -0.35, 1.31),
+        Measure.IN_CLOSED to Norm(-0.35, -0.18, 1.12),
+        Measure.KINGS_APART to Norm(-0.20, -0.21, 1.14),
+        Measure.WITHOUT_QUEENS to Norm(-0.72, -0.19, 1.35),
+        Measure.GETS_OPEN to Norm(-1.38, -0.18, 1.00),
+        Measure.GETS_CLOSED to Norm(-2.80, 0.36, 1.00),
+        Measure.GETS_KINGS_APART to Norm(-2.54, 0.18, 1.00),
+        Measure.GETS_WITHOUT_QUEENS to Norm(-2.04, -0.09, 1.00),
     )
 
     fun norm(measure: Measure): Norm = norms.getValue(measure)

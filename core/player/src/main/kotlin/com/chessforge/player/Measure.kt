@@ -52,21 +52,58 @@ enum class Measure(val kind: Kind) {
     SECOND_MISTAKE(Kind.HABIT),
 
     /** A mistake after less than [QUICK_MILLIS] of thought. */
-    QUICK_MISTAKE(Kind.HABIT);
+    QUICK_MISTAKE(Kind.HABIT),
 
-    enum class Kind { SKILL, HABIT }
+    /** Of two moves that are equally good, one of them a capture or a check, takes the forcing one. */
+    SHARP_CHOICE(Kind.HABIT),
 
-    val isOncePerGame: Boolean get() = this == EARLY_QUEEN || this == KING_IN_CENTRE || this == LETS_WIN_SLIP
+    /** A piece goes over the middle of the board while three others still wait at home. */
+    EARLY_ATTACK(Kind.HABIT),
+
+    /** Moves a piece backwards although nothing threatens it. Strong players do it more often than others, so it is no fault. */
+    RETREAT(Kind.HABIT),
+
+    // How decisions go in different kinds of positions. As with skills, what counts is what goes wrong.
+
+    /** Hardly any pawns in the middle. */
+    IN_OPEN(Kind.TERRAIN),
+
+    /** The pawns in the middle block each other. */
+    IN_CLOSED(Kind.TERRAIN),
+
+    /** The kings live on opposite wings, with queens about. */
+    KINGS_APART(Kind.TERRAIN),
+
+    /** The queens are gone, and the endgame has not begun. */
+    WITHOUT_QUEENS(Kind.TERRAIN),
+
+    // What kinds of positions the player's games lead to by move [SETTLED].
+    GETS_OPEN(Kind.TASTE),
+    GETS_CLOSED(Kind.TASTE),
+    GETS_KINGS_APART(Kind.TASTE),
+    GETS_WITHOUT_QUEENS(Kind.TASTE);
+
+    enum class Kind { SKILL, HABIT, TERRAIN, TASTE }
+
+    /** Whether doing it more than others is something to get rid of, rather than a matter of taste. */
+    val isBad: Boolean get() = kind == Kind.HABIT && this != TRADES && this != SHARP_CHOICE && this != RETREAT
+
+    val isOncePerGame: Boolean get() = this == EARLY_QUEEN || this == KING_IN_CENTRE || this == LETS_WIN_SLIP || kind == Kind.TASTE
 
     companion object {
         const val QUICK_MILLIS = 5_000L
+
+        /** By this move a game has found its character. */
+        const val SETTLED = 15
         val skills: List<Measure> = entries.filter { it.kind == Kind.SKILL && it != OVERALL }
         val habits: List<Measure> = entries.filter { it.kind == Kind.HABIT }
+        val terrains: List<Measure> = entries.filter { it.kind == Kind.TERRAIN }
+        val tastes: List<Measure> = entries.filter { it.kind == Kind.TASTE }
     }
 }
 
 /** Raise whenever [readGame] would read a game differently, so that stored games are read again. */
-const val READING_VERSION = 1
+const val READING_VERSION = 2
 
 /** One occasion for a [measure], at the player's move number [ply] of the game. */
 data class Observation(val ply: Int, val measure: Measure, val happened: Boolean)

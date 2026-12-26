@@ -24,6 +24,7 @@ import com.chessforge.coach.TalkWriter
 import com.chessforge.coach.glyph
 import com.chessforge.coach.label
 import com.chessforge.coach.rememberCoachWriter
+import com.chessforge.coach.retold
 import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.game.Coaching
@@ -67,7 +68,8 @@ internal fun currentMarks(ui: GameUiState): BoardMarks {
 /** The teacher's card, or null while the teacher has nothing to say. */
 @Composable
 internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit): CardContent? {
-    val remark = currentRemark(ui)
+    // Without a storyteller, which is how the app comes, this is the coach's own remark.
+    val remark = retold(currentRemark(ui), ui.position)
     val review = ui.review
     if (review != null) return reviewContent(ui, review, remark, actions)
     return when (val coach = ui.coach) {

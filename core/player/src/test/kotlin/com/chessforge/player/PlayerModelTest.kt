@@ -26,6 +26,8 @@ class PlayerModelTest {
         Measure.OVERALL to 25, Measure.OPENING to 9, Measure.TACTICS to 2, Measure.DEFENCE to 7, Measure.FORESIGHT to 15, Measure.ENDGAME to 5,
         Measure.EARLY_QUEEN to 1, Measure.KING_IN_CENTRE to 1, Measure.EDGE_PAWNS to 6, Measure.KING_SHIELD to 3, Measure.TRADES to 3,
         Measure.HASTY_CHECK to 10, Measure.LETS_WIN_SLIP to 1, Measure.SECOND_MISTAKE to 3, Measure.QUICK_MISTAKE to 5,
+        Measure.SHARP_CHOICE to 1, Measure.EARLY_ATTACK to 4, Measure.RETREAT to 2, Measure.IN_OPEN to 2, Measure.IN_CLOSED to 1, Measure.KINGS_APART to 1,
+        Measure.WITHOUT_QUEENS to 2, Measure.GETS_OPEN to 1, Measure.GETS_CLOSED to 1, Measure.GETS_KINGS_APART to 1, Measure.GETS_WITHOUT_QUEENS to 1,
     )
 
     /** @param odds how much more often than usual something happens to this player, possibly changing from game to game. */
@@ -101,8 +103,41 @@ class PlayerModelTest {
     }
 
     @Test
+    fun `character shows in what somebody does more than others`() {
+        fun characters(measure: Measure, odds: Double) = share(1500, 40, { each, _ -> if (each == measure) odds else 1.0 }) { model ->
+            model.character?.first == when (measure) {
+                Measure.TRADES -> if (odds > 1) Character.TRADER else Character.KEEPER
+                Measure.EARLY_ATTACK -> Character.SPRINTER
+                else -> Character.GUARDIAN
+            }
+        }
+        assertThat(characters(Measure.TRADES, 3.5)).isAtLeast(0.8)
+        assertThat(characters(Measure.TRADES, 0.2)).isAtLeast(0.7)
+        assertThat(characters(Measure.EARLY_ATTACK, 5.0)).isAtLeast(0.8)
+        assertThat(characters(Measure.RETREAT, 5.0)).isAtLeast(0.7)
+    }
+
+    @Test
+    fun `thin ice is found, and so is a kind of position that comes up more than usual`() {
+        assertThat(share(1500, 40, { measure, _ -> if (measure == Measure.IN_OPEN) 4.0 else 1.0 }) { it.thinIce?.measure == Measure.IN_OPEN }).isAtLeast(0.7)
+        assertThat(share(1500, 40, { measure, _ -> if (measure == Measure.GETS_CLOSED) 15.0 else 1.0 }) { model -> model.tastes.any { it.measure == Measure.GETS_CLOSED && it.isMore } }).isAtLeast(0.8)
+    }
+
+    @Test
+    fun `a bad habit that is gone is called corrected, and a taste is not`() {
+        fun corrected(measure: Measure) = share(1500, 40, { each, game -> if (each == measure && game < 30) 5.0 else if (each == measure) 0.3 else 1.0 }) { measure in it.corrected }
+        assertThat(corrected(Measure.HASTY_CHECK)).isAtLeast(0.6)
+        assertThat(corrected(Measure.TRADES)).isEqualTo(0.0)
+        // Somebody who still does it has corrected nothing.
+        assertThat(share(1500, 40, { each, _ -> if (each == Measure.HASTY_CHECK) 5.0 else 1.0 }) { Measure.HASTY_CHECK in it.corrected }).isAtMost(0.02)
+    }
+
+    @Test
     fun `an ordinary player is rarely told anything special`() {
         for (rating in listOf(900, 1500, 2100)) {
+            assertWithMessage("kind of position at $rating").that(share(rating, 40) { it.homeGround != null || it.thinIce != null }).isAtMost(0.1)
+            assertWithMessage("taste at $rating").that(share(rating, 40) { it.tastes.isNotEmpty() }).isAtMost(0.1)
+            assertWithMessage("correction at $rating").that(share(rating, 40) { it.corrected.isNotEmpty() }).isAtMost(0.02)
             assertWithMessage("habit at $rating").that(share(rating, 40) { it.habits.isNotEmpty() }).isAtMost(0.1)
             assertWithMessage("skill at $rating").that(share(rating, 40) { it.weakest != null || it.strongest != null }).isAtMost(0.1)
             assertWithMessage("trend at $rating").that(share(rating, 40) { model -> model.skills.any { it.trend != null } }).isAtMost(0.15)

@@ -75,6 +75,40 @@ class ReadingTest {
     }
 
     @Test
+    fun `taste shows between two moves of the same worth`() {
+        // Taking on c6 with check, or a quiet move.
+        val choice = "r2qk2r/ppp2ppp/2n2n2/1B1p4/3P4/2N2N2/PPP2PPP/R2QK2R w KQkq - 0 9"
+        assertThat(read(choice, "b5c6", "20 b5c6 b7c6", "19 e1g1 e8g8", "-20 b7c6 e1g1")[Measure.SHARP_CHOICE]).isTrue()
+        assertThat(read(choice, "e1g1", "20 b5c6 b7c6", "19 e1g1 e8g8", "-19 e8g8 h2h3")[Measure.SHARP_CHOICE]).isFalse()
+        // One of them is better, so there is nothing to like or dislike.
+        assertThat(read(choice, "b5c6", "90 b5c6 b7c6", "19 e1g1 e8g8", "-90 b7c6 e1g1")).doesNotContainKey(Measure.SHARP_CHOICE)
+        // Neither of the two was played.
+        assertThat(read(choice, "h2h3", "20 b5c6 b7c6", "19 e1g1 e8g8", "-10 e8g8 e1g1")).doesNotContainKey(Measure.SHARP_CHOICE)
+    }
+
+    @Test
+    fun `an attack while three pieces sleep, and a step back`() {
+        val opening = "rnbqkb1r/ppp2ppp/4pn2/3p4/3P4/2N2N2/PPP1PPPP/R1BQKB1R w KQkq - 0 4"
+        val early = opening.replace("2N2N2", "5N2").replace("R1BQKB1R", "RNBQKB1R")
+        assertThat(read(early, "f3e5", "20 b1c3 h7h6", "15 g2g3 h7h6", "-10 h7h6 h2h3")[Measure.EARLY_ATTACK]).isTrue()
+        assertThat(read(early, "b1c3", "20 b1c3 h7h6", "15 g2g3 h7h6", "-20 h7h6 h2h3")[Measure.EARLY_ATTACK]).isFalse()
+        assertThat(read(opening, "f3e5", "20 g2g3 h7h6", "15 h2h3 h7h6", "-10 h7h6 h2h3")).doesNotContainKey(Measure.EARLY_ATTACK)
+        val middle = "r2q1rk1/ppp2ppp/3p1n2/4p3/8/2NP4/PPP2PPP/R2Q1RK1 w - - 0 12"
+        assertThat(read(middle, "c3b1", "20 a1b1 a8b8", "15 h2h3 h7h6", "-10 a8b8 h2h3")[Measure.RETREAT]).isTrue()
+        assertThat(read(middle, "d1f3", "20 a1b1 a8b8", "15 h2h3 h7h6", "-10 a8b8 h2h3")[Measure.RETREAT]).isFalse()
+    }
+
+    @Test
+    fun `kinds of positions are told apart`() {
+        fun kinds(fen: String) = read(fen, "a2a3", "20 a2a3 a7a6", "15 a2a4 a7a6", "-20 a7a6 h2h3").keys.filter { it.kind == Measure.Kind.TERRAIN }
+        assertThat(kinds("r2q1rk1/ppp2ppp/2n2n2/8/8/2N2N2/PPP2PPP/R2Q1RK1 w - - 0 12")).containsExactly(Measure.IN_OPEN)
+        assertThat(kinds("r2q1rk1/pp3ppp/2n1pn2/2ppP3/2PP4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 12")).doesNotContain(Measure.IN_OPEN)
+        assertThat(kinds("r2q1rk1/pp3ppp/2p1pn2/2PpP3/3P4/2N2N2/PP3PPP/R2Q1RK1 w - - 0 12")).containsExactly(Measure.IN_CLOSED)
+        assertThat(kinds("2kr3r/pppq1ppp/2np1n2/4p3/4P3/2NP1N2/PPPQ1PPP/R4RK1 w - - 0 12")).containsExactly(Measure.KINGS_APART)
+        assertThat(kinds("r4rk1/ppp2ppp/2np1n2/4p3/4P3/2NP1N2/PPP2PPP/R4RK1 w - - 0 12")).containsExactly(Measure.WITHOUT_QUEENS)
+    }
+
+    @Test
     fun `nothing is asked of a player who has no choice or has already lost`() {
         // In check from the rook, and the king has a single way out.
         val oneMove = "7k/8/8/8/8/8/5PP1/r5K1 w - - 0 30"

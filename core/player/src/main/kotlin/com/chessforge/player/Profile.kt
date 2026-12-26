@@ -107,6 +107,9 @@ class Curriculum(private val academy: Academy) {
         )
     }
 
+    /** Famous games that show how [ability] looks when it is mastered. */
+    fun gamesFor(ability: Ability): List<Lesson> = GAMES[ability].orEmpty().mapNotNull(academy::find)
+
     private fun abilityOf(course: Course, lesson: Lesson): Ability? = SINGLE[lesson.id] ?: BY_COURSE[course.id]
 
     private companion object {
@@ -125,6 +128,13 @@ class Curriculum(private val academy: Academy) {
             "pawn-structure" to Ability.PAWNS, "breaks" to Ability.PAWNS, "structures" to Ability.PAWNS,
             "calculation" to Ability.CALCULATION, "deep-calculation" to Ability.CALCULATION, "candidates" to Ability.CALCULATION,
             "defence" to Ability.DEFENCE, "exchanges" to Ability.POSITION, "decisions" to Ability.PLANNING, "mating-nets" to Ability.PATTERNS,
+        )
+        val GAMES = mapOf(
+            Ability.OPENINGS to listOf("game-defence", "game-opera"), Ability.TACTICS to listOf("game-opera", "game-marshall", "game-immortal"),
+            Ability.CALCULATION to listOf("game-rubinstein", "game-century"), Ability.DEFENCE to listOf("game-defence", "game-petrosian"),
+            Ability.ENDGAMES to listOf("game-capablanca"), Ability.POSITION to listOf("game-zugzwang", "game-petrosian"), Ability.PAWNS to listOf("game-botvinnik"),
+            Ability.PLANNING to listOf("game-botvinnik", "game-zugzwang"), Ability.PATTERNS to listOf("game-lasker", "game-reti", "game-edlasker"),
+            Ability.DECISIONS to listOf("game-defence"),
         )
         val PATTERNS = setOf(
             "fork", "pin", "skewer", "discoveredAttack", "doubleCheck", "backRankMate", "smotheredMate", "operaMate", "anastasiaMate", "arabianMate", "hookMate", "dovetailMate", "bodenMate",

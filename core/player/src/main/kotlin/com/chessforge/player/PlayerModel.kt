@@ -40,6 +40,27 @@ data class Habit(val measure: Measure, val count: Count, val games: Int, val usu
     val isMore: Boolean get() = count.share > usual
 }
 
+/** What somebody's play is like, where it stands out from others of the same strength. It is a matter of taste and not of right and wrong. */
+enum class Character {
+    /** Takes the forcing move of two that are equally good. */
+    FIGHTER,
+
+    /** Trades whatever can be traded. */
+    TRADER,
+
+    /** Leaves the pieces on the board. */
+    KEEPER,
+
+    /** Prefers the quiet move, or a step back. */
+    GUARDIAN,
+
+    /** Is off before the others are ready. */
+    SPRINTER,
+
+    /** Brings everything out first. */
+    PATIENT,
+}
+
 /** A kind of mistake that keeps coming back. */
 data class Weakness(
     val cause: Cause,
@@ -100,6 +121,23 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
     /** Most unusual first. */
     val habits: List<Habit> = Measure.habits.mapNotNull(::habit).sortedByDescending { abs(surprise(it.measure, it.count)) }
 
+    /** What the player leans to most, with the habit that shows it; null if nothing stands out. */
+    val character: Pair<Character, Habit>? = habits.firstNotNullOfOrNull { habit -> characterOf(habit)?.let { it to habit } }
+
+    /** What kinds of positions the player gets more or less often than others. */
+    val tastes: List<Habit> = Measure.tastes.mapNotNull(::habit)
+
+    /** The kinds of positions in which the player does clearly better, or worse, than in others. */
+    val homeGround: Skill? = Measure.terrains.map(::skill).filter { surprise(it.measure, it.count) <= -OUTSTANDING }.minByOrNull { surprise(it.measure, it.count) }
+    val thinIce: Skill? = Measure.terrains.map(::skill).filter { surprise(it.measure, it.count) >= OUTSTANDING }.maxByOrNull { surprise(it.measure, it.count) }
+
+    /** Bad habits that stood out in the games before the latest ones, and no longer do. */
+    val corrected: List<Measure> = Measure.habits.filter { it.isBad }.filter { measure ->
+        val before = count(earlier, measure)
+        val usual = usual(measure) ?: return@filter false
+        before.share > usual && odds(before.share) / odds(usual) >= NOTABLE && surprise(measure, before) >= CERTAIN && trend(measure) == Trend.BETTER
+    }
+
     /** Costliest first. */
     val weaknesses: List<Weakness> = weaknesses()
 
@@ -135,6 +173,14 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
         if (count.occasions == 0) return 0.0
         val weight = count.occasions / (count.occasions + if (measure.isOncePerGame) 8.0 else 25.0)
         return (ln(odds(count.share) / odds(usual)) * weight).coerceIn(-1.5, 1.5)
+    }
+
+    private fun characterOf(habit: Habit): Character? = when (habit.measure) {
+        Measure.SHARP_CHOICE -> if (habit.isMore) Character.FIGHTER else Character.GUARDIAN
+        Measure.RETREAT -> if (habit.isMore) Character.GUARDIAN else null
+        Measure.TRADES -> if (habit.isMore) Character.TRADER else Character.KEEPER
+        Measure.EARLY_ATTACK, Measure.EARLY_QUEEN -> if (habit.isMore) Character.SPRINTER else Character.PATIENT
+        else -> null
     }
 
     private fun usual(measure: Measure): Double? = overall.estimate?.let { norm(measure).rate(it.rating) }

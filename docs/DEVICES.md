@@ -29,6 +29,9 @@ writes the results to `benchmark/build/outputs`. The budgets are targets, not re
 ./gradlew :app:generateReleaseBaselineProfile
 ```
 
+**Professor Hoot** moves all the time a coached game is on the screen, at most 30 pictures a second while he only watches. What that costs has not been
+measured on a phone. Compare the battery for an hour with him watchful and asleep.
+
 ## Things to try
 
 **Foldables** (Galaxy Z Fold and the like)

@@ -150,6 +150,7 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
             player.isMeaningful -> {
                 item(key = "overall") { Overall(player, state.rating) }
                 item(key = "weaknesses") { Weaknesses(player, actions) }
+                item(key = "character") { CharacterCard(state, actions::showEvidence) }
                 item(key = "habits") { Habits(player, actions) }
             }
             player.games > 0 -> item(key = "needed") {
@@ -470,7 +471,7 @@ private fun evidence(standing: Standing): String {
 }
 
 @Composable
-private fun numbers(skill: Skill): String {
+internal fun numbers(skill: Skill): String {
     val usual = skill.usual ?: return ""
     val counted = pluralStringResource(R.plurals.progress_wrong, skill.count.occasions, skill.count.hits, skill.count.occasions)
     return "$counted ${stringResource(R.string.progress_usual, skill.count.share.percent, usual.percent)}"
@@ -488,7 +489,7 @@ private fun Habits(player: PlayerModel, actions: ProgressActions) = SectionCard(
 }
 
 @Composable
-private fun numbers(habit: Habit): String =
+internal fun numbers(habit: Habit): String =
     pluralStringResource(R.plurals.progress_happened, habit.count.occasions, habit.count.hits, habit.count.occasions) + " " +
         stringResource(R.string.progress_usual, habit.count.share.percent, habit.usual.percent)
 
@@ -515,7 +516,7 @@ private fun Practice(practice: PracticeRecord) = SectionCard(stringResource(R.st
 
 /** One thing said about the player. Opens the moves it is based on, if there are any. */
 @Composable
-private fun Statement(title: String, body: String?, numbers: String, trend: Trend?, picture: @Composable () -> Unit = {}, onClick: (() -> Unit)?) {
+internal fun Statement(title: String, body: String?, numbers: String, trend: Trend?, picture: @Composable () -> Unit = {}, onClick: (() -> Unit)?) {
     Row(
         Modifier
             .fillMaxWidth()

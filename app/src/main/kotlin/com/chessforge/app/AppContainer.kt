@@ -26,6 +26,7 @@ import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Ambushes
 import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.JournalTheme
+import com.chessforge.knowledge.Lesson
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
@@ -153,6 +154,14 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
         if (lesson != null) return@withContext if (studied[lesson.id]?.isLearned == true) NextLesson.Revise(lesson, others = 0) else NextLesson.Helps(lesson, cause)
         val player = reviews.player.first()
         newLesson(academy(), studied, cause, player.strength, profile(player, study.tries.first(), studied, Curriculum(academy())))
+    }
+
+    /** A famous game that shows what the player should learn next and has not been through yet. */
+    suspend fun gameToStudy(): Lesson? = withContext(Dispatchers.Default) {
+        val studied = study.lessons.first()
+        val curriculum = Curriculum(academy())
+        val behind = profile(reviews.player.first(), study.tries.first(), studied, curriculum).behind ?: return@withContext null
+        curriculum.gamesFor(behind).firstOrNull { studied[it.id]?.isLearned != true }
     }
 
     /** The next lesson about one ability, or null if there is none left. */

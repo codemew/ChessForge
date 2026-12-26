@@ -27,6 +27,7 @@
     <string name="train_head_detail">Seeing the board without looking at it. You can always ask to see it. It gets harder as you get better.</string>
     <string name="train_squares_detail">An empty board, and pieces told in words.</string>
     <string name="train_following_detail">Hear the first moves of a game, and find a piece.</string>
+    <string name="train_placing_detail">Hear where the pieces are, and put them on an empty board.</string>
     <string name="train_still_detail">You play, but the pieces on the board stay where they were.</string>
     <string name="train_blindfold_detail">Few pieces, none of them shown. Find the best move.</string>
     <string name="train_level">Level %d</string>
@@ -48,6 +49,7 @@
     <!-- Endgames and famous games -->
     <string name="train_leave">Leave</string>
     <string name="train_masters">On the board</string>
+    <string name="train_picked">Picked for you</string>
     <string name="train_ambushes">Ambushes</string>
     <string name="train_ambushes_detail">Games in which something is lurking from the start.</string>
     <string name="train_ambushes_about">Each is a real game against the computer, from a position in which the natural move goes wrong. See it coming, walk past it, and win. If you fall for it, it is punished at once.</string>

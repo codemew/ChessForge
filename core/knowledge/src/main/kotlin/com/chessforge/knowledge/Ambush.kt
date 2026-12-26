@@ -62,7 +62,7 @@ class Ambushes internal constructor(lines: List<String>) {
 
     companion object {
         /** From what is seen most easily to what is hardest to see coming. */
-        private val THEMES = listOf(
+        val THEMES = listOf(
             "fork", "pin", "skewer", "discoveredAttack", "capturingDefender", "backRankMate", "deflection", "attraction", "trappedPiece", "intermezzo", "sacrifice", "mateIn2",
             "interference", "clearance",
         )

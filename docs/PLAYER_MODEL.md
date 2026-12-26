@@ -39,10 +39,25 @@ that the coach stopped and the player took back still counts.
 | Wins that slip | A winning position that turns into a worse one |
 | Mistake after mistake | A mistake on the move after a mistake |
 | Quick mistakes | Mistakes after less than five seconds, once the opening is over |
+| Sharp choices | Two moves are equally good (within 2%), one of them a capture or a check: which one is taken |
+| Early attacks | A piece goes over the middle in a quiet opening position while three others wait at home |
+| Regrouping | A piece moves back in a quiet middlegame |
+
+| Kind of position | In the middlegame |
+|---|---|
+| Open | No pawns block each other on the c- to f-files, and at most one pawn is left on the d- and e-files |
+| Closed | Two or more pairs of pawns block each other there |
+| Kings apart | On opposite wings, with queens |
+| Without queens | |
+
+For these, the share of slips is counted, and whether the player's games are of that kind at move 15.
 
 **Left out after measuring:** quality of play in quiet middlegames. It goes wrong equally often at 800 and at 2200, so
-it says nothing about anybody. Planning, visualising and memory for patterns are not judged at all: games alone do not
-show them reliably, and the app says so.
+it says nothing about anybody. Position, pawn structure, planning, patterns and visualising are therefore judged by tasks alone,
+see "Twelve abilities" in the [assessment](ASSESSMENT.md).
+
+**Wrong before measuring:** moving back without need was going to be called passive. Strong players do it more than twice as often as
+weak ones, so it is told as a matter of taste.
 
 ## What is usual
 
@@ -67,6 +82,17 @@ within 100 points of each other, spread evenly from 600 to 2400. Every position 
 | Wins that slip | 73% | 63% | 52% | 42% | 31% | 753 |
 | Mistake after mistake | 42% | 35% | 30% | 24% | 20% | 3,814 |
 | Quick mistakes | 27% | 21% | 16% | 12% | 9% | 5,007 |
+| Sharp choices | 77% | 74% | 71% | 68% | 64% | 1,031 |
+| Early attacks | 5% | 5% | 4% | 4% | 4% | 4,272 |
+| Regrouping | 8% | 10% | 12% | 15% | 18% | 2,489 |
+| Slips in open positions | 57% | 48% | 39% | 32% | 25% | 2,126 |
+| in closed ones | 50% | 46% | 41% | 37% | 33% | 1,098 |
+| with kings apart | 56% | 50% | 45% | 40% | 35% | 850 |
+| without queens | 41% | 37% | 33% | 29% | 25% | 1,528 |
+| Games that get open | 26% | 23% | 20% | 17% | 15% | 1,092 |
+| closed | 3% | 4% | 6% | 8% | 11% | 1,092 |
+| with kings apart | 5% | 6% | 7% | 9% | 10% | 1,092 |
+| without queens | 13% | 12% | 12% | 11% | 10% | 1,092 |
 
 "Occasions" is what the curve rests on. Counts of single players vary more than chance explains, because people differ
 and mistakes come in groups; each curve carries a factor for that, and every range and threshold is widened by it.

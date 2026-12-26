@@ -95,6 +95,7 @@ class TrainViewModel(
                 StudyKind.SQUARES to trainingLevel(tries, Topic.SQUARES, Vision.SQUARES),
                 StudyKind.FOLLOWING to trainingLevel(tries, Topic.FOLLOWING, Vision.FOLLOWING),
                 StudyKind.STILL to trainingLevel(tries, Topic.STILL, 6),
+                StudyKind.PLACING to trainingLevel(tries, Topic.PLACING, 6),
                 StudyKind.BLINDFOLD to trainingLevel(tries, Topic.BLINDFOLD, 6),
             ),
             foreseen = accuracy(tries) { it.topic == Topic.PREDICTION },

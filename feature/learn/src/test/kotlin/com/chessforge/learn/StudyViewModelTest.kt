@@ -111,6 +111,7 @@ class StudyViewModelTest {
                 stage<Stage.Done>()
             }
             is Step.Touch -> if (step.squares.isEmpty()) none() else step.squares.forEach(::touch)
+            is Step.Place -> while (ui().stage is Stage.Thinking) touch(step.next(ui().touched).first())
             is Step.Ask -> answer(0)
         }
     }
@@ -463,6 +464,34 @@ class StudyViewModelTest {
             }
             assertThat(study.finished().outcomes).hasSize(total)
         }
+    }
+
+    @Test
+    fun `a position is set up from words, piece by piece`() = runBlocking<Unit> {
+        val study = open(StudyKind.PLACING, "")
+        val total = study.ui().total
+        assertThat(total).isEqualTo(6)
+        for (number in 1..total) {
+            val step = study.page(number).step as Step.Place
+            assertThat(study.ui().seen).isEmpty()
+            // The first try of the second position goes wrong.
+            if (number == 2) {
+                val empty = com.chessforge.chess.Square.all.first { step.position.pieceAt(it) == null }
+                study.touch(empty)
+                assertThat(study.ui().missed).isEqualTo(empty)
+                assertThat(study.ui().seen).isEmpty()
+            }
+            while (study.ui().stage !is Stage.Done) {
+                val placed = study.ui().touched
+                study.touch(step.next(placed).first())
+                assertThat(study.ui().touched).hasSize(placed.size + 1)
+            }
+            val done = study.ui()
+            assertThat(done.touched).isEqualTo(step.position.pieces.keys)
+            assertThat((done.stage as Stage.Done).outcome).isEqualTo(if (number == 2) Outcome.WITH_HELP else Outcome.ALONE)
+            study.next()
+        }
+        assertThat(study.finished().outcomes).hasSize(total)
     }
 
     private companion object {

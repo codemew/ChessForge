@@ -97,6 +97,8 @@ internal data class ObservationEntity(
 
 internal data class CountRow(val gameId: String, val measure: Measure, val occasions: Int, val hits: Int)
 
+internal data class StoppedRow(val ply: Int, val move: String, val moves: String)
+
 /** One of the player's own moves that shows something about them. */
 internal data class ExampleRow(val gameId: String, val ply: Int, val cost: Double)
 
@@ -147,6 +149,10 @@ internal interface ReviewDao {
     /** The first mistake on a move is the telling one. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addWarning(warning: WarningEntity)
+
+    /** Every move that was stopped, with the game as it went on. */
+    @Query("SELECT w.ply, w.move, g.moves FROM warnings w JOIN games g ON g.id = w.game_id WHERE w.move != ''")
+    fun observeStopped(): Flow<List<StoppedRow>>
 
     @Query("SELECT * FROM warnings WHERE game_id = :gameId")
     suspend fun warnings(gameId: String): List<WarningEntity>

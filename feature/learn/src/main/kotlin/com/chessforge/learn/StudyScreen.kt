@@ -119,7 +119,8 @@ fun StudyScreen(state: StudyState, actions: StudyActions, modifier: Modifier = M
                         marks = remark?.marks ?: marks(ui),
                         seen = ui.seen,
                         interactive = ui.isPlayable,
-                        touch = (ui.step as? Step.Touch)?.takeIf { ui.stage is Stage.Thinking }?.let { BoardTouch(it.squares, actions::touch) },
+                        touch = (ui.step as? Step.Touch)?.takeIf { ui.stage is Stage.Thinking }?.let { BoardTouch(it.squares, actions::touch) }
+                            ?: (ui.step as? Step.Place)?.takeIf { ui.stage is Stage.Thinking }?.let { BoardTouch(emptySet(), actions::touch) },
                         onMove = actions::play,
                     )
                     val isFound = ui.stage is Stage.Done && ui.stage.outcome != Outcome.SHOWN && ui.kind != StudyKind.EXAMINATION
@@ -181,6 +182,7 @@ private fun marks(ui: StudyUi): BoardMarks {
         is Step.Touch -> BoardMarks(
             listOfNotNull(step.from.takeIf { !ui.isUnseen }).associateWith { Mark.FOCUS } + ui.touched.associateWith { Mark.GOOD } + listOfNotNull(ui.missed).associateWith { Mark.DANGER },
         )
+        is Step.Place -> BoardMarks(listOfNotNull(ui.missed).associateWith { Mark.DANGER })
         is Step.Avoid, is Step.Ask -> BoardMarks.None
     }
 }
@@ -212,6 +214,7 @@ private fun helpLabel(ui: StudyUi): String {
             ui.kind == StudyKind.EXAMINATION || ui.stage == Stage.Predicting -> R.string.learn_no_idea
             ui.isUnseen -> R.string.learn_show_board
             ui.step is Step.Avoid && help == 0 -> R.string.learn_hint
+            ui.step is Step.Place && ui.step.isHeardOnce && ui.touched.isNotEmpty() && help == 0 -> R.string.learn_place_again
             ui.step !is Step.Find || help >= 2 -> R.string.learn_show_me
             help == 1 -> R.string.learn_which_piece
             else -> R.string.learn_hint
@@ -369,6 +372,18 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
                 beat = Triple(ui.number, ui.touched.size, ui.missed),
             )
         }
+        is Step.Place -> CardContent(
+            title,
+            resources.placeWords(step, ui.touched.size, hearsAgain = stage.help > 0),
+            next = if (ui.missed != null) stringResource(R.string.learn_place_wrong, "${ui.missed}") else null,
+            progress = ui.touched.size to step.pieces.size,
+            acts = when {
+                ui.missed != null -> listOf(Mood.WINCING, Mood.CURIOUS)
+                ui.touched.isNotEmpty() -> listOf(Mood.PLEASED, Mood.WATCHING)
+                else -> listOf(Mood.SPEAKING, Mood.THINKING)
+            },
+            beat = Triple(ui.number, ui.touched.size, ui.missed),
+        )
         is Step.Ask -> CardContent(
             title,
             step.words,

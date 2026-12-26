@@ -183,11 +183,12 @@ private fun InTheHead(state: TrainUi, actions: TrainActions) = SectionCard(strin
 private val HEAD = listOf(
     StudyKind.SQUARES to R.string.train_squares_detail,
     StudyKind.FOLLOWING to R.string.train_following_detail,
+    StudyKind.PLACING to R.string.train_placing_detail,
     StudyKind.STILL to R.string.train_still_detail,
     StudyKind.BLINDFOLD to R.string.train_blindfold_detail,
 )
 
-private val HEAD_ART = mapOf(StudyKind.SQUARES to Art.COMPASS, StudyKind.FOLLOWING to Art.SCROLL, StudyKind.STILL to Art.HOURGLASS, StudyKind.BLINDFOLD to Art.SHIELD)
+private val HEAD_ART = mapOf(StudyKind.SQUARES to Art.COMPASS, StudyKind.FOLLOWING to Art.SCROLL, StudyKind.STILL to Art.HOURGLASS, StudyKind.PLACING to Art.PAWN, StudyKind.BLINDFOLD to Art.SHIELD)
 
 @Composable
 private fun Themes(title: Int, themes: List<ThemeUi>, actions: TrainActions) = SectionCard(stringResource(title)) {

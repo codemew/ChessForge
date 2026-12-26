@@ -139,6 +139,52 @@
     <string name="progress_ability_show_games">To go higher, show it in your games too.</string>
     <string name="progress_ability_show_tasks">To go higher, show it with new tasks too.</string>
 
+    <string name="progress_character">Your character</string>
+    <string name="progress_character_none">Nothing in your play stands out from others of your strength yet. Taste takes many games to show.</string>
+    <string name="progress_character_fighter">The Fighter</string>
+    <string name="progress_character_fighter_detail">Of two moves that are equally good, you take the check or the capture.</string>
+    <string name="progress_character_trader">The Trader</string>
+    <string name="progress_character_trader_detail">When pieces can be traded, you trade them.</string>
+    <string name="progress_character_keeper">The Keeper</string>
+    <string name="progress_character_keeper_detail">You keep the pieces on the board when others trade them.</string>
+    <string name="progress_character_guardian">The Guardian</string>
+    <string name="progress_character_guardian_detail">You prefer the quiet, safe move.</string>
+    <string name="progress_character_sprinter">The Sprinter</string>
+    <string name="progress_character_sprinter_detail">You are on your way before everybody is out of bed.</string>
+    <string name="progress_character_patient">The Patient One</string>
+    <string name="progress_character_patient_detail">First you bring everybody out, and then you go.</string>
+    <!-- A kind of position, for example "Closed positions". -->
+    <string name="progress_home_ground">Your home ground: %1$s</string>
+    <string name="progress_thin_ice">Thin ice for you: %1$s</string>
+    <string name="progress_taste_more">You get more than others: %1$s</string>
+    <string name="progress_taste_less">You get fewer than others: %1$s</string>
+    <plurals name="progress_taste_games">
+        <item quantity="one">%1$d of %2$d game.</item>
+        <item quantity="other">%1$d of %2$d games.</item>
+    </plurals>
+    <!-- A habit, for example "You attack before you are ready". -->
+    <string name="progress_corrected">Put right: “%1$s”</string>
+    <string name="progress_corrected_detail">It stood out before, and in your last ten games it no longer does.</string>
+    <plurals name="progress_heeded">
+        <item quantity="one">Hoot stopped %2$d move, and you took back %1$d.</item>
+        <item quantity="other">Hoot stopped %2$d moves, and you took back %1$d.</item>
+    </plurals>
+    <string name="progress_terrain_open">open positions</string>
+    <string name="progress_terrain_open_detail">Hardly a pawn is left in the middle. Every piece has long lines, and one slow move can be enough to lose.</string>
+    <string name="progress_terrain_closed">closed positions</string>
+    <string name="progress_terrain_closed_detail">The pawns block each other. Find the pawn move that opens the game, and bring your pieces to where it will happen.</string>
+    <string name="progress_terrain_apart">kings on opposite wings</string>
+    <string name="progress_terrain_apart_detail">It is a race. Count how many moves each side needs to reach the other king.</string>
+    <string name="progress_terrain_queenless">middlegames without queens</string>
+    <string name="progress_terrain_queenless_detail">The king may come out, and small advantages last. Patience pays.</string>
+
+    <!-- A tactic, for example "Forks", and how many of the moves were about it. -->
+    <plurals name="progress_pattern">
+        <item quantity="one">%1$s: %2$d of this %3$d move is about it.</item>
+        <item quantity="other">%1$s: %2$d of these %3$d moves are about it.</item>
+    </plurals>
+    <string name="progress_pattern_ambush">A game with it</string>
+
     <string name="progress_library_kind">Learning from yourself</string>
     <string name="progress_library">Your mistakes</string>
     <string name="progress_library_open">Every serious one, and what has become of it.</string>
@@ -183,6 +229,15 @@
     <string name="progress_habit_second_more">One mistake brings on the next</string>
     <string name="progress_habit_second_less">You steady yourself after a mistake</string>
     <string name="progress_habit_second_advice">After a mistake, stop and look at the position as if you had just sat down at it.</string>
+    <string name="progress_habit_sharp_more">You like it sharp</string>
+    <string name="progress_habit_sharp_less">You like it quiet</string>
+    <string name="progress_habit_sharp_advice">Of two moves that are equally good you take the forcing one more often than others. Look at the quiet one too: it may be easier to go on from there.</string>
+    <string name="progress_habit_attack_more">You attack before you are ready</string>
+    <string name="progress_habit_attack_less">You bring your pieces out before you attack</string>
+    <string name="progress_habit_attack_advice">Bring the others out first. An attack has nobody to follow it while three pieces sit at home.</string>
+    <string name="progress_habit_retreat_more">You like to regroup</string>
+    <string name="progress_habit_retreat_less">You hardly ever step back</string>
+    <string name="progress_habit_retreat_advice">You move pieces back although nothing threatens them. Strong players do that too: a better square may lie behind.</string>
     <string name="progress_habit_quick_more">Quick moves cost you</string>
     <string name="progress_habit_quick_less">You know when you can move quickly</string>
     <string name="progress_habit_quick_advice">Moves made within five seconds go wrong more often than usual. Look once at every check and capture first.</string>

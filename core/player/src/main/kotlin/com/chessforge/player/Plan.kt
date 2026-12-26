@@ -40,9 +40,10 @@ data class Today(val exercises: Int = 0, val games: Int = 0, val revisions: Int 
  * sessions leave the game out rather than rushing it, and the lesson and the training before the game.
  *
  * @param next what to learn; null if nothing new is left.
- * @param weakest the skill that lags behind, if one does. It decides what the training is about.
+ * @param weakest the skill that lags behind in games, if one does. It decides what the training is about.
+ * @param behind the ability that lags behind in games and tasks together. It knows more, so it comes first.
  */
-fun planToday(minutes: Int, waiting: Waiting, next: NextLesson?, focus: Cause?, challenge: Challenge, today: Today, weakest: Measure? = null): List<Task> {
+fun planToday(minutes: Int, waiting: Waiting, next: NextLesson?, focus: Cause?, challenge: Challenge, today: Today, weakest: Measure? = null, behind: Ability? = null): List<Task> {
     val old = (minutes / 2).coerceAtLeast(MIN_EXERCISES)
     val revisions = (waiting.lessons + today.revisions).coerceAtMost((old / REVISION_MINUTES).coerceAtLeast(1))
     val exercises = (waiting.exercises + today.exercises).coerceAtMost((old - revisions * REVISION_MINUTES).coerceAtLeast(0))
@@ -56,7 +57,7 @@ fun planToday(minutes: Int, waiting: Waiting, next: NextLesson?, focus: Cause?, 
         }
         if (left >= DRILL_MINUTES + MIN_GAME_MINUTES + SPARE_MINUTES) {
             // One that has been begun today stays the one for today.
-            val drill = today.drills.entries.firstOrNull { it.value > 0 }?.key ?: drill(waiting, weakest)
+            val drill = today.drills.entries.firstOrNull { it.value > 0 }?.key ?: drill(waiting, weakest, behind)
             add(Task.Train(drill, DRILL_MINUTES, isDone = (today.drills[drill] ?: 0) >= if (drill == Drill.PUZZLES) DRILL_MINUTES else 1))
             left -= DRILL_MINUTES
         }
@@ -66,9 +67,13 @@ fun planToday(minutes: Int, waiting: Waiting, next: NextLesson?, focus: Cause?, 
 }
 
 /** What is about to be forgotten comes before what is weak, and puzzles are never wrong. */
-private fun drill(waiting: Waiting, weakest: Measure?): Drill = when {
+private fun drill(waiting: Waiting, weakest: Measure?, behind: Ability?): Drill = when {
     waiting.lines > 0 -> Drill.OPENINGS
-    waiting.endgames > 0 || weakest == Measure.ENDGAME -> Drill.ENDGAMES
+    waiting.endgames > 0 -> Drill.ENDGAMES
+    behind == Ability.ENDGAMES -> Drill.ENDGAMES
+    behind == Ability.DEFENCE || behind == Ability.CALCULATION || behind == Ability.TIME -> Drill.THINKING
+    behind == Ability.TACTICS || behind == Ability.PATTERNS -> Drill.PUZZLES
+    weakest == Measure.ENDGAME -> Drill.ENDGAMES
     weakest == Measure.DEFENCE || weakest == Measure.FORESIGHT -> Drill.THINKING
     else -> Drill.PUZZLES
 }

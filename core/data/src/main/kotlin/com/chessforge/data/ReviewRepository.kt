@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 /** A move from one of the player's games that shows something about them. */
 data class Example(val record: GameRecord, val review: MoveReview)
@@ -58,6 +59,13 @@ class ReviewRepository internal constructor(
     val decisions: Flow<List<GameDecisions>> = dao.observeDecisions().distinctUntilChanged()
 
     /** The player's finished games that have not been reviewed as they stand, latest first. */
+    /** Moves the coach has stopped, and how many of them were taken back for another. */
+    val heeded: Flow<Count> = dao.observeStopped().distinctUntilChanged().map { rows ->
+        // A game that ended there or was left says nothing.
+        val decided = rows.mapNotNull { row -> row.moves.split(' ').getOrNull(row.ply - 1)?.let { it != row.move } }
+        Count(decided.size, decided.count { it })
+    }
+
     val unreviewed: Flow<List<String>> = dao.observeUnreviewed().distinctUntilChanged()
 
     fun noteHint(gameId: String, ply: Int, step: Int) = write { dao.addHint(gameId, ply, step) }

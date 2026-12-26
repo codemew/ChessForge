@@ -31,6 +31,17 @@ internal val Measure.text: MeasureText
         Measure.LETS_WIN_SLIP -> habit(R.string.progress_habit_slip_more, R.string.progress_habit_slip_less, R.string.progress_habit_slip_advice)
         Measure.SECOND_MISTAKE -> habit(R.string.progress_habit_second_more, R.string.progress_habit_second_less, R.string.progress_habit_second_advice)
         Measure.QUICK_MISTAKE -> habit(R.string.progress_habit_quick_more, R.string.progress_habit_quick_less, R.string.progress_habit_quick_advice)
+        Measure.SHARP_CHOICE -> habit(R.string.progress_habit_sharp_more, R.string.progress_habit_sharp_less, R.string.progress_habit_sharp_advice)
+        Measure.EARLY_ATTACK -> habit(R.string.progress_habit_attack_more, R.string.progress_habit_attack_less, R.string.progress_habit_attack_advice)
+        Measure.RETREAT -> habit(R.string.progress_habit_retreat_more, R.string.progress_habit_retreat_less, R.string.progress_habit_retreat_advice)
+        Measure.IN_OPEN -> MeasureText(R.string.progress_terrain_open, R.string.progress_terrain_open_detail)
+        Measure.IN_CLOSED -> MeasureText(R.string.progress_terrain_closed, R.string.progress_terrain_closed_detail)
+        Measure.KINGS_APART -> MeasureText(R.string.progress_terrain_apart, R.string.progress_terrain_apart_detail)
+        Measure.WITHOUT_QUEENS -> MeasureText(R.string.progress_terrain_queenless, R.string.progress_terrain_queenless_detail)
+        Measure.GETS_OPEN -> MeasureText(R.string.progress_terrain_open, R.string.progress_terrain_open_detail)
+        Measure.GETS_CLOSED -> MeasureText(R.string.progress_terrain_closed, R.string.progress_terrain_closed_detail)
+        Measure.GETS_KINGS_APART -> MeasureText(R.string.progress_terrain_apart, R.string.progress_terrain_apart_detail)
+        Measure.GETS_WITHOUT_QUEENS -> MeasureText(R.string.progress_terrain_queenless, R.string.progress_terrain_queenless_detail)
     }
 
 private fun habit(more: Int, less: Int, advice: Int) = MeasureText(more, advice, more, less)

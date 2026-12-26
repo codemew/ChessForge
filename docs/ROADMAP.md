@@ -19,7 +19,12 @@ Hints in three steps, warnings at mistakes, reviews of finished games, explanati
 the board, and a progress page with recurring mistakes. All offline, with Stockfish as the only source of evaluations.
 
 Added after phase 3: Hoot has a dial with five steps. From the fourth on he talks without being asked: about openings, traps,
-plans and good finds, and he teaches openings during a game.
+plans and good finds, and he teaches openings during a game. Later he came to life: an animated owl with a look for every turn.
+
+A check of this phase against the specification, after phase 8, found gaps, which are closed now: quiet mistakes were named but not
+explained; there was no list of all mistakes with what has become of each, and no exercises like them; the second step of
+a hint did not show who attacks and who protects; the coach did not recognise a position from an earlier game, say anything about
+the opponent's style, or notice somebody who asks at every move.
 
 Decided along the way:
 
@@ -33,8 +38,10 @@ keeps them there; two-player games contain no engine. The validator for language
 
 ## Phase 3: the player model (built)
 
-- Five skills and nine habits, counted in reviewed games and compared with what is usual at the player's strength,
+- Five skills and twelve habits, counted in reviewed games and compared with what is usual at the player's strength,
   measured in rated games. See [PLAYER_MODEL.md](PLAYER_MODEL.md).
+- Twelve abilities, each with its own estimate from games and from new tasks. The first version had only the five skills that games
+  show, although twelve had been asked for.
 - Chess Twin on the Progress page: each statement opens the moves behind it.
 - Practice with the player's own mistakes, repeated at growing intervals.
 - A plan for the day that fits the time available, and a suggested level.
@@ -44,8 +51,7 @@ Decided along the way:
 
 - Quiet middlegame play is not judged. Measured on real games it does not tell weak players from strong ones.
 - The daily plan and practice moved here from phases 6 and 7, because the specification puts them in this phase.
-- Confidence, intentions and opponents fitted to a weakness wait for the phases that make them possible; section 7 of the
-  assessment lists them.
+- Confidence, intentions and opponents fitted to a weakness came with the phases that made them possible.
 
 **Exit:** simulated players with planted weaknesses are diagnosed correctly; nothing is claimed below the minimum
 sample; deleting derived data and recomputing gives the same result. All three are tests.
@@ -73,6 +79,8 @@ that they are explained well.
 - Challenges through all styles, with the one that punishes the player's weakness put forward.
 - Playing against your Twin.
 - A course on 24 traps, and the lesson on a trap offered to whoever has just fallen for it.
+- Ambushes: training games from 359 positions in which the natural move goes wrong, for 14 themes, and from the 24 traps. This was
+  missing until a check against the specification. The page for a new game shows which styles have been beaten.
 
 **Exit:** styles differ measurably (trades, king attacks, threats) and strength stays within its band: measured, see section 5
 of the assessment. That people can tell the styles apart is not tested.
@@ -80,8 +88,9 @@ of the assessment. That people can tell the styles apart is not tested.
 ## Phase 6: training (built)
 
 - 6,549 puzzles by theme, at the player's own strength.
-- Questions to ask before a move; predicting the other side's answer; how sure are you?
-- Four trainings in the head, and any game blindfold.
+- Seven questions to ask before a move; predicting the other side's answer; how sure are you? Four of the seven were missing at
+  first: candidate moves, how an exchange ends, weak squares, and the piece that does nothing.
+- Five trainings in the head, and any game blindfold. Setting up a position from words came later than the others.
 - The laboratory: what if, any position, Stockfish on request, saved variations.
 - Openings: search, explanations, own results, a repertoire learned by heart, any line against the computer.
 - 16 endgames against Stockfish, 15 famous games to guess along with.
@@ -101,6 +110,8 @@ written and read again is the same. Both are tests.
 - A journal with positions, quoted in reviews; what you keep writing about, found by its words.
 - Plans for the week and the month that change with what is remembered; advice with its numbers.
 - Ratings from elsewhere, typed in by hand and never mixed with the app's own estimate.
+- The player's character, the kinds of positions that suit them, habits that are gone, and how often a warning is heeded.
+- What most mistakes of a kind have in common, with positions and a game about it, and a famous game for what is behind.
 
 A plan stated during a game is quoted in the review but not judged. Judging it would take understanding free text, which is
 left to the optional language model.

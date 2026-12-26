@@ -4,6 +4,8 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,14 +38,30 @@ import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.data.Example
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Mood
+import com.chessforge.design.PillButton
 import com.chessforge.design.Quiet
+import com.chessforge.design.SectionCard
 import com.chessforge.design.TileButton
+import com.chessforge.knowledge.Ambushes
+import com.chessforge.learn.THEMES
 import com.chessforge.play.gameTitle
+import com.chessforge.player.theme
 import com.chessforge.design.R as DesignR
 
 /** The moves a statement is based on. Each opens its game at that place. */
 @Composable
-fun EvidenceScreen(claim: Claim, examples: List<Example>?, onOpen: (String, Int) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) {
+fun EvidenceScreen(
+    claim: Claim,
+    examples: List<Example>?,
+    onOpen: (String, Int) -> Unit,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Opens other positions about a theme. */
+    onSimilar: (String) -> Unit = {},
+    /** Starts a game in which it is lurking. */
+    onAmbush: (String) -> Unit = {},
+) {
     val (title, detail) = when (claim) {
         is Claim.Mistake -> claim.cause.label to claim.cause.remedy
         is Claim.Counted -> claim.measure.text.let { (if (claim.happened) it.more else it.less) to it.detail }
@@ -68,11 +87,27 @@ fun EvidenceScreen(claim: Claim, examples: List<Example>?, onOpen: (String, Int)
                         }
                     }
                 }
+                val pattern = examples.orEmpty().mapNotNull { it.review.theme }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value >= MIN_ALIKE && it.key in THEMES }
+                if (pattern != null) item(key = "pattern", span = { GridItemSpan(maxLineSpan) }) { Pattern(pattern.key, pattern.value, examples.orEmpty().size, onSimilar, onAmbush) }
                 items(examples.orEmpty(), key = { "${it.record.id} ${it.review.ply}" }) { ExampleCard(it, onOpen) }
             }
         }
     }
 }
+
+/** What most of the moves have in common. That is what to practise. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Pattern(theme: String, count: Int, all: Int, onSimilar: (String) -> Unit, onAmbush: (String) -> Unit) = SectionCard(null, hoot = listOf(Mood.POINTING)) {
+    Text(pluralStringResource(R.plurals.progress_pattern, all, stringResource(THEMES.getValue(theme)), count, all), style = MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PillButton(stringResource(R.string.progress_library_similar), { onSimilar(theme) })
+        if (theme in Ambushes.THEMES) PillButton(stringResource(R.string.progress_pattern_ambush), { onAmbush(theme) })
+    }
+}
+
+/** Twice may be chance. */
+private const val MIN_ALIKE = 3
 
 @Composable
 internal fun ExampleCard(example: Example, onOpen: (String, Int) -> Unit, more: @Composable ColumnScope.() -> Unit = {}) {
