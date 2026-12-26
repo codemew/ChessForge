@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Side
+import com.chessforge.coach.Puns
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.Confetti
@@ -36,8 +38,10 @@ import com.chessforge.design.Overline
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
+import com.chessforge.design.SpeechBubble
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
+import com.chessforge.coach.R as PunR
 
 /** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
 @Composable
@@ -64,6 +68,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                     textAlign = TextAlign.Center,
                 )
                 Quiet(resultText(result), style = MaterialTheme.typography.bodyLarge)
+                if (ui.hasCoach) SaidByHoot(ui, isWon)
                 Numbers(ui)
                 if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.OWL)
                 val again = stringResource(R.string.play_play_again)
@@ -79,6 +84,20 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
             }
         }
         if (isWon) Confetti(Modifier.matchParentSize())
+    }
+}
+
+/** The teacher's last word. The serious part comes with the review. */
+@Composable
+private fun SaidByHoot(ui: GameUiState, isWon: Boolean) {
+    val list = when {
+        isWon -> PunR.array.coach_pun_win
+        ui.game.result?.winner == null -> PunR.array.coach_pun_draw
+        else -> PunR.array.coach_pun_loss
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ArtImage(Art.OWL, 40.dp)
+        SpeechBubble(Puns(LocalResources.current).pick(list, ui.punSeed))
     }
 }
 

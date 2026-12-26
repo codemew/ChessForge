@@ -30,6 +30,8 @@ internal data class GameEntity(
     @ColumnInfo(name = "takebacks_allowed") val takebacksAllowed: Boolean?,
     /** Null in a two-player game and in games from before there was a coach. */
     val coaching: Coaching?,
+    /** The opening being taught in this game, or null. */
+    val lesson: String?,
     /** Null in a computer game. */
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
@@ -63,6 +65,7 @@ internal fun GameRecord.toEntity(): GameEntity {
         level = computer?.level,
         takebacksAllowed = computer?.takebacksAllowed,
         coaching = computer?.coaching,
+        lesson = computer?.lesson,
         whiteName = local?.whiteName,
         blackName = local?.blackName,
         seating = local?.seating,
@@ -103,7 +106,7 @@ internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentF
 
 private fun GameEntity.mode(): GameMode =
     if (humanSide != null) {
-        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF)
+        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson)
     } else {
         GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating), clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
     }

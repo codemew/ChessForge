@@ -40,7 +40,8 @@
     <string name="play_teacher">Professor Hoot</string>
     <string name="play_greeting_hints">I’m here if you want a hint. Otherwise I’ll keep quiet.</string>
     <string name="play_greeting_mistakes">Play as you like. I’ll speak up before a mistake costs you the game.</string>
-    <string name="play_greeting_everything">Play as you like. I’ll speak up at mistakes and at small slips.</string>
+    <string name="play_greeting_lively">Play as you like. I’ll stop you at mistakes and say a word now and then.</string>
+    <string name="play_greeting_everything">I’ll have something to think about for every move, and speak up at small slips too.</string>
 
     <string name="play_status_your_move">Your move</string>
     <string name="play_status_your_move_check">You are in check</string>
@@ -209,10 +210,18 @@
     <string name="play_setup_turns">Turns to the player to move</string>
     <string name="play_setup_face">Lies between you, facing both players</string>
 
-    <string name="play_coaching_off">Silent until the game is over</string>
-    <string name="play_coaching_hints">Gives hints when asked</string>
-    <string name="play_coaching_mistakes">Gives hints and stops you at mistakes</string>
-    <string name="play_coaching_everything">Gives hints and stops you at small slips too</string>
+    <string name="play_coaching_off">Asleep: silent until the game is over</string>
+    <string name="play_coaching_hints">On call: gives hints when asked</string>
+    <string name="play_coaching_mistakes">Watchful: also stops you at mistakes</string>
+    <string name="play_coaching_lively">Lively: also talks about openings, traps and plans now and then</string>
+    <string name="play_coaching_everything">Chatty: something to think about for every move</string>
+    <string name="play_coaching_change">Say more or less</string>
+    <string name="play_coaching_title">How much should Professor Hoot say?</string>
+    <string name="play_talk_teach">Teach me</string>
+    <string name="play_talk_not_today">Not today</string>
+    <string name="play_talk_show_me">Show me</string>
+    <string name="play_talk_trap">How does it work?</string>
+    <string name="play_talk_hint">Give me a hint</string>
 
     <string name="play_status_waiting">%1$s is waiting</string>
     <string name="play_hint">Hint</string>

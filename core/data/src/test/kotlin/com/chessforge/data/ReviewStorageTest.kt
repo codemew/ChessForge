@@ -333,4 +333,16 @@ class ReviewStorageTest {
         assertThat(storage.games.load("computer")!!.mode)
             .isEqualTo(GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.HINTS))
     }
+
+    @Test
+    fun `games from before openings were taught are kept and teach none`() = runTest {
+        val fen = Game.new().start.fen
+        val file = earlier(4) {
+            execSQL("$games,coaching) VALUES ('a','WHITE','LEVEL_3',1,NULL,NULL,NULL,'$fen','e2e4','-','',NULL,NULL,1,2,'$fen',1,0,'EVERYTHING')")
+        }
+        val storage = open(file)
+        assertThat(storage.games.load("a")!!.mode)
+            .isEqualTo(GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.EVERYTHING, lesson = null))
+        assertThat(storage.teaching.memoryFor("a").times("opening:scotch")).isEqualTo(0)
+    }
 }

@@ -54,7 +54,7 @@ class PersistenceTest {
             GameRecord("b", local, played("e2e4").resign(Side.BLACK), 30, 40),
             GameRecord("c", local, played("f2f3", "e7e5", "g2g4", "d8h4"), 50, 60),
             GameRecord("d", computer, played("e1g1", start = "4k3/8/8/8/8/8/8/4K2R w K - 0 1"), 70, 80),
-            GameRecord("e", computer, Game.new(), 90, 90),
+            GameRecord("e", computer.copy(lesson = "scotch"), Game.new(), 90, 90),
             GameRecord("f", local.copy(timeControl = TimeControl(15, 10)), played("e2e4", "e7e5"), 100, 110, turnMillis = 4_200),
             GameRecord("g", local.copy(timeControl = TimeControl(5)), played("e2e4").runOut(Side.BLACK), 120, 130),
         )
@@ -149,6 +149,7 @@ class PersistenceTest {
             hapticFeedback = false,
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
+            coaching = Coaching.HINTS,
             dailyMinutes = 45,
             updates = UpdateMode.TELL,
             updatesOnMobileData = true,

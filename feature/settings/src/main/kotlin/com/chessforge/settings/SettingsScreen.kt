@@ -65,6 +65,7 @@ import com.chessforge.design.PageTitle
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
+import com.chessforge.game.Coaching
 
 private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFD9E8EE, 0xFFE9E3EE, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
 private val DarkSwatches = listOf(
@@ -238,6 +239,25 @@ private fun Reading(settings: Settings, onChange: ((Settings) -> Settings) -> Un
 @Composable
 private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
     Section(R.string.settings_coach, Art.OWL) {
+        Part(R.string.settings_coach_talk)
+        Options(Coaching.entries, settings.coaching, { coaching -> onChange { it.copy(coaching = coaching) } }, {
+            when (it) {
+                Coaching.OFF -> R.string.settings_coach_talk_off
+                Coaching.HINTS -> R.string.settings_coach_talk_hints
+                Coaching.MISTAKES -> R.string.settings_coach_talk_mistakes
+                Coaching.LIVELY -> R.string.settings_coach_talk_lively
+                Coaching.EVERYTHING -> R.string.settings_coach_talk_everything
+            }
+        })
+        val talk = when (settings.coaching) {
+            Coaching.OFF -> R.string.settings_coach_talk_off_detail
+            Coaching.HINTS -> R.string.settings_coach_talk_hints_detail
+            Coaching.MISTAKES -> R.string.settings_coach_talk_mistakes_detail
+            Coaching.LIVELY -> R.string.settings_coach_talk_lively_detail
+            Coaching.EVERYTHING -> R.string.settings_coach_talk_everything_detail
+        }
+        Quiet(stringResource(talk))
+        Part(R.string.settings_coach_explains)
         Options(CoachDetail.entries, settings.coachDetail, { detail -> onChange { it.copy(coachDetail = detail) } }, {
             when (it) {
                 CoachDetail.AUTOMATIC -> R.string.settings_coach_automatic

@@ -57,7 +57,9 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.forge
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.GameMode
 import com.chessforge.game.TimeControl
 import com.chessforge.library.LibraryScreen
 import com.chessforge.library.LibraryViewModel
@@ -230,12 +232,19 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             // The results are read first, so that the level does not jump while the page is open.
             val model = viewModel { NewGameViewModel(container.games) }
             val results by model.results.collectAsStateWithLifecycle()
+            val settings by container.settings.settings.collectAsStateWithLifecycle(null)
+            val usual = settings?.coaching ?: return@composable
             results?.let { played ->
                 NewComputerGameScreen(
                     suggested = played.takeIf { it.isNotEmpty() }?.let(::suggestLevel),
-                    onStart = { mode -> navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() } },
+                    onStart = { mode ->
+                        // A serious game says nothing about how much the player wants to hear in others.
+                        (mode as? GameMode.VersusComputer)?.takeIf { it.takebacksAllowed }?.let { container.setCoaching(it.coaching) }
+                        navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() }
+                    },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
                     chosen = ComputerLevel.entries.firstOrNull { it.number == route.level },
+                    usual = usual,
                 )
             }
         }
@@ -342,6 +351,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
     val model = viewModel {
         GameViewModel(
             route.id, container.games, container.reviews, container.opponent, container.analyst, container.clock,
+            container::teacherFor, container::setCoaching,
             reviewAt = route.reviewAt.takeIf { it > 0 },
         )
     }
@@ -365,6 +375,9 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                     override fun view(ply: Int) = model.view(ply)
                     override fun browse(index: Int) = model.browse(index)
                     override fun askCoach() = model.askCoach()
+                    override fun revealTalk() = model.revealTalk()
+                    override fun acceptLesson() = model.acceptLesson()
+                    override fun setCoaching(coaching: Coaching) = model.setCoaching(coaching)
                     override fun dismissCoach() = model.dismissCoach()
                     override fun review() = model.review()
                     override fun showOverview() = model.showOverview()
@@ -381,7 +394,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
 
                     override fun playAgain() {
                         val mode = model.record?.mode ?: return
-                        navigator.navigate(GameRoute(container.starter.start(mode))) {
+                        navigator.navigate(GameRoute(container.starter.start(mode.again()))) {
                             popUpTo<GameRoute> { inclusive = true }
                         }
                     }

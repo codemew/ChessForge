@@ -129,7 +129,7 @@ abstract class WindowsTest(private val window: Window) {
             isTilted = true
             compose.waitForIdle()
             verify(name)
-            if (name in setOf("start", "middlegame", "finished", "face to face", "two players", "hint 1", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved")) screenshot(name)
+            if (name in setOf("start", "middlegame", "finished", "face to face", "two players", "hint 1", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved") || name.startsWith("talk") || name == "greeting") screenshot(name)
             // The largest text size in Settings on top of a large system size.
             textScale = 1.5f
             compose.waitForIdle()
@@ -290,6 +290,18 @@ class WindowsCoachTest(window: Window) : WindowsTest(window) {
 
     @Test
     fun `the coach finds room in every window`() = visit(coached)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsTalkTest(window: Window) : WindowsTest(window) {
+    @Test
+    fun `whatever the teacher says finds room in every window`() = visit(TestGames.talk)
 
     companion object {
         @JvmStatic

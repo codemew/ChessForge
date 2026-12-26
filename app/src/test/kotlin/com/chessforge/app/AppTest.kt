@@ -39,6 +39,7 @@ import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.Settings
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
@@ -49,6 +50,7 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.Openings
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
@@ -78,8 +80,12 @@ class AppTest {
 
     private val container get() = (compose.activity.application as ChessForgeApplication).container
 
+    /** The settings outlive a test. */
     @After
-    fun stopEngine() = runBlocking { container.engine.release() }
+    fun tidyUp() = runBlocking {
+        container.settings.update { Settings() }
+        container.engine.release()
+    }
 
     private fun waitFor(description: String, condition: () -> Boolean) =
         try {
@@ -201,6 +207,29 @@ class AppTest {
         waitForText("Play on").performClick()
         waitFor("Stockfish to take the queen or not") { savedGames().single().game.plies.size == 8 }
         compose.onNodeWithTag("coach").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the teacher shows an opening while the computer plays along, and can be told to be quiet`() {
+        waitForText("Play the computer").performClick()
+        waitForText("Play Clover").performClick()
+        waitForText("Teach me").performClick()
+        val lesson = checkNotNull((savedGames().single().mode as GameMode.VersusComputer).lesson)
+        val guide = checkNotNull(Openings.load().find(lesson))
+        for ((index, move) in guide.moves.withIndex().filter { it.index % 2 == 0 }) {
+            waitForText("${guide.name}: play ${San.format(guide.positionAt(index), move)}")
+            move("${move.from}", "${move.to}")
+        }
+        waitForText("You know the ${guide.name} now")
+        assertThat(savedGames().single().game.moves.take(guide.moves.size)).isEqualTo(guide.moves)
+        waitFor("the lesson to be remembered") { runBlocking { container.teaching.topics.first() }["lesson:$lesson"] == 1 }
+
+        fromMenu("Professor Hoot")
+        waitForText("Asleep: silent until the game is over").performClick()
+        waitFor("silence") { compose.onAllNodesWithTag("coach").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Hint").assertDoesNotExist()
+        waitFor("the choice to be kept") { runBlocking { container.settings.settings.first() }.coaching == Coaching.OFF }
+        assertThat((savedGames().single().mode as GameMode.VersusComputer).coaching).isEqualTo(Coaching.OFF)
     }
 
     @Test

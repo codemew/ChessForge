@@ -38,6 +38,7 @@ import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.engine.Score
+import com.chessforge.knowledge.Trap
 import java.util.Locale
 import kotlin.math.abs
 
@@ -72,26 +73,28 @@ data class Remark(
     val groups: List<List<String>>,
     val marks: BoardMarks = BoardMarks.None,
     val meaning: Meaning = Meaning.PLAIN,
+    /** What to think about next, set apart from what is said about the last move. */
+    val next: String? = null,
+    /** Says nothing that matters, and is easier to remember than what does. */
+    val pun: String? = null,
+    /** How many sentences are shown before the player asks for more. */
+    private val glance: Int = 2,
 ) {
     val paragraphs: List<String> get() = groups.map { it.joinToString(" ") }
 
-    /** As much as is read at a glance: two sentences. */
-    val short: String get() = groups.flatten().take(SHORT).joinToString(" ")
+    /** As much as is read at a glance. */
+    val short: String get() = groups.flatten().take(glance).joinToString(" ")
 
     /** What [short] leaves out. */
     val more: List<String>
         get() {
-            var skip = SHORT
+            var skip = glance
             return groups.mapNotNull { group ->
                 val rest = group.drop(skip)
                 skip = (skip - group.size).coerceAtLeast(0)
                 rest.joinToString(" ").takeIf { it.isNotEmpty() }
             }
         }
-
-    private companion object {
-        const val SHORT = 2
-    }
 }
 
 @Composable
@@ -107,6 +110,8 @@ fun rememberCoachWriter(): CoachWriter {
  * has read off the board or received from the engine.
  */
 class CoachWriter(private val resources: Resources, private val notation: MoveNotation, private val detail: Detail) {
+
+    private val puns = Puns(resources)
 
     // --- While playing ---
 
@@ -178,7 +183,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     }
 
     /** @param step 1 asks for a second look, 2 shows what is wrong, 3 explains the better move. */
-    fun warning(review: MoveReview, step: Int): Remark {
+    fun warning(review: MoveReview, step: Int, trap: Trap? = null, seed: Int = 0): Remark {
         val move = san(review.position, review.move)
         val cause = checkNotNull(review.cause) { "Nothing is wrong with $move" }
         return when (step) {
@@ -186,8 +191,15 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
                 text(R.string.coach_warning_title),
                 listOf(listOf(text(R.string.coach_warning_look, move)), listOf(text(cause.question))),
                 meaning = Meaning.CAREFUL,
+                pun = puns.pick(R.array.coach_pun_second_look, seed + review.ply),
             )
-            2 -> Remark(text(R.string.coach_warning_title), hintAt(review, cause).map(::listOf), hintMarks(review, cause), meaning(review))
+            2 -> Remark(
+                text(R.string.coach_warning_title),
+                (listOfNotNull(trap?.let { text(R.string.coach_trap_fallen, it.name) }) + hintAt(review, cause)).map(::listOf) + listOfNotNull(trap?.let { listOf(it.tells) }),
+                hintMarks(review, cause),
+                if (trap != null) Meaning.TRAP else meaning(review),
+                pun = trap?.pun ?: puns.about(review, seed),
+            )
             else -> Remark(
                 text(R.string.coach_better_title, san(review.position, review.better.moves.first())),
                 paragraphs(reasons(review), continuation(review.better, review.before), outlook(review.better, review.before)),
@@ -198,7 +210,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     }
 
     /** What is wrong, but for a missed chance only that there was one and where. */
-    private fun hintAt(review: MoveReview, cause: Cause): List<String> = when (cause) {
+    internal fun hintAt(review: MoveReview, cause: Cause): List<String> = when (cause) {
         Cause.MISSED_MATE -> listOf(plural(R.plurals.coach_missed_mate, (review.betterScore as Score.Mate).moves))
         Cause.MISSED_TACTIC -> listOf(text(R.string.coach_missed_something), text(review.better.ideas.firstOrNull().theme))
         Cause.OPENING_CHOICE, Cause.MIDDLEGAME_CHOICE, Cause.ENDGAME_CHOICE ->
@@ -217,7 +229,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         }
     }
 
-    private fun punishment(review: MoveReview): BoardMarks {
+    internal fun punishment(review: MoveReview): BoardMarks {
         val reply = review.reply.moves.firstOrNull() ?: return BoardMarks.None
         val hit = review.reply.ideas.firstOrNull()?.takeIf { it.ply == 0 }?.focus.orEmpty()
         return BoardMarks(hit.associateWith { Mark.DANGER }, mapOf(reply to Mark.DANGER))
@@ -225,10 +237,10 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
 
     // --- Afterwards ---
 
-    fun review(review: MoveReview): Remark {
+    fun review(review: MoveReview, seed: Int = 0): Remark {
         val move = san(review.position, review.move)
         val cause = review.cause
-        if (cause != null) return mistake(review, move, cause)
+        if (cause != null) return mistake(review, move, cause).copy(pun = puns.about(review, seed))
         if (review.isForced) return Remark(text(R.string.coach_review_forced, move), emptyList())
         val facts = MoveFact.of(review.position, review.move, review.previous)
         val now = review.after
@@ -261,7 +273,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         )
     }
 
-    private fun meaning(review: MoveReview): Meaning = when {
+    internal fun meaning(review: MoveReview): Meaning = when {
         // The opponent had set something up, and the move fell for it.
         review.cause == Cause.ALLOWED_TACTIC || review.cause == Cause.OVERLOOKED_THREAT -> Meaning.TRAP
         review.quality == Quality.INACCURACY -> Meaning.CAREFUL
@@ -269,14 +281,14 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     }
 
     /** What speaks for the better move. */
-    private fun reasons(review: MoveReview): List<String> {
+    internal fun reasons(review: MoveReview): List<String> {
         val line = review.better
         val mate = (review.betterScore as? Score.Mate)?.moves?.takeIf { it > 0 }
         return purpose(line, mate, MoveFact.of(review.position, line.moves.first(), review.previous), null)
     }
 
     /** What the move did wrong, in one sentence. */
-    private fun problem(review: MoveReview, cause: Cause): String {
+    internal fun problem(review: MoveReview, cause: Cause): String {
         val reply = review.reply.moves.firstOrNull()?.let { san(review.after.position, it) }.orEmpty()
         val better = san(review.position, review.better.moves.first())
         return when (cause) {
@@ -313,7 +325,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     private fun paragraphs(vararg groups: List<String>): List<List<String>> = groups.filter { it.isNotEmpty() }
 
     /** Why [line] is good: what it wins, how, and otherwise what its first move does. */
-    private fun purpose(line: Line, mateIn: Int?, facts: List<MoveFact>, parried: String?): List<String> = when {
+    internal fun purpose(line: Line, mateIn: Int?, facts: List<MoveFact>, parried: String?): List<String> = when {
         mateIn == 1 -> listOf(text(R.string.coach_is_mate)) + ideas(line)
         mateIn != null -> listOf(plural(R.plurals.coach_forces_mate, mateIn)) + ideas(line)
         line.haul.points > 0 -> listOf(text(R.string.coach_it_wins, wins(line.haul))) + ideas(line)
@@ -352,7 +364,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         }
     }
 
-    private fun fact(fact: MoveFact): String = when (fact) {
+    internal fun fact(fact: MoveFact): String = when (fact) {
         is MoveFact.Castles -> text(R.string.coach_fact_castles)
         is MoveFact.TakesBack -> text(R.string.coach_fact_takes_back, the(fact.type, fact.square))
         is MoveFact.Takes -> text(R.string.coach_fact_takes, the(fact.type, fact.square))
@@ -498,7 +510,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
 
     private fun name(side: Side) = text(if (side == Side.WHITE) R.string.coach_white else R.string.coach_black)
 
-    private fun san(position: Position, move: Move): String = notation.write(San.format(position, move))
+    internal fun san(position: Position, move: Move): String = notation.write(San.format(position, move))
 
     /** Numbered as on a score sheet: `12. Nf3 Nc6 13. Bb5`. */
     private fun variation(start: Position, moves: List<Move>): String = buildString {
@@ -514,7 +526,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     private fun list(items: List<String>): String = ListFormatter.getInstance(locale).format(items)
     private val locale: Locale get() = resources.configuration.locales[0]
     private fun capitalised(text: String) = text.replaceFirstChar { it.titlecase(locale) }
-    private fun text(@StringRes id: Int, vararg arguments: Any) = resources.getString(id, *arguments.map { it.toString() }.toTypedArray())
+    internal fun text(@StringRes id: Int, vararg arguments: Any) = resources.getString(id, *arguments.map { it.toString() }.toTypedArray())
     private fun plural(id: Int, count: Int, vararg arguments: Any) =
         resources.getQuantityString(id, count, *(arguments.map { it.toString() } + count.toString()).toTypedArray())
 

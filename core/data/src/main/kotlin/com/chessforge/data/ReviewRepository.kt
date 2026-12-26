@@ -36,6 +36,7 @@ class ReviewRepository internal constructor(
     private val dao: ReviewDao,
     private val games: GameDao,
     private val practice: PracticeDao,
+    private val topics: TopicDao,
     private val queue: StorageQueue,
 ) {
 
@@ -127,6 +128,7 @@ class ReviewRepository internal constructor(
     /** Forgets everything about the player but the games themselves. */
     fun forgetPlayer() = write {
         practice.clear()
+        topics.clear()
         dao.clear()
     }
 

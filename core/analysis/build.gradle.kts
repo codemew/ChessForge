@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(projects.core.game)
+    api(projects.core.knowledge)
 
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -26,11 +26,17 @@ enum class Coaching {
     /** Also speaks up when a move is a mistake. */
     MISTAKES,
 
-    /** Also speaks up about small slips. */
+    /** Also has a word now and then: about openings, traps, plans and good finds. Never which move to play. */
+    LIVELY,
+
+    /** Has something to think about for every move, and speaks up about small slips. */
     EVERYTHING,
 }
 
 sealed interface GameMode {
+    /** The same game once more. An opening that was taught has been seen. */
+    fun again(): GameMode = if (this is VersusComputer) copy(lesson = null) else this
+
 
     data class VersusComputer(
         val humanSide: Side,
@@ -39,9 +45,11 @@ sealed interface GameMode {
         val takebacksAllowed: Boolean,
         /** Only for training games: a warning is no use when the move cannot be taken back. */
         val coaching: Coaching = Coaching.OFF,
+        /** The opening the coach teaches in this game, while both sides play along; see `OpeningGuide.id`. */
+        val lesson: String? = null,
     ) : GameMode {
         init {
-            require(takebacksAllowed || coaching == Coaching.OFF) { "A serious game has no coach" }
+            require(takebacksAllowed || coaching == Coaching.OFF && lesson == null) { "A serious game has no coach" }
         }
     }
 

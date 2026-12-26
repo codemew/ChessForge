@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the teacher says without being asked. Lists of jokes may have any length; one line is picked for each occasion. -->
+<resources>
+    <!-- About the move just made. -->
+    <string-array name="coach_find_titles">
+        <item>Well spotted!</item>
+        <item>That was the one!</item>
+        <item>Beautiful!</item>
+        <item>Sharp eyes!</item>
+        <item>You found it!</item>
+    </string-array>
+    <string name="coach_find">%1$s was not easy to find.</string>
+    <string name="coach_find_only">%1$s was not easy to find, and nothing else was nearly as good.</string>
+    <string name="coach_sound_title">%1$s is fine</string>
+    <string name="coach_sound_best_title">%1$s is just right</string>
+    <string name="coach_sound">It keeps your position in good shape.</string>
+    <string name="coach_slip_title">%1$s: a small slip</string>
+    <string name="coach_slip_more">Every move like this gives away a little. It is worth knowing why.</string>
+    <string name="coach_opening_known">The books know this position under that name.</string>
+    <string name="coach_opening_plan">Your plan: %1$s</string>
+    <string name="coach_own_title">Now you are on your own</string>
+    <string name="coach_own">The known moves of the %1$s end here.</string>
+    <string name="coach_trap_avoided_title">You smelled a trap</string>
+    <string name="coach_trap_avoided">That could have become the %1$s. You went round it.</string>
+
+    <!-- About the move to come. -->
+    <string name="coach_moment_title">Take your time</string>
+    <string name="coach_moment">This is a moment that matters. Look at every check, capture and threat, yours and theirs.</string>
+    <string name="coach_trap_idea_title">Feeling mischievous?</string>
+    <string name="coach_trap_idea">There is a well-known trap to set here: the %1$s.</string>
+    <string name="coach_trap_play">Play %1$s and wait for %2$s.</string>
+    <string name="coach_trap_near_title">I smell cheese</string>
+    <string name="coach_trap_near">This is how the %1$s begins. Look twice at anything that seems to be free.</string>
+    <string name="coach_trap_sprung_title">Your trap worked!</string>
+    <string name="coach_trap_sprung">Your opponent fell for the %1$s. Now find the punishment.</string>
+    <string name="coach_trap_fallen">This is the %1$s, a well-known trap.</string>
+    <string name="coach_offer_title">Shall we try the %1$s?</string>
+    <string name="coach_offer">I’ll show you each move and why it is played.</string>
+    <string name="coach_lesson_title">%1$s: play %2$s</string>
+    <string name="coach_lesson_recall_title">%1$s: your move</string>
+    <string name="coach_lesson_recall">You have played this before. Do you remember what comes next?</string>
+    <string name="coach_lesson_no_reason">This is the move the books recommend.</string>
+    <string name="coach_lesson_reply">Your opponent’s %1$s: %2$s</string>
+    <string name="coach_lesson_done_title">You know the %1$s now</string>
+    <string name="coach_lesson_done">That was the whole line. From here on you play by yourself.</string>
+    <string name="coach_lesson_left_title">We have left the %1$s</string>
+    <string name="coach_lesson_left">No harm done, there are many good ways to play. We’ll come back to it another day.</string>
+
+    <!-- Advice for quiet moments: a title, what the board shows and what to do about it, then jokes. -->
+    <string-array name="coach_tip_back_rank">
+        <item>Give your king some air</item>
+        <item>Your own pieces shut your king in on the back rank. A quiet pawn move beside it takes the danger out of a check there.</item>
+        <item>Every palace needs a back door.</item>
+        <item>Fresh air is good for kings.</item>
+    </string-array>
+    <string-array name="coach_tip_castle">
+        <item>Time to castle?</item>
+        <item>Your king is still in the middle. Castling brings it to safety and a rook into play.</item>
+        <item>A king’s home is his castle.</item>
+        <item>Keep calm and castle on.</item>
+        <item>Rome was not castled in a day, but you could manage it in one move.</item>
+    </string-array>
+    <string-array name="coach_tip_king_in_the_middle">
+        <item>A king in the open</item>
+        <item>Your king can no longer castle. Keep the middle closed, or walk the king to a safer place.</item>
+        <item>He wanted a walk in the park and got the motorway.</item>
+        <item>Middle ground is lovely, unless you are the king.</item>
+    </string-array>
+    <string-array name="coach_tip_stop_the_passed_pawn">
+        <item>Stop that pawn</item>
+        <item>None of your pawns can stop it any more. Put a piece in front of it before it runs.</item>
+        <item>Small feet, big dreams.</item>
+        <item>It has applied for a job as a queen.</item>
+    </string-array>
+    <string-array name="coach_tip_push_the_passed_pawn">
+        <item>A pawn with a future</item>
+        <item>No enemy pawn can stop it any more. Every safe step forward makes it more dangerous.</item>
+        <item>Passed pawns must be pushed, and then praised.</item>
+        <item>Today a pawn, tomorrow the corner office.</item>
+    </string-array>
+    <string-array name="coach_tip_trade_when_ahead">
+        <item>You are ahead, so trade</item>
+        <item>With more material, every fair exchange brings you closer to a won endgame. Trade pieces, keep your pawns.</item>
+        <item>Fair trade: good for you, bad for them.</item>
+        <item>Swap until they drop.</item>
+    </string-array>
+    <string-array name="coach_tip_keep_pieces_when_behind">
+        <item>Behind, but not beaten</item>
+        <item>With less material, keep your pieces on the board and make trouble. Trade pawns rather than pieces.</item>
+        <item>When life gives you lemons, do not trade them.</item>
+        <item>It is not over until the last bishop sings.</item>
+    </string-array>
+    <string-array name="coach_tip_king_joins_in">
+        <item>Wake the king</item>
+        <item>The enemy queen is gone and few pieces are left. Your king is strong now, so bring it towards the middle.</item>
+        <item>His Majesty has been working from home long enough.</item>
+        <item>Time to earn that crown.</item>
+    </string-array>
+    <string-array name="coach_tip_early_queen">
+        <item>The queen is out early</item>
+        <item>Most of your other pieces are still at home. Each time she is chased, your opponent develops for free.</item>
+        <item>She is fashionably early. The party has not started.</item>
+        <item>One queen does not make a court.</item>
+    </string-array>
+    <string-array name="coach_tip_bring_out_pieces">
+        <item>Wake up the others</item>
+        <item>Some of your pieces have not moved yet. Bring them all out before you start an attack.</item>
+        <item>Your pieces are still in their pyjamas.</item>
+        <item>Rise and shine, said no bishop ever.</item>
+        <item>Development hell is for films, not for knights.</item>
+    </string-array>
+    <string-array name="coach_tip_same_piece_again">
+        <item>Share the work</item>
+        <item>You moved the same piece again while others wait at home. Unless there is a good reason, bring out a new one.</item>
+        <item>One piece cannot sing a whole choir.</item>
+        <item>That one is collecting air miles.</item>
+    </string-array>
+    <string-array name="coach_tip_pinned">
+        <item>A piece on a leash</item>
+        <item>It is pinned, with something more valuable standing behind it. Do not count on it as a defender, and think about how to break the pin.</item>
+        <item>Pinned there, done that.</item>
+        <item>A pinned piece is just a very expensive badge.</item>
+    </string-array>
+    <string-array name="coach_tip_race">
+        <item>Both sides will attack</item>
+        <item>The kings live on opposite wings. Send your pawns at the enemy king, and count who gets there first.</item>
+        <item>On your marks, get set, pawns!</item>
+        <item>May the fastest foot soldier win.</item>
+    </string-array>
+    <string-array name="coach_tip_outpost">
+        <item>A dream square for a knight</item>
+        <item>One of your pawns protects it, and no enemy pawn can chase a knight away from there.</item>
+        <item>Good knight, sleep tight.</item>
+        <item>Location, location, location.</item>
+    </string-array>
+    <string-array name="coach_tip_open_file">
+        <item>An open file</item>
+        <item>No pawns are left on it. A rook there looks straight into the enemy camp.</item>
+        <item>Rooks believe in an open-door policy.</item>
+        <item>File under: good ideas.</item>
+    </string-array>
+    <string-array name="coach_tip_seventh_rank">
+        <item>A rook in the pantry</item>
+        <item>Your rook stands where the enemy pawns live. It attacks them from the side and shuts in the king, so keep it there.</item>
+        <item>All you can eat, no reservation needed.</item>
+        <item>Seventh heaven, for a rook.</item>
+    </string-array>
+    <string-array name="coach_tip_weak_pawn">
+        <item>A lonely pawn</item>
+        <item>It has no neighbours that could protect it. Stop it with a piece first, then attack it.</item>
+        <item>Table for one, please.</item>
+        <item>No pawn is an island. This one is.</item>
+    </string-array>
+    <string-array name="coach_tip_doubled_pawns">
+        <item>Pawns in a queue</item>
+        <item>They stand one behind the other and cannot protect each other. That makes them a good target.</item>
+        <item>Two pawns, one file, no personal space.</item>
+        <item>Double trouble, and it is theirs.</item>
+    </string-array>
+    <string-array name="coach_tip_bishop_pair">
+        <item>Two bishops are company</item>
+        <item>You have both bishops and your opponent does not. Open lines and long diagonals are your friends.</item>
+        <item>Two bishops walk into a board…</item>
+        <item>Between them they see everything. Like me, but with hats.</item>
+    </string-array>
+    <string-array name="coach_tip_bad_bishop">
+        <item>A bishop behind bars</item>
+        <item>Many of your pawns stand on its colour and block its way. Put them on the other colour, or trade the bishop.</item>
+        <item>He asked for a view and got a wall.</item>
+        <item>Holy, but not very mobile.</item>
+    </string-array>
+    <string-array name="coach_tip_knight_on_the_rim">
+        <item>A knight on the rim is dim</item>
+        <item>From the edge it reaches half as many squares as from the middle. Bring it back when you can.</item>
+        <item>It only wanted a seaside holiday.</item>
+        <item>Living on the edge is for rock stars.</item>
+    </string-array>
+    <string-array name="coach_tip_pawns_point">
+        <item>Follow your pawns</item>
+        <item>The middle is locked. Your pawns point to the wing where you have more room, and that is where to attack.</item>
+        <item>It is rude to point, except with pawns.</item>
+        <item>Even without a map, they know the way.</item>
+    </string-array>
+    <string-array name="coach_tip_opposite_bishops">
+        <item>Bishops that never meet</item>
+        <item>They live on different colours. Even an extra pawn or two may not be enough to win, for either side.</item>
+        <item>Ships that pass in the knight.</item>
+        <item>A long-distance relationship on one board.</item>
+    </string-array>
+    <string-array name="coach_tip_more_centre">
+        <item>Claim some middle ground</item>
+        <item>You have no pawn in the centre yet. Two steps with the d- or e-pawn give your pieces room.</item>
+        <item>Be centred. Breathe in. Push.</item>
+        <item>All roads lead through the middle.</item>
+    </string-array>
+
+    <!-- When a move is stopped. These must not give away what is wrong. -->
+    <string-array name="coach_pun_second_look">
+        <item>Hold your horses. All of them.</item>
+        <item>Hoo, hoo, hold on!</item>
+        <item>Look before you leap. Knights especially.</item>
+        <item>I have large eyes for a reason.</item>
+        <item>In my school you may touch a piece twice.</item>
+        <item>Shall we call that one a rehearsal?</item>
+        <item>Owl give you a moment.</item>
+        <item>Measure twice, move once.</item>
+        <item>My feathers are ruffled. Just saying.</item>
+        <item>Second thoughts are free today.</item>
+    </string-array>
+
+    <!-- What went wrong, by kind of mistake. -->
+    <string-array name="coach_pun_allowed_mate">
+        <item>With mates like these, who needs enemies?</item>
+        <item>Your king just asked for the check. It comes with mate.</item>
+        <item>Long live the king? Not at this rate, mate.</item>
+        <item>That is one mate you do not want to make.</item>
+        <item>That move puts the end in endgame.</item>
+        <item>Heavy is the head that forgets to look up.</item>
+    </string-array>
+    <string-array name="coach_pun_missed_mate">
+        <item>So close, mate. So close.</item>
+        <item>You had a mate and never called.</item>
+        <item>Their king sends a thank-you card.</item>
+        <item>You had him on the ropes and offered him a chair.</item>
+        <item>Check, please! It was right there on the menu.</item>
+        <item>A mate in the hand is worth two in the bush.</item>
+    </string-array>
+    <string-array name="coach_pun_loose">
+        <item>Hang in there. Your piece already does.</item>
+        <item>Everything must go! Said no king ever.</item>
+        <item>A piece offering? How peaceful.</item>
+        <item>A lovely gift, and it is not even their birthday.</item>
+        <item>Loose pieces drop off. Please hold the handrail.</item>
+        <item>Somebody should file a missing piece report.</item>
+        <item>Hanging like washing on a line.</item>
+        <item>You left the door open and the silver on the table.</item>
+        <item>Rest in piece.</item>
+    </string-array>
+    <string-array name="coach_pun_threat">
+        <item>Your opponent dropped a hint. You dropped the subject.</item>
+        <item>Hoo’s that sneaking up on you?</item>
+        <item>They said it with flowers. The flowers had thorns.</item>
+        <item>Forewarned is four-armed. Two arms and both eyes will do.</item>
+        <item>The writing was on the wall, and the wall was the board.</item>
+        <item>Threat now, regret later.</item>
+    </string-array>
+    <string-array name="coach_pun_allowed_tactic">
+        <item>Tick, tick, tactic.</item>
+        <item>You gave them an inch, and they took the file.</item>
+        <item>A tactful opponent would have looked away.</item>
+        <item>That was a move and a half. The other half is theirs.</item>
+        <item>Sharp things on the board. Mind your fingers.</item>
+        <item>Never leave tactics unattended.</item>
+    </string-array>
+    <string-array name="coach_pun_missed_tactic">
+        <item>Opportunity knocked. You checked the peephole.</item>
+        <item>There was a present on the board, still wrapped.</item>
+        <item>Finders keepers. Non-finders keep practising.</item>
+        <item>You walked past a coin on the pavement. A gold one.</item>
+        <item>Something shiny went by. A magpie would have noticed.</item>
+        <item>Seek and you shall fork. Or pin. Or something.</item>
+    </string-array>
+    <string-array name="coach_pun_opening">
+        <item>Every game needs a good opening line. Try another one.</item>
+        <item>Well begun is half done. Let’s call this a quarter.</item>
+        <item>Not by the book. Not even by the library.</item>
+        <item>That opening is stuck, like a jar of pickles.</item>
+        <item>First impressions count. So do pawns.</item>
+        <item>Out of the frying pan, into the middlegame.</item>
+    </string-array>
+    <string-array name="coach_pun_middlegame">
+        <item>Muddlegame, more like.</item>
+        <item>A plan so secret that even your pieces do not know it.</item>
+        <item>That move wandered off without a leash.</item>
+        <item>Back to square one. It was a better square.</item>
+        <item>Middle of the board, middle of nowhere.</item>
+        <item>Your pieces are having a meeting that could have been a move.</item>
+    </string-array>
+    <string-array name="coach_pun_endgame">
+        <item>Every tempo counts. That one got away.</item>
+        <item>Your king had one job: go for a walk.</item>
+        <item>So near the end, and yet so king of far.</item>
+        <item>All’s well that endgames well. Not yet, though.</item>
+        <item>Pawns are the soul of chess. Feed your soul.</item>
+        <item>The curtain is coming down. Give them a better last act.</item>
+    </string-array>
+
+    <!-- Tactics by name. They have to work for whoever was on the right side of them. -->
+    <string-array name="coach_pun_fork">
+        <item>Stick a fork in it.</item>
+        <item>Fork it over!</item>
+        <item>A fork in the road, and both ways lead to trouble.</item>
+        <item>What a tine to be alive.</item>
+        <item>Dinner for two, served by one.</item>
+        <item>Fork and knight: the full cutlery set.</item>
+    </string-array>
+    <string-array name="coach_pun_pin">
+        <item>The pin is mightier than the sword.</item>
+        <item>Somebody is on pins and needles.</item>
+        <item>Pin and bear it.</item>
+        <item>You could hear a pin drop. And then a piece.</item>
+        <item>Pinned like a butterfly, but less pretty.</item>
+    </string-array>
+    <string-array name="coach_pun_skewer">
+        <item>Kebab, anyone?</item>
+        <item>Skewered! Salt and pepper?</item>
+        <item>First the front one, then the one behind. That is how you grill.</item>
+        <item>Two on a stick, medium rare.</item>
+    </string-array>
+    <string-array name="coach_pun_discovery">
+        <item>What a discovery! Somebody call the museum.</item>
+        <item>Surprise! It was behind you all the time.</item>
+        <item>Curtain up, and there stands the real star.</item>
+        <item>Discover more, says the travel agent.</item>
+    </string-array>
+    <string-array name="coach_pun_removed">
+        <item>The bouncer has left the club.</item>
+        <item>No guard, no regard.</item>
+        <item>You can’t get the staff these days.</item>
+        <item>Bodyguard wanted. Apply within.</item>
+    </string-array>
+    <string-array name="coach_pun_trapped">
+        <item>Caged. As a bird, I feel for it.</item>
+        <item>No way out, and no way about it.</item>
+        <item>It checked in, but it can’t check out.</item>
+        <item>All dressed up and nowhere to go.</item>
+    </string-array>
+    <string-array name="coach_pun_promotion">
+        <item>From pawn to queen: now that is a career.</item>
+        <item>A promotion! Ask for a rise as well.</item>
+        <item>She started at the bottom rank. Look at her now.</item>
+        <item>Employee of the month.</item>
+    </string-array>
+    <string-array name="coach_pun_back_rank">
+        <item>The back rank came back to bite.</item>
+        <item>Always leave a window open, says the owl.</item>
+        <item>Behind closed pawns.</item>
+        <item>Home, sweet home. No way out.</item>
+    </string-array>
+    <string-array name="coach_pun_smothered">
+        <item>Smothered by his own friends. With love, I’m sure.</item>
+        <item>A group hug gone wrong.</item>
+        <item>Personal space matters, even for royalty.</item>
+    </string-array>
+
+    <!-- For a good find. -->
+    <string-array name="coach_pun_praise">
+        <item>Owl be honest: that was lovely.</item>
+        <item>Talon-ted!</item>
+        <item>Hoo-ray!</item>
+        <item>That one goes into your scrapbook.</item>
+        <item>A feather in your cap.</item>
+        <item>Un-beak-lievable.</item>
+        <item>You rook my breath away.</item>
+        <item>Bishop, please! Who taught you that? Oh. Me.</item>
+        <item>Wise move, and I know wise.</item>
+        <item>What a hoot!</item>
+        <item>Check you out!</item>
+        <item>I’d clap, but wings are loud indoors.</item>
+    </string-array>
+
+    <!-- For something learned. -->
+    <string-array name="coach_pun_learned">
+        <item>Practice makes pawn-fect.</item>
+        <item>Every master was once a disaster.</item>
+        <item>A little learning is a dangerous thing, for your opponent.</item>
+        <item>Mistakes are tuition. That one was cheap.</item>
+        <item>Owl always be here to explain it again.</item>
+        <item>Another twig for the nest.</item>
+        <item>Knowledge is power. Zugzwang is awkward.</item>
+        <item>You are winging it less and less.</item>
+        <item>Nobody is born knowing how the horse moves.</item>
+        <item>That goes straight into the long-term memory. Mind the cobwebs.</item>
+    </string-array>
+    <string-array name="coach_pun_book">
+        <item>Now you have a name to drop at parties.</item>
+        <item>You opened by the book. I love that book.</item>
+        <item>Every game needs an opening line. That one is a classic.</item>
+        <item>An open-and-shut case. Mostly open.</item>
+        <item>Somebody named it so that you don’t have to.</item>
+    </string-array>
+    <string-array name="coach_pun_moment">
+        <item>Eyes like an owl, please.</item>
+        <item>Sleep on it. Actually, don’t.</item>
+        <item>Sit on your hands. It works for grandmasters.</item>
+        <item>The plot thickens.</item>
+        <item>Think like a queen, look like an owl.</item>
+    </string-array>
+
+    <!-- The start and the end of a game. -->
+    <string-array name="coach_pun_start">
+        <item>Hoo’s ready? You are.</item>
+        <item>Let’s wing it. With a plan.</item>
+        <item>May the forks be with you.</item>
+        <item>Pawns first, please. The others will follow.</item>
+        <item>Sixty-four squares and not one wasted, I hope.</item>
+        <item>Rook who’s here!</item>
+        <item>Knight-time is my best time.</item>
+        <item>Don’t worry, be hoopy.</item>
+        <item>No pressure. Well, a little, on f7.</item>
+        <item>Let’s ruffle some feathers.</item>
+    </string-array>
+    <string-array name="coach_pun_win">
+        <item>Hoo won? You won!</item>
+        <item>I’m not crying. I just have very large eyes.</item>
+        <item>Winner, winner, seed for dinner.</item>
+        <item>The pieces are asking for your autograph.</item>
+        <item>That win had wings.</item>
+        <item>Fit for a king. The other king, not so much.</item>
+        <item>You ruled the board. Now rule the washing-up.</item>
+    </string-array>
+    <string-array name="coach_pun_loss">
+        <item>You win or you learn. Today is a school day.</item>
+        <item>Lost a game, found a lesson.</item>
+        <item>Even kings get tipped over sometimes.</item>
+        <item>Owl’s well that ends well. Let’s see how it ended.</item>
+        <item>The board has forgiven you already. It resets itself.</item>
+        <item>Chin up, crown on.</item>
+        <item>Every blunder is a lesson in a cheap costume.</item>
+    </string-array>
+    <string-array name="coach_pun_draw">
+        <item>Nobody lost, and nobody is paying for dinner.</item>
+        <item>Half a point each. Shall we split the crumbs?</item>
+        <item>Drawn, as if by an artist.</item>
+        <item>Two owls in one tree: nobody moves, everybody stares.</item>
+        <item>Peace on the board, for once.</item>
+    </string-array>
+</resources>

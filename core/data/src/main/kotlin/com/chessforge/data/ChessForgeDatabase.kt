@@ -16,15 +16,16 @@ import kotlinx.coroutines.flow.Flow
 @Database(
     entities = [
         GameEntity::class, ReviewEntity::class, WarningEntity::class, HintEntity::class, FindingEntity::class,
-        ObservationEntity::class, PracticeEntity::class, AttemptEntity::class,
+        ObservationEntity::class, PracticeEntity::class, AttemptEntity::class, TopicEntity::class,
     ],
-    version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4)],
+    version = 5,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 internal abstract class ChessForgeDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun reviews(): ReviewDao
     abstract fun practice(): PracticeDao
+    abstract fun topics(): TopicDao
 
     companion object {
         fun open(context: Context): ChessForgeDatabase =

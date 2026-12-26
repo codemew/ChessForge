@@ -45,6 +45,7 @@ flowchart TD
     data[":core:data<br/>Room, DataStore"]
     player[":core:player<br/>player model, practice, plan"]
     analysis[":core:analysis<br/>tactics, review, coach"]
+    knowledge[":core:knowledge<br/>openings, traps"]
     game[":core:game<br/>session, levels"]
     engine[":core:engine<br/>UCI client"]
     chess[":core:chess<br/>rules, FEN, SAN, PGN"]
@@ -59,6 +60,7 @@ flowchart TD
     play & library & progress & settings --> data
     progress --> board
     data --> player --> analysis --> game --> engine --> chess
+    analysis --> knowledge --> chess
     stockfish --> engine
     stockfish -.builds.-> native
 ```
@@ -69,6 +71,7 @@ flowchart TD
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
+| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps |
 | `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes; the plan for the day |
 | `core/data` | Stored games, reviews, everything counted from them, practice and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
@@ -268,9 +271,37 @@ defender" is the clearest case, where the label covers a narrower idea. The app 
 on the board ("The knight on c6 was protecting the pawn on e5") before naming anything, and a test checks each of
 those claims against the position. When nothing concrete is found, the coach says only what changed and shows the line.
 
-**Manners.** Silence is the default. The player chooses, for each game: silent until the end, hints when asked, also
-stopped at mistakes, also at small slips. When stopped, the computer waits. The player can take the move back, ask what
+**Manners.** A dial with five steps says how much the coach talks. It can be turned at any time, and the last choice is kept
+for the next game.
+
+| Step | Says |
+|---|---|
+| Asleep | nothing until the game is over |
+| On call | hints when asked |
+| Watchful | also stops mistakes |
+| Lively (at first) | also has a word now and then: on about three moves in ten |
+| Chatty | something about every move and a question before every move; also stops small slips |
+
+When a move is stopped, the computer waits. The player can take the move back, ask what
 is wrong, ask what is better, or play on, and the same move is never brought up twice.
+
+**Talking without being asked** (`Teacher`). The coach names the opening and its idea, says when the known moves end and what
+to aim for then, notices traps before and after they work, praises a move that was hard to find, comments small slips
+without stopping the game, and gives general advice where the board plainly shows it: 24 kinds, from "your king is shut
+in" to "your pawns point to this side", each with the squares that prove it. At most twice a game it says that the
+moment matters, without saying for whom. It never names the move to play, except in a lesson. Whatever is a help with a
+move is noted like a hint, so that it does not count as the player's own find. What the player has heard least often comes
+first.
+
+**Lessons in a game.** Every third game, or every second at the highest step, the coach offers an opening that fits the
+player's side and level. The computer plays along; each move is shown and explained. When the opening comes round again,
+the player is asked for the moves first. Leaving the line ends the lesson without a word of blame.
+
+**What the coach knows by heart** is written in text files, one set for each language, not in code. Tests play through every
+line: each move must be legal, Stockfish must find each opening playable for both sides, and each trap must be a real
+mistake that the given line punishes. Where setting a trap costs something against good play, the text has to say so.
+
+**Jokes** are kept apart from what is said about chess, in small italics, and never hint at the answer.
 
 **Steps.** A hint first asks a question that fits the position ("What is your opponent threatening?"). The second step
 points at squares and names the threat. Only the third names the move, the line, the best reply and why other moves are
@@ -315,6 +346,7 @@ position, the findings and the level, never the journal or a name.
 | `observations` | game, move, what was counted, whether it happened |
 | `practice` | game, move, stage, when it is due |
 | `attempts` | game, move, when, how it went |
+| `topics` | what the coach has already told the player, how often and when last |
 
 Moves are stored in UCI. A review is only used while it covers exactly the moves of its game, so a game that goes on
 after a take-back is reviewed again. `findings` and `observations` can be worked out again from the rest, and are, whenever
@@ -410,10 +442,12 @@ scope and exit criteria.
 | Player model | Named positions; invented players with known weaknesses; rated games it has not seen | What is counted, planted weaknesses found, false alarms, silence without a sample |
 | Practice and plan | Fixed days; scripted engine | Intervals, order, daily limit, wrong tries, help, engine failure |
 | The coach | Scripted engine | When it speaks, when it stays silent, take back, play on, failure |
+| What it knows by heart | Real Stockfish on every opening and trap | Legal moves, playable openings, mistakes that are mistakes, honest risks |
+| How much it talks | Real Stockfish on whole games between weak players | Share of moves with a word at each step, at most two calls for attention |
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
-| Layout | Real game and practice screens in 23 windows, 29 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| Layout | Real game and practice screens in 23 windows, 40 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 

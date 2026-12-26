@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.chessforge.game.Coaching
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -59,6 +60,8 @@ data class Settings(
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
+    /** How much the coach says in a new game. */
+    val coaching: Coaching = Coaching.LIVELY,
     /** How long the player wants to spend on a day, for the plan. */
     val dailyMinutes: Int = 20,
     val updates: UpdateMode = UpdateMode.AUTOMATIC,
@@ -95,6 +98,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
+            preferences[Keys.coaching] = updated.coaching.name
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
             preferences[Keys.updates] = updated.updates.name
             preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
@@ -118,6 +122,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
+            coaching = preferences.enum(Keys.coaching, defaults.coaching),
             dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
             updates = preferences.enum(Keys.updates, defaults.updates),
             updatesOnMobileData = preferences[Keys.updatesOnMobileData] ?: defaults.updatesOnMobileData,
@@ -145,6 +150,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val haptics = booleanPreferencesKey("haptic_feedback")
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
+        val coaching = stringPreferencesKey("coaching")
         val dailyMinutes = intPreferencesKey("daily_minutes")
         val updates = stringPreferencesKey("updates")
         val updatesOnMobileData = booleanPreferencesKey("updates_on_mobile_data")

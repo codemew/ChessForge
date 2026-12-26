@@ -2,36 +2,44 @@ package com.chessforge.play
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.Quality
+import com.chessforge.analysis.Thought
 import com.chessforge.board.BoardMarks
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.write
 import com.chessforge.chess.Side
+import com.chessforge.coach.Puns
 import com.chessforge.coach.Remark
+import com.chessforge.coach.TalkWriter
 import com.chessforge.coach.glyph
 import com.chessforge.coach.label
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Meaning
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
+import com.chessforge.coach.R as PunR
 
 /** What the coach says about the position on the board, or null when it says nothing about it. */
 @Composable
 private fun currentRemark(ui: GameUiState): Remark? {
     val writer = rememberCoachWriter()
+    val resources = LocalResources.current
+    val seed = ui.punSeed
     val review = ui.review
     val judged = review?.takeIf { !it.overview }?.found?.of(ui.shownPly)
-    return remember(writer, ui.coach, judged) {
+    return remember(writer, resources, seed, ui.coach, judged) {
         val coach = ui.coach
         when {
-            judged != null -> writer.review(judged)
+            judged != null -> writer.review(judged, seed)
             coach is CoachState.Hint -> writer.hint(coach.advice, coach.step)
-            coach is CoachState.Warning -> writer.warning(coach.review, coach.step)
+            coach is CoachState.Warning -> writer.warning(coach.review, coach.step, coach.trap, seed)
+            coach is CoachState.Talk -> TalkWriter(resources, writer, (ui.mode as GameMode.VersusComputer).humanSide, seed).talk(coach)
             else -> null
         }
     }
@@ -47,7 +55,7 @@ internal fun currentMarks(ui: GameUiState): BoardMarks {
 
 /** The teacher's card, or null while the teacher has nothing to say. */
 @Composable
-internal fun coachContent(ui: GameUiState, actions: GameActions): CardContent? {
+internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit): CardContent? {
     val remark = currentRemark(ui)
     val review = ui.review
     if (review != null) return reviewContent(ui, review, remark, actions)
@@ -77,22 +85,49 @@ internal fun coachContent(ui: GameUiState, actions: GameActions): CardContent? {
             onClose = actions::dismissCoach,
         )
         CoachState.Thinking -> CardContent(stringResource(R.string.play_coach_thinking), onClose = actions::dismissCoach, progress = 0 to 0)
-        CoachState.Silent -> greeting(ui)
+        is CoachState.Talk -> CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach)
+        CoachState.Silent -> greeting(ui, onAsk)
+    }
+}
+
+/** What can be answered to something the teacher said without being asked. */
+@Composable
+private fun talkActions(talk: CoachState.Talk, actions: GameActions): List<Pair<String, () -> Unit>> {
+    val ahead = talk.ahead
+    val back = talk.back
+    return buildList {
+        when (ahead) {
+            is Thought.Offer -> {
+                add(stringResource(R.string.play_talk_teach) to actions::acceptLesson)
+                add(stringResource(R.string.play_talk_not_today) to actions::dismissCoach)
+            }
+            is Thought.LessonMove -> if (ahead.isRecall && !ahead.isOpen) add(stringResource(R.string.play_talk_show_me) to actions::revealTalk)
+            is Thought.TrapIdea -> if (!ahead.isOpen) add(stringResource(R.string.play_talk_trap) to actions::revealTalk)
+            is Thought.TrapSprung, is Thought.Nudge -> add(stringResource(R.string.play_coach_where) to actions::askCoach)
+            is Thought.Moment -> add(stringResource(R.string.play_talk_hint) to actions::askCoach)
+            else -> if (back is Thought.Slip && !back.isOpen) add(stringResource(R.string.play_coach_better) to actions::revealTalk)
+        }
     }
 }
 
 /** What to expect of the teacher, said once at the start. */
 @Composable
-private fun greeting(ui: GameUiState): CardContent? {
+private fun greeting(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
     val mode = ui.mode as? GameMode.VersusComputer ?: return null
     if (ui.game.plies.size > 1 || ui.game.isOver) return null
     val text = when (mode.coaching) {
         Coaching.OFF -> return null
         Coaching.HINTS -> R.string.play_greeting_hints
         Coaching.MISTAKES -> R.string.play_greeting_mistakes
+        Coaching.LIVELY -> R.string.play_greeting_lively
         Coaching.EVERYTHING -> R.string.play_greeting_everything
     }
-    return CardContent(stringResource(R.string.play_teacher), stringResource(text))
+    return CardContent(
+        stringResource(R.string.play_teacher),
+        stringResource(text),
+        actions = listOf(stringResource(R.string.play_coaching_change) to { onAsk(Question.COACHING) }),
+        pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_start, ui.punSeed),
+    )
 }
 
 /** Said once the player knows what went wrong; before that it would give away where to look. */

@@ -21,6 +21,9 @@ The typeface, by the Figtree Project Authors, https://github.com/erikdkennedy/fi
 FLUENT EMOJI
 Professor Hoot, the opponents and most of the small pictures, by Microsoft, https://github.com/microsoft/fluentui-emoji. Made smaller. MIT License, printed below.
 
+OPENING NAMES
+From the Lichess collection, https://github.com/lichess-org/chess-openings. Dedicated to the public domain under CC0 1.0.
+
 MATERIAL SYMBOLS, ANDROIDX, JETPACK COMPOSE, KOTLIN AND KOTLINX LIBRARIES
 By Google and the Android Open Source Project, and by JetBrains and the Kotlin contributors. Apache License 2.0, printed below.
 

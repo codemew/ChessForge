@@ -176,6 +176,16 @@ class GameSession(
         if (current.acceptsMoves && current.game.claimableDraw != null) update(current.game.claimDraw())
     }
 
+    /** Changes how much the coach says from now on, or what it teaches. The game goes on as it is. */
+    fun coach(coaching: Coaching, lesson: String?) {
+        val current = state.value
+        val mode = current.mode as? GameMode.VersusComputer ?: return
+        if (!mode.takebacksAllowed || mode.coaching == coaching && mode.lesson == lesson) return
+        val record = current.record.copy(mode = mode.copy(coaching = coaching, lesson = lesson))
+        mutableState.value = current.copy(record = record)
+        store.save(record)
+    }
+
     /** Asks the computer again after [ComputerStatus.FAILED]. */
     fun retryComputer() = askComputer()
 

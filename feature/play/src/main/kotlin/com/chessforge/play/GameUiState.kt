@@ -57,6 +57,12 @@ data class GameUiState(
 
     val hasCoach: Boolean get() = (mode as? GameMode.VersusComputer)?.let { it.coaching != Coaching.OFF } ?: false
 
+    /** Whether there is a coach whose talk can be turned up and down. */
+    val canChooseCoaching: Boolean get() = (mode as? GameMode.VersusComputer)?.takebacksAllowed == true && !game.isOver
+
+    /** Differs from game to game, so that the teacher's jokes do too. */
+    val punSeed: Int get() = session.record.id.hashCode()
+
     /** Whether the coach is saying something, or about to. */
     val coachSpeaks: Boolean get() = coach != CoachState.Silent || review != null
 
@@ -135,6 +141,15 @@ interface GameActions {
 
     /** Asks the coach for a hint, or to go on with what it is saying. */
     fun askCoach()
+
+    /** Shows what the coach's remark keeps back. */
+    fun revealTalk()
+
+    /** Wants to learn the opening the coach has suggested. */
+    fun acceptLesson()
+
+    /** Sets how much the coach says, now and in games to come. */
+    fun setCoaching(coaching: Coaching)
 
     /** Has heard enough. After a warning, this means standing by the move. */
     fun dismissCoach()

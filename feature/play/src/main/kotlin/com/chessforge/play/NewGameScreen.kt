@@ -68,6 +68,7 @@ private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null)
 /**
  * @param suggested the level to begin with, or null while there are no results to go by.
  * @param chosen the opponent that was picked before coming here.
+ * @param usual how much the coach said in the last game.
  */
 @Composable
 fun NewComputerGameScreen(
@@ -76,11 +77,12 @@ fun NewComputerGameScreen(
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
     chosen: ComputerLevel? = null,
+    usual: Coaching = Coaching.LIVELY,
 ) {
     var level by rememberSaveable { mutableStateOf(chosen ?: suggested ?: ComputerLevel.LEVEL_2) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
-    var coaching by rememberSaveable { mutableStateOf(Coaching.MISTAKES) }
+    var coaching by rememberSaveable { mutableStateOf(usual) }
     val opponent = level.opponent
 
     SetupPage(
@@ -119,10 +121,16 @@ fun NewComputerGameScreen(
         }
         // A serious game has no coach, so there is nothing to choose.
         if (takebacks) Section(stringResource(R.string.play_teacher)) {
-            Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
-                for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { coaching = option }, Modifier.fillMaxWidth())
-            }
+            CoachingChoice(coaching) { coaching = it }
         }
+    }
+}
+
+/** How much the teacher says, from nothing to something for every move. */
+@Composable
+internal fun CoachingChoice(coaching: Coaching, onChange: (Coaching) -> Unit) {
+    Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+        for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { onChange(option) }, Modifier.fillMaxWidth())
     }
 }
 

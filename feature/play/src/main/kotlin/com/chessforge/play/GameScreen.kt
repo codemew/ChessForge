@@ -218,7 +218,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
     fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
 
     @Composable
-    fun card(): CardContent? = notice(ui) ?: coachContent(ui, actions)
+    fun card(): CardContent? = notice(ui) ?: coachContent(ui, actions, onAsk)
 
     @Composable
     fun Stacked(layout: GameLayout.Stacked) {
@@ -333,8 +333,8 @@ private fun MovesSheet(ui: GameUiState, actions: GameActions, onDismiss: () -> U
     }
 }
 
-/** What has to be confirmed, since it ends the game. */
-internal enum class Question { RESIGN, DRAW }
+/** What the player has to confirm, since it ends the game, or to choose. */
+internal enum class Question { RESIGN, DRAW, COACHING }
 
 /** The less frequent actions. */
 @Composable
@@ -357,6 +357,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) R.string.play_view_flat else R.string.play_view_table, onClick = actions::changeView)
             }
             item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
+            if (ui.canChooseCoaching) item(DesignR.drawable.ic_lightbulb, R.string.play_teacher) { onAsk(Question.COACHING) }
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_history, R.string.play_show_moves) { showMoves = true }
             if (ongoing) {
                 if (ui.allowsTakebacks) {
@@ -381,7 +382,7 @@ private val GameUiState.allowsTakebacks: Boolean
         is GameMode.TwoPlayers -> mode.timeControl == null
     }
 
-/** Asked before anything that ends the game. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Questions(ui: GameUiState, actions: GameActions, question: Question?, onDone: () -> Unit) {
     val mode = ui.mode
@@ -407,6 +408,18 @@ private fun Questions(ui: GameUiState, actions: GameActions, question: Question?
             onConfirm = actions::agreeDraw,
             onDismiss = onDone,
         )
+        Question.COACHING -> ModalBottomSheet(onDone) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).verticalScroll(rememberScrollState()).navigationBarsPadding(), Arrangement.spacedBy(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ArtImage(Art.OWL, 44.dp)
+                    Text(stringResource(R.string.play_coaching_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                }
+                CoachingChoice((mode as GameMode.VersusComputer).coaching) {
+                    onDone()
+                    actions.setCoaching(it)
+                }
+            }
+        }
     }
 }
 

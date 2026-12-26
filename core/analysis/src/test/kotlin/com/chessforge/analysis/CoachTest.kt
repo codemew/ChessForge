@@ -14,6 +14,9 @@ import com.chessforge.game.ComputerDecision
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.Game
+import com.chessforge.knowledge.OpeningGuide
+import com.chessforge.knowledge.Openings
+import com.chessforge.knowledge.Traps
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -44,7 +47,9 @@ class CoachTest {
         val hints = mutableListOf<Pair<Int, Int>>()
         val warnings = mutableListOf<Int>()
         override fun hinted(ply: Int, step: Int) { hints += ply to step }
+        val lessons = mutableListOf<String>()
         override fun warned(review: MoveReview) { warnings += review.ply }
+        override fun chose(lesson: OpeningGuide) { lessons += lesson.id }
     }
 
     private val reply = Move.parseUci("e7e5")
@@ -61,7 +66,7 @@ class CoachTest {
         }
 
     @Test
-    fun `a good move is met with silence`() = coached(FakeEngine(), Coaching.EVERYTHING) { coach, log ->
+    fun `a good move is met with silence`() = coached(FakeEngine(), Coaching.MISTAKES) { coach, log ->
         assertThat(coach.beside(opponent).decide(game("e4"), ComputerLevel.LEVEL_1)).isEqualTo(ComputerDecision.Play(reply))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)
         assertThat(log.warnings).isEmpty()
@@ -156,5 +161,105 @@ class CoachTest {
             coach.state.first { it is CoachState.Hint }
             coach.pause()
         }
+    }
+
+    // --- With a teacher who likes to talk ---
+
+    private val openings = Openings.load()
+    private val traps = Traps.load()
+
+    private fun taught(coaching: Coaching, side: Side = Side.WHITE, memory: Memory = Memory.Fresh(), test: suspend CoroutineScope.(Coach, Log) -> Unit) = runBlocking {
+        withTimeout(10_000) {
+            val log = Log()
+            test(Coach(Analyst(FakeEngine()), coaching, side, this, log, Teacher(openings, traps, side, ComputerLevel.LEVEL_2, memory)), log)
+        }
+    }
+
+    private suspend fun Coach.talk(until: (CoachState.Talk) -> Boolean) = state.first { it is CoachState.Talk && until(it) } as CoachState.Talk
+
+    @Test
+    fun `an opening is taught move by move while the computer plays along`() {
+        val memory = Memory.Fresh()
+        taught(Coaching.LIVELY, memory = memory) { coach, log ->
+            var game = Game.new()
+            coach.watch(game)
+            val guide = (coach.talk { it.ahead is Thought.Offer }.ahead as Thought.Offer).guide
+            assertThat(log.hints).isEmpty()
+            coach.accept()
+            assertThat(log.lessons).containsExactly(guide.id)
+            for (move in guide.moves) {
+                if (game.sideToMove == Side.WHITE) {
+                    val shown = coach.talk { it.ahead is Thought.LessonMove }.ahead as Thought.LessonMove
+                    assertThat(shown.move).isEqualTo(move)
+                    // What was shown is not the player's own idea.
+                    assertThat(log.hints).contains(game.plies.size + 1 to CoachState.LAST_STEP)
+                    game = game.play(move)
+                } else {
+                    assertThat(coach.beside(opponent).decide(game, ComputerLevel.LEVEL_2)).isEqualTo(ComputerDecision.Play(move))
+                    game = game.play(move)
+                }
+                coach.watch(game)
+            }
+            val over = coach.talk { it.back is Thought.LessonOver }.back as Thought.LessonOver
+            assertThat(over.isComplete).isTrue()
+            assertThat(memory.times(Memory.lesson(guide))).isEqualTo(1)
+            coach.pause()
+        }
+    }
+
+    @Test
+    fun `leaving the line ends the lesson without a word of blame`() = taught(Coaching.LIVELY) { coach, _ ->
+        coach.watch(Game.new())
+        coach.accept()
+        coach.watch(game("a3"))
+        assertThat((coach.talk { it.back != null }.back as Thought.LessonOver).isComplete).isFalse()
+        assertThat(coach.beside(opponent).decide(game("a3"), ComputerLevel.LEVEL_2)).isEqualTo(ComputerDecision.Play(reply))
+        coach.watch(game("a3 e5"))
+        assertThat((coach.state.value as CoachState.Talk).back).isInstanceOf(Thought.LessonOver::class.java)
+        coach.watch(game("a3 e5 b3"))
+        assertThat(coach.state.value).isEqualTo(CoachState.Silent)
+        coach.pause()
+    }
+
+    @Test
+    fun `the computer opens the game only after the offer has been answered`() = taught(Coaching.LIVELY, Side.BLACK) { coach, _ ->
+        val first = async { coach.beside(opponent).decide(Game.new(), ComputerLevel.LEVEL_2) }
+        coach.talk { it.ahead is Thought.Offer }
+        assertThat(first.isCompleted).isFalse()
+        coach.dismiss()
+        assertThat(first.await()).isEqualTo(ComputerDecision.Play(reply))
+    }
+
+    @Test
+    fun `the level can be changed in the middle of a game`() = taught(Coaching.MISTAKES) { coach, log ->
+        val now = game("a3 a6")
+        coach.watch(now)
+        assertThat(coach.state.value).isEqualTo(CoachState.Silent)
+        coach.coaching = Coaching.EVERYTHING
+        val nudge = coach.talk { it.ahead != null }.ahead as Thought.Nudge
+        // A question that fits any quiet position is no help worth noting.
+        assertThat(nudge.advice.isTense).isFalse()
+        assertThat(log.hints).isEmpty()
+        coach.ask()
+        assertThat((coach.state.value as CoachState.Hint).step).isEqualTo(2)
+        coach.coaching = Coaching.OFF
+        assertThat(coach.state.value).isEqualTo(CoachState.Silent)
+        coach.ask()
+        assertThat(coach.state.value).isEqualTo(CoachState.Silent)
+    }
+
+    @Test
+    fun `at the highest level every move gets a word, which stays until the next one`() = taught(Coaching.EVERYTHING) { coach, _ ->
+        val played = game("a3 a6 e4")
+        coach.watch(game("a3 a6"))
+        coach.talk { it.ahead != null }
+        coach.watch(played)
+        coach.beside(opponent).decide(played, ComputerLevel.LEVEL_2)
+        val word = coach.talk { it.back != null }.back
+        assertThat(word).isInstanceOf(Thought.Sound::class.java)
+        coach.watch(played.play(Move.parseUci("b7b6")))
+        val both = coach.talk { it.ahead != null }
+        assertThat(both.back).isEqualTo(word)
+        coach.pause()
     }
 }

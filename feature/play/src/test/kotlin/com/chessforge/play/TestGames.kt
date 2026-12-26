@@ -7,12 +7,16 @@ import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.Line
 import com.chessforge.analysis.MoveReview
+import com.chessforge.analysis.Strategy
+import com.chessforge.analysis.Thought
 import com.chessforge.analysis.Threat
+import com.chessforge.analysis.Tip
 import com.chessforge.analysis.captureBefore
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
+import com.chessforge.chess.Square
 import com.chessforge.data.Example
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
@@ -25,6 +29,8 @@ import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.Openings
+import com.chessforge.knowledge.Traps
 import com.chessforge.player.Exercise
 
 /** Builds real games from move text, so that tests can only show legal positions. */
@@ -77,6 +83,36 @@ internal object TestGames {
             position.passed()!!.let { Threat(Line(it, line(it, 100, "Nxe4 Nxe4 Qb4+ Nc3 Qxc4 Qxc4").moves), null) },
         )
         return ui(game, coached).copy(coach = CoachState.Hint(advice, step))
+    }
+
+    /** Everything the teacher may say without being asked, in the longest and the shortest words there are. */
+    val talk: Map<String, GameUiState> by lazy {
+        val openings = Openings.load()
+        val traps = Traps.load()
+        val lively = computer.copy(coaching = Coaching.LIVELY)
+        fun saying(game: Game, back: Thought? = null, ahead: Thought? = null, status: ComputerStatus = ComputerStatus.IDLE) =
+            ui(game, lively, status).copy(coach = CoachState.Talk(back, ahead))
+        val italian = openings.find("italian")!!
+        val nudge = Thought.Nudge((hint(1).coach as CoachState.Hint).advice)
+        val middle = opera.back(opera.plies.size - 16)
+        val shilling = traps.find("shilling")!!
+        val slip = (warning(1).coach as CoachState.Warning).review
+        mapOf(
+            "greeting" to ui(Game.new(), lively),
+            "talk, offer" to saying(Game.new(), ahead = Thought.Offer(italian)),
+            "talk, lesson" to saying(
+                game("e4 e5 Nf3 Nc6"),
+                ahead = Thought.LessonMove(italian, 4, openings.why(italian.moves.take(4)), openings.why(italian.moves.take(5)), isRecall = false, isOpen = false),
+            ),
+            "talk, lesson recalled" to saying(game("e4 e5 Nf3 Nc6"), ahead = Thought.LessonMove(italian, 4, null, null, isRecall = true, isOpen = false)),
+            "talk, lesson over" to saying(game("e4 e5"), back = Thought.LessonOver(italian, isComplete = true)),
+            "talk, opening" to saying(game("e4 e5 Nf3 Nc6 Bc4"), back = Thought.Opening(openings.nameOf(italian.positionAt(5))!!, italian), status = ComputerStatus.THINKING),
+            "talk, both" to saying(middle, back = Thought.Opening(openings.nameOf(italian.positionAt(5))!!, italian), ahead = nudge),
+            "talk, moment" to saying(middle, ahead = Thought.Moment(nudge.advice)),
+            "talk, slip" to saying(game("1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qxe5+"), back = Thought.Slip(slip), status = ComputerStatus.THINKING),
+            "talk, trap" to saying(game("e4 e5 Nf3 Nc6 Bc4"), ahead = Thought.TrapIdea(shilling, isOpen = true)),
+            "talk, tip" to saying(middle, ahead = Thought.Advise(Tip(Strategy.CASTLE, listOf(Square.parse("e1"))))),
+        )
     }
 
     val coachThinking get() = hint(1).copy(coach = CoachState.Thinking)
@@ -159,6 +195,9 @@ internal object NoPracticeActions : PracticeActions {
 }
 
 internal open class NoActions : GameActions {
+    override fun revealTalk() = Unit
+    override fun acceptLesson() = Unit
+    override fun setCoaching(coaching: Coaching) = Unit
     override fun play(move: Move) = Unit
     override fun undo() = Unit
     override fun redo() = Unit

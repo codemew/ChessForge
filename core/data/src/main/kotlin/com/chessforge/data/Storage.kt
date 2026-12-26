@@ -11,14 +11,15 @@ import kotlinx.coroutines.launch
  *
  * @param scope must outlive every screen, or the last moves of a game could be lost.
  */
-class Storage internal constructor(database: ChessForgeDatabase, scope: CoroutineScope) {
+class Storage internal constructor(database: ChessForgeDatabase, scope: CoroutineScope, clock: () -> Long = System::currentTimeMillis) {
 
-    constructor(context: Context, scope: CoroutineScope) : this(ChessForgeDatabase.open(context), scope)
+    constructor(context: Context, scope: CoroutineScope, clock: () -> Long = System::currentTimeMillis) : this(ChessForgeDatabase.open(context), scope, clock)
 
     private val queue = StorageQueue(scope)
     val games = GameRepository(database.games(), queue)
-    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), queue)
+    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), database.topics(), queue)
     val practice = PracticeRepository(database.practice(), queue)
+    val teaching = TeachingRepository(database.topics(), queue, clock)
 }
 
 /** Runs reads and writes one after the other, in the order they were requested. */

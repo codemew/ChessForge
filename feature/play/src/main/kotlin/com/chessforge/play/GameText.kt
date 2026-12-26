@@ -119,6 +119,7 @@ internal fun coachingText(coaching: Coaching): String = stringResource(
         Coaching.OFF -> R.string.play_coaching_off
         Coaching.HINTS -> R.string.play_coaching_hints
         Coaching.MISTAKES -> R.string.play_coaching_mistakes
+        Coaching.LIVELY -> R.string.play_coaching_lively
         Coaching.EVERYTHING -> R.string.play_coaching_everything
     },
 )

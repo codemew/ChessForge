@@ -1,0 +1,515 @@
+# Openings worth knowing. Each block: the moves to learn, the idea, both plans, what to watch, a pun.
+# "why" explains the last of the moves before the colon. Explanations are shared between openings that share moves.
+# Every line is played through and judged by Stockfish in OpeningsTest.
+
+why e4: A centre pawn makes space and lets the queen and a bishop out.
+why d4: A centre pawn that is protected from the start. It opens a way for the dark-squared bishop.
+why e4 e5: Black takes an equal share of the centre and frees a bishop.
+why e4 e5 Nf3: The knight comes out with a threat: it attacks the pawn on e5.
+why e4 e5 Nf3 Nc6: Black guards e5 with a move that also develops.
+why e4 e5 Nf3 Nf6: Instead of guarding e5, Black attacks e4.
+why d4 d5: Black stops White from putting a second pawn beside the first.
+why d4 d5 c4: White offers a side pawn to pull Black’s centre pawn away from d5.
+why d4 Nf6: The knight keeps e4 under control without showing yet where the pawns will go.
+why d4 Nf6 c4: White takes more space and keeps d5 in view.
+
+opening italian
+name Italian Game
+side white
+level 1
+line e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O
+idea White aims a bishop at f7, the square only the king protects, and castles quickly.
+white Build with c3 and d3, castle, and bring the b1 knight round by d2 and f1. Push d4 when everything is ready.
+black Mirror the healthy moves: bishop to c5, knight to f6, castle. Meet the slow build-up by playing d5 in one go when you can.
+watch After Bc4, both sides should count how often f7 is attacked.
+pun The Italian Game: first a little pasta, then the main course on f7.
+why e4 e5 Nf3 Nc6 Bc4: The bishop points at f7, the weakest square near Black’s king, and clears the way to castle.
+why e4 e5 Nf3 Nc6 Bc4 Bc5: Black copies the idea and looks at f2.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 c3: The pawn prepares d4 and gives the bishop a way back to c2.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6: Black develops and hits e4 at once.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3: Solid. It guards e4 and opens the way for the c1 bishop.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6: Black guards e5 and lets the last bishop out.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O: The king leaves the middle before it opens.
+
+opening two-knights
+name Two Knights Defence
+match Italian Game: Two Knights Defense
+side black
+level 2
+line e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6
+idea Black attacks e4 at once and lets White go hunting on f7, giving a pawn for quick development.
+white Take the pawn with Ng5 if you like, or keep calm with d3 and castle.
+black After Ng5 answer d5, and after exd5 play Na5 rather than taking back. You get open lines for the pawn.
+watch Taking back with the knight on d5 walks into the Fried Liver.
+pun Two knights walk into a centre. The bishop says: is this a joust?
+why e4 e5 Nf3 Nc6 Bc4 Nf6: A counter-attack on e4 instead of a quiet copy.
+why e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5: The knight joins the bishop against f7. It moves twice, but the threat is real.
+why e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5: The only good answer: it shuts the bishop’s diagonal.
+why e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5: The knight chases the bishop instead of taking back into trouble.
+why e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6: Black gives a pawn and gains time against the bishop.
+
+opening evans
+name Evans Gambit
+match Italian Game: Evans Gambit
+side white
+level 3
+gambit
+line e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O
+idea White gives the b-pawn to win time: each chase of the bishop builds a bigger centre.
+white Play c3, d4 and castle, then use the open lines before Black catches up.
+black Take the pawn, then give it back at the right moment with d6 and a finished development.
+watch A gambit pays in time. If you spend that time, you are simply a pawn down.
+pun Captain Evans gave up a pawn, but never the ship.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 b4: A side pawn is offered to pull the bishop away.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3: The bishop has to move again, and d4 is ready.
+why e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4: White takes the whole centre.
+
+opening ruy-lopez
+name Ruy Lopez
+side white
+level 2
+line e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O
+idea White leans on the knight that guards e5. The pressure is slow and lasts the whole game.
+white Castle, play Re1 and c3, and get ready for d4. The other knight travels by d2 and f1 to g3.
+black Drive the bishop back with a6 and b5, castle, and gain room on the queen’s side.
+watch Winning the e5 pawn by taking on c6 too early does not work: Black gets it back with Qd4.
+pun Ruy Lopez was a priest. No wonder the bishop goes first.
+why e4 e5 Nf3 Nc6 Bb5: The bishop leans on the knight that protects e5.
+why e4 e5 Nf3 Nc6 Bb5 a6: Black asks the bishop what it wants.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4: The bishop keeps an eye on the knight.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6: Black develops and attacks e4.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O: White castles and does not fear for e4: the rook will win it back on the open file.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7: The bishop shields the king from the e-file.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1: Now e4 is guarded and taking on c6 becomes a threat.
+why e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5: Black ends the pressure on the knight.
+
+opening berlin
+name Berlin Defence
+match Ruy Lopez: Berlin Defense
+side black
+level 3
+line e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5
+idea Black takes on e4 and heads for an early ending that is very hard to crack.
+white Use your extra pawn on the king’s side, slowly. Queens may be gone, the game is not.
+black Keep the two bishops, put the king behind solid pawns and block the e-pawn.
+watch When the queens come off on d8, the king has to take back. It is safer there than it looks.
+pun The Berlin Wall: bring snacks, not a battering ram.
+why e4 e5 Nf3 Nc6 Bb5 Nf6: Black counter-attacks e4 and prepares to castle.
+why e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4: Black takes the pawn, knowing it will go back.
+why e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4: White opens the centre while Black’s king is still there.
+why e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6: The knight returns and attacks the bishop.
+
+opening scotch
+name Scotch Game
+side white
+level 1
+line e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5
+idea White opens the centre on move three and gets free lines for every piece.
+white Use the space, develop quickly, and make the e5 pawn cramp Black.
+black Attack the centre with Nf6 or Bc5 before White settles down.
+watch A knight in the middle of the board needs protection. Count before you recapture.
+pun The Scotch: best enjoyed neat, with the centre on the rocks.
+why e4 e5 Nf3 Nc6 d4: White opens the game before Black is ready.
+why e4 e5 Nf3 Nc6 d4 exd4 Nxd4: The knight stands proudly in the middle.
+why e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6: Black hits e4 straight away.
+why e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5: The pawn chases the knight before it can settle.
+
+opening four-knights
+name Four Knights Game
+side white
+level 1
+line e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6
+idea Both sides bring out all their knights. Healthy, natural and hard to go wrong with.
+white Develop, castle, then choose: d3 for a quiet game, d4 for an open one.
+black Copy the good moves, but not for ever: the side to move first uses it first.
+watch Copying your opponent stops working the moment a check or a pin comes in.
+pun Four knights and not one of them can walk straight.
+why e4 e5 Nf3 Nc6 Nc3: Develop first, decide later.
+why e4 e5 Nf3 Nc6 Nc3 Nf6: Every knight is on its best square.
+why e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5: White leans on the guard of e5.
+
+opening vienna
+name Vienna Game
+side white
+level 2
+line e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7
+idea White guards e4 first and then goes for f4, a King’s Gambit with a safety net.
+white After Nc3 throw f4 at the centre and use the open f-file.
+black Answer f4 with d5. Hitting back in the centre is the cure.
+watch Black should not take on f4: e5 sends the knight home.
+pun The Vienna: a waltz in three-four time. Knight, pawn, whirl.
+why e4 e5 Nc3: The knight guards e4 and leaves the f-pawn free to run.
+why e4 e5 Nc3 Nf6 f4: Now the attack on e5 has the centre behind it.
+why e4 e5 Nc3 Nf6 f4 d5: The best defence of the centre is an attack in the centre.
+
+opening kings-gambit
+name King’s Gambit
+match King's Gambit
+side white
+level 3
+gambit
+line e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6
+idea White gives the f-pawn to rip open the f-file and rule the centre. Wild and very old.
+white Bring out pieces fast, castle, and aim everything at f7.
+black Take the pawn and hold it with g5, or give it back for an easy game with d5.
+watch Your own king is the first to feel the draught on the h4 to e1 diagonal.
+pun The King’s Gambit: because the queen had better things to do.
+why e4 e5 f4: White offers a pawn to pull Black off e5.
+why e4 e5 f4 exf4: Black accepts. The pawn on f4 also cramps White.
+why e4 e5 f4 exf4 Nf3: First of all this stops the check on h4.
+
+opening petroff
+name Petrov’s Defence
+match Petrov's Defense
+side black
+level 2
+line e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7
+idea Black answers an attack with an attack. The centre clears and the game is even.
+white Win the pawn, step back, and use your lead of one move.
+black Play d6 first and only then take on e4.
+watch Taking on e4 at once runs into Qe2.
+pun Petrov’s Defence: you hit my pawn, I hit yours, and nobody calls the referee.
+why e4 e5 Nf3 Nf6 Nxe5 d6: First send the knight away. The pawn on e4 will not run off.
+why e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4: Now it is safe to take back.
+
+opening philidor
+name Philidor Defence
+match Philidor Defense
+side black
+level 1
+line e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O
+idea Black guards e5 with a pawn and builds a small, sturdy house.
+white Take the space: d4, both knights out, bishop to c4, castle.
+black Keep e5 firmly protected, castle, and prepare c6 with play on the queen’s side.
+watch The knight on d7 blocks the bishop and the queen, so mind f7 and e6.
+pun Philidor said pawns are the soul of chess. This opening has a lot of soul.
+why e4 e5 Nf3 d6: Solid, but it shuts in the f8 bishop.
+why e4 e5 Nf3 d6 d4: White asks for the centre at once.
+
+opening sicilian-najdorf
+name Sicilian, Najdorf
+match Sicilian Defense: Najdorf Variation
+side black
+level 3
+line e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O
+idea Black swaps a side pawn for a centre pawn and plays to win, not to draw.
+white You are ahead in development. Use it before Black’s queen side gets moving.
+black The little move a6 keeps pieces off b5 and prepares b5 of your own.
+watch In sharp Sicilians one slow move is often one too many. Look at every check.
+pun The Najdorf: a small step for the a-pawn, a giant headache for White.
+why e4 c5: Black fights for d4 from the side and keeps the game unbalanced.
+why e4 c5 Nf3: White gets ready to open the centre with d4.
+why e4 c5 Nf3 d6: Black covers e5, so the knight can come to f6 in peace.
+why e4 c5 Nf3 d6 d4 cxd4: Black trades a side pawn for a centre pawn.
+why e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6: The knight attacks e4 before White can play c4.
+why e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6: No white piece may use b5, and Black’s own b-pawn gets ready.
+
+opening sicilian-dragon
+name Sicilian, Dragon
+match Sicilian Defense: Dragon Variation
+side black
+level 3
+line e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6
+idea Black’s bishop breathes fire along the long diagonal from g7.
+white Castle long and storm with the h-pawn. Open the h-file and trade the dragon bishop.
+black Use the c-file and the long diagonal, and be faster.
+watch Both kings are attacked. Counting moves matters more than counting pawns.
+pun Keep the Dragon bishop. Without it, you are just a lizard with a weak king.
+why e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6: The bishop will look down the longest diagonal.
+why e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3: White nails down e4 and keeps a knight out of g4.
+
+opening sicilian-alapin
+name Sicilian, Alapin
+match Sicilian Defense: Alapin Variation
+side white
+level 2
+line e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6
+idea White prepares d4 with c3, to recapture with a pawn and keep a full centre.
+white Build the big centre and develop behind it.
+black Hit e4 at once, with the knight or with d5.
+watch The pawn on c3 takes the knight’s best square. That is the price.
+pun Alapin: for people who like their Sicilian without the family drama.
+why e4 c5 c3: White wants two pawns side by side in the centre.
+why e4 c5 c3 Nf6: Black uses the moment when c3 is not free for a knight.
+
+opening french
+name French Defence
+match French Defense
+side black
+level 1
+line e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7
+idea Black lets White have the centre and then attacks it from below with d5 and c5.
+white Keep the space and look towards the king’s side, where your pieces have more room.
+black Attack the pawn chain at its foot with c5. Find something useful for the c8 bishop.
+watch The light-squared bishop on c8 is shut in by its own pawns. Plan for it early.
+pun The French Defence: that bishop on c8 has a lovely view of the wall.
+why e4 e6: Black prepares d5 and stays compact.
+why e4 e6 d4 d5: Now White has to decide what to do about e4.
+why e4 e6 d4 d5 Nc3: White guards the pawn with a developing move.
+
+opening french-advance
+name French, Advance
+match French Defense: Advance Variation
+side white
+level 2
+line e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 Nh6
+idea White locks the centre and plays where there is more room, on the king’s side.
+white Hold d4 at all costs. Everything Black does is aimed at it.
+black Pile up on d4 with c5, Nc6 and Qb6.
+watch Count attackers and defenders of d4 on every single move.
+pun Advance to the French border, but keep d4 stamped.
+why e4 e6 d4 d5 e5: The pawn takes space and shuts in Black’s bishop.
+why e4 e6 d4 d5 e5 c5: Attack a pawn chain at its base.
+why e4 e6 d4 d5 e5 c5 c3: White props up d4 and is ready to recapture with a pawn.
+
+opening caro-kann
+name Caro-Kann Defence
+match Caro-Kann Defense
+side black
+level 1
+line e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7
+idea Like the French, but the bishop gets out before the door is shut.
+white Use your space and chase the bishop to gain time.
+black Develop the c8 bishop, then e6, and enjoy a healthy pawn structure.
+watch With a white knight on e4 and the queen on e2, look out for a mate on d6.
+pun Caro-Kann? More like Caro-Can.
+why e4 c6: Black prepares d5 without shutting in the bishop.
+why e4 c6 d4 d5: The centre is challenged with a pawn ready to take back.
+why e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5: The bishop comes out with an attack on the knight.
+why e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4: White threatens to trap the bishop with h5.
+
+opening scandinavian
+name Scandinavian Defence
+match Scandinavian Defense
+side black
+level 1
+line e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5
+idea Black opens the centre on move one and gets a simple, solid position.
+white Gain time by attacking the queen, and get ahead in development.
+black Put the queen on a5, play c6 to give her a way home, and bring out the bishop.
+watch An early queen is a target. Know her way back before she goes out.
+pun The Scandinavian: some assembly required, and the queen came out of the box first.
+why e4 d5: Black challenges the centre pawn at once.
+why e4 d5 exd5 Qxd5 Nc3: Development with tempo: the queen has to move again.
+why e4 d5 exd5 Qxd5 Nc3 Qa5: Active, and out of the way of the knights.
+why e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6: A way home for the queen, and d5 is covered.
+
+opening pirc
+name Pirc Defence
+match Pirc Defense
+side black
+level 2
+line e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 Nc6
+idea Black invites White to build a big centre, in order to knock it down later.
+white Take the centre and decide whether to attack at once or grow slowly.
+black Castle quickly, then strike with e5 or c5.
+watch Do not wait too long with the counter-strike, or the centre rolls over you.
+pun The Pirc comes with perks, but you have to pay in space.
+why e4 d6: Modest. Black covers e5 and prepares Nf6.
+why e4 d6 d4 Nf6 Nc3 g6: The bishop will work on the long diagonal.
+
+opening alekhine
+name Alekhine’s Defence
+match Alekhine Defense
+side black
+level 2
+line e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7
+idea Black teases the pawns forward and then attacks what they left behind.
+white Take the space, but only as much as you can protect.
+black Chip away at e5 with d6 and pin the knight that guards it.
+watch Pawns do not walk backwards. Every step leaves weak squares.
+pun Alekhine’s Defence: poke the bear, then sell it the honey.
+why e4 Nf6: Black attacks e4 and dares it to advance.
+why e4 Nf6 e5 Nd5: The knight has done its job: the pawn is further from home.
+why e4 Nf6 e5 Nd5 d4 d6: Now the front pawn is challenged.
+
+opening queens-gambit-declined
+name Queen’s Gambit Declined
+match Queen's Gambit Declined
+side black
+level 1
+line d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6
+idea Black holds d5 with a pawn and develops calmly. The most solid answer there is.
+white Press on d5, use the c-file, and consider pushing the b-pawn at Black’s queen side.
+black Castle, free yourself with c5 or by trading pieces, and find a diagonal for the c8 bishop.
+watch It is not a real gambit: Black cannot hold on to the c4 pawn for long.
+pun Declining the Queen’s Gambit: thank you, Your Majesty, but I have already eaten.
+why d4 d5 c4 e6: Black keeps a pawn on d5 for good.
+why d4 d5 c4 e6 Nc3: More pressure on d5.
+why d4 d5 c4 e6 Nc3 Nf6 Bg5: The pin on the knight is pressure on d5 too.
+why d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7: Black breaks the pin and can castle.
+
+opening queens-gambit-accepted
+name Queen’s Gambit Accepted
+match Queen's Gambit Accepted
+side black
+level 2
+line d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6
+idea Black takes the pawn, gives it back, and uses the time to develop and strike with c5.
+white Win back the pawn with the bishop and use your centre.
+black Do not cling to the pawn. Play for c5 and b5 with tempo.
+watch Defending c4 with b5 usually loses more than the pawn.
+pun Accepting the Queen’s Gambit: finders are not keepers.
+why d4 d5 c4 dxc4: Black gives up the centre for a moment to get easy play.
+why d4 d5 c4 dxc4 Nf3: First stop e5, then collect the pawn.
+why d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5: The strike that makes it all work.
+
+opening slav
+name Slav Defence
+match Slav Defense
+side black
+level 2
+line d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4
+idea Black supports d5 with the c-pawn, so the c8 bishop stays free.
+white Win back c4 and play for e4.
+black Get the bishop out to f5 before playing e6.
+watch If you take on c4, think about what happens after a4.
+pun The Slav: hard work for the c-pawn, a holiday for the bishop.
+why d4 d5 c4 c6: d5 is held and the bishop’s way stays open.
+why d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4: White stops b5 before taking the pawn back.
+
+opening london
+name London System
+match Queen's Pawn Game: Accelerated London System
+side white
+level 1
+line d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6
+idea White builds the same sturdy set-up against almost anything: bishop out first, then a pawn triangle.
+white Bishop to f4, pawns on e3 and c3, knights to d2 and f3, bishop to d3. Then a knight to e5.
+black Hit the base early with c5 and Qb6, and challenge the f4 bishop.
+watch When Black’s queen comes to b6, your b2 pawn feels lonely.
+pun The London System: mind the gap on b2.
+why d4 d5 Bf4: The bishop leaves home before e3 shuts the door.
+why d4 d5 Bf4 Nf6 e3: Now the pawns form a solid triangle.
+why d4 d5 Bf4 Nf6 e3 c5: Black does not let White build in peace.
+why d4 d5 Bf4 Nf6 e3 c5 c3: d4 is held by a pawn.
+
+opening catalan
+name Catalan Opening
+side white
+level 3
+line d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6
+idea A Queen’s Gambit with the bishop on the long diagonal, leaning on Black’s queen side.
+white Press along the diagonal. You often win back c4 and keep the squeeze.
+black Take on c4 at a good moment, or stay solid and free yourself with b6 or c5.
+watch The bishop on g2 looks quiet. It is staring at b7 and a8.
+pun The Catalan bishop: does nothing, sees everything. My role model.
+why d4 Nf6 c4 e6 g3: White prepares the long diagonal.
+why d4 Nf6 c4 e6 g3 d5 Bg2: The bishop leans on d5 and beyond.
+
+opening kings-indian
+name King’s Indian Defence
+match King's Indian Defense
+side black
+level 2
+line d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7
+idea Black gives White the centre, then goes for the king with a pawn storm.
+white Break through on the queen’s side with c5. Be quick.
+black Move the f6 knight, push f5 and f4, and throw the kitchen sink at the king.
+watch Both sides attack on opposite wings, so a wasted move costs double.
+pun King’s Indian: first you hide behind the sofa, then you throw it.
+why d4 Nf6 c4 g6: Black’s bishop aims for the long diagonal.
+why d4 Nf6 c4 g6 Nc3 Bg7 e4: White takes the whole centre.
+why d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5: Black strikes at d4.
+why d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7: With the centre closed, the f-pawn is ready to run.
+
+opening nimzo-indian
+name Nimzo-Indian Defence
+match Nimzo-Indian Defense
+side black
+level 2
+line d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6
+idea Black pins the knight to stop e4 and is ready to give a bishop for a better structure.
+white Get the two bishops and open the game for them.
+black Double White’s c-pawns if you can, then block them and attack c4.
+watch Do not take on c3 without being asked. A pin is worth more than its execution.
+pun Nimzowitsch once stood on his head at a tournament. His opening keeps both feet on the ground.
+why d4 Nf6 c4 e6: Black opens a way for the f8 bishop.
+why d4 Nf6 c4 e6 Nc3 Bb4: The pinned knight no longer supports e4.
+why d4 Nf6 c4 e6 Nc3 Bb4 e3: Calm: White finishes development before asking about the bishop.
+
+opening queens-indian
+name Queen’s Indian Defence
+match Queen's Indian Defense
+side black
+level 2
+line d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7 Bg2 c6
+idea Black controls e4 with pieces from b7 or a6 instead of with pawns.
+white Put a bishop on g2 to argue about the long diagonal.
+black Use the light squares, and hit back in the centre with d5 or c5.
+watch The fight is about e4. Know who controls it before every trade.
+pun Queen’s Indian: the bishop takes the balcony seat.
+why d4 Nf6 c4 e6 Nf3 b6: The bishop will watch e4 from the side.
+why d4 Nf6 c4 e6 Nf3 b6 g3: White meets the bishop on its own diagonal.
+
+opening grunfeld
+name Grünfeld Defence
+match Grünfeld Defense
+side black
+level 3
+line d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5
+idea Black gives White a huge centre and shoots at it from every side.
+white Hold the centre and push the d-pawn at the right time.
+black Attack d4 with the bishop, c5, Nc6 and Bg4.
+watch If White’s centre stands still, attack it. If it moves, attack what it leaves behind.
+pun The Grünfeld: why build a centre when you can throw tomatoes at one?
+why d4 Nf6 c4 g6 Nc3 d5: Black allows a big white centre on purpose.
+why d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7: The bishop takes aim at d4.
+why d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5: Another attacker for d4.
+
+opening benoni
+name Modern Benoni
+match Benoni Defense: Modern Variation
+side black
+level 3
+line d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8
+idea Black accepts a cramped middle for a long diagonal and a pawn majority on the queen’s side.
+white Use the extra space and aim for e5.
+black Prepare b5 with a6, and press on e4.
+watch The pawn on d6 is weak for the whole game. You need activity, not patience.
+pun Benoni means son of sorrow. Whose sorrow depends on who prepared.
+why d4 Nf6 c4 c5: Black invites the pawn to d5 to get an open diagonal.
+why d4 Nf6 c4 c5 d5 e6: Black opens the e-file for a rook.
+
+opening dutch
+name Dutch Defence
+match Dutch Defense
+side black
+level 2
+line d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O c4 d6
+idea Black grabs e4 with the f-pawn and plays for the king’s side from move one.
+white Open the centre while Black’s king is a little breezy.
+black Castle early, prepare e5, and bring the queen towards the king’s side.
+watch The f-pawn left a hole. Before anything else, look at checks on h5.
+pun Going Dutch: we split the centre and you pay for the draught.
+why d4 f5: Black takes hold of e4, and loosens the king a little.
+why d4 f5 g3: The bishop will argue about e4 from g2.
+why d4 f5 g3 Nf6: Another guard for e4, and a step towards castling.
+why d4 f5 g3 Nf6 Bg2 g6: Black meets the bishop with one on the other long diagonal.
+
+opening english
+name English Opening
+side white
+level 2
+line c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7
+idea White starts on the side and leans on d5. A Sicilian with an extra move.
+white Bishop to g2, castle, and use the c-file and the b-pawn.
+black Take the centre that White has left open.
+watch Flank openings are not passive: d5 is attacked from the first move.
+pun The English Opening: patient, polite, and queuing up for d5.
+why c4: White controls d5 without showing the centre pawns.
+why c4 e5: Black takes the centre while it is free.
+why c4 e5 Nc3 Nf6 Nf3 Nc6 g3: The bishop will join the pressure on d5.
+
+opening reti
+name Réti Opening
+side white
+level 2
+line Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5
+idea White lets Black take the centre and attacks it with pieces from both wings.
+white Put bishops on both long diagonals and strike with d4 or e4 later.
+black Take the space you are offered, but keep it protected.
+watch The centre is not empty just because nobody has stepped on it yet.
+pun The Réti: are you Réti for this?
+why Nf3: A useful move that stops e5 and gives nothing away.
+why Nf3 d5 c4: White attacks the centre from the side.

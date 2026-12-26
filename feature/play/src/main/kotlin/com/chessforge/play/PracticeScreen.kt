@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,8 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Move
+import com.chessforge.coach.Puns
+import com.chessforge.coach.R as PunR
 import com.chessforge.coach.Remark
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Art
@@ -219,6 +222,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             remark.short,
             remark.more + "${stringResource(R.string.play_practice_before)} ${before.title}" + before.paragraphs.take(1),
             Meaning.LEARNED,
+            pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_learned, ui.example.record.id.hashCode() + ui.exercise.ply),
         )
     }
     is PracticeStep.Failed ->

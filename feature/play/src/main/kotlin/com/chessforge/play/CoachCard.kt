@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,11 +67,14 @@ internal class CardContent(
     /** Steps done so far and in all, while something is being worked out; 0 in all when nobody knows. */
     val progress: Pair<Int, Int>? = null,
     val rows: List<CardRow> = emptyList(),
+    /** What to think about before the next move, after [text] about the last one. */
+    val next: String? = null,
+    val pun: String? = null,
     /** What tests know the card by. */
     val tag: String = "coach",
 ) {
     constructor(remark: Remark, extra: List<String> = emptyList(), actions: List<Pair<String, () -> Unit>> = emptyList(), onClose: (() -> Unit)? = null, progress: Pair<Int, Int>? = null) :
-        this(remark.title, remark.short, remark.more + extra, remark.meaning, actions = actions, onClose = onClose, progress = progress)
+        this(remark.title, remark.short, remark.more + extra, remark.meaning, actions = actions, onClose = onClose, progress = progress, next = remark.next, pun = remark.pun)
 }
 
 /** How many things there are to press at the bottom of the card. */
@@ -122,7 +126,9 @@ private fun Words(content: CardContent, open: Boolean) {
         if (total == 0) LinearProgressIndicator(bar) else ProgressLine(done.toFloat() / total, bar)
     }
     if (content.text.isNotEmpty()) Text(content.text, style = MaterialTheme.typography.bodyMedium)
+    if (content.next != null) Text(content.next, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.titleSmall)
     if (open) for (paragraph in content.more) Text(paragraph, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+    if (content.pun != null) Quiet(content.pun, Modifier.padding(top = 2.dp).testTag("pun"), MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
     for (row in content.rows) CardLine(row)
 }
 

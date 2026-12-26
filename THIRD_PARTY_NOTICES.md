@@ -14,6 +14,7 @@ The full licence texts ship inside the app (Settings, Open-source licences) from
 | Figtree | `ui/design` `res/font` | The Figtree Project Authors | OFL-1.1 |
 | Fluent Emoji (3D) | `ui/design` `art_*`, except `art_pawn` and `art_people` | Microsoft | MIT |
 | Material Symbols and Material Icons | `ui/design` `ic_*`, except `ic_board` | Google | Apache-2.0 |
+| Opening names | `core/knowledge` `names.tsv`, from lichess-org/chess-openings | Lichess | CC0-1.0 |
 | Lichess puzzle sample | `core/analysis` `src/test/resources/puzzles.csv`, not part of the app | Lichess | CC0-1.0 |
 | Lichess rated games, November 2026 | Measured to find what is usual at each strength (`core/player` `Baseline.kt`); no games are included | Lichess | CC0-1.0 |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx | Gradle dependencies | Google, JetBrains and contributors | Apache-2.0 |

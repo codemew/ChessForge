@@ -7,6 +7,7 @@ and every evaluation comes from Stockfish.
 <p>
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
+  <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
   <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
@@ -18,8 +19,11 @@ and every evaluation comes from Stockfish.
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat with one tap.
-- **Professor Hoot**, a coach who is quiet until you ask or make a real mistake. A hint starts with a question, then
-  shows where to look, and explains the move last. After a mistake you can take the move back, ask why, or play on.
+- **Professor Hoot**, a coach with a dial from asleep to chatty. A hint starts with a question, then shows where to look,
+  and explains the move last. After a mistake you can take the move back, ask why, or play on.
+- **Openings, traps and plans on the way.** Hoot names your opening, smells traps, notices what the position asks for, and
+  every few games offers to teach you an opening, with the computer playing along. He knows 33 openings, 24 traps and
+  far too many puns.
 - **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
   line on the board.
 - **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
@@ -92,8 +96,8 @@ The layout tests save screenshots in `feature/play/build/screenshots` and `app/b
 app/              navigation, folds, sharing
 feature/          play, library, progress, settings, update screens
 ui/               design (theme), board (chessboard), coach (its words)
-core/             chess (rules), engine (UCI), game (session, levels), analysis (coach, review),
-                  player (Chess Twin, practice), data (storage)
+core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps),
+                  analysis (coach, review), player (Chess Twin, practice), data (storage)
 engine/           native (vendored Stockfish), stockfish (Android package)
 build-logic/      shared build settings
 ```

@@ -18,6 +18,9 @@ Left out on purpose: PGN import, haptics beyond a light tick on each move.
 Hints in three steps, warnings at mistakes, reviews of finished games, explanations at four levels of detail, marks on
 the board, and a progress page with recurring mistakes. All offline, with Stockfish as the only source of evaluations.
 
+Added after phase 3: Hoot has a dial with five steps. From the fourth on he talks without being asked: about openings, traps,
+plans and good finds, and he teaches openings during a game.
+
 Decided along the way:
 
 - Two-player games get no review either. The specification forbids help during such a game; keeping the engine out of

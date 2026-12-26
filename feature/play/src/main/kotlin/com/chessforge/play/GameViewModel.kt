@@ -7,6 +7,7 @@ import com.chessforge.analysis.Coach
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.MoveReview
+import com.chessforge.analysis.Teacher
 import com.chessforge.chess.Move
 import com.chessforge.data.GameRepository
 import com.chessforge.data.ReviewRepository
@@ -16,6 +17,7 @@ import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameSession
+import com.chessforge.knowledge.OpeningGuide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +50,10 @@ class GameViewModel(
     private val opponent: ComputerOpponent,
     private val analyst: Analyst,
     private val clock: () -> Long,
+    /** What the coach can talk about in this game. */
+    private val teacherFor: suspend (GameRecord) -> Teacher?,
+    /** The level the player wants from now on, also in other games. */
+    private val onCoaching: (Coaching) -> Unit,
     private val reviewAt: Int? = null,
 ) : ViewModel() {
 
@@ -80,8 +86,9 @@ class GameViewModel(
     private suspend fun run(record: GameRecord) {
         // A two-player game gets neither an opponent nor a coach, so nothing in it can ask the engine.
         val mode = record.mode as? GameMode.VersusComputer
-        val coach = mode?.takeIf { it.coaching != Coaching.OFF }?.let {
-            Coach(analyst, it.coaching, it.humanSide, viewModelScope, CoachLog(record.id))
+        // A serious game has no coach. Any other may be given one at any time.
+        val coach = mode?.takeIf { it.takebacksAllowed }?.let {
+            Coach(analyst, it.coaching, it.humanSide, viewModelScope, CoachLog(record.id), teacherFor(record), it.lesson)
         }
         val session = GameSession(
             initial = record,
@@ -117,6 +124,9 @@ class GameViewModel(
     private inner class CoachLog(private val gameId: String) : Coach.Log {
         override fun hinted(ply: Int, step: Int) = reviews.noteHint(gameId, ply, step)
         override fun warned(review: MoveReview) = reviews.noteWarning(gameId, review)
+        override fun chose(lesson: OpeningGuide) {
+            coach?.let { session?.coach(it.coaching, lesson.id) }
+        }
     }
 
     /** Call when the screen becomes visible or hidden. The computer only thinks while someone is watching. */
@@ -164,6 +174,16 @@ class GameViewModel(
     fun askCoach() {
         viewing.update { it.copy(ply = null) }
         coach?.ask()
+    }
+
+    fun revealTalk() = coach?.reveal() ?: Unit
+    fun acceptLesson() = coach?.accept() ?: Unit
+
+    fun setCoaching(coaching: Coaching) {
+        val mode = record?.mode as? GameMode.VersusComputer ?: return
+        session?.coach(coaching, mode.lesson)
+        coach?.coaching = coaching
+        onCoaching(coaching)
     }
 
     fun dismissCoach() = if (reviewing.value != null) closeReview() else coach?.dismiss() ?: Unit
