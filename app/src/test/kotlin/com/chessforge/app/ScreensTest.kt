@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -326,6 +328,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             val bounds = Rect(control.positionInRoot, control.size.toSize())
             val root = generateSequence(control) { it.parent }.last().boundsInRoot
             val where = "$name, $screen: ${control.label()} at $bounds"
+            // Without words a screen reader has nothing to say about it.
+            assertWithMessage("$where has a name").that(control.hasName()).isTrue()
             assertWithMessage("$where is inside the width").that(bounds.left >= 0 && bounds.right <= root.right).isTrue()
             // One that is scrolled partly out of view has no full touch area to measure.
             if (control.boundsInRoot == bounds) {
@@ -333,6 +337,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
                     .that(minOf(control.touchBoundsInRoot.width, control.touchBoundsInRoot.height)).isAtLeast(least)
             }
         }
+        // Screen readers jump from heading to heading.
+        assertWithMessage("$name, $screen: headings").that(compose.onAllNodes(isHeading()).fetchSemanticsNodes()).isNotEmpty()
         // A dialog has a root of its own.
         val dialogs = compose.onAllNodes(isDialog())
         val picture = if (dialogs.fetchSemanticsNodes().isEmpty()) compose.onRoot() else dialogs.onFirst()
@@ -340,6 +346,10 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         file.parentFile!!.mkdirs()
         file.outputStream().use { picture.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
+
+    private fun SemanticsNode.hasName(): Boolean =
+        config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.isNotBlank() } || config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.isNotBlank() } ||
+            SemanticsProperties.EditableText in config || config.getOrNull(SemanticsActions.OnClick)?.label != null
 
     private fun SemanticsNode.label() =
         (config.getOrNull(SemanticsProperties.ContentDescription) ?: config.getOrNull(SemanticsProperties.Text)?.map { it.text }).toString()

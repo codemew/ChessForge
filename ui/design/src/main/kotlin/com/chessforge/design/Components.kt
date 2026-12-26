@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,11 +40,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
@@ -74,14 +79,23 @@ fun ForgeBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
 fun Modifier.softShadow(shape: Shape, color: Color = MaterialTheme.forge.shadow, height: Dp = 6.dp, strength: Float = 0.1f): Modifier =
     dropShadow(shape, Shadow(radius = height * 3, color = color.copy(alpha = strength), offset = DpOffset(0.dp, height)))
 
-/** Gives way a little under the finger. */
+/** Gives way a little under the finger, lights up under a mouse or a pen, and has a ring around it while the keyboard is on it. */
 @Composable
-private fun Modifier.yielding(source: MutableInteractionSource): Modifier {
+private fun Modifier.yielding(source: MutableInteractionSource, shape: Shape): Modifier {
     val pressed by source.collectIsPressedAsState()
+    val hovered by source.collectIsHoveredAsState()
+    val focused by source.collectIsFocusedAsState()
     val scale = animateFloatAsState(if (pressed) 0.97f else 1f, label = "press")
+    val ink = MaterialTheme.colorScheme.onSurface
     return graphicsLayer {
         scaleX = scale.value
         scaleY = scale.value
+    }.drawWithContent {
+        drawContent()
+        if (!hovered && !focused) return@drawWithContent
+        val outline = shape.createOutline(size, layoutDirection, this)
+        if (hovered) drawOutline(outline, ink, alpha = 0.06f)
+        if (focused) drawOutline(outline, ink, style = Stroke(3.dp.toPx()))
     }
 }
 
@@ -93,7 +107,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val source = remember { MutableInteractionSource() }
     Row(
         modifier
-            .yielding(source)
+            .yielding(source, shape)
             .then(if (enabled) Modifier.softShadow(shape, forge.actionEnd, 7.dp, 0.32f) else Modifier.alpha(0.5f))
             .clip(shape)
             .background(forge.action)
@@ -130,7 +144,7 @@ fun SecondaryButton(
     val source = remember { MutableInteractionSource() }
     Row(
         modifier
-            .yielding(source)
+            .yielding(source, shape)
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
             .background(forge.card)
@@ -177,7 +191,7 @@ fun TileButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
         Box(
             Modifier
                 .size(44.dp)
-                .yielding(source)
+                .yielding(source, shape)
                 .alpha(if (enabled) 1f else 0.4f)
                 .softShadow(shape, height = 2.dp)
                 .background(forge.card, shape)
@@ -212,7 +226,7 @@ fun ForgeCard(
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Box(
             modifier
-                .then(if (onClick == null) Modifier else Modifier.yielding(source))
+                .then(if (onClick == null) Modifier else Modifier.yielding(source, shape))
                 .softShadow(shape, height = 3.dp, strength = 0.07f)
                 .clip(shape)
                 .then(touch)
@@ -332,7 +346,7 @@ fun Pill(text: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifi
         modifier
             .selectable(selected, source, indication = null, role = Role.Tab, onClick = onSelect)
             .minimumInteractiveComponentSize()
-            .yielding(source),
+            .yielding(source, shape),
         propagateMinConstraints = true,
     ) {
         Row(
@@ -439,7 +453,7 @@ fun PillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
     val forge = MaterialTheme.forge
     val shape = RoundedCornerShape(50)
     val source = remember { MutableInteractionSource() }
-    Box(modifier.clickable(source, indication = null, role = Role.Button, onClick = onClick).minimumInteractiveComponentSize().yielding(source)) {
+    Box(modifier.clickable(source, indication = null, role = Role.Button, onClick = onClick).minimumInteractiveComponentSize().yielding(source, shape)) {
         Text(
             text,
             Modifier

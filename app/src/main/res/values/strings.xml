@@ -14,6 +14,7 @@
     </plurals>
     <string name="export_none">There are no games to export yet</string>
     <string name="import_label">Import into ChessForge</string>
+    <string name="import_drop">Drop it here to import the games</string>
     <string name="import_failed">There is no app on this device to choose files with.</string>
     <string name="export_failed">The file couldn’t be written. Try another location.</string>
 
@@ -43,4 +44,18 @@
     <string name="restore_unreadable">This is not a backup of ChessForge, or it is damaged. Nothing has been changed.</string>
     <string name="restore_newer">This backup is from a later version of ChessForge. Update the app first. Nothing has been changed.</string>
     <string name="restore_failed">The backup couldn’t be put back. Nothing has been changed.</string>
+
+    <!-- Keys that do something during a game, in Android's own list of keyboard shortcuts. -->
+    <string name="keys_game">On the board</string>
+    <string name="keys_square">Go to a square, with the arrow keys</string>
+    <string name="keys_choose">Pick up or put down a piece</string>
+    <string name="keys_cancel">Let go of a piece</string>
+    <string name="keys_undo">Take back</string>
+    <string name="keys_redo">Play it again</string>
+    <string name="keys_earlier">Previous move</string>
+    <string name="keys_later">Next move</string>
+    <string name="keys_first">Beginning of the game</string>
+    <string name="keys_last">Latest move</string>
+    <string name="keys_hint">Ask for a hint</string>
+    <string name="keys_flip">Turn the board</string>
 </resources>

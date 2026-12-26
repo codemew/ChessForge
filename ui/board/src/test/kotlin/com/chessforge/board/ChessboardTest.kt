@@ -1,15 +1,21 @@
 package com.chessforge.board
 
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
@@ -241,6 +247,95 @@ class ChessboardTest(private val isTilted: Boolean) {
         // The arrow crosses d3 but not c3.
         assertThat(marked("d3")).isNotEqualTo(plain("d3"))
         assertThat(marked("c3")).isEqualTo(plain("c3"))
+    }
+
+    /** What the board looks like in the middle of a square, or a little beside it. */
+    private fun look(): (String) -> Color = board().captureToImage().toPixelMap().let { image -> { name -> center(name).let { image[it.x.toInt(), it.y.toInt()] } } }
+
+    @Test
+    fun `a mouse held over a piece shows where it can go`() {
+        show()
+        val plain = look()
+        val (e2, e5) = listOf("e2", "e5").map(::center)
+        board().performMouseInput { moveTo(e2) }
+        val hovered = look()
+        // On the third rank a pawn may stand before the mark.
+        assertThat(hovered("e4")).isNotEqualTo(plain("e4"))
+        assertThat(hovered("d4")).isEqualTo(plain("d4"))
+        square("e4").assert(!hasStateDescription("legal move"))
+        // Somewhere else, and nothing is left of it.
+        board().performMouseInput { moveTo(e5) }
+        assertThat(look()("e4")).isEqualTo(plain("e4"))
+        assertThat(played).isEmpty()
+    }
+
+    @Test
+    fun `the right mouse button draws arrows and rings, which go with the next touch`() {
+        show()
+        val plain = look()
+        val (d3, d5, e5) = listOf("d3", "d5", "e5").map(::center)
+        fun draw(from: Offset, to: Offset) = board().performMouseInput {
+            moveTo(from)
+            press(MouseButton.Secondary)
+            moveTo(to)
+            release(MouseButton.Secondary)
+        }
+        draw(d3, d5)
+        assertThat(played).isEmpty()
+        val drawn = look()
+        assertThat(drawn("d4")).isNotEqualTo(plain("d4"))
+        assertThat(drawn("e4")).isEqualTo(plain("e4"))
+        // The same once more takes it away, and nothing was picked up on the way.
+        draw(d3, d5)
+        board().performMouseInput { moveTo(e5) }
+        assertThat(look()("d4")).isEqualTo(plain("d4"))
+        draw(d3, d5)
+        assertThat(look()("d4")).isNotEqualTo(plain("d4"))
+        tap("e5")
+        assertThat(look()("d4")).isEqualTo(plain("d4"))
+        draw(center("e2"), center("e4"))
+        assertThat(played).isEmpty()
+        tap("e2")
+        tap("e4")
+        assertThat(played).containsExactly("e2e4")
+    }
+
+    @Test
+    fun `a pen plays with its tip, shows moves from above and draws while its button is held`() {
+        lateinit var screen: View
+        position = Position.START
+        compose.setContent {
+            screen = LocalView.current
+            ChessForgeTheme { Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true) { move -> played += move.uci } }
+        }
+        val plain = look()
+        val corner = board().fetchSemanticsNode().boundsInRoot.topLeft
+        var time = 1_000L
+        fun pen(action: Int, name: String, buttons: Int = 0) {
+            val at = center(name) + corner
+            time += 20
+            val properties = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_STYLUS })
+            val place = arrayOf(MotionEvent.PointerCoords().apply { x = at.x; y = at.y; pressure = 1f; size = 1f })
+            val event = MotionEvent.obtain(1_000, time, action, 1, properties, place, 0, buttons, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS, 0)
+            val isHovering = action in setOf(MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_EXIT)
+            compose.runOnUiThread { if (isHovering) screen.dispatchGenericMotionEvent(event) else screen.dispatchTouchEvent(event) }
+            compose.waitForIdle()
+        }
+        pen(MotionEvent.ACTION_HOVER_ENTER, "e2")
+        pen(MotionEvent.ACTION_HOVER_MOVE, "e2")
+        assertThat(look()("e4")).isNotEqualTo(plain("e4"))
+        pen(MotionEvent.ACTION_HOVER_EXIT, "e2")
+
+        pen(MotionEvent.ACTION_DOWN, "d3", MotionEvent.BUTTON_STYLUS_PRIMARY)
+        pen(MotionEvent.ACTION_MOVE, "d5", MotionEvent.BUTTON_STYLUS_PRIMARY)
+        pen(MotionEvent.ACTION_UP, "d5")
+        assertThat(look()("d4")).isNotEqualTo(plain("d4"))
+
+        pen(MotionEvent.ACTION_DOWN, "e2")
+        pen(MotionEvent.ACTION_MOVE, "e3")
+        pen(MotionEvent.ACTION_MOVE, "e4")
+        pen(MotionEvent.ACTION_UP, "e4")
+        assertThat(played).containsExactly("e2e4")
     }
 
     @Test

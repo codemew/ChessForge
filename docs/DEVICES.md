@@ -1,0 +1,67 @@
+# On real devices
+
+Everything that can be tested without a device is tested in the build. This page is for the rest: what to try with a phone, a
+foldable, a tablet and a pen in your hands, and which numbers to expect. **None of it has been done yet.** The app has run on an
+emulator without hardware acceleration, whose numbers say nothing about a phone.
+
+## Numbers
+
+Connect a device with Android 9 or later and developer options switched on, then:
+
+```
+./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest
+```
+
+It installs the shrunk app, starts it ten times with and ten times without the profile, plays six moves five times, and
+writes the results to `benchmark/build/outputs`. The budgets are targets, not results:
+
+| What | Budget | Where it comes from |
+|---|---|---|
+| Cold start until the first page is there, `timeToInitialDisplayMs`, median | 700 ms on a current flagship, 1,500 ms on a tablet with a slow processor | `Benchmarks.startWithProfile` |
+| Frames that come too late while playing, `frameOverrunMs`, 95th percentile | below 0 | `Benchmarks.framesWhilePlaying` |
+| Memory of the app without the engine | 250 MB | the same |
+| Memory of Stockfish | 170 MB, and 0 when the app is not on the screen | `adb shell dumpsys meminfo` |
+| Battery for an hour of play against the computer, screen excluded | 3% of 5,000 mAh | `adb shell dumpsys batterystats --reset`, an hour of play unplugged, then `adb bugreport` |
+
+`startWithoutProfile` shows what the profile is worth. After larger changes write a new one:
+
+```
+./gradlew :app:generateReleaseBaselineProfile
+```
+
+## Things to try
+
+**Foldables** (Galaxy Z Fold and the like)
+
+- [ ] Start a game folded, open the device in the middle of a move: same game, same move, board on the left.
+- [ ] Half-open it like a laptop: board on the upper half, controls on the lower half, nothing in the fold.
+- [ ] Half-open it like a book: board on one side only.
+- [ ] Close it while the computer is thinking, and open it a minute later.
+
+**Pens** (S Pen and the like)
+
+- [ ] Hold the pen over a piece: the squares it can go to appear, and go when the pen leaves.
+- [ ] Tap and drag pieces with the tip.
+- [ ] Hold the pen's button and draw an arrow, then a ring. Draw the arrow again: it is gone. Tap the board: everything is gone.
+- [ ] If the button opens the system's own menu instead, note the device and its settings here.
+
+**Tablets and desktop windows**
+
+- [ ] Resize the window from the smallest to the largest: the board is always whole.
+- [ ] Two apps side by side: drag a PGN file or a game's text onto ChessForge, and a game from the list "Games" out of it.
+- [ ] Mouse: hover, drag, right button for arrows. Keyboard: a whole game without touching anything; Meta and / lists the keys.
+
+**TalkBack and Switch Access**, best with people who use them every day
+
+- [ ] Find and play a move. Is it quick enough to enjoy a game?
+- [ ] Is what the coach says read out at the right moment, and not over the opponent's move?
+- [ ] Set the largest font and display size in Android's settings: everything can still be read and reached.
+
+**Battery and heat**
+
+- [ ] Review ten games in a row. Is the device warm? Does it slow down?
+- [ ] Switch on battery saver: "What if?" stops thinking after a few seconds.
+
+**Updates**
+
+- [ ] From one release to the next on Android 12 or later, without being asked once it has been allowed.

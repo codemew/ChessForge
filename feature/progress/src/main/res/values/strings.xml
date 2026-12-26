@@ -311,7 +311,10 @@
         <item quantity="one">You see %d move of your own ahead</item>
         <item quantity="other">You see %d moves of your own ahead</item>
     </plurals>
-    <string name="progress_depth_detail">Puzzles of that length: %1$d of %2$d solved. It is the longest that you mostly solve.</string>
+    <plurals name="progress_depth_detail">
+        <item quantity="one">Of %2$d puzzle of that length you solved %1$d. It is the longest that you mostly solve.</item>
+        <item quantity="other">Of %2$d puzzles of that length you solved %1$d. It is the longest that you mostly solve.</item>
+    </plurals>
 
     <string name="progress_sure">How sure are you?</string>
     <string name="progress_sure_empty">In “Train” you can be asked how sure you are before you hear whether you were right. Here you will see how good your feeling is.</string>

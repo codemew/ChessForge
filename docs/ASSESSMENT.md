@@ -83,7 +83,8 @@ flowchart TD
 | `core/data` | Stored games, reviews, everything counted from them, practice, lessons, training, saved variations, the repertoire and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
 | `engine/stockfish` | The Android package that carries the engine |
-| `ui/design`, `ui/board` | Theme and components; the board with touch, mouse, keyboard and screen-reader input |
+| `ui/design`, `ui/board` | Theme and components; the board with touch, mouse, pen, keyboard and screen-reader input |
+| `benchmark` | Drives the finished app on a device: start-up, frames, memory, and the profile of what is needed first |
 | `ui/coach` | Turns findings into sentences and marks, at four levels of detail |
 | `ui/study` | The page everything at the board shares: board, card, buttons, and where they go in each window |
 | `ui/testing` | Windows and checks for layout tests; not part of the app |
@@ -535,7 +536,7 @@ scope and exit criteria.
 | 5 | Computer personalities, traps, playing the Twin | Built |
 | 6 | Training: puzzles, thinking, blindfold, laboratory, openings, endgames, famous games, PGN import | Built |
 | 7 | Plans, looking back, calibration, journal, backup | Built |
-| 8 | Stylus, performance, polish on real devices | Planned |
+| 8 | Pen, windows, keyboard, start-up profile, benchmarks | Built; nothing measured on a real device yet, see [DEVICES.md](DEVICES.md) |
 
 ## 10. Testing strategy
 
@@ -561,7 +562,8 @@ scope and exit criteria.
 | How much it talks | Real Stockfish on whole games between weak players | Share of moves with a word at each step, at most two calls for attention |
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
-| Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
+| Board | Real composable, with Android's own events for the pen | Touch, drag, mouse, pen, arrows of one's own, keyboard, screen reader |
+| Every page | Six windows from a folded phone to a large tablet | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
 | Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |

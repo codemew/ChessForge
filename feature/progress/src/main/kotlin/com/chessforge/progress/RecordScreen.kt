@@ -210,7 +210,7 @@ private fun Understanding(ui: RecordUi) = SectionCard(stringResource(R.string.pr
     Share(stringResource(R.string.progress_stays), ui.kept)
     val (moves, count) = ui.depth ?: return@SectionCard
     Text(pluralStringResource(R.plurals.progress_depth, moves, moves), style = MaterialTheme.typography.titleSmall)
-    Quiet(stringResource(R.string.progress_depth_detail, count.hits, count.occasions))
+    Quiet(pluralStringResource(R.plurals.progress_depth_detail, count.occasions, count.hits, count.occasions))
 }
 
 @Composable

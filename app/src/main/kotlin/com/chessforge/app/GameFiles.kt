@@ -36,6 +36,9 @@ class GameFiles(private val context: Context, private val games: GameRepository)
         context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)))
     }
 
+    /** A game as text, or null if it is gone. */
+    suspend fun text(gameId: String): String? = games.load(gameId)?.pgn()
+
     suspend fun share(gameId: String) {
         games.load(gameId)?.let(::share)
     }

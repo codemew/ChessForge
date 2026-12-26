@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.createBitmap
 import com.chessforge.chess.Piece
-import com.chessforge.chess.Position
 import com.chessforge.chess.Square
 import kotlin.math.PI
 import kotlin.math.cos

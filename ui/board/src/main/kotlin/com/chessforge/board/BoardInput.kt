@@ -28,8 +28,14 @@ internal class BoardInput(val position: Position, val enabled: Boolean) {
     var promotion: Move? by mutableStateOf(null)
         private set
 
-    val targets: Set<Square>
-        get() = selected?.let { from -> position.legalMovesFrom(from).mapTo(mutableSetOf()) { it.to } } ?: emptySet()
+    val targets: Set<Square> get() = targetsFrom(null)
+
+    /** Where the selected piece can go or, while none is, the one on [hovered], over which a mouse or a pen is held. */
+    fun targetsFrom(hovered: Square?): Set<Square> =
+        (selected ?: hovered?.takeIf(::canPickUp))?.let { from -> position.legalMovesFrom(from).mapTo(mutableSetOf()) { it.to } } ?: emptySet()
+
+    /** Whether touching [square] would do something. */
+    fun minds(square: Square): Boolean = canPickUp(square) || square in targets
 
     fun canPickUp(square: Square): Boolean =
         enabled && promotion == null && position.pieceAt(square)?.side == position.sideToMove

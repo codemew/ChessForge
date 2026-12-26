@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,8 +47,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -160,6 +163,11 @@ fun Chessboard(
         val liftedPainter = piecePainter(input.selected?.let(position::pieceAt) ?: Piece.WHITE_PAWN, style.pieces)
         var liftScale by remember { mutableFloatStateOf(1f) }
 
+        val own = remember(position) { OwnMarks() }
+        // Where a mouse or a pen is held over the board, without touching it.
+        var hover by remember { mutableStateOf<Offset?>(null) }
+        val hovered by remember(view, input) { derivedStateOf { hover?.let { point -> view.pick(point, currentPieces.value, input::minds) } } }
+
         var cursor by remember { mutableStateOf(Square.of(4, 3)) }
         var focused by remember { mutableStateOf(false) }
 
@@ -191,6 +199,8 @@ fun Chessboard(
                     true
                 }
                 .focusable()
+                .pointerHoverIcon(if (hovered?.let(input::minds) == true) PointerIcon.Hand else PointerIcon.Default)
+                .pointerInput(view, own) { drawMarks(own, view::squareAt) { hover = it } }
                 .pointerInput(view) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
@@ -270,6 +280,8 @@ fun Chessboard(
                     val promotion = input.promotion
                     val drag = input.dragPoint
                     val lifted = input.selected?.takeIf { drag != null }
+                    val shown = marks + own.shown
+                    val meant = hovered?.takeIf { lifted == null && promotion == null && progress == 1f }
                     val absent = change.travels.mapTo(mutableSetOf()) { it.to }
                     lifted?.let(absent::add)
                     promotion?.let { absent += listOf(it.from, it.to) }
@@ -277,16 +289,17 @@ fun Chessboard(
                         listOfNotNull(promotion?.let { TableArtist.Standing(Piece.of(position.sideToMove, PieceType.PAWN), geometry.center(it.to)) })
                     with(table) {
                         onSurface {
-                            if (progress == 1f && lifted == null) rings(marks)
+                            if (progress == 1f && lifted == null) rings(shown)
                             if (showLegalMoves && promotion == null) {
-                                for (target in input.targets) target(target, occupied = target in pieces)
+                                for (target in input.targetsFrom(meant)) target(target, occupied = target in pieces)
                             }
+                            if (meant != null && input.minds(meant)) outline(meant, Color.White.copy(alpha = 0.6f))
                             if (focused) outline(cursor, Color(0xFF14181B))
                             if (lifted != null && drag != null) view.squareAt(drag)?.let { outline(it, Color.White.copy(alpha = 0.85f)) }
                         }
                         stand(standing)
                         // Arrows lie over the pieces, or those in front would hide where they lead.
-                        if (progress == 1f && lifted == null) onSurface { arrows(marks) }
+                        if (progress == 1f && lifted == null) onSurface { arrows(shown) }
                         if (lifted != null && drag != null) {
                             pieces[lifted]?.let { stand(listOf(TableArtist.Standing(it, view.toBoard(drag), lift = 0.2f, scale = if (liftScale > 1.5f) 1.35f else 1.1f))) }
                         }
@@ -299,6 +312,8 @@ fun Chessboard(
                     val promotion = input.promotion
                     val drag = input.dragPoint
                     val lifted = input.selected?.takeIf { drag != null }
+                    val shown = marks + own.shown
+                    val meant = hovered?.takeIf { lifted == null && promotion == null && progress == 1f }
 
                     for ((square, piece) in change.vanished) {
                         piece(piece, geometry.topLeft(square), 1f - progress, piece.side == upsideDownSide)
@@ -317,14 +332,15 @@ fun Chessboard(
                     }
                     // Marks belong to the position at rest: not over a piece that is still sliding into place.
                     if (progress == 1f && lifted == null) {
-                        rings(marks)
-                        arrows(marks)
+                        rings(shown)
+                        arrows(shown)
                     }
                     if (showLegalMoves && promotion == null) {
-                        for (target in input.targets) {
+                        for (target in input.targetsFrom(meant)) {
                             target(target, occupied = target in pieces)
                         }
                     }
+                    if (meant != null && input.minds(meant)) outline(meant, Color.White.copy(alpha = 0.6f))
                     if (focused) outline(cursor, Color(0xFF14181B))
                     if (lifted != null && drag != null) {
                         geometry.squareAt(drag)?.let { outline(it, Color.White.copy(alpha = 0.85f)) }

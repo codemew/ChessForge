@@ -18,7 +18,12 @@ data class BoardMarks(val rings: Map<Square, Mark> = emptyMap(), val arrows: Map
 
         /** Recommended. */
         GOOD(Color(0xFF1E8E4E)),
+
+        /** Drawn by the player. */
+        OWN(Color(0xFFE07A10)),
     }
+
+    operator fun plus(other: BoardMarks) = if (other == None) this else BoardMarks(rings + other.rings, arrows + other.arrows)
 
     companion object {
         val None = BoardMarks()

@@ -1,11 +1,16 @@
 package com.chessforge.app
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.view.DragEvent
+import android.view.KeyboardShortcutGroup
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
@@ -19,6 +24,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -30,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
@@ -37,8 +44,11 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
@@ -64,6 +74,7 @@ import com.chessforge.game.GameRecord
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Openings
+import com.chessforge.library.DRAGGED_GAME
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
@@ -76,7 +87,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.util.ReflectionHelpers
 
 /** The app as shipped, except that Stockfish is the copy compiled for this machine. */
 class TestApplication : ChessForgeApplication() {
@@ -540,6 +553,73 @@ class AppTest {
         compose.onAllNodes(hasText("Delete") and hasClickAction()).onLast().performClick()
         waitForText("only for you", substring = true)
         waitFor("the empty journal") { runBlocking { container.journal.entries.first() }.isEmpty() }
+    }
+
+    @Test
+    fun `a game dropped onto the window is imported, but not one of its own`() {
+        waitForText("Play a friend")
+        fun clip(text: String) = ClipData.newPlainText("game", text)
+        val screen = compose.activity.window.decorView
+        fun drag(action: Int, text: String, own: Any? = null): Boolean {
+            val event = Shadow.newInstanceOf(DragEvent::class.java)
+            for ((name, value) in listOf("mAction" to action, "mX" to 100f, "mY" to 100f, "mClipDescription" to clip(text).description, "mClipData" to clip(text), "mLocalState" to own)) {
+                ReflectionHelpers.setField(event, name, value)
+            }
+            return compose.runOnUiThread { screen.dispatchDragEvent(event) }
+        }
+        val pgn = "[White \"Ann\"]\n[Black \"Ben\"]\n\n1. e4 e5 2. Nf3 1-0"
+        drag(DragEvent.ACTION_DRAG_STARTED, pgn, own = DRAGGED_GAME)
+        drag(DragEvent.ACTION_DROP, pgn, own = DRAGGED_GAME)
+        drag(DragEvent.ACTION_DRAG_ENDED, pgn, own = DRAGGED_GAME)
+        assertThat(container.received.value).isNull()
+        drag(DragEvent.ACTION_DRAG_STARTED, pgn)
+        drag(DragEvent.ACTION_DRAG_LOCATION, pgn)
+        waitForText("Drop it here to import the games")
+        drag(DragEvent.ACTION_DROP, pgn)
+        drag(DragEvent.ACTION_DRAG_ENDED, pgn)
+        waitForText("1 game found")
+        assertThat(compose.onAllNodes(hasText("Drop it here to import the games")).fetchSemanticsNodes()).isEmpty()
+    }
+
+    @Test
+    fun `a game can be started and played with the keyboard alone`() {
+        waitForText("Play a friend")
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        // A window keeps the mode it was opened in.
+        compose.activityRule.scenario.recreate()
+        waitForText("Play a friend")
+        fun press(key: Key) {
+            compose.onRoot().performKeyInput { pressKey(key) }
+            compose.waitForIdle()
+        }
+
+        /** Presses Tab until the control with this name has the keyboard. */
+        fun goTo(name: String) {
+            repeat(60) {
+                val focused = compose.onAllNodes(isFocused()).fetchSemanticsNodes()
+                if (focused.any { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == name } }) return
+                press(Key.Tab)
+            }
+            throw AssertionError("The keyboard does not reach “$name”")
+        }
+        goTo("Play a friend")
+        press(Key.Enter)
+        waitForText("Start game")
+        goTo("Start game")
+        press(Key.Enter)
+        waitForText("White to move")
+        compose.onNodeWithTag("board").requestFocus()
+        // From e4 down to e2, and back up again.
+        for (key in listOf(Key.DirectionDown, Key.DirectionDown, Key.Enter, Key.DirectionUp, Key.DirectionUp, Key.Enter)) press(key)
+        waitForText("Black to move")
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+    }
+
+    @Test
+    fun `Android can list the keys`() {
+        val groups = mutableListOf<KeyboardShortcutGroup>()
+        compose.activity.onProvideKeyboardShortcuts(groups, null, 0)
+        assertThat(groups.last().items.map { "${it.label}" }).containsAtLeast("Take back", "Ask for a hint", "Turn the board")
     }
 
     @Test

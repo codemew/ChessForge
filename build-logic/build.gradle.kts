@@ -10,4 +10,5 @@ dependencies {
     implementation(libs.gradle.serialization)
     implementation(libs.gradle.ksp)
     implementation(libs.gradle.room)
+    implementation(libs.gradle.baselineprofile)
 }

@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -258,7 +257,7 @@ fun ChessForgeApp(container: AppContainer, activity: Activity) {
         if (received != null && entry != null) navigator.navigate(ImportRoute) { launchSingleTop = true }
     }
     ForgeBackground {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        GameDrop(activity, { container.received.value = it }) {
             val tabsAtSide = maxWidth >= 600.dp
             Row {
                 if (tab != null && tabsAtSide) SideTabs(tab, navigator)
@@ -433,6 +432,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 onUndoDelete = model::undoDelete,
                 onDeleteSettled = model::settleDelete,
                 onImport = { navigator.navigate(ImportRoute) { launchSingleTop = true } },
+                textOf = files::text,
                 modifier = tabPage,
             )
         }

@@ -2,6 +2,8 @@ package com.chessforge.app
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.PowerManager
 import com.chessforge.analysis.Analyst
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Teacher
@@ -54,7 +56,8 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val settings = SettingsRepository(context)
     val backups = storage.backups(context, settings)
     val starter = GameStarter(games, clock)
-    val analyst = Analyst(engine)
+    private val power = context.getSystemService(PowerManager::class.java)
+    val analyst = Analyst(engine) { power.isPowerSaveMode || Build.VERSION.SDK_INT >= 29 && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE }
 
     /** A game or a file that another app has sent, until it has been read. */
     val received = MutableStateFlow<Intent?>(null)

@@ -24,8 +24,12 @@ enum class Effort(internal val limits: SearchLimits, internal val lines: Int) {
     THREAT(SearchLimits(nodes = 80_000, moveTimeMillis = 800), lines = 1),
 }
 
-/** Asks the engine at full strength and turns its answers into something that can be taught. */
-class Analyst(private val engine: ChessEngine) {
+/**
+ * Asks the engine at full strength and turns its answers into something that can be taught.
+ *
+ * @param isSparing whether the device has little power left or has become hot, so that long searches are not worth it.
+ */
+class Analyst(private val engine: ChessEngine, private val isSparing: () -> Boolean = { false }) {
 
     private data class Key(val fen: String, val effort: Effort)
 
@@ -89,7 +93,9 @@ class Analyst(private val engine: ChessEngine) {
     suspend fun ponder(start: Position, moves: List<Move>, lines: Int = 3, onFound: suspend (List<EngineLine>) -> Unit) {
         val position = withContext(Dispatchers.Default) { moves.fold(start, Position::play) }
         if (position.terminalState != null) return onFound(emptyList())
-        for (limits in PONDERING) {
+        for ((index, limits) in PONDERING.withIndex()) {
+            // The last steps take most of the time, and seldom change the answer.
+            if (index >= SPARING_STEPS && isSparing()) return
             val found = engine.search(SearchRequest(start, moves, limits, lines)).lines.sortedByDescending { it.score }
             if (found.isNotEmpty()) onFound(found)
             // A forced mate does not get any better.
@@ -106,6 +112,7 @@ class Analyst(private val engine: ChessEngine) {
 
     private companion object {
         const val CACHE_SIZE = 256
+        const val SPARING_STEPS = 2
 
         val PONDERING = listOf(
             SearchLimits(nodes = 200_000, moveTimeMillis = 1_000),

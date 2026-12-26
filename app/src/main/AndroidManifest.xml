@@ -24,6 +24,8 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.ChessForge.Starting"
             android:windowSoftInputMode="adjustResize">
+            <!-- In a desktop window: room for the board and the coach beside it, and never less than a small phone. -->
+            <layout android:defaultWidth="1100dp" android:defaultHeight="760dp" android:minWidth="320dp" android:minHeight="400dp" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

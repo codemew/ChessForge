@@ -14,7 +14,8 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
-**Phases 1 to 7 of 8 are built.**
+**All eight phases are built.** What needs a real phone, foldable or pen in somebody's hands has not been tried yet; see
+[On real devices](docs/DEVICES.md).
 
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
@@ -51,11 +52,12 @@ and every evaluation comes from Stockfish.
 - **A journal** for plans, ideas and lessons, with the position they are about. A review quotes what you had planned. It stays
   on the device.
 - **Everything in one file**, to be kept or to go on with on another device.
+- **Pen, mouse and keyboard**: hold a pen over a piece and see where it can go; draw arrows with its button or the right mouse
+  button; play a whole game from the keyboard. Drag games in from other windows, and out to them.
 - **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
-Two people playing each other get none of the coach: a two-player game has no engine to ask. What is left is
-work on real devices. See the [assessment](docs/ASSESSMENT.md) for the design, the
+Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build

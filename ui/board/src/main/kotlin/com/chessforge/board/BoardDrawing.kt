@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Piece
-import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.design.Figtree

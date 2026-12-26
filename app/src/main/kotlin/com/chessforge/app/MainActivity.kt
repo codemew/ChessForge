@@ -3,6 +3,10 @@ package com.chessforge.app
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -51,6 +55,28 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         receive(intent)
+    }
+
+    /** What Android shows when somebody asks which keys do something, with Meta and "/". */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        fun key(label: Int, code: Int, modifiers: Int = 0) = KeyboardShortcutInfo(getString(label), code, modifiers)
+        data += KeyboardShortcutGroup(
+            getString(R.string.keys_game),
+            listOf(
+                key(R.string.keys_square, KeyEvent.KEYCODE_DPAD_UP),
+                key(R.string.keys_choose, KeyEvent.KEYCODE_ENTER),
+                key(R.string.keys_cancel, KeyEvent.KEYCODE_ESCAPE),
+                key(R.string.keys_undo, KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON),
+                key(R.string.keys_redo, KeyEvent.KEYCODE_Y, KeyEvent.META_CTRL_ON),
+                key(R.string.keys_earlier, KeyEvent.KEYCODE_PAGE_UP),
+                key(R.string.keys_later, KeyEvent.KEYCODE_PAGE_DOWN),
+                key(R.string.keys_first, KeyEvent.KEYCODE_MOVE_HOME),
+                key(R.string.keys_last, KeyEvent.KEYCODE_MOVE_END),
+                key(R.string.keys_hint, KeyEvent.KEYCODE_H),
+                key(R.string.keys_flip, KeyEvent.KEYCODE_F),
+            ),
+        )
     }
 
     /** Games may come from other apps, as text or as a file. */

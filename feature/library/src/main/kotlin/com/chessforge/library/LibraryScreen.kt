@@ -1,6 +1,11 @@
 package com.chessforge.library
 
+import android.content.ClipData
 import android.text.format.DateUtils
+import android.view.View
+import androidx.compose.foundation.draganddrop.dragAndDropSource
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,10 +35,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropTransferData
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -56,6 +65,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.play.art
 import com.chessforge.play.gameTitle
 import com.chessforge.play.resultText
+import kotlinx.coroutines.launch
 import com.chessforge.design.R as DesignR
 
 /** Every game played on this device, latest first. */
@@ -68,6 +78,8 @@ fun LibraryScreen(
     onUndoDelete: () -> Unit,
     onDeleteSettled: () -> Unit,
     onImport: () -> Unit,
+    /** A game as PGN, to be dragged into another window; null if it is gone. */
+    textOf: suspend (String) -> String?,
     modifier: Modifier = Modifier,
 ) {
     if (state !is LibraryState.Ready) return
@@ -105,12 +117,32 @@ fun LibraryScreen(
                 }
             }
             items(state.games, key = { it.id }) { game ->
-                GameCard(game, { onOpen(game.id) }, { onShare(game.id) }, { onDelete(game.id) }, Modifier.animateItem())
+                GameCard(game, { onOpen(game.id) }, { onShare(game.id) }, { onDelete(game.id) }, Modifier.animateItem().draggable(game, textOf))
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
+
+/** Pressed for a moment, the game can be carried to another window. */
+@Composable
+private fun Modifier.draggable(game: GameSummary, textOf: suspend (String) -> String?): Modifier {
+    val scope = rememberCoroutineScope()
+    val title = gameTitle(game.mode)
+    val text = remember(game.id) { arrayOf<String?>(null) }
+    return pointerInput(game.id) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            // Android wants the text at once when the drag begins, so it is fetched while the finger is still resting.
+            scope.launch { text[0] = textOf(game.id) }
+        }
+    }.dragAndDropSource { _ ->
+        text[0]?.let { DragAndDropTransferData(ClipData.newPlainText(title, it), localState = DRAGGED_GAME, flags = View.DRAG_FLAG_GLOBAL) }
+    }
+}
+
+/** Tells the app that a game comes from its own list, and has no need to be imported. */
+const val DRAGGED_GAME = "game of this app"
 
 @Composable
 private fun GameCard(game: GameSummary, onOpen: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {

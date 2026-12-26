@@ -71,8 +71,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.window)
+    // Hands the profile to Android when the app was not installed by a store.
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+
+    baselineProfile(projects.benchmark)
 
     testImplementation(projects.core.engine)
     testImplementation(libs.androidx.window.testing)

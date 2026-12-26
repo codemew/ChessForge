@@ -105,10 +105,14 @@ left to the optional language model.
 **Exit:** every progress statement shows the numbers it comes from, and those about mistakes open the moves; a test reads the
 source code to make sure that only the updater goes online and that it knows neither games nor journal.
 
-## Phase 8: devices
+## Phase 8: devices (built, but not yet tried on any)
 
-- Stylus hover and annotation, drag between windows, desktop windows.
-- Baseline profiles, start-up time, battery measurements on real tablets, foldables and phones.
-- TalkBack and Switch Access sessions with people who use them.
+- A pen or a mouse held over a piece shows its moves; the pen's button or the right mouse button draws arrows and rings.
+- Games dragged between windows, sizes for desktop windows, a list of keys for Android's own help.
+- Buttons and cards show where the keyboard is. Tests play a game with the keyboard alone, and look for names and headings on
+  every page.
+- A profile of the code that is needed first, and benchmarks for start-up, frames and memory.
+- Long searches end early when battery saver is on or the device is hot.
 
-**Exit:** measured budgets for start-up, frame time and battery are met on the target devices.
+**Exit:** measured budgets for start-up, frame time and battery are met on the target devices. **This is open.** It takes devices,
+and people who use TalkBack and Switch Access. [DEVICES.md](DEVICES.md) has the budgets, the commands and a list of things to try.
