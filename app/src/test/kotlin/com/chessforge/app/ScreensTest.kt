@@ -100,7 +100,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Puzzle strength")
         check("training, first time")
         openTab("You")
-        compose.waitForIdle()
+        waitForText("Your plan")
         check("progress, first time")
         openTab("Play")
 

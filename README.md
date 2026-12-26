@@ -8,8 +8,12 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
-  <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and eight courses from first steps to advanced play">
+  <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
+  <img src="docs/screenshots/training.jpg" width="190" alt="Training: puzzles at your strength, questions to ask before a move, looking ahead">
+  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, and Stockfish's three best moves below it">
+  <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
+  <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
