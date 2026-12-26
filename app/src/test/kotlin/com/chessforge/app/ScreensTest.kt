@@ -155,9 +155,9 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("saved variations")
         compose.onNodeWithContentDescription("Leave").performClick()
 
-        for ((row, picture) in listOf("Endgames" to "endgames", "Famous games" to "famous games")) {
+        for ((row, picture) in listOf("Ambushes" to "ambushes", "Endgames" to "endgames", "Famous games" to "famous games")) {
             compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+            compose.onNodeWithTag("training").performScrollToNode(hasText("On the board"))
             compose.onNode(hasText(row) and hasClickAction()).performScrollTo().performClick()
             compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("list")).fetchSemanticsNodes().isNotEmpty() }
             check(picture)

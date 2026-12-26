@@ -9,13 +9,17 @@ import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Teacher
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.Storage
+import com.chessforge.data.played
 import com.chessforge.engine.ChessEngine
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.StockfishOpponent
+import com.chessforge.game.Style
 import com.chessforge.knowledge.Academy
+import com.chessforge.knowledge.Ambush
+import com.chessforge.knowledge.Ambushes
 import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.JournalTheme
 import com.chessforge.knowledge.OpeningGuide
@@ -26,9 +30,14 @@ import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
 import com.chessforge.opponent.Twin
 import com.chessforge.play.GameStarter
+import com.chessforge.player.Count
 import com.chessforge.player.NextLesson
+import com.chessforge.player.Outcome
 import com.chessforge.player.newLesson
+import com.chessforge.player.nextChallenge
+import com.chessforge.player.puzzleStrength
 import com.chessforge.player.twin
+import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -36,8 +45,11 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -75,6 +87,35 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
 
     /** What people keep writing about in their journals. */
     fun journalThemes(): List<JournalTheme> = JournalTheme.all(language)
+
+    private val ambushes by lazy { Ambushes.load() }
+
+    /** The kinds of ambushes there are, with how the player has fared in each. */
+    val ambushRecords: Flow<List<AmbushUi>> = study.tries.map { tries ->
+        val byTopic = tries.groupBy { it.topic }
+        (listOf(Ambush.OPENING) + ambushes.themes).map { theme ->
+            val own = byTopic[Ambushes.topicOf(theme)].orEmpty()
+            AmbushUi(theme, Count(own.size, own.count { it.outcome == Outcome.ALONE }))
+        }
+    }.flowOn(Dispatchers.Default)
+
+    /** Starts a game with something lurking that the player has not met, or not for the longest time. Returns its id. */
+    suspend fun startAmbush(theme: String): String = withContext(Dispatchers.Default) {
+        val seen = study.seenAt()
+        val level = nextChallenge(games.summaries.first().played(), reviews.player.first().focus).level
+        val coaching = settings.settings.first().coaching
+        if (theme == Ambush.OPENING) {
+            val trap = traps.all.shuffled().minBy { seen[Ambushes.taskOf(it.id)] ?: 0L }
+            return@withContext starter.start(GameMode.VersusComputer(trap.by.opposite, level, takebacksAllowed = true, coaching, style = Style.TRAPPER, opening = Ambush.of(trap).asOpening()))
+        }
+        val strength = puzzleStrength(study.tries.first(), academy().problems::ratingOf, reviews.player.first().strength)
+        val entry = ambushes.choose(theme, strength, seen)
+        starter.start(GameMode.VersusComputer(entry.side, level, takebacksAllowed = true, coaching, style = Style.HUNTER, opening = entry.ambush.asOpening()), entry.position)
+    }
+
+    /** Keeps how the player has fared in an ambush. */
+    fun noteAmbush(ambush: Ambush, hasFallen: Boolean, millis: Long) =
+        study.note(Ambushes.taskOf(ambush.id), Ambushes.topicOf(ambush.theme), if (hasFallen) Outcome.SHOWN else Outcome.ALONE, millis)
 
     /** To be played out against the engine. */
     val endgames: List<Endgame> by lazy { Endgame.all(language) }

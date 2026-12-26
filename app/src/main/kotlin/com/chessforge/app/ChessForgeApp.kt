@@ -142,6 +142,7 @@ import com.chessforge.progress.RecordViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.train.AmbushesScreen
 import com.chessforge.train.EndgameActions
 import com.chessforge.train.EndgameScreen
 import com.chessforge.train.EndgameViewModel
@@ -208,6 +209,8 @@ import com.chessforge.play.R as PlayR
 )
 
 @Serializable internal data object EndgamesRoute
+
+@Serializable internal data object AmbushesRoute
 
 @Serializable internal data class EndgameRoute(val id: String)
 
@@ -355,7 +358,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val openings by produceState(emptyList()) { value = container.openings() }
             val settings by container.settings.settings.collectAsStateWithLifecycle(null)
             val usual = settings?.coaching ?: return@composable
-            known?.let { (challenge, hasTwin) ->
+            known?.let { (challenge, hasTwin, beaten) ->
                 NewComputerGameScreen(
                     suggested = challenge,
                     onStart = { mode ->
@@ -372,6 +375,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     openings = if (route.from == null) openings else emptyList(),
                     line = route.opening?.let { it to route.openingName.orEmpty() },
                     hasTwin = hasTwin,
+                    beaten = beaten,
                 )
             }
         }
@@ -413,6 +417,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun train(kind: StudyKind, theme: String) = navigator.study(kind, theme)
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
+                    override fun openAmbushes() = navigator.navigate(AmbushesRoute) { launchSingleTop = true }
                     override fun openEndgames() = navigator.navigate(EndgamesRoute) { launchSingleTop = true }
                     override fun openGames() = navigator.navigate(GreatGamesRoute) { launchSingleTop = true }
                     override fun openLaboratory() = navigator.navigate(NotesRoute) { launchSingleTop = true }
@@ -524,6 +529,14 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<PracticeRoute> { entry -> PracticeDestination(entry.toRoute(), container, activity, navigator) }
         composable<ImportRoute> { ImportDestination(container, navigator, files) }
+        composable<AmbushesRoute> {
+            val records by container.ambushRecords.collectAsStateWithLifecycle(emptyList())
+            AmbushesScreen(
+                records,
+                onStart = { theme -> scope.launch { navigator.navigate(GameRoute(container.startAmbush(theme))) { launchSingleTop = true } } },
+                onLeave = dropUnlessResumed { navigator.popBackStack() },
+            )
+        }
         composable<EndgamesRoute> {
             val studied by container.study.lessons.collectAsStateWithLifecycle(emptyMap())
             EndgamesScreen(
@@ -620,7 +633,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
     val model = viewModel {
         GameViewModel(
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
-            container::teacherFor, container::setCoaching, container.journal,
+            container::teacherFor, container::setCoaching, container.journal, container::noteAmbush,
             reviewAt = route.reviewAt.takeIf { it > 0 },
         )
     }
@@ -649,6 +662,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                         scope.launch { container.lessonFor(cause)?.let(navigator::study) }
                     }
                     override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
+                    override fun practise(theme: String) = navigator.study(StudyKind.PUZZLES, theme)
                     override fun play(move: Move) = model.play(move)
                     override fun undo() = model.undo()
                     override fun redo() = model.redo()

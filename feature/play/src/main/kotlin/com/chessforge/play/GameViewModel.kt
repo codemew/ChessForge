@@ -19,6 +19,7 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameSession
+import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.OpeningNames
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -59,6 +61,8 @@ class GameViewModel(
     /** The level the player wants from now on, also in other games. */
     private val onCoaching: (Coaching) -> Unit,
     private val journal: JournalRepository,
+    /** The player has fallen for an ambush, or walked past it, after thinking for some time. */
+    private val onAmbush: (Ambush, hasFallen: Boolean, millis: Long) -> Unit = { _, _, _ -> },
     private val reviewAt: Int? = null,
 ) : ViewModel() {
 
@@ -119,6 +123,14 @@ class GameViewModel(
                 if (visible) coach?.watch(current.game)
                 // Whatever was found out no longer fits a game that has moved on.
                 if (reviewing.value?.let { it.found.game != current.game } == true) closeReview()
+            }
+        }
+        Ambush.of(mode?.opening)?.let { ambush ->
+            viewModelScope.launch {
+                // Only the first try tells something, and a game that is opened again has had it.
+                if (record.game.plies.size > ambush.slip || record.game.undone.isNotEmpty()) return@launch
+                val game = session.state.map { it.game }.first { ambush.hasSprung(it.moves) || ambush.isAvoided(it.moves) }
+                onAmbush(ambush, ambush.hasSprung(game.moves), game.plies[ambush.slip].thinkTimeMillis ?: 0)
             }
         }
         // Only a coach that speaks during the game needs to know what went wrong before.

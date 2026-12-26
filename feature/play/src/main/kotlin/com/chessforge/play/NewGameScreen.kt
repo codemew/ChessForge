@@ -80,6 +80,7 @@ private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null)
  * @param usual how much the coach said in the last game.
  * @param openings to pick one from; empty while they are being read.
  * @param line another line to play along, chosen before coming here, and its name.
+ * @param beaten the styles the player has won against, by level.
  * @param hasTwin whether enough is known about the player to play like them.
  */
 @Composable
@@ -94,6 +95,7 @@ fun NewComputerGameScreen(
     openings: List<OpeningGuide> = emptyList(),
     line: Pair<String, String>? = null,
     hasTwin: Boolean = false,
+    beaten: Map<ComputerLevel, Set<Style>> = emptyMap(),
 ) {
     var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: ComputerLevel.LEVEL_2) }
     // Null for whatever is the opponent's own nature.
@@ -117,7 +119,8 @@ fun NewComputerGameScreen(
         OpponentPicker(mode, suggested) { level = it.level }
         Section(stringResource(R.string.play_setup_style)) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Choices(if (hasTwin) Style.entries else Style.all, style, { wanted = it }) { stringResource(it.label) }
+                val done = beaten[level].orEmpty()
+                Choices(if (hasTwin) Style.entries else Style.all, style, { wanted = it }, isDone = { it in done }) { stringResource(it.label) }
                 Quiet(stringResource(style.about), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
@@ -299,9 +302,13 @@ private const val MAX_NAME_LENGTH = 40
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Choices(options: List<T>, selected: T, onSelect: (T) -> Unit, label: @Composable (T) -> String) {
+private fun <T> Choices(options: List<T>, selected: T, onSelect: (T) -> Unit, isDone: (T) -> Boolean = { false }, label: @Composable (T) -> String) {
     FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-        for (option in options) ChoiceTile(label(option), option == selected, { onSelect(option) })
+        val done = stringResource(R.string.play_setup_beaten)
+        for (option in options) ChoiceTile(
+            label(option), option == selected, { onSelect(option) },
+            leading = if (isDone(option)) ({ ArtImage(Art.CHECK, 18.dp, Modifier.semantics { contentDescription = done }) }) else null,
+        )
     }
 }
 

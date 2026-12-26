@@ -17,6 +17,7 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
+import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Trap
 
 @Immutable
@@ -41,6 +42,9 @@ data class GameUiState(
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode
+
+    /** What the player was sent into, in a training game that began with something lurking. */
+    val ambush: Ambush? get() = Ambush.of((mode as? GameMode.VersusComputer)?.opening)
 
     /** A finished game has nothing left to hide. */
     val isBlindfold: Boolean get() = hidesPieces && !game.isOver
@@ -159,6 +163,9 @@ interface GameActions {
 
     /** Opens a lesson that helps against this kind of mistake. */
     fun learnAbout(cause: Cause)
+
+    /** Opens puzzles about [theme]. */
+    fun practise(theme: String)
 
     /** Opens the lesson about a trap. */
     fun learn(trap: Trap)

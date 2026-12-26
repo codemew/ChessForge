@@ -1,5 +1,7 @@
 package com.chessforge.opponent
 
+import com.chessforge.knowledge.Ambushes
+import com.chessforge.knowledge.Ambush
 import com.chessforge.analysis.Phase
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Position
@@ -53,6 +55,25 @@ class StyledCharacterTest {
         assertThat(character().remember(game, mode(Style.UNIVERSAL, ComputerLevel.LEVEL_5))).isNotNull()
         val other = game("e4", start = Fen.parse("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"))
         assertThat(character().remember(other, mode(Style.UNIVERSAL))).isNull()
+    }
+
+    @Test
+    fun `an ambush is sprung by heart at every level, and forgotten once the player goes another way`() = runBlocking<Unit> {
+        val entry = Ambushes.load().choose("fork", 1000, emptyMap())
+        val ambush = entry.ambush
+        val mode = GameMode.VersusComputer(entry.side, ComputerLevel.LEVEL_1, takebacksAllowed = true, style = Style.HUNTER, opening = ambush.asOpening())
+        val start = Game.new(entry.position)
+        assertThat(character().remember(start.play(ambush.line.first()), mode)).isEqualTo(ambush.line[1])
+        val other = entry.position.legalMoves.first { it != ambush.line.first() }
+        assertThat(character().remember(start.play(other), mode)).isNull()
+
+        // A trap from the opening book is headed for from the first move on.
+        val trap = Ambush.of(Traps.load().all.first { it.by == Side.WHITE })
+        var game = Game.new()
+        for (move in trap.line) {
+            if (game.sideToMove == Side.WHITE) assertThat(character().remember(game, mode.copy(humanSide = Side.BLACK, opening = trap.asOpening()))).isEqualTo(move)
+            game = game.play(move)
+        }
     }
 
     @Test

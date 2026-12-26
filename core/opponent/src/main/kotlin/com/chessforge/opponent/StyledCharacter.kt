@@ -9,6 +9,7 @@ import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Style
+import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
@@ -29,6 +30,7 @@ class StyledCharacter(
     private val bait = Bait(engine)
 
     override suspend fun remember(game: Game, mode: GameMode.VersusComputer): Move? {
+        Ambush.of(mode.opening)?.let { ambush -> spring(ambush, game)?.let { return it } }
         if (game.start != Position.START || game.plies.size >= MAX_BOOK) return null
         val library = library()
         heading(library, game, mode)?.let { return it }
@@ -40,6 +42,10 @@ class StyledCharacter(
             ?: library.repertoire.movesAt(position, mode.style.key).randomOrNull(random)
             ?: library.repertoire.movesAt(position, Style.UNIVERSAL.key).randomOrNull(random)
     }
+
+    /** The next move of an ambush, before and after the player has fallen for it. */
+    private fun spring(ambush: Ambush, game: Game): Move? =
+        ambush.line.getOrNull(game.plies.size)?.takeIf { game.moves == ambush.line.take(game.plies.size) && game.position.isLegal(it) }
 
     /** The next move of the opening the player wants to see, as long as the game stays in it. */
     private fun heading(library: Library, game: Game, mode: GameMode.VersusComputer): Move? {

@@ -48,6 +48,7 @@ interface TrainActions {
     fun askConfidence(isWanted: Boolean)
     fun openEndgames()
     fun openGames()
+    fun openAmbushes()
     fun openLaboratory()
     fun openOpenings()
 }
@@ -74,6 +75,7 @@ fun TrainScreen(state: TrainUi?, actions: TrainActions, modifier: Modifier = Mod
             item(key = "masters") {
                 SectionCard(stringResource(R.string.train_masters), art = Art.CROWN) {
                     Column {
+                        ListRow(Art.WARNING, stringResource(R.string.train_ambushes), stringResource(R.string.train_ambushes_detail), null, onClick = actions::openAmbushes)
                         ListRow(Art.SHIELD, stringResource(R.string.train_endgames), stringResource(R.string.train_endgames_detail), null, onClick = actions::openEndgames)
                         ListRow(Art.TROPHY, stringResource(R.string.train_games), stringResource(R.string.train_games_detail), null, onClick = actions::openGames)
                     }

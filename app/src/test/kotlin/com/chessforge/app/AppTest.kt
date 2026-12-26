@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import com.chessforge.knowledge.Ambush
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
@@ -469,11 +470,52 @@ class AppTest {
         assertThat(savedGames().single().game.start.fen).startsWith("4k3/8/8/q7/8/8/4P3/4K3 w")
     }
 
+    private fun startAmbush(name: String) {
+        openTab("Train")
+        waitForText("Puzzle strength")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Ambushes"))
+        tap("Ambushes")
+        waitFor("the list") { compose.onAllNodes(hasTestTag("list")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("list").performScrollToNode(hasText(name))
+        compose.onNodeWithText(name).performClick()
+        waitForText("Something is lurking here")
+    }
+
+    @Test
+    fun `an ambush is fallen for, explained and practised, and walked past the next time`() {
+        runBlocking { container.settings.update { it.copy(coaching = Coaching.HINTS) } }
+        startAmbush("Forks")
+        val first = savedGames().single()
+        val ambush = Ambush.of((first.mode as GameMode.VersusComputer).opening)!!
+        val slip = ambush.line.first()
+        move("${slip.from}", "${slip.to}")
+        waitForText("That was the ambush")
+        waitFor("the punishment") { savedGames().single().game.moves == ambush.line.take(2) }
+        waitForText("Practise this").performClick()
+        waitForText("Forks")
+        compose.onNodeWithContentDescription("Leave").performClick()
+        waitForText("That was the ambush")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Walked past 0 of 1")
+
+        // Another one, and this time with care.
+        compose.onNodeWithText("Forks").performClick()
+        waitForText("Something is lurking here")
+        val second = savedGames().first { it.id != first.id }
+        assertThat(second.mode).isNotEqualTo(first.mode)
+        val position = second.game.position
+        val good = runBlocking { container.analyst.evaluate(position, emptyList(), Effort.LIVE) }.lines.map { it.move }.first { it != Ambush.of((second.mode as GameMode.VersusComputer).opening)!!.line.first() && it.promotion == null }
+        move("${good.from}", "${good.to}")
+        waitForText("You walked past it")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Walked past 1 of 2")
+    }
+
     @Test
     fun `an endgame is won against Stockfish, and comes back`() {
         openTab("Train")
         waitForText("Puzzle strength")
-        compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+        compose.onNodeWithTag("training").performScrollToNode(hasText("On the board"))
         tap("Endgames")
         waitForText("Two rooks").performClick()
         waitForText("Give checkmate.")
@@ -497,7 +539,7 @@ class AppTest {
     fun `a famous game is guessed along`() {
         openTab("Train")
         waitForText("Puzzle strength")
-        compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+        compose.onNodeWithTag("training").performScrollToNode(hasText("On the board"))
         tap("Famous games")
         compose.onNodeWithTag("list").performScrollToNode(hasText("Eleven Moves"))
         compose.onNodeWithText("Eleven Moves").performClick()

@@ -23,6 +23,8 @@ import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Meaning
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
+import com.chessforge.knowledge.Ambush
+import com.chessforge.learn.THEMES
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.coach.R as PunR
@@ -88,7 +90,7 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
         )
         CoachState.Thinking -> CardContent(stringResource(R.string.play_coach_thinking), onClose = actions::dismissCoach, progress = 0 to 0)
         is CoachState.Talk -> CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach)
-        CoachState.Silent -> greeting(ui, onAsk)
+        CoachState.Silent -> ambushContent(ui, actions) ?: greeting(ui, onAsk)
     }
 }
 
@@ -109,6 +111,37 @@ private fun talkActions(talk: CoachState.Talk, actions: GameActions): List<Pair<
             is Thought.Moment -> add(stringResource(R.string.play_talk_hint) to actions::askCoach)
             else -> if (back is Thought.Slip && !back.isOpen) add(stringResource(R.string.play_coach_better) to actions::revealTalk)
         }
+    }
+}
+
+/** A training game with something lurking: what it is about, and how it went. Never says where to look. */
+@Composable
+private fun ambushContent(ui: GameUiState, actions: GameActions): CardContent? {
+    val ambush = ui.ambush ?: return null
+    if (!ui.hasCoach || ui.game.isOver) return null
+    val moves = ui.game.moves
+    val puns = Puns(LocalResources.current)
+    val name = if (ambush.theme == Ambush.OPENING) null else THEMES[ambush.theme]?.let { stringResource(it) }
+    return when {
+        ambush.hasSprung(moves) && moves.size <= ambush.line.size + 1 -> CardContent(
+            stringResource(R.string.play_ambush_sprung),
+            if (name == null) stringResource(R.string.play_ambush_sprung_opening) else stringResource(R.string.play_ambush_sprung_theme, name),
+            listOf(stringResource(R.string.play_ambush_remember)),
+            Meaning.TRAP,
+            actions = listOfNotNull(
+                (stringResource(R.string.play_undo) to actions::undo).takeIf { ui.canUndo },
+                name?.let { stringResource(R.string.play_ambush_practise) to { actions.practise(ambush.theme) } },
+            ),
+            pun = puns.pick(PunR.array.coach_pun_allowed_tactic, ui.punSeed),
+        )
+        ambush.isAvoided(moves) && moves.size <= ambush.slip + 2 -> CardContent(
+            stringResource(R.string.play_ambush_avoided),
+            if (name == null) stringResource(R.string.play_ambush_avoided_opening) else stringResource(R.string.play_ambush_avoided_theme, name),
+            meaning = Meaning.GOOD,
+            pun = puns.pick(PunR.array.coach_pun_praise, ui.punSeed),
+        )
+        moves.size <= ambush.slip -> CardContent(stringResource(R.string.play_ambush), stringResource(if (name == null) R.string.play_ambush_opening else R.string.play_ambush_detail), meaning = Meaning.CAREFUL)
+        else -> null
     }
 }
 

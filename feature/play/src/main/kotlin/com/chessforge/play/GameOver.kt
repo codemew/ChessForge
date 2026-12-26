@@ -43,6 +43,7 @@ import com.chessforge.design.SpeechBubble
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
 import com.chessforge.knowledge.Trap
+import com.chessforge.learn.THEMES
 import com.chessforge.coach.R as PunR
 
 /** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
@@ -72,7 +73,12 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                 Quiet(resultText(result), style = MaterialTheme.typography.bodyLarge)
                 if (ui.hasCoach) SaidByHoot(ui, isWon)
                 Numbers(ui)
-                ui.trap?.let { Fallen(it, actions) }
+                val trap = ui.trap
+                val ambush = ui.ambush?.takeIf { it.hasSprung(ui.game.moves) && it.theme in THEMES }
+                if (trap != null) Fallen(trap, actions) else if (ambush != null) ActionCard(
+                    Art.WARNING, stringResource(R.string.play_ambush_sprung), stringResource(R.string.play_ambush_practise),
+                    stringResource(R.string.play_ambush_sprung_theme, stringResource(THEMES.getValue(ambush.theme))), { actions.practise(ambush.theme) },
+                )
                 if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.OWL)
                 val again = stringResource(R.string.play_play_again)
                 if (ui.canReview) {

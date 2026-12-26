@@ -12,9 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.chessforge.design.ActionCard
@@ -22,8 +24,11 @@ import com.chessforge.design.Art
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
+import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.Lesson
+import com.chessforge.learn.THEMES
+import com.chessforge.player.Count
 import com.chessforge.player.Mastery
 import com.chessforge.player.Studied
 
@@ -84,5 +89,24 @@ private fun ListPage(title: String, about: String, onLeave: () -> Unit, modifier
                 item(key = "about") { Quiet(about) }
                 content()
             }
+        }
+    }
+
+/** How often the player has walked past the ambushes of one kind, out of all they were sent into. */
+@Immutable
+data class AmbushUi(val theme: String, val record: Count)
+
+/** Training games in which something is lurking, by what it is. */
+@Composable
+fun AmbushesScreen(ambushes: List<AmbushUi>, onStart: (String) -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) =
+    ListPage(stringResource(R.string.train_ambushes), stringResource(R.string.train_ambushes_about), onLeave, modifier) {
+        items(ambushes, key = { it.theme }) { (theme, record) ->
+            ActionCard(
+                if (record.occasions >= 3 && record.share >= 0.75) Art.STAR else if (theme == Ambush.OPENING) Art.BOOKS else Art.WARNING,
+                if (record.occasions == 0) null else pluralStringResource(R.plurals.train_ambush_record, record.occasions, record.hits, record.occasions),
+                stringResource(THEMES[theme] ?: R.string.train_ambush_opening),
+                stringResource(if (theme == Ambush.OPENING) R.string.train_ambush_opening_detail else R.string.train_ambush_detail),
+                { onStart(theme) },
+            )
         }
     }

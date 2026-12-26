@@ -47,7 +47,17 @@
 
     <!-- Endgames and famous games -->
     <string name="train_leave">Leave</string>
-    <string name="train_masters">Endgames and masters</string>
+    <string name="train_masters">On the board</string>
+    <string name="train_ambushes">Ambushes</string>
+    <string name="train_ambushes_detail">Games in which something is lurking from the start.</string>
+    <string name="train_ambushes_about">Each is a real game against the computer, from a position in which the natural move goes wrong. See it coming, walk past it, and win. If you fall for it, it is punished at once.</string>
+    <string name="train_ambush_opening">Opening traps</string>
+    <string name="train_ambush_opening_detail">From the first move on. The computer heads for a famous trap.</string>
+    <string name="train_ambush_detail">Somebody is planning something. Find a move that lives through it.</string>
+    <plurals name="train_ambush_record">
+        <item quantity="one">Walked past %1$d of %2$d</item>
+        <item quantity="other">Walked past %1$d of %2$d</item>
+    </plurals>
     <string name="train_endgames">Endgames</string>
     <string name="train_endgames_about">Play them out against Stockfish at full strength. It tells you at once when a move gives away the win, or the draw.</string>
     <string name="train_endgames_detail">Win or hold them against the best defence there is.</string>

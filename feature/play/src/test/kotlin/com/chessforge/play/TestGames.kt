@@ -197,6 +197,7 @@ internal object NoPracticeActions : PracticeActions {
 
 internal open class NoActions : GameActions {
     override fun write() = Unit
+    override fun practise(theme: String) = Unit
     override fun learn(trap: Trap) = Unit
     override fun changeBlindfold() = Unit
     override fun decideAgain() = Unit
