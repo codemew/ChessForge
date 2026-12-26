@@ -443,8 +443,8 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
 private fun Trained(state: StudyState.Finished) {
     state.strength?.let { (now, before) ->
         Text(stringResource(R.string.learn_strength, now), style = MaterialTheme.typography.headlineSmall)
-        if (now > before) Quiet(stringResource(R.string.learn_strength_up, now - before))
-        if (now < before) Quiet(stringResource(R.string.learn_strength_down, before - now))
+        if (now > before) Quiet(pluralStringResource(R.plurals.learn_strength_up, now - before, now - before))
+        if (now < before) Quiet(pluralStringResource(R.plurals.learn_strength_down, before - now, before - now))
     }
     val (asked, foreseen) = state.predictions
     if (asked > 0) Text(pluralStringResource(R.plurals.learn_foreseen, asked, foreseen, asked), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)

@@ -222,8 +222,14 @@
     <string name="learn_man_black_pawn">black pawn</string>
     <string name="learn_training_over">Well trained</string>
     <string name="learn_strength">Puzzle strength %1$d</string>
-    <string name="learn_strength_up">%1$d points up</string>
-    <string name="learn_strength_down">%1$d points down. The next ones will be a little easier.</string>
+    <plurals name="learn_strength_up">
+        <item quantity="one">%d point up</item>
+        <item quantity="other">%d points up</item>
+    </plurals>
+    <plurals name="learn_strength_down">
+        <item quantity="one">%d point down. The next ones will be a little easier.</item>
+        <item quantity="other">%d points down. The next ones will be a little easier.</item>
+    </plurals>
     <plurals name="learn_foreseen">
         <item quantity="one">You foresaw %1$d of %2$d answer.</item>
         <item quantity="other">You foresaw %1$d of %2$d answers.</item>

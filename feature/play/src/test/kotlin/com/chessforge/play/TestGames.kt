@@ -156,7 +156,7 @@ internal object TestGames {
         val shown = review()
         val example = Example(shown.session.record, shown.review!!.found.of(ply)!!)
         val exercise = Exercise("test", ply, Cause.OPENING_CHOICE, 0.2, example.review.position.repetitionKey, 0, null, times)
-        return PracticeUi(2, 5, exercise, example, step)
+        return PracticeUi(2, 5, exercise, example, step = step)
     }
 
     private fun shownHint(step: Int) = practise(17, PracticeStep.Hint((hint(1).coach as CoachState.Hint).advice, step))
@@ -198,6 +198,8 @@ internal object NoPracticeActions : PracticeActions {
 internal open class NoActions : GameActions {
     override fun learn(trap: Trap) = Unit
     override fun changeBlindfold() = Unit
+    override fun decideAgain() = Unit
+    override fun learnAbout(cause: Cause) = Unit
     override fun revealTalk() = Unit
     override fun acceptLesson() = Unit
     override fun setCoaching(coaching: Coaching) = Unit

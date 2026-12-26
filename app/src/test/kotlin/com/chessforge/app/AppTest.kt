@@ -339,6 +339,30 @@ class AppTest {
     }
 
     @Test
+    fun `a game from another app is imported, reviewed and decided again`() {
+        val pgn = "[White \"Ann\"]\n[Black \"Ben\"]\n[Date \"2020.02.03\"]\n\n1. e4 {Best by test} e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7# 1-0"
+        compose.activityRule.scenario.onActivity { it.startActivity(Intent(it, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, pgn)) }
+        compose.activityRule.scenario.onActivity { container.received.value = shadowOf(it).nextStartedActivity }
+        waitForText("1 game found")
+        waitForText("Ben").performScrollTo().performClick()
+        waitForText("Import 1 game").performClick()
+        waitForText("Ann won")
+        val record = savedGames().single()
+        assertThat(record.mode).isEqualTo(GameMode.Imported("Ann", "Ben", Side.BLACK))
+        assertThat(record.startedAtMillis).isLessThan(1_600_000_000_000)
+
+        button("Review").performClick()
+        waitForText("Decide again")
+        compose.onNodeWithText("Play again").assertDoesNotExist()
+        waitForText("Decide again").performClick()
+        waitForText("What now?")
+        // Something else than the knight move that lost.
+        move("g7", "g6")
+        waitForText("Next").performClick()
+        waitForText("This time you found 1 of 1 by yourself.")
+    }
+
+    @Test
     fun `puzzles can be trained, and the strength is kept`() {
         compose.onNode(hasText("Train") and isSelectable()).performClick()
         waitForText("Solve ten puzzles").performClick()

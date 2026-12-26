@@ -25,8 +25,9 @@ import com.chessforge.game.TimeControl
 @Entity(tableName = "games", indices = [Index("updated_at")])
 internal data class GameEntity(
     @PrimaryKey val id: String,
-    /** Null in a two-player game. */
+    /** Whose moves are the player's own. Null in a two-player game, and in an imported game of others. */
     @ColumnInfo(name = "human_side") val humanSide: Side?,
+    /** Only in a game against the computer. */
     val level: ComputerLevel?,
     @ColumnInfo(name = "takebacks_allowed") val takebacksAllowed: Boolean?,
     /** Null in a two-player game and in games from before there was a coach. */
@@ -40,6 +41,7 @@ internal data class GameEntity(
     /** Null in a computer game. */
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
+    /** Only in a game between two people on this device. */
     val seating: Seating?,
     /** Null in a game without clocks. */
     @ColumnInfo(name = "clock_minutes") val clockMinutes: Int?,
@@ -64,17 +66,18 @@ internal data class GameEntity(
 internal fun GameRecord.toEntity(): GameEntity {
     val computer = mode as? GameMode.VersusComputer
     val local = mode as? GameMode.TwoPlayers
+    val imported = mode as? GameMode.Imported
     return GameEntity(
         id = id,
-        humanSide = computer?.humanSide,
+        humanSide = mode.ownSide,
         level = computer?.level,
         takebacksAllowed = computer?.takebacksAllowed,
         coaching = computer?.coaching,
         lesson = computer?.lesson,
         style = computer?.style,
         opening = computer?.opening,
-        whiteName = local?.whiteName,
-        blackName = local?.blackName,
+        whiteName = local?.whiteName ?: imported?.whiteName,
+        blackName = local?.blackName ?: imported?.blackName,
         seating = local?.seating,
         clockMinutes = local?.timeControl?.minutes,
         clockIncrement = local?.timeControl?.increment,
@@ -111,12 +114,13 @@ internal fun GameEntity.toRecord(): GameRecord = GameRecord(
 
 internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentFen), plyCount, result(), updatedAt)
 
-private fun GameEntity.mode(): GameMode =
-    if (humanSide != null) {
-        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening)
-    } else {
-        GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating), clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
-    }
+private fun GameEntity.mode(): GameMode = when {
+    level != null -> GameMode.VersusComputer(
+        requireNotNull(humanSide), level, requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening,
+    )
+    seating != null -> GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), seating, clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
+    else -> GameMode.Imported(requireNotNull(whiteName), requireNotNull(blackName), humanSide)
+}
 
 private fun GameEntity.result(): GameResult? = endReason?.let { GameResult(winner, it) }
 

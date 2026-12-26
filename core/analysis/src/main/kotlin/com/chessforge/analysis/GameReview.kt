@@ -20,5 +20,9 @@ class GameReview(val game: Game, val evaluations: List<Evaluated>) {
     fun turningPoints(side: Side): List<MoveReview> =
         moves.filter { it.position.sideToMove == side && it.quality >= Quality.MISTAKE }.sortedByDescending { it.cost }
 
+    /** Decisions worth making once more: mistakes, and moves that were not easy to find. In a game of others, of both sides. */
+    fun criticalMoments(side: Side?): List<MoveReview> =
+        moves.filter { (side == null || it.position.sideToMove == side) && !it.isForced && (it.quality >= Quality.MISTAKE || it.isFind) }
+
     fun count(side: Side, quality: Quality): Int = moves.count { it.position.sideToMove == side && it.quality == quality }
 }

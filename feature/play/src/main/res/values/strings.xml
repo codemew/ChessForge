@@ -6,9 +6,26 @@
     <!-- The opponent's name and level, for example "Pip, level 1". -->
     <string name="play_title_computer">%1$s, level %2$d</string>
     <string name="play_title_two_players">%1$s and %2$s</string>
+    <string name="play_title_imported">%1$s – %2$s</string>
+    <string name="play_kind_imported">Imported game</string>
+    <string name="play_status_breaks_off">The record ends here</string>
+    <string name="play_result_white_only">White won</string>
+    <string name="play_result_black_only">Black won</string>
     <string name="play_kind_training">Training game</string>
     <string name="play_kind_serious">Serious game</string>
     <string name="play_kind_style">%1$s · %2$s</string>
+    <string name="play_decide_again">Decide again</string>
+    <string name="play_decide_title">What now?</string>
+    <string name="play_decide_task">%1$s to move. This was a moment that mattered. What do you play this time?</string>
+    <string name="play_decide_nothing">There was no decision in this game that would be worth a second try.</string>
+    <plurals name="play_decide_result">
+        <item quantity="one">This time you found %1$d of %2$d by yourself.</item>
+        <item quantity="other">This time you found %1$d of %2$d by yourself.</item>
+    </plurals>
+    <string name="play_review_learn">A lesson on this</string>
+    <string name="play_review_sound_both">White: %1$d of %2$d moves were sound. Black: %3$d of %4$d.</string>
+    <string name="play_review_opening">Opening: %1$s.</string>
+    <string name="play_review_opening_left">Opening: %1$s. From move %2$s on it was up to the players.</string>
     <string name="play_kind_two_players">Two players</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d minute</item>

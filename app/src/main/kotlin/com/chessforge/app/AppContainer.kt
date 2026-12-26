@@ -1,7 +1,9 @@
 package com.chessforge.app
 
 import android.content.Context
+import android.content.Intent
 import com.chessforge.analysis.Analyst
+import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Teacher
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.Storage
@@ -20,6 +22,8 @@ import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
 import com.chessforge.opponent.Twin
 import com.chessforge.play.GameStarter
+import com.chessforge.player.NextLesson
+import com.chessforge.player.newLesson
 import com.chessforge.player.twin
 import com.chessforge.update.Updater
 import java.util.Locale
@@ -28,6 +32,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,6 +50,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
     val analyst = Analyst(engine)
+
+    /** A game or a file that another app has sent, until it has been read. */
+    val received = MutableStateFlow<Intent?>(null)
 
     private val language = Locale.getDefault().language
     private val openings by lazy { Openings.load(language) }
@@ -64,9 +72,12 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     }
 
     private suspend fun twin(): Twin? {
-        val played = games.loadAll().mapNotNull { record -> (record.mode as? GameMode.VersusComputer)?.let { it.humanSide to record.game } }
+        val played = games.loadAll().mapNotNull { record -> record.mode.ownSide?.let { it to record.game } }
         return reviews.player.first().twin(played)
     }
+
+    /** A lesson that helps against this kind of mistake and that the player has not learned yet, if there is one. */
+    suspend fun lessonFor(cause: Cause): NextLesson? = newLesson(academy(), study.lessons.first(), cause, reviews.player.first().strength)
 
     /** The curriculum. Read once, when it is first wanted. */
     suspend fun academy(): Academy = lessons.await()

@@ -14,4 +14,39 @@
     <string name="library_delete">Delete</string>
     <string name="library_deleted">Game deleted</string>
     <string name="library_undo">Undo</string>
+
+    <string name="library_import">Import games</string>
+    <string name="library_import_detail">From other apps and websites, in PGN</string>
+    <string name="library_import_file">Open a file</string>
+    <string name="library_import_file_detail">A PGN file with one game or many</string>
+    <string name="library_import_paste">Paste</string>
+    <string name="library_import_paste_detail">A game you have copied somewhere else</string>
+    <string name="library_import_hint">Most chess websites and programs can save games as PGN. You can also share one to ChessForge straight from another app.</string>
+    <string name="library_import_nothing">There is no chess game in that. It should look like this: 1. e4 e5 2. Nf3 Nc6</string>
+    <plurals name="library_import_found">
+        <item quantity="one">%d game found</item>
+        <item quantity="other">%d games found</item>
+    </plurals>
+    <plurals name="library_import_moves">
+        <item quantity="one">%d move</item>
+        <item quantity="other">%d moves</item>
+    </plurals>
+    <plurals name="library_import_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <string name="library_import_problem">Move %1$d, “%2$s”, cannot be played. The game is kept up to there.</string>
+    <string name="library_import_no_start">The starting position cannot be read.</string>
+    <plurals name="library_import_broken">
+        <item quantity="one">%d of them breaks off, because a move in it cannot be played.</item>
+        <item quantity="other">%d of them break off, because a move in them cannot be played.</item>
+    </plurals>
+    <string name="library_import_who">Which one is you?</string>
+    <string name="library_import_nobody">Neither</string>
+    <string name="library_import_who_detail">Your own moves count for your strength, your habits and your training once a game has been reviewed. The games of others do not.</string>
+    <plurals name="library_import_go">
+        <item quantity="one">Import %d game</item>
+        <item quantity="other">Import %d games</item>
+    </plurals>
+    <string name="library_back">Back</string>
 </resources>

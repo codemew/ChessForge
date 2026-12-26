@@ -380,7 +380,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 item(DesignR.drawable.ic_flag, R.string.play_resign) { onAsk(Question.RESIGN) }
             } else {
                 if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, onClick = actions::review)
-                item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, onClick = actions::playAgain)
+                if (ui.canPlayAgain) item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, onClick = actions::playAgain)
             }
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_share, R.string.play_share, onClick = actions::share)
         }
@@ -392,6 +392,7 @@ private val GameUiState.allowsTakebacks: Boolean
     get() = when (val mode = mode) {
         is GameMode.VersusComputer -> mode.takebacksAllowed
         is GameMode.TwoPlayers -> mode.timeControl == null
+        is GameMode.Imported -> false
     }
 
 @OptIn(ExperimentalMaterial3Api::class)

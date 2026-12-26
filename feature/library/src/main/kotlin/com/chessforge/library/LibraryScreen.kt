@@ -51,6 +51,7 @@ import com.chessforge.design.ForgeCard
 import com.chessforge.design.ForgeIconButton
 import com.chessforge.design.PageTitle
 import com.chessforge.design.Quiet
+import com.chessforge.design.SecondaryButton
 import com.chessforge.game.GameMode
 import com.chessforge.play.art
 import com.chessforge.play.gameTitle
@@ -66,6 +67,7 @@ fun LibraryScreen(
     onDelete: (String) -> Unit,
     onUndoDelete: () -> Unit,
     onDeleteSettled: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state !is LibraryState.Ready) return
@@ -89,7 +91,10 @@ fun LibraryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                PageTitle(stringResource(R.string.library_kind), stringResource(R.string.library_title), Modifier.padding(bottom = 6.dp))
+                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PageTitle(stringResource(R.string.library_kind), stringResource(R.string.library_title), Modifier.weight(1f))
+                    SecondaryButton(stringResource(R.string.library_import), onImport, art = Art.BOX)
+                }
             }
             if (state.games.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -111,7 +116,7 @@ fun LibraryScreen(
 private fun GameCard(game: GameSummary, onOpen: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     ForgeCard(modifier.fillMaxWidth(), onOpen) {
         Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val orientation = (game.mode as? GameMode.VersusComputer)?.humanSide ?: Side.WHITE
+            val orientation = game.mode.ownSide ?: Side.WHITE
             BoardDiagram(game.position, orientation, null, Modifier.size(96.dp), LocalBoardStyle.current.forGame(game.id).copy(showCoordinates = false))
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(gameTitle(game.mode), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -132,7 +137,8 @@ private fun outcomeArt(game: GameSummary): Art {
     val result = game.result ?: return Art.HOURGLASS
     val mode = game.mode
     return when {
-        result.winner == null -> Art.HANDSHAKE
+        result.isDraw -> Art.HANDSHAKE
+        result.winner == null -> Art.SCROLL
         mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.art
         else -> Art.TROPHY
     }

@@ -34,6 +34,17 @@ enum class Coaching {
 }
 
 sealed interface GameMode {
+    /** The side whose moves say something about the player. Between two people on one device that is nobody. */
+    val ownSide: Side?
+        get() = when (this) {
+            is VersusComputer -> humanSide
+            is Imported -> side
+            is TwoPlayers -> null
+        }
+
+    /** Whether the engine may look at the game once it is over. Two people keep theirs to themselves. */
+    val isReviewable: Boolean get() = this !is TwoPlayers
+
     /** The same game once more. An opening that was taught has been seen. */
     fun again(): GameMode = if (this is VersusComputer) copy(lesson = null) else this
 
@@ -54,6 +65,14 @@ sealed interface GameMode {
             require(takebacksAllowed || coaching == Coaching.OFF && lesson == null) { "A serious game has no coach" }
         }
     }
+
+    /** A game from somewhere else. It is over, whether or not its record says how. */
+    data class Imported(
+        val whiteName: String,
+        val blackName: String,
+        /** Which of the two is the player, or null if neither is. */
+        val side: Side?,
+    ) : GameMode
 
     /** Deliberately has no engine-related settings: nothing here can produce advice. */
     data class TwoPlayers(
@@ -78,6 +97,7 @@ data class GameRecord(
     fun nameOf(side: Side, you: String, computer: String): String = when (mode) {
         is GameMode.VersusComputer -> if (side == mode.humanSide) you else computer
         is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+        is GameMode.Imported -> if (side == Side.WHITE) mode.whiteName else mode.blackName
     }
 
     /** [date] uses the PGN form `YYYY.MM.DD`. */
@@ -85,7 +105,13 @@ data class GameRecord(
         val computerName = (mode as? GameMode.VersusComputer)?.let { "$computer (level ${it.level.number}${if (it.style == Style.UNIVERSAL) "" else ", ${it.style.name.lowercase()}"})" } ?: computer
         val result = game.result
         val tags = buildList {
-            add("Event" to if (mode is GameMode.VersusComputer) "ChessForge training game" else "ChessForge two-player game")
+            add(
+                "Event" to when (mode) {
+                    is GameMode.VersusComputer -> "ChessForge training game"
+                    is GameMode.TwoPlayers -> "ChessForge two-player game"
+                    is GameMode.Imported -> "?"
+                },
+            )
             add("Site" to "?")
             add("Date" to date)
             add("Round" to "-")
@@ -93,7 +119,7 @@ data class GameRecord(
             add("Black" to nameOf(Side.BLACK, you, computerName))
             add("Result" to (result?.score ?: "*"))
             (mode as? GameMode.TwoPlayers)?.timeControl?.let { add("TimeControl" to "${it.minutes * 60}+${it.increment}") }
-            result?.let { add("Termination" to it.reason.name.lowercase().replace('_', ' ')) }
+            result?.takeIf { it.isTold }?.let { add("Termination" to it.reason.name.lowercase().replace('_', ' ')) }
         }
         return Pgn.write(tags, game.start, game.moves, result?.score ?: "*")
     }

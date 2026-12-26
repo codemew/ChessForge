@@ -19,6 +19,7 @@ import com.chessforge.game.TimeControl
 fun gameTitle(mode: GameMode): String = when (mode) {
     is GameMode.VersusComputer -> stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
     is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, mode.whiteName, mode.blackName)
+    is GameMode.Imported -> stringResource(R.string.play_title_imported, mode.whiteName, mode.blackName)
 }
 
 /** What kind of game it is, in two or three words. */
@@ -29,6 +30,7 @@ fun gameKind(mode: GameMode): String = when (mode) {
         if (mode.style == Style.TWIN) kind else stringResource(R.string.play_kind_style, kind, stringResource(mode.style.label))
     }
     is GameMode.TwoPlayers -> mode.timeControl?.let { timeText(it) } ?: stringResource(R.string.play_kind_two_players)
+    is GameMode.Imported -> stringResource(R.string.play_kind_imported)
 }
 
 @Composable
@@ -42,6 +44,7 @@ fun playerName(mode: GameMode, side: Side): String = when (mode) {
     is GameMode.VersusComputer ->
         if (side == mode.humanSide) stringResource(R.string.play_you) else stringResource(mode.label)
     is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+    is GameMode.Imported -> if (side == Side.WHITE) mode.whiteName else mode.blackName
 }
 
 @Composable
@@ -62,7 +65,7 @@ internal fun statusText(ui: GameUiState): String {
             stringResource(R.string.play_status_viewing, moveNumber(ui.shownPly, game.start.sideToMove, game.start.fullmoveNumber))
         }
     }
-    game.result?.let { return outcomeText(ui.mode, it.winner) }
+    game.result?.let { return outcomeText(ui.mode, it) }
     val toMove = game.sideToMove
     val check = game.position.isCheck
     return when (val mode = ui.mode) {
@@ -72,6 +75,7 @@ internal fun statusText(ui: GameUiState): String {
             check -> stringResource(R.string.play_status_your_move_check)
             else -> stringResource(R.string.play_status_your_move)
         }
+        is GameMode.Imported -> stringResource(R.string.play_kind_imported)
         is GameMode.TwoPlayers -> {
             val name = if (toMove == Side.WHITE) mode.whiteName else mode.blackName
             stringResource(if (check) R.string.play_status_to_move_check else R.string.play_status_to_move, name)
@@ -81,11 +85,10 @@ internal fun statusText(ui: GameUiState): String {
 
 /** Who won, by name. How it happened is left to [resultText]. */
 @Composable
-private fun outcomeText(mode: GameMode, winner: Side?): String = when {
-    winner == null -> stringResource(R.string.play_status_draw)
-    mode is GameMode.TwoPlayers -> stringResource(R.string.play_status_player_won, if (winner == Side.WHITE) mode.whiteName else mode.blackName)
-    winner == (mode as GameMode.VersusComputer).humanSide -> stringResource(R.string.play_status_you_won)
-    else -> stringResource(R.string.play_status_player_won, stringResource(mode.label))
+private fun outcomeText(mode: GameMode, result: GameResult): String = when (val winner = result.winner) {
+    null -> stringResource(if (result.isDraw) R.string.play_status_draw else R.string.play_status_breaks_off)
+    mode.ownSide -> stringResource(R.string.play_status_you_won)
+    else -> stringResource(R.string.play_status_player_won, playerName(mode, winner))
 }
 
 /** "12. " style position in the game, for example `12…` after Black's twelfth move. */
@@ -96,6 +99,13 @@ internal fun moveNumber(ply: Int, firstSide: Side, firstNumber: Int): String {
 
 @Composable
 fun resultText(result: GameResult): String {
+    if (!result.isTold) return stringResource(
+        when (result.winner) {
+            Side.WHITE -> R.string.play_result_white_only
+            Side.BLACK -> R.string.play_result_black_only
+            null -> if (result.isDraw) R.string.play_status_draw else R.string.play_status_breaks_off
+        },
+    )
     if (result.winner == null && result.reason == EndReason.TIME) return stringResource(R.string.play_result_draw_on_time)
     val reason = stringResource(result.reason.label)
     val winner = result.winner ?: return stringResource(R.string.play_result_draw, reason)
@@ -115,6 +125,7 @@ private val EndReason.label: Int
         EndReason.SEVENTY_FIVE_MOVES -> R.string.play_reason_seventy_five
         EndReason.AGREEMENT -> R.string.play_reason_agreement
         EndReason.TIME -> R.string.play_reason_time
+        EndReason.NOT_TOLD, EndReason.UNFINISHED -> error("There is no reason to tell")
     }
 
 @Composable

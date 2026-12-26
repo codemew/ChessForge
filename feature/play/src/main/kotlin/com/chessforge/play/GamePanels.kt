@@ -111,11 +111,11 @@ internal fun GameHeader(ui: GameUiState, actions: GameActions, onAsk: (Question)
 internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifier, compact: Boolean = false) {
     val mode = ui.mode
     val toMove = ui.position.sideToMove == side && !(ui.game.isOver && !ui.isLookingBack)
-    if (mode is GameMode.TwoPlayers) {
+    if (mode !is GameMode.VersusComputer) {
         FriendCard(ui, mode, side, toMove, modifier, compact)
         return
     }
-    val opponent = (mode as GameMode.VersusComputer).takeIf { side != mode.humanSide }
+    val opponent = mode.takeIf { side != mode.humanSide }
     Row(modifier.height(GameMetrics.PlayerRow).fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         if (opponent != null) ArtImage(opponent.art, if (compact) 30.dp else 40.dp) else SideDisc(side, toMove, null, 26.dp)
         Column(Modifier.weight(1f)) {
@@ -172,18 +172,19 @@ private fun SideDisc(side: Side, toMove: Boolean, letter: String?, size: Dp) {
 
 /** A friend across the table: name, clock and captured pieces, and nothing that could be advice. */
 @Composable
-private fun FriendCard(ui: GameUiState, mode: GameMode.TwoPlayers, side: Side, toMove: Boolean, modifier: Modifier, compact: Boolean) {
+private fun FriendCard(ui: GameUiState, mode: GameMode, side: Side, toMove: Boolean, modifier: Modifier, compact: Boolean) {
     val name = playerName(mode, side)
+    val hasClock = ui.session.timeControl != null
     Box(modifier.height(GameMetrics.PlayerRow).fillMaxWidth().padding(horizontal = if (compact) 2.dp else 8.dp, vertical = 3.dp)) {
         val background = if (toMove) MaterialTheme.forge.spotlight else null
         ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), background = background, shape = MaterialTheme.shapes.small) {
             Row(Modifier.fillMaxHeight().padding(start = 8.dp, end = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                if (!compact || mode.timeControl == null) SideDisc(side, toMove, name.take(1).uppercase(), 38.dp)
+                if (!compact || !hasClock) SideDisc(side, toMove, name.take(1).uppercase(), 38.dp)
                 Column(Modifier.weight(1f)) {
                     PlayerName(name, toMove)
                     if (!compact) Captured(ui, side)
                 }
-                if (mode.timeControl != null) ClockFace(ui, side)
+                if (hasClock) ClockFace(ui, side)
             }
         }
     }
@@ -295,12 +296,18 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
     return when {
         review != null -> when {
             review.variation != null -> listOf(button(R.string.play_return_live, Art.BACK, true) { actions.showVariation(false) })
-            review.overview -> listOf(button(R.string.play_play_again, Art.SWORDS, true, onClick = actions::playAgain))
+            review.overview -> {
+                val canDecide = review.found.isComplete && review.found.criticalMoments(ui.mode.ownSide).isNotEmpty()
+                listOfNotNull(
+                    button(R.string.play_decide_again, Art.TARGET, true, onClick = actions::decideAgain).takeIf { canDecide },
+                    button(R.string.play_play_again, Art.SWORDS, !canDecide, onClick = actions::playAgain).takeIf { ui.canPlayAgain },
+                )
+            }
             else -> listOf(button(R.string.play_review_overview, Art.SCROLL, onClick = actions::showOverview))
         }
         ui.game.isOver -> listOfNotNull(
             button(R.string.play_review, Art.OWL, true, onClick = actions::review).takeIf { ui.canReview },
-            button(R.string.play_play_again, Art.SWORDS, !ui.canReview, onClick = actions::playAgain),
+            button(R.string.play_play_again, Art.SWORDS, !ui.canReview, onClick = actions::playAgain).takeIf { ui.canPlayAgain },
         )
         ui.session.computer == ComputerStatus.FAILED -> listOf(button(R.string.play_try_again, Art.BACK, true, onClick = actions::retryComputer))
         ui.isLookingBack -> listOf(button(R.string.play_return_live, Art.BACK, true) { actions.view(ui.game.plies.size) })

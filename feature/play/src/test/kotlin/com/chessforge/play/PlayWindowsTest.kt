@@ -16,11 +16,11 @@ import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import com.chessforge.game.Seating
 import com.chessforge.game.Style
+import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Trap
 import com.chessforge.knowledge.Traps
-import com.chessforge.game.Seating
-import com.chessforge.game.TimeControl
 import com.chessforge.play.TestGames.back
 import com.chessforge.testing.Window
 import com.chessforge.testing.Windows

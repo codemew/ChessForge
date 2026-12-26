@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -31,6 +32,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -38,6 +40,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -75,6 +79,8 @@ import com.chessforge.learn.StudyActions
 import com.chessforge.learn.StudyKind
 import com.chessforge.learn.StudyScreen
 import com.chessforge.learn.StudyViewModel
+import com.chessforge.library.ImportScreen
+import com.chessforge.library.ImportViewModel
 import com.chessforge.library.LibraryScreen
 import com.chessforge.library.LibraryViewModel
 import com.chessforge.play.GameActions
@@ -129,6 +135,8 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object GamesRoute
 
+@Serializable internal data object ImportRoute
+
 @Serializable internal data object ProgressRoute
 
 @Serializable internal data object SettingsRoute
@@ -144,7 +152,8 @@ import com.chessforge.play.R as PlayR
 /** [reviewAt] opens a finished game with its review at that move, unless it is 0. */
 @Serializable internal data class GameRoute(val id: String, val reviewAt: Int = 0)
 
-@Serializable internal data object PracticeRoute
+/** Own mistakes that are due or, with a [gameId], the decisions of one game. */
+@Serializable internal data class PracticeRoute(val gameId: String? = null)
 
 /** The names of a [Cause] or else of a [Measure]. */
 @Serializable internal data class EvidenceRoute(val cause: String? = null, val measure: String? = null, val happened: Boolean = true)
@@ -166,6 +175,11 @@ fun ChessForgeApp(container: AppContainer, activity: Activity) {
     val navigator = rememberNavController()
     val entry by navigator.currentBackStackEntryAsState()
     val tab = Tab.entries.firstOrNull { entry?.destination?.hasRoute(it.type) == true }
+    // Another app has sent something. The page for it takes it from the container.
+    val received by container.received.collectAsStateWithLifecycle()
+    LaunchedEffect(received != null, entry == null) {
+        if (received != null && entry != null) navigator.navigate(ImportRoute) { launchSingleTop = true }
+    }
     ForgeBackground {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val tabsAtSide = maxWidth >= 600.dp
@@ -244,7 +258,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                         navigator.navigate(NewComputerGameRoute(level?.number ?: 0, style?.name)) { launchSingleTop = true }
                     override fun playFriend(time: TimeControl?) =
                         navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
-                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun showProgress() = navigator.open(Tab.YOU)
                 }
@@ -316,7 +330,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val actions = remember(navigator, model) {
                 object : TrainActions {
                     override fun train(kind: StudyKind, theme: String) = navigator.study(kind, theme)
-                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
                 }
             }
@@ -332,6 +346,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 onDelete = model::delete,
                 onUndoDelete = model::undoDelete,
                 onDeleteSettled = model::settleDelete,
+                onImport = { navigator.navigate(ImportRoute) { launchSingleTop = true } },
                 modifier = tabPage,
             )
         }
@@ -352,7 +367,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun reviewAll() = model.reviewAll()
                     override fun stop() = model.stop()
                     override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
-                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun play(challenge: Challenge) =
                         navigator.navigate(NewComputerGameRoute(challenge.level.number, challenge.style.name)) { launchSingleTop = true }
@@ -375,7 +390,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 onLeave = dropUnlessResumed { navigator.popBackStack() },
             )
         }
-        composable<PracticeRoute> { PracticeDestination(container, activity, navigator) }
+        composable<PracticeRoute> { entry -> PracticeDestination(entry.toRoute(), container, activity, navigator) }
+        composable<ImportRoute> { ImportDestination(container, navigator, files) }
         composable<SettingsRoute> {
             val model = viewModel { SettingsViewModel(container.settings) }
             val settings by model.settings.collectAsStateWithLifecycle()
@@ -425,6 +441,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         onStopOrDispose { model.setVisible(false) }
     }
     val leave = dropUnlessResumed { navigator.popBackStack() }
+    val scope = rememberCoroutineScope()
     val state by model.state.collectAsStateWithLifecycle()
     when (val current = state) {
         GameScreenState.Loading -> Unit
@@ -433,6 +450,10 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             val actions = remember(model, leave) {
                 object : GameActions {
                     override fun changeBlindfold() = model.changeBlindfold()
+                    override fun decideAgain() = navigator.navigate(PracticeRoute(route.id)) { launchSingleTop = true }
+                    override fun learnAbout(cause: Cause) {
+                        scope.launch { container.lessonFor(cause)?.let(navigator::study) }
+                    }
                     override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
                     override fun play(move: Move) = model.play(move)
                     override fun undo() = model.undo()
@@ -473,8 +494,48 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
 }
 
 @Composable
-private fun PracticeDestination(container: AppContainer, activity: Activity, navigator: NavHostController) {
-    val model = viewModel { PracticeViewModel(container.practice, container.reviews, container.analyst, container.clock) }
+private fun ImportDestination(container: AppContainer, navigator: NavHostController, files: GameFiles) {
+    val model = viewModel { ImportViewModel(container.games, container.clock) }
+    val state by model.state.collectAsStateWithLifecycle()
+    val received by container.received.collectAsStateWithLifecycle()
+    LaunchedEffect(received) {
+        val intent = received ?: return@LaunchedEffect
+        container.received.value = null
+        model.read { files.read(intent) }
+    }
+    val launcher = rememberLauncherForActivityResult(OpenDocument()) { source -> if (source != null) model.read { files.read(source) } }
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    ImportScreen(
+        state,
+        onOpenFile = {
+            try {
+                // Hardly any app knows the type of a PGN file, so everything is on offer.
+                launcher.launch(arrayOf("*/*"))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, R.string.import_failed, Toast.LENGTH_LONG).show()
+            }
+        },
+        onPaste = {
+            scope.launch {
+                val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                model.read { text }
+            }
+        },
+        onChoose = model::choose,
+        onImport = {
+            val ids = model.import()
+            navigator.popBackStack()
+            ids.singleOrNull()?.let { navigator.navigate(GameRoute(it)) }
+        },
+        onLeave = dropUnlessResumed { navigator.popBackStack() },
+    )
+}
+
+@Composable
+private fun PracticeDestination(route: PracticeRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
+    val model = viewModel { PracticeViewModel(container.practice, container.reviews, container.analyst, container.clock, route.gameId) }
     LifecycleStartEffect(model) {
         model.setVisible(true)
         onStopOrDispose { model.setVisible(false) }

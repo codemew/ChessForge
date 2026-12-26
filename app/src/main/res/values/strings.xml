@@ -13,5 +13,7 @@
         <item quantity="other">Exported %1$d games</item>
     </plurals>
     <string name="export_none">There are no games to export yet</string>
+    <string name="import_label">Import into ChessForge</string>
+    <string name="import_failed">There is no app on this device to choose files with.</string>
     <string name="export_failed">The file couldn’t be written. Try another location.</string>
 </resources>

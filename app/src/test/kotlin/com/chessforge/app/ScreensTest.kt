@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -106,6 +107,20 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         // The latest game comes first; the others may be further down than a small window shows.
         waitForText("Unfinished")
         check("games")
+
+        compose.onNodeWithText("Import games").performClick()
+        waitForText("Open a file")
+        check("import")
+        val names = listOf("Ann", "Somebody with rather a long name")
+        container.received.value = Intent(Intent.ACTION_SEND).putExtra(
+            Intent.EXTRA_TEXT,
+            (1..8).joinToString("\n\n") {
+                "[White \"${names[it % 2]}\"]\n[Black \"${names[1 - it % 2]}\"]\n[Date \"2024.05.0$it\"]\n\n1. e4 e5 2. ${if (it == 3) "Ke3" else "Nf3"} Nc6 1-0"
+            },
+        )
+        waitForText("8 games found")
+        check("import, found")
+        compose.onNodeWithContentDescription("Back").performClick()
 
         openTab("You")
         waitForText("Review it")

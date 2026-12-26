@@ -63,12 +63,13 @@ data class Progress(val stage: Int, val dueAtMillis: Long) {
     }
 }
 
-/** One of the player's own mistakes, to be done better. */
+/** One of the player's own mistakes, to be done better, or another decision that mattered. */
 data class Exercise(
     val gameId: String,
     /** The mistake was move number [ply] of the game. */
     val ply: Int,
-    val cause: Cause,
+    /** Null for a good move. */
+    val cause: Cause?,
     val cost: Double,
     /** The same position from two games is one exercise. */
     val position: String,

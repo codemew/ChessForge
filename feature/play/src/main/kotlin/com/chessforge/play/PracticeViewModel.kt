@@ -53,6 +53,8 @@ data class PracticeUi(
     val exercise: Exercise,
     /** What was played in the game. */
     val example: Example,
+    /** Whether this goes through the decisions of one game. */
+    val isOneGame: Boolean = false,
     val step: PracticeStep = PracticeStep.Finding,
 ) {
     /** The game up to the mistake. */
@@ -78,15 +80,20 @@ sealed interface PracticeState {
     data class Ready(val ui: PracticeUi) : PracticeState
 
     /** Nothing is left for now. [outcomes] is empty if there was nothing to begin with. */
-    data class Finished(val outcomes: List<Outcome>) : PracticeState
+    data class Finished(val outcomes: List<Outcome>, val isOneGame: Boolean = false) : PracticeState
 }
 
-/** Goes through the exercises that are due. The list is settled at the start, so a session has an end. */
+/**
+ * Goes through the exercises that are due. The list is settled at the start, so a session has an end.
+ *
+ * @param gameId goes through the decisions that mattered in this game instead, in order.
+ */
 class PracticeViewModel(
     private val practice: PracticeRepository,
     private val reviews: ReviewRepository,
     private val analyst: Analyst,
     private val clock: () -> Long,
+    private val gameId: String? = null,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow<PracticeState>(PracticeState.Loading)
@@ -105,7 +112,7 @@ class PracticeViewModel(
 
     init {
         viewModelScope.launch {
-            waiting = queue(
+            waiting = if (gameId != null) reviews.criticalMoments(gameId) else queue(
                 practice.exercises.first(),
                 practice.attempts.first(),
                 reviews.player.first().focus,
@@ -124,11 +131,11 @@ class PracticeViewModel(
             waiting = waiting.drop(1)
             // The game may have been deleted in the meantime.
             val example = reviews.example(exercise.gameId, exercise.ply) ?: continue
-            mutableState.value = PracticeState.Ready(PracticeUi(total - waiting.size, total, exercise, example))
+            mutableState.value = PracticeState.Ready(PracticeUi(total - waiting.size, total, exercise, example, isOneGame = gameId != null))
             prepare()
             return
         }
-        mutableState.value = PracticeState.Finished(outcomes.toList())
+        mutableState.value = PracticeState.Finished(outcomes.toList(), isOneGame = gameId != null)
     }
 
     /** Looks at the position while the player does, so that the answer comes at once. */
@@ -200,7 +207,8 @@ class PracticeViewModel(
 
     private fun finish(ui: PracticeUi, outcome: Outcome) {
         outcomes += outcome
-        practice.note(ui.exercise, outcome, clock())
+        // Only mistakes of the player come back.
+        if (ui.example.review.quality >= Quality.MISTAKE && ui.example.record.mode.ownSide != null) practice.note(ui.exercise, outcome, clock())
     }
 
     /** Back to the position, after a try that did not work or an engine that stopped. */

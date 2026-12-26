@@ -154,14 +154,14 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
             onClose = actions::dismissCoach,
         )
         review.overview -> {
-            val side = (ui.mode as GameMode.VersusComputer).humanSide
             CardContent(
                 stringResource(if (progress != null) R.string.play_review_working else R.string.play_review_title),
-                overviewText(review, side),
+                overviewText(review, ui.mode.ownSide),
+                openingLine(ui, review),
                 actions = listOfNotNull(again.takeIf { review.failed }),
                 onClose = actions::dismissCoach,
                 progress = progress,
-                rows = review.found.turningPoints(side).take(MAX_TURNING_POINTS).sortedBy { it.ply }.map { turningPoint(it, ui, actions) },
+                rows = turningPoints(review.found, ui.mode.ownSide).take(MAX_TURNING_POINTS).sortedBy { it.ply }.map { turningPoint(it, ui, actions) },
             )
         }
         remark != null -> {
@@ -169,7 +169,11 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
             val hasBetter = judged.cause != null && judged.better.moves.size > 1
             CardContent(
                 remark,
-                actions = listOfNotNull((stringResource(R.string.play_review_play) to { actions.showVariation(true) }).takeIf { hasBetter }),
+                actions = listOfNotNull(
+                    (stringResource(R.string.play_review_play) to { actions.showVariation(true) }).takeIf { hasBetter },
+                    judged.cause?.let { cause -> stringResource(R.string.play_review_learn) to { actions.learnAbout(cause) } }
+                        .takeIf { judged.quality >= Quality.MISTAKE && ui.mode.ownSide.let { it == null || it == judged.position.sideToMove } },
+                ),
                 onClose = actions::dismissCoach,
                 progress = progress,
             )
@@ -187,15 +191,32 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
 private const val MAX_TURNING_POINTS = 3
 
 @Composable
-private fun overviewText(review: ReviewUi, side: Side): String {
+private fun overviewText(review: ReviewUi, side: Side?): String {
     if (review.failed) return stringResource(R.string.play_review_failed)
     val found: GameReview = review.found
     if (!found.isComplete) return stringResource(R.string.play_review_working_detail)
-    val counts = Quality.entries.associateWith { found.count(side, it) }
-    val sound = counts.getValue(Quality.BEST) + counts.getValue(Quality.GOOD)
-    val all = counts.values.sum()
-    return pluralStringResource(R.plurals.play_review_sound, all, sound, all) + " " +
-        stringResource(if (found.turningPoints(side).isEmpty()) R.string.play_review_clean else R.string.play_review_turning_points)
+    fun sound(side: Side): Pair<Int, Int> {
+        val counts = Quality.entries.associateWith { found.count(side, it) }
+        return counts.getValue(Quality.BEST) + counts.getValue(Quality.GOOD) to counts.values.sum()
+    }
+    val points = stringResource(if (turningPoints(found, side).isEmpty()) R.string.play_review_clean else R.string.play_review_turning_points)
+    if (side != null) return sound(side).let { (sound, all) -> pluralStringResource(R.plurals.play_review_sound, all, sound, all) } + " " + points
+    val (white, whiteAll) = sound(Side.WHITE)
+    val (black, blackAll) = sound(Side.BLACK)
+    return stringResource(R.string.play_review_sound_both, white, whiteAll, black, blackAll) + " " + points
+}
+
+/** Of the player, or of both sides in a game of others. */
+private fun turningPoints(found: GameReview, side: Side?): List<MoveReview> =
+    if (side != null) found.turningPoints(side) else Side.entries.flatMap(found::turningPoints).sortedByDescending { it.cost }
+
+/** What was played in the opening, and from where on the players had to think for themselves. */
+@Composable
+private fun openingLine(ui: GameUiState, review: ReviewUi): List<String> {
+    val (name, plies) = review.opening ?: return emptyList()
+    val next = plies + 1
+    if (next > ui.game.plies.size) return listOf(stringResource(R.string.play_review_opening, name))
+    return listOf(stringResource(R.string.play_review_opening_left, name, moveNumber(next, ui.game.start.sideToMove, ui.game.start.fullmoveNumber)))
 }
 
 @Composable

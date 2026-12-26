@@ -10,12 +10,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.design.ColorTheme
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Draws a finished game in every colour theme, light and dark, for someone to look at. */
 @RunWith(RobolectricTestRunner::class)

@@ -76,14 +76,18 @@ data class GameUiState(
 
     val canAskCoach: Boolean get() = hasCoach && boardIsPlayable && coach != CoachState.Thinking
 
-    /** Only games against the computer: two people keep their games to themselves. */
-    val canReview: Boolean get() = mode is GameMode.VersusComputer && game.isOver && game.plies.isNotEmpty()
+    /** Nobody can play an imported game again. */
+    val canPlayAgain: Boolean get() = mode !is GameMode.Imported
+
+    /** Two people keep their games to themselves. */
+    val canReview: Boolean get() = mode.isReviewable && game.isOver && game.plies.isNotEmpty()
 
     /** The side at the bottom of the board. */
     val orientation: Side
         get() {
             val usual = when (val mode = mode) {
                 is GameMode.VersusComputer -> mode.humanSide
+                is GameMode.Imported -> mode.side ?: Side.WHITE
                 is GameMode.TwoPlayers -> if (mode.seating == Seating.TURNS && !game.isOver) game.sideToMove else Side.WHITE
             }
             return if (flipped) usual.opposite else usual
@@ -118,6 +122,8 @@ data class ReviewUi(
     /** Whether the overview is shown rather than the move on the board. */
     val overview: Boolean = true,
     val variation: Variation? = null,
+    /** What the opening is called, and after how many moves of both sides the game left what has a name. */
+    val opening: Pair<String, Int>? = null,
 ) {
     val isWorking: Boolean get() = !found.isComplete && !failed
 }
@@ -133,6 +139,12 @@ data class Variation(
 
 /** Everything a player can do on the game screen. */
 interface GameActions {
+    /** Goes through the decisions of the game once more, without seeing what was played. */
+    fun decideAgain()
+
+    /** Opens a lesson that helps against this kind of mistake. */
+    fun learnAbout(cause: Cause)
+
     /** Opens the lesson about a trap. */
     fun learn(trap: Trap)
     fun play(move: Move)

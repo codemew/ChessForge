@@ -14,10 +14,12 @@ import com.chessforge.data.ReviewRepository
 import com.chessforge.engine.EngineException
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerOpponent
+import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameSession
 import com.chessforge.knowledge.OpeningGuide
+import com.chessforge.knowledge.OpeningNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -197,11 +199,20 @@ class GameViewModel(
     // --- Going over a finished game ---
 
     fun review() {
-        val record = record?.takeIf { it.mode is GameMode.VersusComputer && it.game.isOver } ?: return
+        val record = record?.takeIf { it.mode.isReviewable && it.game.isOver } ?: return
         if (reviewing.value?.found?.isComplete == true) return
         viewing.update { it.copy(ply = null) }
         reviewing.value = ReviewUi(reviewing.value?.found ?: GameReview(record.game, emptyList()))
         continueReview()
+        viewModelScope.launch {
+            val opening = withContext(Dispatchers.Default) { openingOf(record.game) }
+            reviewing.update { it?.copy(opening = opening) }
+        }
+    }
+
+    /** The last named position, however the game came to it. */
+    private fun openingOf(game: Game): Pair<String, Int>? = (minOf(game.plies.size, LONGEST_OPENING) downTo 1).firstNotNullOfOrNull { ply ->
+        OpeningNames.instance.at(game.positionAt(ply))?.let { it.name to ply }
     }
 
     private fun continueReview() {
@@ -243,6 +254,11 @@ class GameViewModel(
             val better = review?.found?.of(shownPly)?.better
             review?.copy(variation = if (show && better != null) Variation(better, from = shownPly - 1, shown = 1) else null)
         }
+    }
+
+    private companion object {
+        /** In moves of both sides. No opening has a name for longer. */
+        const val LONGEST_OPENING = 40
     }
 
     /** A game nobody has moved in is not worth keeping. */

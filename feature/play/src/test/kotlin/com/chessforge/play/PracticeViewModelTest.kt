@@ -21,6 +21,8 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,8 +39,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -83,9 +83,11 @@ class PracticeViewModelTest {
     }
 
     /** Lost at once: 2.g4 as White, or 3…Nf6 as Black. */
-    private suspend fun lose(id: String, moves: String, side: Side) {
+    private suspend fun lose(id: String, moves: String, side: Side) = review(id, moves, GameMode.VersusComputer(side, ComputerLevel.LEVEL_2, false))
+
+    private suspend fun review(id: String, moves: String, mode: GameMode) {
         val analyst = Analyst(MateEngine())
-        val record = GameRecord(id, GameMode.VersusComputer(side, ComputerLevel.LEVEL_2, false), TestGames.game(moves), now, now)
+        val record = GameRecord(id, mode, TestGames.game(moves), now, now)
         storage.games.save(record)
         val evaluations = (0..record.game.plies.size).map { analyst.evaluate(record.game.start, record.game.moves.take(it), Effort.REVIEW) }
         storage.reviews.save(record, GameReview(record.game, evaluations))
@@ -94,9 +96,9 @@ class PracticeViewModelTest {
     private suspend fun loseAsWhite() = lose("white", "1. f3 e5 2. g4 Qh4#", Side.WHITE)
     private suspend fun loseAsBlack() = lose("black", "1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#", Side.BLACK)
 
-    private suspend fun practise(): PracticeViewModel {
+    private suspend fun practise(gameId: String? = null): PracticeViewModel {
         written()
-        return PracticeViewModel(storage.practice, storage.reviews, Analyst(engine)) { now }
+        return PracticeViewModel(storage.practice, storage.reviews, Analyst(engine), { now }, gameId)
     }
 
     /** Waits for everything that was to be stored. */
@@ -142,6 +144,38 @@ class PracticeViewModelTest {
         practice.step<PracticeStep.Solved>()
         practice.next()
         assertThat(practice.finished()).containsExactly(Outcome.WITH_HELP)
+    }
+
+    @Test
+    fun `the decisions of one game can be made again, and what was a mistake still comes back`() = runBlocking<Unit> {
+        loseAsWhite()
+        loseAsBlack()
+        val practice = practise("white")
+        practice.step<PracticeStep.Finding>()
+        val ui = practice.await { (it as? PracticeState.Ready)?.ui }
+        assertThat(ui.isOneGame).isTrue()
+        assertThat(ui.total).isEqualTo(1)
+        practice.play(goodMove)
+        practice.step<PracticeStep.Solved>()
+        practice.next()
+        assertThat(practice.finished()).containsExactly(Outcome.ALONE)
+        written()
+        assertThat(storage.practice.attempts.first()).hasSize(1)
+        assertThat(practise("nothing").finished()).isEmpty()
+    }
+
+    @Test
+    fun `in a game of others both sides decide again, and nothing is held against the player`() = runBlocking<Unit> {
+        review("others", "1. f3 e5 2. g4 Qh4#", GameMode.Imported("Ann", "Ben", side = null))
+        written()
+        assertThat(storage.practice.exercises.first()).isEmpty()
+        assertThat(storage.reviews.moves.first()).isEmpty()
+        val practice = practise("others")
+        practice.step<PracticeStep.Finding>()
+        practice.play(goodMove)
+        practice.step<PracticeStep.Solved>()
+        written()
+        assertThat(storage.practice.attempts.first()).isEmpty()
     }
 
     @Test

@@ -9,10 +9,10 @@ import com.chessforge.chess.Move
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
 import com.chessforge.game.Game
-import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.player.Count
 import com.chessforge.player.Decision
+import com.chessforge.player.Exercise
 import com.chessforge.player.GameCounts
 import com.chessforge.player.JudgedMove
 import com.chessforge.player.Measure
@@ -51,7 +51,7 @@ class ReviewRepository internal constructor(
         PlayerModel(games, moves)
     }.flowOn(Dispatchers.Default)
 
-    /** Finished games against the computer that have not been reviewed as they stand, latest first. */
+    /** The player's finished games that have not been reviewed as they stand, latest first. */
     val unreviewed: Flow<List<String>> = dao.observeUnreviewed().distinctUntilChanged()
 
     fun noteHint(gameId: String, ply: Int, step: Int) = write { dao.addHint(gameId, ply, step) }
@@ -60,9 +60,9 @@ class ReviewRepository internal constructor(
         dao.addWarning(WarningEntity(gameId, review.ply, review.position.fen, review.move.uci, encodeLines(review.after.lines)))
     }
 
-    /** @throws IllegalArgumentException if the review is incomplete or of a two-player game. */
+    /** @throws IllegalArgumentException if the review is incomplete or of a game that is nobody's to look at. */
     fun save(record: GameRecord, review: GameReview) {
-        require(review.isComplete && record.mode is GameMode.VersusComputer)
+        require(review.isComplete && record.mode.isReviewable)
         write { store(record, review, review.evaluations.joinToString("\n") { encodeLines(it.lines) }) }
     }
 
@@ -78,9 +78,9 @@ class ReviewRepository internal constructor(
         )
     }
 
-    /** The player's moves. Where the coach stopped a mistake, that is the decision and not what was played instead. */
+    /** The player's moves, or none in a game of others. Where the coach stopped a mistake, that is the decision and not what was played instead. */
     private fun decisions(record: GameRecord, review: GameReview, warnings: List<WarningEntity>): List<Decision> {
-        val side = (record.mode as GameMode.VersusComputer).humanSide
+        val side = record.mode.ownSide ?: return emptyList()
         return review.moves.filter { it.position.sideToMove == side }.map { played ->
             val warning = warnings.firstOrNull { it.isKnown && it.ply == played.ply && it.position == played.position.fen }
                 ?: return@map Decision(played, record.game.plies[played.ply - 1].thinkTimeMillis)
@@ -107,7 +107,15 @@ class ReviewRepository internal constructor(
     private suspend fun findExample(gameId: String, ply: Int): Example? {
         val record = games.readable(gameId) ?: return null
         val review = find(record) ?: return null
-        return decisions(record, review, dao.warnings(gameId)).firstOrNull { it.review.ply == ply }?.let { Example(record, it.review) }
+        val own = decisions(record, review, dao.warnings(gameId)).firstOrNull { it.review.ply == ply }?.review
+        return (own ?: review.of(ply))?.let { Example(record, it) }
+    }
+
+    /** The decisions of one reviewed game that mattered, in order. Empty if it has not been reviewed as it stands. */
+    suspend fun criticalMoments(gameId: String): List<Exercise> = queue.read {
+        val record = games.readable(gameId) ?: return@read emptyList()
+        find(record)?.criticalMoments(record.mode.ownSide).orEmpty()
+            .map { Exercise(gameId, it.ply, it.cause, it.cost, it.position.fen, record.startedAtMillis, progress = null) }
     }
 
     /** Moves behind a statement of the player model, latest game first. */

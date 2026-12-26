@@ -101,7 +101,7 @@ internal data class ExampleRow(val gameId: String, val ply: Int, val cost: Doubl
 /** Only reviews that still match their game. */
 private const val CURRENT = "JOIN games g ON g.id = f.game_id JOIN reviews r ON r.game_id = f.game_id AND r.moves = g.moves " +
     "LEFT JOIN hints h ON h.game_id = f.game_id AND h.ply = f.ply"
-private const val LATEST = "SELECT a.id FROM games a JOIN reviews b ON b.game_id = a.id AND b.moves = a.moves ORDER BY a.started_at DESC LIMIT :games"
+private const val LATEST = "SELECT a.id FROM games a JOIN reviews b ON b.game_id = a.id AND b.moves = a.moves WHERE a.human_side IS NOT NULL ORDER BY a.started_at DESC LIMIT :games"
 
 /** After a warning came help too, but the mistake was the player's own. */
 private const val HELP = "CASE WHEN f.warned THEN 0 ELSE COALESCE(h.step, 0) END"

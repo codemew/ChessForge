@@ -38,6 +38,7 @@ data class SessionState(
         get() = game.canUndo && when (val mode = mode) {
             // Time that has been spent cannot be given back.
             is GameMode.TwoPlayers -> mode.timeControl == null
+            is GameMode.Imported -> false
             is GameMode.VersusComputer -> mode.takebacksAllowed && game.plies.any { it.before.sideToMove == mode.humanSide }
         }
 

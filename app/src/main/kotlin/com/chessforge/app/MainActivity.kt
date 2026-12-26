@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -36,6 +37,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ChessForgeApplication).container
+        // After a rotation or a restart the intent is still there, but it has been dealt with.
+        if (savedInstanceState == null) receive(intent)
         val settings = container.settings.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)
         // Waiting for the settings avoids a flash of the wrong theme.
         splash.setKeepOnScreenCondition { settings.value == null }
@@ -43,6 +46,16 @@ class MainActivity : ComponentActivity() {
             val current by settings.collectAsStateWithLifecycle()
             current?.let { ThemedApp(it, container) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
+
+    /** Games may come from other apps, as text or as a file. */
+    private fun receive(intent: Intent) {
+        if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_VIEW) (application as ChessForgeApplication).container.received.value = intent
     }
 
     @Composable

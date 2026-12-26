@@ -69,7 +69,7 @@ interface PracticeActions {
 fun PracticeScreen(state: PracticeState, actions: PracticeActions, modifier: Modifier = Modifier, hinge: Hinge? = null) {
     when (state) {
         PracticeState.Loading -> ForgeBackground(modifier.fillMaxSize()) {}
-        is PracticeState.Finished -> ForgeBackground(modifier.fillMaxSize()) { Finished(state.outcomes, actions) }
+        is PracticeState.Finished -> ForgeBackground(modifier.fillMaxSize()) { Finished(state, actions) }
         is PracticeState.Ready -> {
             val ui = state.ui
             val remark = remark(ui)
@@ -95,7 +95,7 @@ fun PracticeScreen(state: PracticeState, actions: PracticeActions, modifier: Mod
 
 @Composable
 private fun PracticeHeader(ui: PracticeUi, actions: PracticeActions) = ScreenHeader(
-    stringResource(R.string.play_practice_kind),
+    stringResource(if (ui.isOneGame) R.string.play_decide_again else R.string.play_practice_kind),
     stringResource(R.string.play_practice_number, ui.number, ui.total),
     Modifier.height(GameMetrics.Header),
     onBack = actions::leave,
@@ -135,8 +135,8 @@ private fun buttons(ui: PracticeUi, actions: PracticeActions): List<GameButton> 
 @Composable
 private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeActions): CardContent = when (val step = ui.step) {
     PracticeStep.Finding -> CardContent(
-        stringResource(R.string.play_practice_title),
-        stringResource(R.string.play_practice_task, sideName(ui.side)),
+        stringResource(if (ui.isOneGame) R.string.play_decide_title else R.string.play_practice_title),
+        stringResource(if (ui.isOneGame) R.string.play_decide_task else R.string.play_practice_task, sideName(ui.side)),
         listOfNotNull(
             stringResource(R.string.play_practice_origin, gameTitle(ui.example.record.mode), ui.position.fullmoveNumber),
             pluralStringResource(R.plurals.play_practice_times, ui.exercise.times, ui.exercise.times).takeIf { ui.exercise.times > 1 },
@@ -168,7 +168,8 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
 }
 
 @Composable
-private fun Finished(outcomes: List<Outcome>, actions: PracticeActions) {
+private fun Finished(state: PracticeState.Finished, actions: PracticeActions) {
+    val outcomes = state.outcomes
     val alone = outcomes.count { it == Outcome.ALONE }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
@@ -180,7 +181,9 @@ private fun Finished(outcomes: List<Outcome>, actions: PracticeActions) {
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center,
                 )
-                val lines = if (outcomes.isEmpty()) {
+                val lines = if (state.isOneGame) {
+                    listOf(if (outcomes.isEmpty()) stringResource(R.string.play_decide_nothing) else pluralStringResource(R.plurals.play_decide_result, outcomes.size, alone, outcomes.size))
+                } else if (outcomes.isEmpty()) {
                     listOf(stringResource(R.string.play_practice_nothing_detail))
                 } else {
                     listOf(pluralStringResource(R.plurals.play_practice_result, outcomes.size, alone, outcomes.size), stringResource(R.string.play_practice_returns))
