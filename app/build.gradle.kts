@@ -2,6 +2,9 @@ plugins {
     id("chessforge.android.application")
 }
 
+/** The release workflow sets the version. Android only updates to a higher code, so the code follows the name. */
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.1.0")
+
 android {
     namespace = "com.chessforge.app"
 
@@ -10,8 +13,8 @@ android {
 
     defaultConfig {
         applicationId = "com.chessforge.app"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+        versionName = appVersion
     }
 
     buildTypes {

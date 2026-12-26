@@ -39,6 +39,28 @@ for each processor type. Install `arm64-v8a` on a phone or tablet:
 adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ```
 
+## Release
+
+The [Release workflow](.github/workflows/release.yml) tests and builds `main`, signs the APKs and attaches them to a draft
+release. Nothing is public until someone opens the draft and publishes it.
+
+It needs a signing key, made once and kept for good: Android only installs an update signed with the same key.
+
+```
+keytool -genkeypair -keystore chessforge-release.keystore -storetype PKCS12 -alias chessforge \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=ChessForge"
+```
+
+Add two repository secrets under Settings, Secrets and variables, Actions:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The keystore file as text: `base64 -w0 chessforge-release.keystore` (macOS: `base64 -i`) |
+| `ANDROID_KEYSTORE_PASSWORD` | The password you chose |
+
+Then run Actions, Release, Run workflow on `main` with a version higher than the last, such as `0.2.0`. To build a version
+yourself, pass `-PappVersion=0.2.0` to Gradle.
+
 ## Test
 
 | Command | What it covers |
