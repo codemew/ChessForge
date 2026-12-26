@@ -24,6 +24,7 @@ import com.chessforge.game.Style
 import com.chessforge.player.Attempt
 import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
+import com.chessforge.player.Try
 import com.google.common.truth.Truth.assertThat
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -353,6 +354,14 @@ class ReviewStorageTest {
         assertThat(storage.teaching.memoryFor("a").times("trap:legal")).isEqualTo(2)
         assertThat(storage.study.lessons.first()).isEmpty()
         assertThat(storage.study.seenAt()).isEmpty()
+    }
+
+    @Test
+    fun `tries from before anybody was asked how sure they were are kept, and the notebook is empty`() = runTest {
+        val storage = open(earlier(7) { execSQL("INSERT INTO tries (task,topic,at,outcome,millis) VALUES ('forks:1','forks',100,'ALONE',5)") })
+        assertThat(storage.study.tries.first().single()).isEqualTo(Try("forks:1", "forks", 100, Outcome.ALONE, 5, confidence = null))
+        assertThat(storage.notebook.notes.first()).isEmpty()
+        assertThat(storage.notebook.repertoire.first()).isEmpty()
     }
 
     @Test

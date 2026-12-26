@@ -74,6 +74,7 @@ val StudyKind.label: Int
         StudyKind.PUZZLES -> R.string.learn_training_puzzles
         StudyKind.THINKING -> R.string.learn_training_thinking
         StudyKind.CALCULATION -> R.string.learn_training_calculation
+        StudyKind.REPERTOIRE -> R.string.learn_training_repertoire
         StudyKind.SQUARES -> R.string.learn_training_squares
         StudyKind.FOLLOWING -> R.string.learn_training_following
         StudyKind.STILL -> R.string.learn_training_still

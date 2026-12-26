@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import androidx.compose.ui.test.hasTestTag
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
@@ -23,9 +24,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.toSize
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
+import com.chessforge.chess.MoveTree
+import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
@@ -121,6 +125,28 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("8 games found")
         check("import, found")
         compose.onNodeWithContentDescription("Back").performClick()
+
+        openTab("Train")
+        waitForText("Puzzle strength")
+        check("training")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
+        compose.onNode(hasText("Openings") and hasClickAction()).performScrollTo().performClick()
+        container.notebook.keep(Side.WHITE, game("e4 e5 Nf3 Nc6 Bc4").moves, "Italian Game")
+        container.notebook.keep(Side.BLACK, game("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6").moves, "Sicilian Defence: Najdorf Variation")
+        waitForText("Go through 2 lines")
+        check("openings")
+        compose.onNodeWithText("Find an opening").performTextInput("najdorf")
+        waitForText("Sicilian Defence: Najdorf Variation")
+        check("openings, found")
+        compose.onNodeWithContentDescription("Leave").performClick()
+        container.notebook.save("n", "A better plan for Black", MoveTree.of(Position.START, game("e4 c5 Nf3 d6").moves), gameId = null)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
+        compose.onNode(hasText("What if?") and hasClickAction()).performScrollTo().performClick()
+        waitForText("An empty sheet")
+        compose.onNodeWithTag("notes").performScrollToNode(hasText("A better plan for Black"))
+        check("saved variations")
+        compose.onNodeWithContentDescription("Leave").performClick()
 
         openTab("You")
         waitForText("Review it")

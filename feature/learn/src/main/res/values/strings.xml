@@ -152,6 +152,10 @@
     <string name="learn_training_puzzles">Puzzles</string>
     <string name="learn_training_thinking">Think it through</string>
     <string name="learn_training_calculation">Look ahead</string>
+    <string name="learn_training_repertoire">My repertoire</string>
+    <string name="learn_line_white">You are White: %s. Play your line.</string>
+    <string name="learn_line_black">You are Black: %s. Play your line.</string>
+    <string name="learn_almost_line">Playable, but it is not the line you have chosen.</string>
     <string name="learn_training_squares">Where can it go?</string>
     <string name="learn_training_following">Follow the moves</string>
     <string name="learn_training_still">Solve it in your head</string>

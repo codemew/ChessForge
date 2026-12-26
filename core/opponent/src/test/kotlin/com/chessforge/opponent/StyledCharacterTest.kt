@@ -66,6 +66,9 @@ class StyledCharacterTest {
         // From another order of moves, too.
         val swapped = game("Nf3", "Nc6", "e4", "e5")
         assertThat(swapped.write(character().remember(swapped, mode(Style.SQUEEZER, opening = guide.id)))).isEqualTo("Bc4")
+        // Any other line will do as well.
+        val line = game("e4", "e5", "Ke2").moves
+        assertThat(game("e4", "e5").let { it.write(character().remember(it, mode(Style.UNIVERSAL, opening = openingOf(line)))) }).isEqualTo("Ke2")
         val left = game("d4")
         assertThat(left.write(character().remember(left, mode(Style.DEFENDER, opening = guide.id)))).isNotNull()
     }

@@ -245,7 +245,7 @@ private fun cardContent(ui: StudyUi, remark: Remark?, actions: StudyActions): Ca
     )
     is Stage.AlmostRight -> CardContent(
         stringResource(R.string.learn_almost),
-        (ui.step as? Step.Find)?.other ?: stringResource(R.string.learn_almost_detail),
+        (ui.step as? Step.Find)?.other ?: stringResource(if (ui.kind == StudyKind.REPERTOIRE) R.string.learn_almost_line else R.string.learn_almost_detail),
         meaning = Meaning.CAREFUL,
     )
     is Stage.Done -> done(ui, ui.step as Step.Task, stage)
@@ -294,6 +294,7 @@ private fun words(ui: StudyUi): String {
     val step = ui.step as Step.Task
     val told = told(ui)
     return when {
+        ui.kind == StudyKind.REPERTOIRE -> stringResource(if (step.view == Side.WHITE) R.string.learn_line_white else R.string.learn_line_black, step.words)
         !ui.isUnseen -> resources.taskWords(step)
         ui.sight == Sight.Blind -> listOfNotNull(resources.blindWords(step), told).joinToString(" ")
         step is Step.Touch -> "$told ${resources.taskWords(step)}"

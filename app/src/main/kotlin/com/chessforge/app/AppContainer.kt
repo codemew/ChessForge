@@ -47,6 +47,7 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val practice = storage.practice
     val teaching = storage.teaching
     val study = storage.study
+    val notebook = storage.notebook
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
     val analyst = Analyst(engine)
@@ -64,6 +65,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
 
     /** The openings that can be asked for. */
     suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { openings.guides }
+
+    /** What can be said about openings. */
+    suspend fun openingBooks(): Pair<Openings, Traps> = withContext(Dispatchers.Default) { openings to traps }
 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {

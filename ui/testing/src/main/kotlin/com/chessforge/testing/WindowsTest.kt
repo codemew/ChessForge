@@ -170,8 +170,11 @@ abstract class WindowsTest(protected val window: Window) {
 
     protected fun SemanticsNode.unclippedBounds() = Rect(positionInRoot.x, positionInRoot.y, positionInRoot.x + size.width, positionInRoot.y + size.height)
     private fun SemanticsNode.tag() = config.getOrNull(SemanticsProperties.TestTag).orEmpty()
-    private fun SemanticsNode.isInsideList(windowScrolls: Boolean) = generateSequence(parent) { it.parent }.any {
-        it.config.getOrNull(SemanticsActions.ScrollToIndex) != null || (!windowScrolls && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null)
+    /** In a window that scrolls as a whole, only what scrolls inside of that is a list. */
+    private fun SemanticsNode.isInsideList(windowScrolls: Boolean): Boolean {
+        val around = generateSequence(parent) { it.parent }.map { it.config }
+        return around.any { it.getOrNull(SemanticsActions.ScrollToIndex) != null } ||
+            around.count { it.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null } > if (windowScrolls) 1 else 0
     }
     protected fun SemanticsNode.label() =
         (config.getOrNull(SemanticsProperties.ContentDescription) ?: config.getOrNull(SemanticsProperties.Text)?.map { it.text }).toString()

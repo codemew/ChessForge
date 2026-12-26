@@ -21,6 +21,7 @@ class Storage internal constructor(database: ChessForgeDatabase, scope: Coroutin
     val practice = PracticeRepository(database.practice(), queue)
     val teaching = TeachingRepository(database.topics(), queue, clock)
     val study = StudyRepository(database.study(), queue, clock)
+    val notebook = NotebookRepository(database.notebook(), queue, clock)
 }
 
 /** Runs reads and writes one after the other, in the order they were requested. */

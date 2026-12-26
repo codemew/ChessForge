@@ -382,6 +382,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, onClick = actions::review)
                 if (ui.canPlayAgain) item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, onClick = actions::playAgain)
             }
+            if (ui.canExplore) item(DesignR.drawable.ic_board, R.string.play_what_if, onClick = actions::explore)
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_share, R.string.play_share, onClick = actions::share)
         }
     }

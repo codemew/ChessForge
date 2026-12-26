@@ -199,6 +199,7 @@ internal open class NoActions : GameActions {
     override fun learn(trap: Trap) = Unit
     override fun changeBlindfold() = Unit
     override fun decideAgain() = Unit
+    override fun explore() = Unit
     override fun learnAbout(cause: Cause) = Unit
     override fun revealTalk() = Unit
     override fun acceptLesson() = Unit

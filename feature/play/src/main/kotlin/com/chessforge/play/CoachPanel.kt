@@ -158,7 +158,7 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
                 stringResource(if (progress != null) R.string.play_review_working else R.string.play_review_title),
                 overviewText(review, ui.mode.ownSide),
                 openingLine(ui, review),
-                actions = listOfNotNull(again.takeIf { review.failed }),
+                actions = listOfNotNull(again.takeIf { review.failed }, (stringResource(R.string.play_what_if) to actions::explore).takeIf { progress == null && !review.failed }),
                 onClose = actions::dismissCoach,
                 progress = progress,
                 rows = turningPoints(review.found, ui.mode.ownSide).take(MAX_TURNING_POINTS).sortedBy { it.ply }.map { turningPoint(it, ui, actions) },

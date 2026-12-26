@@ -3,6 +3,7 @@ package com.chessforge.train
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chessforge.data.NotebookRepository
 import com.chessforge.data.PracticeRepository
 import com.chessforge.data.ReviewRepository
 import com.chessforge.data.SettingsRepository
@@ -44,6 +45,8 @@ data class TrainUi(
     val solved: Int,
     /** Own mistakes waiting to be practised. */
     val mistakes: Int,
+    /** Lines of the repertoire that are new or about to be forgotten. */
+    val lines: Int,
     /** By training: how far it has come, from 0. */
     val levels: Map<StudyKind, Int>,
     val foreseen: Count?,
@@ -58,6 +61,7 @@ class TrainViewModel(
     study: StudyRepository,
     reviews: ReviewRepository,
     practice: PracticeRepository,
+    notebook: NotebookRepository,
     private val settings: SettingsRepository,
     private val clock: () -> Long,
 ) : ViewModel() {
@@ -72,6 +76,9 @@ class TrainViewModel(
     ) { problems, tries, player, (exercises, attempts), asksConfidence ->
         val now = clock()
         describe(problems, tries, player.strength, queue(exercises, attempts, player.focus, now, startOfDay(now)).size, asksConfidence)
+    }.combine(combine(notebook.repertoire, study.lessons, ::Pair)) { state, (lines, lessons) ->
+        val now = clock()
+        state.copy(lines = lines.count { line -> lessons[line.lesson].let { it?.isLearned != true || it.isDue(now) } })
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private fun describe(problems: Problems, tries: List<Try>, playing: Int?, mistakes: Int, asksConfidence: Boolean): TrainUi {
@@ -82,6 +89,7 @@ class TrainViewModel(
             strength = puzzleStrength(tries, problems::ratingOf, playing),
             solved = tried.filter { it.outcome == Outcome.ALONE }.distinctBy { it.task }.size,
             mistakes = mistakes,
+            lines = 0,
             levels = mapOf(
                 StudyKind.THINKING to trainingLevel(tries, Topic.THINKING, 6),
                 StudyKind.SQUARES to trainingLevel(tries, Topic.SQUARES, Vision.SQUARES),

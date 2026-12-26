@@ -72,6 +72,9 @@ class GameViewModel(
     private var reviewJob: Job? = null
     private var visible = false
 
+    /** How many moves are on the board. */
+    val shownPly: Int get() = (state.value as? GameScreenState.Ready)?.ui?.shownPly ?: 0
+
     /** The game as it stands, for sharing. */
     val record: GameRecord? get() = session?.state?.value?.record
 

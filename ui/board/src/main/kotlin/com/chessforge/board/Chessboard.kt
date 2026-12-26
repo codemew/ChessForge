@@ -478,8 +478,9 @@ private fun PromotionPicker(
     }
 }
 
+/** "white knight", or what an empty square is called. */
 @Composable
-private fun pieceName(piece: Piece?): String = stringResource(
+fun pieceName(piece: Piece?): String = stringResource(
     when (piece) {
         null -> R.string.board_empty
         Piece.WHITE_PAWN -> R.string.board_white_pawn

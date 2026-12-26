@@ -45,6 +45,24 @@ object Fen {
         null
     }
 
+    /**
+     * The position with exactly these pieces, or null if it cannot be played: a king is missing, a pawn stands on the last
+     * rank, or the side that has just moved is in check. Castling is allowed wherever king and rook are at home.
+     */
+    fun compose(pieces: Map<Square, Piece>, sideToMove: Side): Position? {
+        fun at(name: String, piece: Piece) = pieces[Square.parse(name)] == piece
+        val castling = buildString {
+            if (at("e1", Piece.WHITE_KING) && at("h1", Piece.WHITE_ROOK)) append('K')
+            if (at("e1", Piece.WHITE_KING) && at("a1", Piece.WHITE_ROOK)) append('Q')
+            if (at("e8", Piece.BLACK_KING) && at("h8", Piece.BLACK_ROOK)) append('k')
+            if (at("e8", Piece.BLACK_KING) && at("a8", Piece.BLACK_ROOK)) append('q')
+        }.ifEmpty { "-" }
+        val board = (7 downTo 0).joinToString("/") { rank ->
+            (0..7).joinToString("") { file -> pieces[Square.of(file, rank)]?.fenLetter?.toString() ?: "1" }.replace(Regex("1+")) { "${it.value.length}" }
+        }
+        return parseOrNull("$board ${if (sideToMove == Side.WHITE) "w" else "b"} $castling - 0 1")
+    }
+
     internal fun format(position: Position): String = buildString {
         for (rank in 7 downTo 0) {
             var empty = 0

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -50,6 +49,23 @@ fun StudyPage(
     hinge: Hinge? = null,
     below: (@Composable () -> Unit)? = null,
     board: @Composable (Modifier) -> Unit,
+) = StudyPage(boardId, header, buttons, { room -> CardSpace(card, room) }, modifier, hinge, below, board)
+
+/**
+ * The same with something else than a card between the board and the buttons.
+ *
+ * @param panel gets the room that is left. It has to cope with very little.
+ */
+@Composable
+fun StudyPage(
+    boardId: String,
+    header: @Composable () -> Unit,
+    buttons: List<GameButton>,
+    panel: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+    hinge: Hinge? = null,
+    below: (@Composable () -> Unit)? = null,
+    board: @Composable (Modifier) -> Unit,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     ForgeBackground(modifier.fillMaxSize()) {
@@ -60,7 +76,7 @@ fun StudyPage(
             val style = LocalBoardStyle.current.forGame(boardId)
             val layout = chooseGameLayout(maxWidth, maxHeight, hinge?.copy(start = hinge.start - shift, end = hinge.end - shift), style.aspect)
             CompositionLocalProvider(LocalBoardStyle provides style) {
-                Arranged(layout, header, card, buttons, Modifier.keepScreenOn(), below) {
+                Arranged(layout, header, panel, buttons, Modifier.keepScreenOn(), below) {
                     board(Modifier.size(layout.board, layout.board * style.aspect))
                 }
             }
@@ -72,7 +88,7 @@ fun StudyPage(
 private fun Arranged(
     layout: GameLayout,
     header: @Composable () -> Unit,
-    card: CardContent,
+    content: @Composable (Modifier) -> Unit,
     buttons: List<GameButton>,
     modifier: Modifier,
     below: (@Composable () -> Unit)?,
@@ -82,7 +98,7 @@ private fun Arranged(
         Column(room, horizontalAlignment = Alignment.CenterHorizontally) {
             header()
             below?.invoke()
-            CardSpace(card, Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp))
+            content(Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp))
             ButtonRow(buttons)
         }
     }
@@ -91,7 +107,7 @@ private fun Arranged(
             header()
             board()
             below?.invoke()
-            CardSpace(card, Modifier.widthIn(max = 640.dp).fillMaxWidth().weight(1f).padding(12.dp))
+            content(Modifier.widthIn(max = 640.dp).fillMaxWidth().weight(1f).padding(12.dp))
             ButtonRow(buttons)
         }
         is GameLayout.Tabletop -> Column(modifier.fillMaxSize()) {
@@ -116,7 +132,8 @@ private fun Arranged(
             header()
             board()
             below?.invoke()
-            CoachCard(card, Modifier.padding(8.dp).heightIn(max = 420.dp))
+            // The page scrolls, so there is as much room as is needed, within reason.
+            content(Modifier.padding(8.dp).fillMaxWidth().height(420.dp))
             ButtonRow(buttons)
         }
     }

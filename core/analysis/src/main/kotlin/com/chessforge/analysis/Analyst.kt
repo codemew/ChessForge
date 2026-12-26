@@ -4,6 +4,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.EngineException
+import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
 import com.chessforge.engine.SearchLimits
 import com.chessforge.engine.SearchRequest
@@ -79,6 +80,23 @@ class Analyst(private val engine: ChessEngine) {
         }
     }
 
+    /**
+     * Looks at a position for as long as somebody wants to know, and tells more each time it has looked deeper. Ends by
+     * itself when more time would hardly change anything.
+     *
+     * @param onFound receives the best [lines], the best one first.
+     */
+    suspend fun ponder(start: Position, moves: List<Move>, lines: Int = 3, onFound: suspend (List<EngineLine>) -> Unit) {
+        val position = withContext(Dispatchers.Default) { moves.fold(start, Position::play) }
+        if (position.terminalState != null) return onFound(emptyList())
+        for (limits in PONDERING) {
+            val found = engine.search(SearchRequest(start, moves, limits, lines)).lines.sortedByDescending { it.score }
+            if (found.isNotEmpty()) onFound(found)
+            // A forced mate does not get any better.
+            if ((found.firstOrNull()?.score as? Score.Mate)?.moves?.let { it in 1..3 } == true) return
+        }
+    }
+
     /** Everything there is to say about the move to be played now. */
     suspend fun advise(game: Game): Advice {
         val evaluated = evaluate(game.start, game.moves, Effort.LIVE)
@@ -88,6 +106,13 @@ class Analyst(private val engine: ChessEngine) {
 
     private companion object {
         const val CACHE_SIZE = 256
+
+        val PONDERING = listOf(
+            SearchLimits(nodes = 200_000, moveTimeMillis = 1_000),
+            SearchLimits(nodes = 1_000_000, moveTimeMillis = 3_000),
+            SearchLimits(nodes = 4_000_000, moveTimeMillis = 8_000),
+            SearchLimits(nodes = 12_000_000, moveTimeMillis = 20_000),
+        )
     }
 }
 

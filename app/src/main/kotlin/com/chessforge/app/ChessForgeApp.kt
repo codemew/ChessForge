@@ -57,13 +57,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.chessforge.analysis.Cause
+import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Position
+import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.data.Note
+import com.chessforge.data.RepertoireLine
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.forge
+import com.chessforge.engine.EngineLine
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
@@ -72,6 +78,17 @@ import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Course
 import com.chessforge.knowledge.Lesson
 import com.chessforge.knowledge.Trap
+import com.chessforge.lab.EditorScreen
+import com.chessforge.lab.LabActions
+import com.chessforge.lab.LabPanel
+import com.chessforge.lab.LabScreen
+import com.chessforge.lab.LabSource
+import com.chessforge.lab.LabViewModel
+import com.chessforge.lab.NotesActions
+import com.chessforge.lab.NotesScreen
+import com.chessforge.lab.OpeningsActions
+import com.chessforge.lab.OpeningsScreen
+import com.chessforge.lab.OpeningsViewModel
 import com.chessforge.learn.AcademyActions
 import com.chessforge.learn.AcademyScreen
 import com.chessforge.learn.AcademyViewModel
@@ -83,6 +100,7 @@ import com.chessforge.library.ImportScreen
 import com.chessforge.library.ImportViewModel
 import com.chessforge.library.LibraryScreen
 import com.chessforge.library.LibraryViewModel
+import com.chessforge.opponent.openingOf
 import com.chessforge.play.GameActions
 import com.chessforge.play.GameScreen
 import com.chessforge.play.GameScreenState
@@ -143,14 +161,37 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object LicencesRoute
 
-/** [level] is the opponent chosen before, or 0. [style] is the name of their [Style], or null for their own. */
-@Serializable internal data class NewComputerGameRoute(val level: Int = 0, val style: String? = null)
+/**
+ * [level] is the opponent chosen before, or 0. [style] is the name of their [Style], or null for their own.
+ *
+ * @property opening a line to play along, with its name; see `openingOf`.
+ * @property from the position to begin with, unless it is the usual one.
+ */
+@Serializable internal data class NewComputerGameRoute(
+    val level: Int = 0, val style: String? = null, val opening: String? = null, val openingName: String? = null, val from: String? = null,
+)
 
 /** [minutes] and [increment] are the clock chosen before, or 0. */
 @Serializable internal data class NewTwoPlayerGameRoute(val minutes: Int = 0, val increment: Int = 0)
 
 /** [reviewAt] opens a finished game with its review at that move, unless it is 0. */
 @Serializable internal data class GameRoute(val id: String, val reviewAt: Int = 0)
+
+/**
+ * The laboratory, with a game after [ply] moves, with something saved, or with a position and moves in UCI.
+ *
+ * @property panel the name of a [LabPanel].
+ */
+@Serializable internal data class LabRoute(
+    val gameId: String? = null, val ply: Int = 0, val noteId: String? = null, val fen: String? = null, val moves: String = "", val panel: String = LabPanel.MOVES.name,
+)
+
+/** Pieces can be put anywhere, beginning with [fen]. */
+@Serializable internal data class EditorRoute(val fen: String? = null)
+
+@Serializable internal data object NotesRoute
+
+@Serializable internal data object OpeningsRoute
 
 /** Own mistakes that are due or, with a [gameId], the decisions of one game. */
 @Serializable internal data class PracticeRoute(val gameId: String? = null)
@@ -285,13 +326,16 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     onStart = { mode ->
                         // A serious game says nothing about how much the player wants to hear in others.
                         (mode as? GameMode.VersusComputer)?.takeIf { it.takebacksAllowed }?.let { container.setCoaching(it.coaching) }
-                        navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() }
+                        val from = route.from?.let(Fen::parseOrNull) ?: Position.START
+                        navigator.navigate(GameRoute(container.starter.start(mode, from))) { popUpTo<HomeRoute>() }
                     },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
                     chosen = ComputerLevel.entries.firstOrNull { it.number == route.level },
                     chosenStyle = Style.entries.firstOrNull { it.name == route.style },
                     usual = usual,
-                    openings = openings,
+                    // A position from the middle of a game has no opening.
+                    openings = if (route.from == null) openings else emptyList(),
+                    line = route.opening?.let { it to route.openingName.orEmpty() },
                     hasTwin = hasTwin,
                 )
             }
@@ -325,13 +369,17 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<StudyRoute> { entry -> StudyDestination(entry.toRoute(), container, activity, navigator) }
         composable<TrainRoute> {
-            val model = viewModel { TrainViewModel(container::academy, container.study, container.reviews, container.practice, container.settings, container.clock) }
+            val model = viewModel { 
+                TrainViewModel(container::academy, container.study, container.reviews, container.practice, container.notebook, container.settings, container.clock)
+            }
             val state by model.state.collectAsStateWithLifecycle()
             val actions = remember(navigator, model) {
                 object : TrainActions {
                     override fun train(kind: StudyKind, theme: String) = navigator.study(kind, theme)
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
+                    override fun openLaboratory() = navigator.navigate(NotesRoute) { launchSingleTop = true }
+                    override fun openOpenings() = navigator.navigate(OpeningsRoute) { launchSingleTop = true }
                 }
             }
             TrainScreen(state, actions, tabPage)
@@ -392,6 +440,46 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<PracticeRoute> { entry -> PracticeDestination(entry.toRoute(), container, activity, navigator) }
         composable<ImportRoute> { ImportDestination(container, navigator, files) }
+        composable<LabRoute> { entry -> LabDestination(entry.toRoute(), container, activity, navigator, files) }
+        composable<EditorRoute> { entry ->
+            EditorScreen(
+                start = entry.toRoute<EditorRoute>().fen?.let(Fen::parseOrNull) ?: Position.START,
+                onDone = { position -> navigator.navigate(LabRoute(fen = position.fen)) { popUpTo<EditorRoute> { inclusive = true } } },
+                onChangeView = container::changeView,
+                onLeave = dropUnlessResumed { navigator.popBackStack() },
+                hinge = rememberHinge(activity),
+            )
+        }
+        composable<NotesRoute> {
+            val notes by container.notebook.notes.collectAsStateWithLifecycle(null)
+            val leave = dropUnlessResumed { navigator.popBackStack() }
+            val actions = remember(navigator, leave) {
+                object : NotesActions {
+                    override fun begin() = navigator.navigate(LabRoute(panel = LabPanel.OPENING.name)) { launchSingleTop = true }
+                    override fun setUp() = navigator.navigate(EditorRoute()) { launchSingleTop = true }
+                    override fun open(note: Note) = navigator.navigate(LabRoute(noteId = note.id)) { launchSingleTop = true }
+                    override fun delete(note: Note) = container.notebook.delete(note.id)
+                    override fun leave() = leave()
+                }
+            }
+            NotesScreen(notes, actions)
+        }
+        composable<OpeningsRoute> {
+            val model = viewModel { OpeningsViewModel(container.notebook, container.study, container::openings, container.clock) }
+            val state by model.state.collectAsStateWithLifecycle()
+            val leave = dropUnlessResumed { navigator.popBackStack() }
+            val actions = remember(navigator, model, leave) {
+                object : OpeningsActions {
+                    override fun search(text: String) = model.search(text)
+                    override fun open(moves: List<Move>) =
+                        navigator.navigate(LabRoute(moves = moves.joinToString(" ") { it.uci }, panel = LabPanel.OPENING.name)) { launchSingleTop = true }
+                    override fun practise() = navigator.study(StudyKind.REPERTOIRE, "")
+                    override fun drop(line: RepertoireLine) = model.drop(line)
+                    override fun leave() = leave()
+                }
+            }
+            OpeningsScreen(state, actions)
+        }
         composable<SettingsRoute> {
             val model = viewModel { SettingsViewModel(container.settings) }
             val settings by model.settings.collectAsStateWithLifecycle()
@@ -450,6 +538,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             val actions = remember(model, leave) {
                 object : GameActions {
                     override fun changeBlindfold() = model.changeBlindfold()
+                    override fun explore() = navigator.navigate(LabRoute(gameId = route.id, ply = model.shownPly)) { launchSingleTop = true }
                     override fun decideAgain() = navigator.navigate(PracticeRoute(route.id)) { launchSingleTop = true }
                     override fun learnAbout(cause: Cause) {
                         scope.launch { container.lessonFor(cause)?.let(navigator::study) }
@@ -481,8 +570,8 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                     }
 
                     override fun playAgain() {
-                        val mode = model.record?.mode ?: return
-                        navigator.navigate(GameRoute(container.starter.start(mode.again()))) {
+                        val record = model.record ?: return
+                        navigator.navigate(GameRoute(container.starter.start(record.mode.again(), record.game.start))) {
                             popUpTo<GameRoute> { inclusive = true }
                         }
                     }
@@ -491,6 +580,62 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             GameScreen(current.ui, actions, hinge = rememberHinge(activity))
         }
     }
+}
+
+@Composable
+private fun LabDestination(route: LabRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
+    val model = viewModel {
+        val source = when {
+            route.gameId != null -> LabSource.Played(route.gameId, route.ply)
+            route.noteId != null -> LabSource.Saved(route.noteId)
+            else -> LabSource.Setup(route.fen, route.moves.split(' ').filter { it.isNotEmpty() }.map(Move::parseUci))
+        }
+        LabViewModel(source, container.games, container.notebook, container.analyst, container::openingBooks, LabPanel.valueOf(route.panel))
+    }
+    LifecycleStartEffect(model) {
+        model.setVisible(true)
+        onStopOrDispose { model.setVisible(false) }
+    }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val state by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : LabActions {
+            override fun play(move: Move) = model.play(move)
+            override fun follow(line: EngineLine) = model.follow(line)
+            override fun goTo(path: List<Move>) = model.goTo(path)
+            override fun back() = model.back()
+            override fun forward() = model.forward()
+            override fun returnToGame() = model.returnToGame()
+            override fun show(panel: LabPanel) = model.show(panel)
+            override fun flip() = model.flip()
+            override fun remove() = model.remove()
+            override fun promote() = model.promote()
+            override fun comment(words: String) = model.comment(words)
+            override fun save(name: String) = model.save(name)
+            override fun ask(isWanted: Boolean) = model.ask(isWanted)
+            override fun keep(side: Side) = model.keep(side)
+            override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
+            override fun changeView() = container.changeView()
+            override fun leave() = leave()
+            override fun share() {
+                model.state.value?.let { files.share(it.name, it.tree) }
+            }
+
+            override fun setUp() {
+                navigator.navigate(EditorRoute(model.state.value?.position?.fen)) { launchSingleTop = true }
+            }
+
+            /** From the usual position the opening is played along; from any other the game simply begins there. */
+            override fun playOn() {
+                val ui = model.state.value ?: return
+                val isOpening = ui.tree.start == Position.START && ui.path.isNotEmpty()
+                navigator.navigate(
+                    if (isOpening) NewComputerGameRoute(opening = openingOf(ui.path), openingName = ui.opening?.name?.name) else NewComputerGameRoute(from = ui.position.fen),
+                ) { launchSingleTop = true }
+            }
+        }
+    }
+    LabScreen(state, actions, hinge = rememberHinge(activity))
 }
 
 @Composable
@@ -567,6 +712,7 @@ private fun StudyDestination(route: StudyRoute, container: AppContainer, activit
             StudyKind.valueOf(route.kind), route.id, container::academy, container.study, container.analyst, container.clock,
             playing = { container.reviews.player.first().strength },
             asksConfidence = { container.settings.settings.first().askConfidence },
+            repertoire = { container.notebook.repertoire.first() },
         )
     }
     LifecycleStartEffect(model) {

@@ -35,4 +35,13 @@
         <item quantity="other">%d positions</item>
     </plurals>
     <string name="train_theme_share">%d %% of the latest solved</string>
+    <string name="train_laboratory">Laboratory</string>
+    <string name="train_openings">Openings</string>
+    <string name="train_openings_detail">Find any opening, see why its moves are played, and build your repertoire.</string>
+    <plurals name="train_lines">
+        <item quantity="one">%d line to go through</item>
+        <item quantity="other">%d lines to go through</item>
+    </plurals>
+    <string name="train_what_if">What if?</string>
+    <string name="train_what_if_detail">A board to try things on, any position you like, and Stockfish when you ask.</string>
 </resources>

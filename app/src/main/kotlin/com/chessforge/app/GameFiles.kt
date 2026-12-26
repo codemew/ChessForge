@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.IntentCompat
+import com.chessforge.chess.MoveTree
+import com.chessforge.chess.Pgn
 import com.chessforge.data.GameRepository
 import com.chessforge.game.GameRecord
 import java.io.ByteArrayOutputStream
@@ -24,6 +26,13 @@ class GameFiles(private val context: Context, private val games: GameRepository)
 
     fun share(record: GameRecord) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, record.pgn())
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)))
+    }
+
+    /** Sends variations from the laboratory. */
+    fun share(name: String?, tree: MoveTree) {
+        val pgn = Pgn.write(listOf("Event" to (name ?: "ChessForge laboratory")), tree)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, pgn)
         context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)))
     }
 

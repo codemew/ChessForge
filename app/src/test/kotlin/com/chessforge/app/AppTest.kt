@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
@@ -31,6 +32,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -102,9 +105,9 @@ class AppTest {
             throw AssertionError("Timed out waiting for $description", e)
         }
 
-    private fun waitForText(text: String): SemanticsNodeInteraction {
-        waitFor("“$text”") { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
-        return compose.onNodeWithText(text)
+    private fun waitForText(text: String, substring: Boolean = false): SemanticsNodeInteraction {
+        waitFor("“$text”") { compose.onAllNodes(hasText(text, substring)).fetchSemanticsNodes().isNotEmpty() }
+        return compose.onNodeWithText(text, substring)
     }
 
     private fun square(name: String) = compose.onNodeWithTag("square:$name", useUnmergedTree = true)
@@ -360,6 +363,90 @@ class AppTest {
         move("g7", "g6")
         waitForText("Next").performClick()
         waitForText("This time you found 1 of 1 by yourself.")
+    }
+
+    private fun tap(text: String) {
+        waitForText(text)
+        val nodes = compose.onAllNodes(hasText(text) and hasClickAction())
+        nodes.onFirst().performScrollTo().performClick()
+    }
+
+    @Test
+    fun `an opening is found, kept, and asked for by heart`() {
+        openTab("Train")
+        waitForText("Puzzle strength")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
+        tap("Openings")
+        waitForText("Find an opening").performTextInput("ponziani")
+        tap("Ponziani Opening")
+        waitForText("Keep for White").performClick()
+        waitForText("Kept for White ✓")
+        compose.onNodeWithContentDescription("Leave").performClick()
+        waitForText("Find an opening")
+        compose.onNodeWithText("ponziani").performTextClearance()
+        tap("Go through 1 line")
+        waitForText("You are White: Ponziani Opening. Play your line.")
+        val line = runBlocking { container.notebook.repertoire.first() }.single()
+        for (move in line.moves.filterIndexed { index, _ -> index % 2 == 0 }) {
+            waitFor("White's turn for $move") { square("${move.from}").fetchSemanticsNode().config.contains(SemanticsActions.OnClick) }
+            move("${move.from}", "${move.to}")
+            waitFor("$move") { square("${move.to}").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first().contains("white") }
+        }
+        waitForText("Finish").performClick()
+        waitForText("Well trained")
+        assertThat(runBlocking { container.study.seenAt(); container.study.lessons.first() }.keys).containsExactly(line.lesson)
+        tap("Back to training")
+        waitForText("Learned")
+    }
+
+    @Test
+    fun `what if - a game is explored with Stockfish, saved, and played on`() {
+        save("lost", "e4 e5 Bc4 Bc5 Nc3 Qh4 Nf3 Qxf2#")
+        openTab("Games")
+        tap("Pip, level 1")
+        waitForText("Pip won")
+        fromMenu("What if?")
+        waitForText("The game as it was played")
+        waitForText("Back").performClick()
+        waitForText("Back").performClick()
+        // Instead of 4.Nf3, which lost.
+        move("g2", "g3")
+        waitForText("What if · 1 move from the game")
+        waitForText("Back").performClick()
+        compose.onNode(hasText("Stockfish") and isSelectable()).performClick()
+        waitForText("Ask Stockfish").performClick()
+        waitForText("Your ideas here")
+        fromMenu("Save")
+        waitForText("OK").performClick()
+        waitFor("the note") { runBlocking { container.notebook.notes.first() }.isNotEmpty() }
+        assertThat(savedGames().single().game.plies).hasSize(8)
+        fromMenu("Play on against the computer")
+        waitForText("Choose an opponent")
+    }
+
+    @Test
+    fun `a position is set up and played from`() {
+        openTab("Train")
+        waitForText("Puzzle strength")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
+        tap("What if?")
+        waitForText("Set up a position").performClick()
+        waitForText("Clear the board").performClick()
+        for ((piece, at) in listOf("white king" to "e1", "black king" to "e8", "white pawn" to "e2", "black queen" to "a5")) {
+            compose.onNode(hasContentDescription(piece) and isSelectable()).performClick()
+            square(at).performSemanticsAction(SemanticsActions.OnClick)
+        }
+        // In check, so it has to be White's turn; without the queen it does not matter.
+        waitForText("Black to move").performClick()
+        waitForText("This cannot be played yet", substring = true)
+        waitForText("White to move").performClick()
+        waitForText("Use this").performClick()
+        waitForText("Moves")
+        fromMenu("Play on against the computer")
+        waitForText("Choose an opponent")
+        waitForText("Play Clover").performClick()
+        waitForText("You are in check")
+        assertThat(savedGames().single().game.start.fen).startsWith("4k3/8/8/q7/8/8/4P3/4K3 w")
     }
 
     @Test

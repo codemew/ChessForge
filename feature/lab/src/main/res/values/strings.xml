@@ -1,0 +1,99 @@
+<resources>
+    <string name="lab_kind">Laboratory</string>
+    <string name="lab_title">What if?</string>
+    <string name="lab_in_game">The game as it was played</string>
+    <plurals name="lab_departed">
+        <item quantity="one">What if · %d move from the game</item>
+        <item quantity="other">What if · %d moves from the game</item>
+    </plurals>
+    <string name="lab_leave">Leave</string>
+    <string name="lab_more">More actions</string>
+    <string name="lab_back">Back</string>
+    <string name="lab_forward">On</string>
+    <string name="lab_moves">Moves</string>
+    <string name="lab_engine">Stockfish</string>
+    <string name="lab_opening">Opening</string>
+    <string name="lab_empty">Play a move for either side, go back, and try another. Everything you try is kept here side by side.</string>
+    <string name="lab_to_game">Back to the game</string>
+    <string name="lab_origin_game">The game</string>
+    <string name="lab_origin_own">Your ideas</string>
+    <string name="lab_origin_engine">Stockfish’s ideas</string>
+    <string name="lab_ask">Ask Stockfish</string>
+    <string name="lab_ask_detail">Make up your own mind first: play the moves you would think about, and go back after each. Then ask, and see how your ideas compare.</string>
+    <string name="lab_failed">The engine has stopped. Switch it off and on again.</string>
+    <string name="lab_over">The game would be over here.</string>
+    <string name="lab_ideas">Your ideas here</string>
+    <string name="lab_ideas_none">You have not tried a move here yet. Play one, go back, and it will be judged beside the others.</string>
+    <string name="lab_no_opening">This does not begin with the usual position, so there is no opening to talk about.</string>
+    <string name="lab_left_book">no longer in the books</string>
+    <string name="lab_plan_white">White: %s</string>
+    <string name="lab_plan_black">Black: %s</string>
+    <string name="lab_plans">Plans</string>
+    <string name="lab_keep_white">Keep for White</string>
+    <string name="lab_keep_black">Keep for Black</string>
+    <string name="lab_drop_white">Kept for White ✓</string>
+    <string name="lab_drop_black">Kept for Black ✓</string>
+    <string name="lab_trap">A trap: touch to learn it</string>
+    <string name="lab_continuations">What is played here</string>
+    <string name="lab_out_of_book">No book goes on from here. Now it is up to you.</string>
+    <string name="lab_not_in_book">Not in the books</string>
+    <plurals name="lab_lines">
+        <item quantity="one">%d named line</item>
+        <item quantity="other">%d named lines</item>
+    </plurals>
+    <!-- Number of games, then the share of points in percent. -->
+    <plurals name="lab_own">
+        <item quantity="one">In %1$d of your games: %2$d %% of the points</item>
+        <item quantity="other">In %1$d of your games: %2$d %% of the points</item>
+    </plurals>
+    <string name="lab_save">Save</string>
+    <string name="lab_save_name">Name</string>
+    <string name="lab_comment">Write a note</string>
+    <string name="lab_comment_label">Your thoughts about this move</string>
+    <string name="lab_promote">Make this the main line</string>
+    <string name="lab_remove">Delete from here on</string>
+    <string name="lab_flip">Turn the board</string>
+    <string name="lab_set_up">Set up a position</string>
+    <string name="lab_play_on">Play on against the computer</string>
+    <string name="lab_share">Share (PGN)</string>
+    <string name="lab_ok">OK</string>
+    <string name="lab_cancel">Cancel</string>
+
+    <!-- Setting up a position -->
+    <string name="lab_clear">Clear the board</string>
+    <string name="lab_use">Use this</string>
+    <string name="lab_usual">Usual position</string>
+    <string name="lab_white_moves">White to move</string>
+    <string name="lab_black_moves">Black to move</string>
+    <string name="lab_take_away">Take pieces away</string>
+    <string name="lab_playable">Choose a piece, then touch a square. This position can be played.</string>
+    <string name="lab_not_playable">This cannot be played yet: each side needs one king, no pawn may stand on the first or last rank, and whoever has just moved must not be in check.</string>
+    <string name="lab_castling">Castling is possible where king and rook stand at home.</string>
+
+    <!-- What has been saved -->
+    <string name="lab_begin">An empty sheet</string>
+    <string name="lab_begin_detail">Try out openings and ideas from the usual position</string>
+    <string name="lab_set_up_detail">From a book, a newspaper, or your imagination</string>
+    <string name="lab_notes_empty">What you save in the laboratory is kept here. You can also open it from any finished game: “What if?”</string>
+    <string name="lab_drop">Delete %s</string>
+
+    <!-- Openings -->
+    <string name="lab_openings">Openings</string>
+    <string name="lab_search">Find an opening</string>
+    <string name="lab_search_detail">A name, a code such as B90, or moves: e4 c5 Nf3</string>
+    <string name="lab_nothing">No opening is called that, and none begins like that.</string>
+    <string name="lab_repertoire">My repertoire</string>
+    <string name="lab_repertoire_empty">Open an opening below and choose “Keep for White” or “Keep for Black”. I will ask you for its moves until you know them by heart.</string>
+    <plurals name="lab_practise">
+        <item quantity="one">Go through %d line</item>
+        <item quantity="other">Go through %d lines</item>
+    </plurals>
+    <string name="lab_line_new">New</string>
+    <string name="lab_line_due">Time to go through it again</string>
+    <string name="lab_line_learned">Learned</string>
+    <string name="lab_line_kept">Known by heart</string>
+    <string name="lab_line_white">%s, as White</string>
+    <string name="lab_line_black">%s, as Black</string>
+    <string name="lab_guides_white">Openings White chooses</string>
+    <string name="lab_guides_black">Openings Black chooses</string>
+</resources>

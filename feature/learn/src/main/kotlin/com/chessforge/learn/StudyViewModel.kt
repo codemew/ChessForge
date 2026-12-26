@@ -11,7 +11,9 @@ import com.chessforge.analysis.WarmUp
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
+import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.data.RepertoireLine
 import com.chessforge.data.StudyRepository
 import com.chessforge.engine.EngineException
 import com.chessforge.game.Game
@@ -65,6 +67,9 @@ enum class StudyKind {
 
     /** The move, and what the other side will answer. */
     CALCULATION,
+
+    /** The player's own opening lines, by heart. */
+    REPERTOIRE,
 
     /** Where a piece can go, on an empty board. */
     SQUARES,
@@ -241,6 +246,7 @@ class StudyViewModel(
     private val clock: () -> Long,
     private val playing: suspend () -> Int? = { null },
     private val asksConfidence: suspend () -> Boolean = { false },
+    private val repertoire: suspend () -> List<RepertoireLine> = { emptyList() },
 ) : ViewModel() {
 
     /** @property topic what the records say it was for. */
@@ -339,6 +345,16 @@ class StudyViewModel(
             StudyKind.CALCULATION -> choose(emptySet(), 6, target) { it.length in 2..4 }.map { Page(null, Academy.find(it), Topic.CALCULATION) }
             StudyKind.SQUARES -> level(Topic.SQUARES, Vision.SQUARES).let { level -> List(6) { Page(Topic.SQUARES, Vision.squares(level, random)) } }
             StudyKind.FOLLOWING -> level(Topic.FOLLOWING, Vision.FOLLOWING).let { level -> List(6) { Page(Topic.FOLLOWING, Vision.following(level, OpeningNames.instance, random)) } }
+            StudyKind.REPERTOIRE -> {
+                val studied = study.lessons.first()
+                // Those about to be forgotten first, then new ones, and if there is neither, everything once more.
+                val (due, fresh) = repertoire().map { it to studied[it.lesson] }.filter { (_, own) -> own?.isLearned != true || own.isDue(clock()) }.partition { it.second?.isLearned == true }
+                (due + fresh).ifEmpty { repertoire().shuffled(random).map { it to null } }.take(LINES).map { (line, _) ->
+                    val lead = line.moves.first().takeIf { line.side == Side.BLACK }
+                    val problem = Problem(line.lesson, Position.START, lead, line.moves.drop(if (lead == null) 0 else 1))
+                    Page(null, Step.Find(problem, line.name, null, null, null, isGuided = false), line.lesson)
+                }
+            }
             StudyKind.STILL -> {
                 // Two moves to see in the head first, and more of them later.
                 val length = 2 + level(Topic.STILL, 6) / 3
@@ -660,6 +676,8 @@ class StudyViewModel(
 
     private fun finish() {
         val results = pages.withIndex().groupBy({ it.value.lesson }) { outcomes[it.index] }.map { (lesson, all) -> Result(lesson, all.filterNotNull()) }
+        // Every line comes back on its own.
+        if (kind == StudyKind.REPERTOIRE) pages.forEachIndexed { index, page -> outcomes[index]?.let { study.finish(page.topic, listOf(it)) } }
         for ((lesson, outcomes) in results) when {
             lesson == null -> Unit
             kind == StudyKind.EXAMINATION -> study.examine(lesson.id, outcomes)
@@ -693,6 +711,9 @@ class StudyViewModel(
     private companion object {
         /** Tasks at the end of a lesson that nobody has prepared the player for. */
         const val ALONE = 2
+
+        /** Opening lines in one go. */
+        const val LINES = 6
 
         /** Puzzles in one go. */
         const val SET = 10

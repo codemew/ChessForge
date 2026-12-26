@@ -1,0 +1,120 @@
+package com.chessforge.lab
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.chessforge.analysis.Evaluated
+import com.chessforge.analysis.MoveReview
+import com.chessforge.chess.ENGINE_MARK
+import com.chessforge.chess.Move
+import com.chessforge.chess.MoveTree
+import com.chessforge.chess.Position
+import com.chessforge.chess.San
+import com.chessforge.chess.Side
+import com.chessforge.engine.EngineLine
+import com.chessforge.engine.Score
+import com.chessforge.game.GameMode
+import com.chessforge.knowledge.OpeningNames
+import com.chessforge.knowledge.OpeningTree
+import com.chessforge.knowledge.Openings
+import com.chessforge.knowledge.Trap
+import com.chessforge.knowledge.Traps
+import com.chessforge.player.Tally
+import com.chessforge.testing.Window
+import com.chessforge.testing.Windows
+import com.chessforge.testing.WindowsTest
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+
+/** The laboratory with each of its panels, and the board on which positions are set up, in every window. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class LabWindowsTest(window: Window) : WindowsTest(window) {
+
+    override fun isLight(situation: String) = "opening" in situation || "set up" in situation
+    override fun isPictured(situation: String) = !situation.endsWith("text") && !situation.endsWith("board")
+
+    @Test
+    fun `every panel fits`() {
+        var ui by mutableStateOf(pages.values.first())
+        visit(pages, { ui = it }) { LabScreen(ui, NoActions, hinge = window.hinge) }
+    }
+
+    @Test
+    fun `setting up a position fits`() {
+        var start by mutableStateOf(Position.START)
+        visit(mapOf("laboratory, set up" to Position.START), { start = it }) { EditorScreen(start, {}, {}, {}, hinge = window.hinge) }
+    }
+
+    private object NoActions : LabActions {
+        override fun play(move: Move) = Unit
+        override fun follow(line: EngineLine) = Unit
+        override fun goTo(path: List<Move>) = Unit
+        override fun back() = Unit
+        override fun forward() = Unit
+        override fun returnToGame() = Unit
+        override fun show(panel: LabPanel) = Unit
+        override fun flip() = Unit
+        override fun remove() = Unit
+        override fun promote() = Unit
+        override fun comment(words: String) = Unit
+        override fun save(name: String) = Unit
+        override fun ask(isWanted: Boolean) = Unit
+        override fun keep(side: Side) = Unit
+        override fun learn(trap: Trap) = Unit
+        override fun setUp() = Unit
+        override fun playOn() = Unit
+        override fun share() = Unit
+        override fun changeView() = Unit
+        override fun leave() = Unit
+    }
+
+    companion object {
+        private fun moves(text: String, start: Position = Position.START): List<Move> {
+            var position = start
+            return text.split(' ').map { san -> San.parse(position, san)!!.also { position = position.play(it) } }
+        }
+
+        private val game = moves("e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 d5 Bf6 Re1 Ne7")
+        private val own = game.take(8) + moves("d3 d6", game.take(8).fold(Position.START, Position::play))
+        private val tree = MoveTree.of(Position.START, game)
+            .let { tree -> own.indices.fold(tree) { grown, index -> grown.add(own.take(index), own[index]) } }
+            .add(game.take(13), Move.parseUci("b4c3"), ENGINE_MARK).comment(own, "Calmer. Both sides finish their development.")
+
+        private fun ui(path: List<Move>, panel: LabPanel) = LabUi(tree, path, game, mode = GameMode.Imported("Greco", "Somebody", null), panel = panel)
+
+        private fun engine(): LabUi {
+            val ui = ui(game.take(8), LabPanel.ENGINE)
+            val line = moves("d3 d6 O-O O-O Re1 a6", ui.position)
+            val lines = listOf(EngineLine(Score.Centipawns(35), 18, line), EngineLine(Score.Centipawns(20), 18, moves("d4 exd4", ui.position)), EngineLine(Score.Centipawns(-4), 18, moves("O-O", ui.position)))
+            val before = Evaluated.of(ui.position, lines)
+            fun review(san: String, score: Int) = moves(san, ui.position).single().let { move ->
+                val after = ui.position.play(move)
+                MoveReview.of(9, move, before, Evaluated.of(after, listOf(EngineLine(Score.Centipawns(-score), 18, listOf(after.legalMoves.first())))), null)
+            }
+            return ui.copy(engine = EngineUi(isOn = true, isWorking = true, lines = lines, ideas = listOf(review("d3", 35), review("d4", 20), review("b4", -160))))
+        }
+
+        private fun opening(): LabUi {
+            val ui = ui(game.take(5), LabPanel.OPENING)
+            val openings = Openings.load()
+            val name = openings.nameOf(ui.position)!!
+            val known = OpeningTree(OpeningNames.instance).next(ui.path)
+            return ui.copy(
+                opening = OpeningUi(name, true, openings.guideFor(name), openings.why(ui.path), listOf(Traps.load().find("shilling")!!), known, mapOf(known.first().move to Tally(3, 1, 2)), emptyList()),
+            )
+        }
+
+        private val pages = mapOf(
+            "laboratory, moves" to ui(own, LabPanel.MOVES),
+            "laboratory, empty" to LabUi(MoveTree(Position.START)),
+            "laboratory, engine" to engine(),
+            "laboratory, not asked" to ui(game, LabPanel.ENGINE),
+            "laboratory, opening" to opening(),
+        )
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}

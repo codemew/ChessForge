@@ -17,11 +17,12 @@ import kotlinx.coroutines.flow.Flow
     entities = [
         GameEntity::class, ReviewEntity::class, WarningEntity::class, HintEntity::class, FindingEntity::class,
         ObservationEntity::class, PracticeEntity::class, AttemptEntity::class, TopicEntity::class, LessonEntity::class, TryEntity::class,
+        NoteEntity::class, RepertoireEntity::class,
     ],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6),
-        AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9),
     ],
 )
 internal abstract class ChessForgeDatabase : RoomDatabase() {
@@ -30,6 +31,7 @@ internal abstract class ChessForgeDatabase : RoomDatabase() {
     abstract fun practice(): PracticeDao
     abstract fun topics(): TopicDao
     abstract fun study(): StudyDao
+    abstract fun notebook(): NotebookDao
 
     companion object {
         fun open(context: Context): ChessForgeDatabase =

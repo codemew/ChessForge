@@ -46,6 +46,8 @@ interface TrainActions {
     fun train(kind: StudyKind, theme: String = "")
     fun practise()
     fun askConfidence(isWanted: Boolean)
+    fun openLaboratory()
+    fun openOpenings()
 }
 
 /** Everything that can be practised apart from games and lessons. */
@@ -67,6 +69,18 @@ fun TrainScreen(state: TrainUi?, actions: TrainActions, modifier: Modifier = Mod
             }
             item(key = "thinking") { Thinking(state, actions) }
             item(key = "head") { InTheHead(state, actions) }
+            item(key = "laboratory") {
+                SectionCard(stringResource(R.string.train_laboratory), art = Art.LENS) {
+                    Column {
+                        ListRow(
+                            Art.BOOKS, stringResource(R.string.train_openings), stringResource(R.string.train_openings_detail),
+                            if (state.lines == 0) null else pluralStringResource(R.plurals.train_lines, state.lines, state.lines),
+                            onClick = actions::openOpenings,
+                        )
+                        ListRow(Art.COMPASS, stringResource(R.string.train_what_if), stringResource(R.string.train_what_if_detail), null, onClick = actions::openLaboratory)
+                    }
+                }
+            }
         }
         val themes: LazyListScope.() -> Unit = {
             for ((title, entries) in state.themes) item(key = title) { Themes(title, entries, actions) }

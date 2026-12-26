@@ -79,6 +79,7 @@ private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null)
  * @param chosen the opponent that was picked before coming here, and [chosenStyle] their style unless it is their own.
  * @param usual how much the coach said in the last game.
  * @param openings to pick one from; empty while they are being read.
+ * @param line another line to play along, chosen before coming here, and its name.
  * @param hasTwin whether enough is known about the player to play like them.
  */
 @Composable
@@ -91,12 +92,13 @@ fun NewComputerGameScreen(
     chosenStyle: Style? = null,
     usual: Coaching = Coaching.LIVELY,
     openings: List<OpeningGuide> = emptyList(),
+    line: Pair<String, String>? = null,
     hasTwin: Boolean = false,
 ) {
     var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: ComputerLevel.LEVEL_2) }
     // Null for whatever is the opponent's own nature.
     var wanted by rememberSaveable { mutableStateOf(chosenStyle ?: suggested?.style?.takeIf { chosen == null }) }
-    var opening by rememberSaveable { mutableStateOf<String?>(null) }
+    var opening by rememberSaveable { mutableStateOf(line?.first) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
     var coaching by rememberSaveable { mutableStateOf(usual) }
@@ -128,7 +130,7 @@ fun NewComputerGameScreen(
                 }
             }
         }
-        if (openings.isNotEmpty()) Section(stringResource(R.string.play_setup_opening)) { OpeningChoice(openings, opening) { opening = it } }
+        if (openings.isNotEmpty()) Section(stringResource(R.string.play_setup_opening)) { OpeningChoice(openings, opening, line?.second?.takeIf { opening == line.first }) { opening = it } }
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().toggleable(takebacks, role = Role.Switch) { takebacks = it }.padding(14.dp),
@@ -207,12 +209,12 @@ private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?,
 
 /** An opening to practise, whichever side chooses it. */
 @Composable
-private fun OpeningChoice(openings: List<OpeningGuide>, chosen: String?, onChange: (String?) -> Unit) {
+private fun OpeningChoice(openings: List<OpeningGuide>, chosen: String?, lineName: String?, onChange: (String?) -> Unit) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     ActionCard(
         Art.BOOKS,
         null,
-        openings.firstOrNull { it.id == chosen }?.name ?: stringResource(R.string.play_setup_opening_any),
+        lineName ?: openings.firstOrNull { it.id == chosen }?.name ?: stringResource(R.string.play_setup_opening_any),
         stringResource(R.string.play_setup_opening_detail),
         { isOpen = true },
     )

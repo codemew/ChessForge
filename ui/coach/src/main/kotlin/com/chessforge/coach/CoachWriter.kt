@@ -29,7 +29,6 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.MoveNotation
-import com.chessforge.design.Meaning
 import com.chessforge.board.write
 import com.chessforge.chess.Move
 import com.chessforge.chess.PieceType
@@ -37,6 +36,7 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.design.Meaning
 import com.chessforge.engine.Score
 import com.chessforge.knowledge.Trap
 import java.util.Locale
@@ -441,6 +441,13 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
 
     // --- Words ---
 
+    /**
+     * Who stands better, in words and as a number.
+     *
+     * @param side the side [score] belongs to.
+     */
+    fun evaluation(score: Score, side: Side): Pair<String, String> = standing(Standing.of(score, side)) to number(score, side)
+
     /** @param side the side [score] belongs to. */
     private fun standing(score: Score, side: Side, @StringRes frame: Int): String {
         val words = standing(Standing.of(score, side))
@@ -463,7 +470,8 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
 
     /** As chess players write it: from White's side, `+1.3` or `#4`. */
     private fun number(score: Score, side: Side): String = when (val white = if (side == Side.WHITE) score else score.reversed) {
-        is Score.Centipawns -> String.format(Locale.ROOT, "%+.1f", white.value / 100.0)
+        // Nobody is ahead by minus nothing.
+        is Score.Centipawns -> if (white.value in -4..4) "0.0" else String.format(Locale.ROOT, "%+.1f", white.value / 100.0)
         is Score.Mate -> "#${white.moves}"
     }
 

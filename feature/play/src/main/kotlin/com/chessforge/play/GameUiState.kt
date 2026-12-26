@@ -79,6 +79,10 @@ data class GameUiState(
     /** Nobody can play an imported game again. */
     val canPlayAgain: Boolean get() = mode !is GameMode.Imported
 
+    /** Trying things out with an engine at hand is for games that are over, or in which moves can be taken back anyway. */
+    val canExplore: Boolean
+        get() = mode.isReviewable && game.plies.isNotEmpty() && (game.isOver || (mode as? GameMode.VersusComputer)?.takebacksAllowed == true)
+
     /** Two people keep their games to themselves. */
     val canReview: Boolean get() = mode.isReviewable && game.isOver && game.plies.isNotEmpty()
 
@@ -139,6 +143,9 @@ data class Variation(
 
 /** Everything a player can do on the game screen. */
 interface GameActions {
+    /** Opens the laboratory with a copy of the game, at the move that is shown. */
+    fun explore()
+
     /** Goes through the decisions of the game once more, without seeing what was played. */
     fun decideAgain()
 

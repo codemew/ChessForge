@@ -1,0 +1,164 @@
+package com.chessforge.lab
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.chessforge.board.LocalMoveNotation
+import com.chessforge.chess.Move
+import com.chessforge.chess.Position
+import com.chessforge.chess.Side
+import com.chessforge.data.Note
+import com.chessforge.data.RepertoireLine
+import com.chessforge.design.ActionCard
+import com.chessforge.design.Art
+import com.chessforge.design.ForgeBackground
+import com.chessforge.design.ForgeCard
+import com.chessforge.design.ForgeIconButton
+import com.chessforge.design.ListRow
+import com.chessforge.design.PrimaryButton
+import com.chessforge.design.Quiet
+import com.chessforge.design.ScreenHeader
+import com.chessforge.design.SectionCard
+import com.chessforge.design.forge
+import com.chessforge.player.Mastery
+import com.chessforge.design.R as DesignR
+
+interface OpeningsActions {
+    fun search(text: String)
+
+    /** Puts the moves on the laboratory's board. */
+    fun open(moves: List<Move>)
+
+    /** Goes through the lines that are new or about to be forgotten. */
+    fun practise()
+    fun drop(line: RepertoireLine)
+    fun leave()
+}
+
+/** The opening laboratory's front page: search, the own repertoire, and the openings Professor Hoot can explain. */
+@Composable
+fun OpeningsScreen(state: OpeningsUi?, actions: OpeningsActions, modifier: Modifier = Modifier) = Page(stringResource(R.string.lab_openings), actions::leave, modifier) {
+    if (state == null) return@Page
+    val notation = LocalMoveNotation.current
+    LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxSize().testTag("openings"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item(key = "search") {
+            val card = MaterialTheme.forge.card
+            OutlinedTextField(
+                state.query, actions::search, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.lab_search)) },
+                supportingText = { Text(stringResource(R.string.lab_search_detail)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = card, unfocusedContainerColor = card),
+            )
+        }
+        val found = state.found
+        if (found != null) {
+            if (found.isEmpty()) item(key = "nothing") { Quiet(stringResource(R.string.lab_nothing), Modifier.padding(horizontal = 4.dp)) }
+            items(found, key = { opening -> opening.moves.joinToString("") { it.uci } }) { opening ->
+                ActionCard(Art.BOOKS, opening.eco, opening.name, remember(opening, notation) { notation.line(Position.START, opening.moves) }, { actions.open(opening.moves) })
+            }
+            return@LazyColumn
+        }
+        item(key = "repertoire") { Repertoire(state, actions) }
+        for (side in Side.entries) item(key = side) {
+            SectionCard(stringResource(if (side == Side.WHITE) R.string.lab_guides_white else R.string.lab_guides_black), art = if (side == Side.WHITE) Art.COMPASS else Art.SHIELD) {
+                Column { for (guide in state.guides.filter { it.side == side }) ListRow(null, guide.name, guide.idea, null, onClick = { actions.open(guide.moves) }) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Repertoire(state: OpeningsUi, actions: OpeningsActions) = SectionCard(stringResource(R.string.lab_repertoire), art = Art.STAR) {
+    val lines = Side.entries.flatMap { state.repertoire[it].orEmpty() }
+    if (lines.isEmpty()) {
+        Quiet(stringResource(R.string.lab_repertoire_empty))
+        return@SectionCard
+    }
+    if (state.due > 0) PrimaryButton(pluralStringResource(R.plurals.lab_practise, state.due, state.due), actions::practise, Modifier.fillMaxWidth(), art = Art.PAWN)
+    val notation = LocalMoveNotation.current
+    Column {
+        for (kept in lines) Row(verticalAlignment = Alignment.CenterVertically) {
+            val status = when {
+                kept.studied?.isLearned != true -> stringResource(R.string.lab_line_new)
+                kept.isDue -> stringResource(R.string.lab_line_due)
+                kept.studied.mastery >= Mastery.RELIABLE -> stringResource(R.string.lab_line_kept)
+                else -> stringResource(R.string.lab_line_learned)
+            }
+            ListRow(
+                if (kept.line.side == Side.WHITE) Art.PAWN else Art.SHIELD,
+                stringResource(if (kept.line.side == Side.WHITE) R.string.lab_line_white else R.string.lab_line_black, kept.line.name),
+                remember(kept.line, notation) { notation.line(Position.START, kept.line.moves) },
+                status,
+                Modifier.weight(1f),
+                onClick = { actions.open(kept.line.moves) },
+            )
+            ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, kept.line.name), { actions.drop(kept.line) })
+        }
+    }
+}
+
+interface NotesActions {
+    fun begin()
+    fun setUp()
+    fun open(note: Note)
+    fun delete(note: Note)
+    fun leave()
+}
+
+/** The laboratory's front page: an empty board, any position, and everything that has been saved. */
+@Composable
+fun NotesScreen(notes: List<Note>?, actions: NotesActions, modifier: Modifier = Modifier) = Page(stringResource(R.string.lab_title), actions::leave, modifier) {
+    LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxSize().testTag("notes"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item(key = "begin") { ActionCard(Art.PAWN, null, stringResource(R.string.lab_begin), stringResource(R.string.lab_begin_detail), actions::begin) }
+        item(key = "set up") { ActionCard(Art.COMPASS, null, stringResource(R.string.lab_set_up), stringResource(R.string.lab_set_up_detail), actions::setUp) }
+        if (notes == null) return@LazyColumn
+        if (notes.isEmpty()) item(key = "empty") { Quiet(stringResource(R.string.lab_notes_empty), Modifier.padding(horizontal = 4.dp)) }
+        items(notes, key = { it.id }) { note ->
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val notation = LocalMoveNotation.current
+                    ListRow(
+                        Art.SCROLL, note.name, remember(note, notation) { notation.line(note.tree.start, note.tree.mainLine().take(12)) }, null, Modifier.weight(1f), onClick = { actions.open(note) },
+                    )
+                    ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, note.name), { actions.delete(note) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Page(title: String, onLeave: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) = ForgeBackground(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ScreenHeader(stringResource(R.string.lab_kind), title, Modifier.widthIn(max = 680.dp), onLeave, stringResource(R.string.lab_leave)) {
+            // As wide as the way back, so that the title is in the middle.
+            Box(Modifier.size(48.dp))
+        }
+        content()
+    }
+}

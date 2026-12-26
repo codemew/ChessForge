@@ -43,9 +43,10 @@ class StyledCharacter(
 
     /** The next move of the opening the player wants to see, as long as the game stays in it. */
     private fun heading(library: Library, game: Game, mode: GameMode.VersusComputer): Move? {
-        val guide = mode.opening?.let(library.openings::find) ?: return null
-        val index = (0..guide.moves.size - 1).firstOrNull { guide.positionAt(it).repetitionKey == game.position.repetitionKey }
-        return index?.let { guide.moves[it] }
+        val opening = mode.opening ?: return null
+        val moves = library.openings.find(opening)?.moves ?: lineOf(opening) ?: return null
+        val index = moves.scan(Position.START, Position::play).take(moves.size).indexOfFirst { it.repetitionKey == game.position.repetitionKey }
+        return moves.getOrNull(index)
     }
 
     /** A move towards a well-known trap. */
@@ -75,6 +76,14 @@ class StyledCharacter(
         const val BAITS = 6
     }
 }
+
+/** Names any line as the opening of a game, for those that have no guide. */
+fun openingOf(moves: List<Move>): String = LINE + moves.joinToString(" ") { it.uci }
+
+private const val LINE = "line:"
+
+private fun lineOf(opening: String): List<Move>? =
+    opening.takeIf { it.startsWith(LINE) }?.removePrefix(LINE)?.split(' ')?.map { Move.parseUciOrNull(it) ?: return null }
 
 /** The style's name in the repertoire. */
 internal val Style.key: String get() = name.lowercase()
