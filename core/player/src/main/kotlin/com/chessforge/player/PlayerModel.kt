@@ -76,6 +76,9 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
     val decisionsNeeded: Int = (MIN_DECISIONS - own.size).coerceAtLeast(0)
     val isMeaningful: Boolean get() = decisionsNeeded == 0
 
+    /** The least the player is likely to be worth, or null while that is anybody's guess. */
+    val strength: Int? get() = overall.estimate?.takeIf { isMeaningful && it.isTelling }?.shown?.first
+
     /** Share of moves that were the best or nearly so. */
     val soundShare: Double = if (own.isEmpty()) 0.0 else own.count { it.quality <= Quality.GOOD }.toDouble() / own.size
 

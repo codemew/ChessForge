@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -32,7 +33,9 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
+import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertWithMessage
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +44,6 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Visits every screen outside the game itself in windows from a folded phone to a large tablet. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -71,6 +73,9 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             compose.waitForIdle()
             if (page != "Today") check("home, ${page.lowercase()}")
         }
+        openTab("Learn")
+        waitForText("Next lesson")
+        check("academy, first time")
         openTab("Progress")
         compose.waitForIdle()
         check("progress, first time")
@@ -118,6 +123,25 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Position 1 of 2")
         check("practice")
         compose.onNodeWithContentDescription("Back").performClick()
+
+        val study = container.study
+        study.reach("board", 3)
+        study.finish("board", listOf(Outcome.ALONE))
+        study.finish("lines", listOf(Outcome.SHOWN))
+        study.reach("knight", 4)
+        openTab("Learn")
+        waitForText("Go on")
+        check("academy")
+        val courses = compose.onNodeWithTag("courses")
+        courses.performScrollToNode(hasText("Tactics"))
+        compose.onNodeWithText("Tactics").performClick()
+        waitForText("Forks")
+
+        check("academy, course")
+        compose.onNodeWithText("Forks").performScrollTo().performClick()
+        waitForText("Have a look")
+        check("lesson")
+        compose.onNodeWithContentDescription("Leave").performClick()
 
         openTab("Settings")
         waitForText("Colour theme")

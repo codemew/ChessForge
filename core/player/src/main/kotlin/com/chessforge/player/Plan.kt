@@ -11,29 +11,48 @@ sealed interface Task {
     /** Go back to own mistakes. */
     data class Practise(val exercises: Int, val focus: Cause?, override val minutes: Int, override val isDone: Boolean) : Task
 
+    /** Remember lessons before they are forgotten. */
+    data class Revise(val lessons: Int, override val minutes: Int, override val isDone: Boolean) : Task
+
+    /** Learn something new. */
+    data class Learn(val next: NextLesson?, override val minutes: Int, override val isDone: Boolean) : Task
+
     /** Play a game, with one thing in mind. */
     data class Play(val level: ComputerLevel, val focus: Cause?, override val minutes: Int, override val isDone: Boolean) : Task
 }
 
 /** What has already been done today. */
-data class Today(val exercises: Int = 0, val games: Int = 0)
+data class Today(val exercises: Int = 0, val games: Int = 0, val revisions: Int = 0, val lessons: Int = 0)
 
 /**
- * Fills [minutes] with what helps most now: own mistakes that are due, about one a minute and for at most half of
- * the time, then a game. Short sessions leave the game out rather than rushing it.
+ * Fills [minutes] with what helps most now: lessons that are about to be forgotten, own mistakes that are due, about one
+ * a minute, both together for at most half of the time, then something new, then a game. Short sessions leave the game
+ * out rather than rushing it, and the lesson before the game.
  *
  * @param waiting exercises that are due or new.
+ * @param due lessons to revise.
+ * @param next what to learn; null if nothing new is left.
  */
-fun planToday(minutes: Int, waiting: Int, focus: Cause?, level: ComputerLevel, today: Today): List<Task> {
-    val exercises = (waiting + today.exercises).coerceAtMost((minutes / 2).coerceAtLeast(MIN_EXERCISES))
-    val left = minutes - exercises
+fun planToday(minutes: Int, waiting: Int, due: Int, next: NextLesson?, focus: Cause?, level: ComputerLevel, today: Today): List<Task> {
+    val old = (minutes / 2).coerceAtLeast(MIN_EXERCISES)
+    val revisions = (due + today.revisions).coerceAtMost((old / REVISION_MINUTES).coerceAtLeast(1))
+    val exercises = (waiting + today.exercises).coerceAtMost((old - revisions * REVISION_MINUTES).coerceAtLeast(0))
+    var left = minutes - exercises - revisions * REVISION_MINUTES
     return buildList {
+        if (revisions > 0) add(Task.Revise(revisions, revisions * REVISION_MINUTES, isDone = due == 0 || today.revisions >= revisions))
         if (exercises > 0) add(Task.Practise(exercises, focus, exercises, isDone = waiting == 0 || today.exercises >= exercises))
+        if ((next != null || today.lessons > 0) && left >= LESSON_MINUTES + MIN_GAME_MINUTES) {
+            add(Task.Learn(next, LESSON_MINUTES, isDone = today.lessons > 0))
+            left -= LESSON_MINUTES
+        }
         // Without games there is nothing to learn from, so the first one comes before any limit.
         if (left >= MIN_GAME_MINUTES || isEmpty()) add(Task.Play(level, focus, left.coerceAtLeast(MIN_GAME_MINUTES), isDone = today.games > 0))
     }
 }
 
+/** A few questions about one lesson. */
+const val REVISION_MINUTES = 3
+const val LESSON_MINUTES = 10
 private const val MIN_EXERCISES = 3
 private const val MIN_GAME_MINUTES = 10
 

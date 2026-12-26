@@ -11,14 +11,17 @@ import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.StockfishOpponent
+import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Traps
 import com.chessforge.play.GameStarter
 import com.chessforge.update.Updater
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -31,6 +34,7 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val reviews = storage.reviews
     val practice = storage.practice
     val teaching = storage.teaching
+    val study = storage.study
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
     val opponent: ComputerOpponent = StockfishOpponent(engine)
@@ -39,6 +43,11 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     private val language = Locale.getDefault().language
     private val openings by lazy { Openings.load(language) }
     private val traps by lazy { Traps.load(language) }
+
+    private val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
+
+    /** The curriculum. Read once, when it is first wanted. */
+    suspend fun academy(): Academy = lessons.await()
 
     /** Null where the app does not update itself. */
     val updater: Updater? = updates?.updater(context, settings.settings, scope, clock)

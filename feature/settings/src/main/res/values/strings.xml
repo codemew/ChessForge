@@ -74,7 +74,7 @@
     <string name="settings_coach_automatic_detail">Fits the explanations to how strong your reviewed games are.</string>
     <string name="settings_forget">Forget what you know about me</string>
     <string name="settings_forget_title">Forget what the coach has learned?</string>
-    <string name="settings_forget_detail">Reviews, statistics and practice are deleted from this device for good. Your games stay, and can be reviewed again.</string>
+    <string name="settings_forget_detail">Reviews, statistics, practice and your progress in the academy are deleted from this device for good. Your games stay, and can be reviewed again.</string>
     <string name="settings_forget_confirm">Forget</string>
     <string name="settings_forget_keep">Keep</string>
     <string name="settings_coach_simple">Simple</string>

@@ -64,6 +64,14 @@
     <!-- For example "What to work on first: Overlooking a threat" -->
     <string name="progress_plan_first">What to work on first: %1$s</string>
     <!-- The opponent's name and level, for example "Play Pip, level 1". -->
+    <plurals name="progress_plan_revise">
+        <item quantity="one">Revise %d lesson</item>
+        <item quantity="other">Revise %d lessons</item>
+    </plurals>
+    <string name="progress_plan_revise_detail">Remembering just before you forget teaches most.</string>
+    <string name="progress_plan_learn">Learn: %1$s</string>
+    <string name="progress_plan_learned">Learn something new</string>
+    <string name="progress_plan_learned_detail">You have finished every lesson of the academy.</string>
     <string name="progress_plan_play">Play %1$s, level %2$d</string>
     <string name="progress_plan_play_detail">Going by your results, this should be an even game.</string>
 

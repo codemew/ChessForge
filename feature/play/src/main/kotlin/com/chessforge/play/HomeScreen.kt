@@ -46,6 +46,8 @@ import com.chessforge.design.forge
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
 import com.chessforge.game.TimeControl
+import com.chessforge.learn.title
+import com.chessforge.player.NextLesson
 import kotlin.math.roundToInt
 
 interface HomeActions {
@@ -55,6 +57,9 @@ interface HomeActions {
     fun playComputer(level: ComputerLevel?)
     fun playFriend(time: TimeControl?)
     fun practise()
+
+    /** Opens the lesson, or its revision if that is what it is about. */
+    fun learn(next: NextLesson)
 
     /** What is known about the player, and the games waiting to be gone over. */
     fun showProgress()
@@ -154,6 +159,9 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         pluralStringResource(R.plurals.play_home_practice_detail, state.exercises, state.exercises),
         actions::practise,
     )
+    state.lesson?.let { next ->
+        ActionCard(Art.BOOKS, stringResource(R.string.play_home_academy, stringResource(next.title)), next.lesson.name, next.lesson.goal, { actions.learn(next) })
+    }
     if (state.unreviewed > 0) ActionCard(
         Art.OWL,
         stringResource(R.string.play_teacher),

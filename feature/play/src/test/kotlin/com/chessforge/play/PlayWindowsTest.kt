@@ -1,0 +1,192 @@
+package com.chessforge.play
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onRoot
+import com.chessforge.board.BoardPalette
+import com.chessforge.board.BoardStyle
+import com.chessforge.board.LocalBoardStyle
+import com.chessforge.chess.Side
+import com.chessforge.design.ChessForgeTheme
+import com.chessforge.game.ComputerStatus
+import com.chessforge.game.Game
+import com.chessforge.game.GameMode
+import com.chessforge.game.Seating
+import com.chessforge.game.TimeControl
+import com.chessforge.play.TestGames.back
+import com.chessforge.testing.Window
+import com.chessforge.testing.Windows
+import com.chessforge.testing.WindowsTest
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+
+/** Games and exercises in every window. */
+abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
+
+    override fun isLight(situation: String) = situation == "middlegame" || situation.startsWith("hint") || situation.startsWith("review")
+
+    override fun isPictured(situation: String) =
+        situation in PICTURED || situation.startsWith("talk") && !situation.endsWith("text") && !situation.endsWith("board")
+
+    protected fun visit(situations: Map<String, GameUiState>) {
+        var ui by mutableStateOf(situations.values.first())
+        visit(situations, { ui = it }) { GameScreen(ui, NoActions(), hinge = window.hinge) }
+    }
+
+    protected fun practise(situations: Map<String, PracticeUi>) {
+        var ui by mutableStateOf(situations.values.first())
+        visit(situations, { ui = it }) { PracticeScreen(PracticeState.Ready(ui), NoPracticeActions, hinge = window.hinge) }
+    }
+
+    /** Plays the last moves of a game and waits for what is said about the result. */
+    protected fun end(name: String, mode: GameMode, before: Game, after: Game) {
+        var ui by mutableStateOf(TestGames.ui(before, mode))
+        compose.setContent {
+            CompositionLocalProvider(LocalBoardStyle provides BoardStyle(isTilted = true, varied = BoardPalette.Varied)) {
+                ChessForgeTheme(darkTheme = name != "won") { GameScreen(ui, NoActions(), hinge = window.hinge) }
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        ui = TestGames.ui(after, mode)
+        // The picture shows the last frame that was really drawn, so time passes in steps.
+        repeat(12) {
+            compose.mainClock.advanceTimeBy(200)
+            compose.waitForIdle()
+        }
+        screenshot("result, $name")
+        compose.mainClock.advanceTimeBy(5_000)
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val buttons = compose.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag("result"))).fetchSemanticsNodes()
+        assertWithMessage("${window.name}, $name: buttons").that(buttons.size).isAtLeast(3)
+        for (button in buttons) {
+            val bounds = button.unclippedBounds()
+            assertWithMessage("${window.name}, $name: ${button.label()} at $bounds").that(bounds.left >= 0 && bounds.right <= root.right).isTrue()
+            assertWithMessage("${window.name}, $name: ${button.label()} is large enough").that(bounds.minSide()).isAtLeast(47.9f * compose.density.density)
+        }
+    }
+
+    private companion object {
+        val PICTURED = setOf(
+            "start", "middlegame", "finished", "face to face", "two players", "greeting",
+            "hint 1", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved",
+            "middlegame on a flat board", "review of a mistake on a flat board", "hint 3 with large text", "warning 1 with large text",
+        )
+    }
+}
+
+// Several classes rather than several tests, and named so that Gradle deals them out evenly: they run side by side.
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsGameTest(window: Window) : PlayWindowsTest(window) {
+    private val situations = mapOf(
+        "start" to TestGames.ui(),
+        "middlegame" to TestGames.ui(TestGames.opera.back(10), status = ComputerStatus.THINKING),
+        "looking back" to TestGames.ui(TestGames.opera, viewedPly = 20),
+        "finished" to TestGames.ui(TestGames.opera),
+        "engine failed" to TestGames.ui(TestGames.opera.back(2), status = ComputerStatus.FAILED),
+        "face to face" to TestGames.ui(TestGames.opera.back(5), TestGames.local(Seating.FACE_TO_FACE)),
+        "two players" to TestGames.ui(TestGames.opera.back(8), TestGames.local(time = TimeControl(10, 0))),
+    )
+
+    @Test
+    fun `everything fits, nothing overlaps and the board leads`() = visit(situations)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
+    private val coached = mapOf(
+        "hint 1" to TestGames.hint(1),
+        "hint 2" to TestGames.hint(2),
+        "hint 3" to TestGames.hint(3),
+        "coach thinking" to TestGames.coachThinking,
+        "warning 1" to TestGames.warning(1),
+        "warning 2" to TestGames.warning(2),
+        "warning 3" to TestGames.warning(3),
+    )
+
+    @Test
+    fun `the coach finds room in every window`() = visit(coached)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsTalkTest(window: Window) : PlayWindowsTest(window) {
+    @Test
+    fun `whatever the teacher says finds room in every window`() = visit(TestGames.talk)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsPracticeTest(window: Window) : PlayWindowsTest(window) {
+    @Test
+    fun `a position to practise finds room in every window`() = practise(TestGames.practice)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsReviewTest(window: Window) : PlayWindowsTest(window) {
+    private val reviews = mapOf(
+        "review" to TestGames.review(),
+        "review begun" to TestGames.review(plies = 9),
+        "review of a mistake" to TestGames.review(at = 18),
+        "review, better line" to TestGames.review(at = 18, through = true),
+    )
+
+    @Test
+    fun `a review finds room in every window`() = visit(reviews)
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class WindowsResultTest(window: Window) : PlayWindowsTest(window) {
+    private val opera = TestGames.opera
+
+    @Test
+    fun `a win fits`() = end("won", TestGames.computer, opera.back(1), opera)
+
+    @Test
+    fun `a loss fits`() = end("lost", TestGames.computer.copy(humanSide = Side.BLACK), opera.back(1), opera)
+
+    @Test
+    fun `a draw between friends fits`() = opera.back(9).let { end("draw", TestGames.local(), it, it.agreeDraw()) }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun windows() = Windows
+    }
+}

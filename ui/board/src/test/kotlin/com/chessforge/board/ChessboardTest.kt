@@ -135,6 +135,39 @@ class ChessboardTest(private val isTilted: Boolean) {
         square("b1").performSemanticsAction(SemanticsActions.OnClick)
         square("c3").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(played).containsExactly("b1c3")
+        // The next move is made on the next position.
+        square("e7").performSemanticsAction(SemanticsActions.OnClick)
+        square("e5").performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(played).containsExactly("b1c3", "e7e5").inOrder()
+    }
+
+    @Test
+    fun `squares can be pointed at instead of playing, one position after the other`() {
+        val touched = mutableListOf<String>()
+        var meant by mutableStateOf(setOf(Square.parse("e4"), Square.parse("e8")))
+        position = Position.START
+        compose.setContent {
+            ChessForgeTheme {
+                Chessboard(
+                    position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true,
+                    touch = BoardTouch(meant) { touched += "$it" },
+                ) { played += it.uci }
+            }
+        }
+        for (name in listOf("e2", "e4", "e8")) tap(name)
+        square("a1").performSemanticsAction(SemanticsActions.OnClick)
+        board().requestFocus()
+        board().performKeyInput { pressKey(Key.Enter) }
+        assertThat(touched).containsExactly("e2", "e4", "e8", "a1", "e4").inOrder()
+
+        touched.clear()
+        position = Fen.parse("4k3/8/8/8/8/8/8/4K3 w - - 0 1")
+        meant = setOf(Square.parse("e1"))
+        compose.waitForIdle()
+        tap("e1")
+        tap("d1")
+        assertThat(touched).containsExactly("e1", "d1").inOrder()
+        assertThat(played).isEmpty()
     }
 
     @Test

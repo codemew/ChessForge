@@ -11,16 +11,22 @@ import com.chessforge.data.GameSummary
 import com.chessforge.data.PracticeRepository
 import com.chessforge.data.ReviewRepository
 import com.chessforge.data.SettingsRepository
+import com.chessforge.data.StudyRepository
 import com.chessforge.data.played
 import com.chessforge.engine.EngineException
 import com.chessforge.game.GameMode
+import com.chessforge.knowledge.Academy
+import com.chessforge.knowledge.Lesson
 import com.chessforge.player.Attempt
 import com.chessforge.player.Count
 import com.chessforge.player.Exercise
 import com.chessforge.player.Mastery
 import com.chessforge.player.PlayerModel
+import com.chessforge.player.Studied
 import com.chessforge.player.Task
 import com.chessforge.player.Today
+import com.chessforge.player.dueLessons
+import com.chessforge.player.newLesson
 import com.chessforge.player.planToday
 import com.chessforge.player.queue
 import com.chessforge.player.retention
@@ -34,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -48,6 +55,8 @@ data class ProgressState(
     /** What the plan is made for. */
     val minutes: Int,
     val practice: PracticeRecord,
+    /** The lesson that has waited longest to be revised. */
+    val due: Lesson?,
     val unreviewed: Int,
     val work: Work,
 )
@@ -75,6 +84,8 @@ class ProgressViewModel(
     private val games: GameRepository,
     private val reviews: ReviewRepository,
     practice: PracticeRepository,
+    study: StudyRepository,
+    load: suspend () -> Academy,
     private val settings: SettingsRepository,
     private val analyst: Analyst,
     private val clock: () -> Long,
@@ -93,12 +104,13 @@ class ProgressViewModel(
     private val handled = mutableSetOf<String>()
 
     private val practised = combine(practice.exercises, practice.attempts, ::Pair)
+    private val studied = combine(flow<Academy?> { emit(null); emit(load()) }, study.lessons, ::Pair)
     private val minutes = settings.settings.map { it.dailyMinutes }.distinctUntilChanged()
 
     /** Null until the first look at the database. */
     val state: StateFlow<ProgressState?> =
-        combine(reviews.player, practised, games.summaries, minutes) { player, (exercises, attempts), summaries, minutes ->
-            describe(player, exercises, attempts, summaries, minutes)
+        combine(reviews.player, practised, games.summaries, studied, minutes) { player, (exercises, attempts), summaries, (academy, lessons), minutes ->
+            describe(player, exercises, attempts, summaries, academy, lessons, minutes)
         }.flowOn(Dispatchers.Default).combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
             .combine(work) { state, work -> state.copy(work = work) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -108,6 +120,8 @@ class ProgressViewModel(
         exercises: List<Exercise>,
         attempts: List<Attempt>,
         summaries: List<GameSummary>,
+        academy: Academy?,
+        lessons: Map<String, Studied>,
         minutes: Int,
     ): ProgressState {
         val now = clock()
@@ -116,12 +130,17 @@ class ProgressViewModel(
         val today = Today(
             exercises = attempts.filter { it.atMillis >= dayStart }.distinctBy { it.gameId to it.ply }.size,
             games = summaries.count { it.mode is GameMode.VersusComputer && it.result != null && it.updatedAtMillis >= dayStart },
+            revisions = lessons.values.count { (it.revisedAtMillis ?: 0) >= dayStart },
+            lessons = lessons.values.count { (it.learnedAtMillis ?: 0) >= dayStart },
         )
+        val due = academy?.let { dueLessons(it, lessons, now) }.orEmpty()
+        val next = academy?.let { newLesson(it, lessons, player.focus, player.strength) }
         return ProgressState(
             player,
-            planToday(minutes, waiting, player.focus, suggestLevel(summaries.played()), today),
+            planToday(minutes, waiting, due.size, next, player.focus, suggestLevel(summaries.played()), today),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
+            due.firstOrNull(),
             unreviewed = 0,
             Work.None,
         )

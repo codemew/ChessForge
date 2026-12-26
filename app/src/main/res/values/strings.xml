@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">ChessForge</string>
     <string name="nav_play">Play</string>
+    <string name="nav_learn">Learn</string>
     <string name="nav_games">Games</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_settings">Settings</string>

@@ -8,12 +8,13 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
+  <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and eight courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="A trophy and confetti after a win">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
-**Phases 1 to 3 of 8 are built.**
+**Phases 1 to 4 of 8 are built.**
 
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
@@ -24,6 +25,9 @@ and every evaluation comes from Stockfish.
 - **Openings, traps and plans on the way.** Hoot names your opening, smells traps, notices what the position asks for, and
   every few games offers to teach you an opening, with the computer playing along. He knows 33 openings, 24 traps and
   far too many puns.
+- **An academy** of 60 lessons in 8 courses, from the first knight move to breaking a fortress. Every lesson is played on
+  the board: look, try it with a hint, spot the mistake, then find it alone in positions you have not seen. What you
+  learned comes back before you forget it, and an examination lets you skip what you know.
 - **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
   line on the board.
 - **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
@@ -33,8 +37,8 @@ and every evaluation comes from Stockfish.
 - **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
-Two people playing each other get none of the coach: a two-player game has no engine to ask. The academy,
-opponents with their own style and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
+Two people playing each other get none of the coach: a two-player game has no engine to ask. Opponents
+with their own style and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build
@@ -88,15 +92,16 @@ yourself, pass `-PappVersion=0.2.0` to Gradle.
 | `./gradlew :core:player:baseline -Pstep=check -Previews=/path/games.rev` | Tests the player model on rated games; [how to make the file](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
 
-The layout tests save screenshots in `feature/play/build/screenshots` and `app/build/screenshots`.
+The layout tests save screenshots in `build/screenshots` of `feature/play`, `feature/learn` and `app`.
 
 ## Layout
 
 ```
 app/              navigation, folds, sharing
-feature/          play, library, progress, settings, update screens
-ui/               design (theme), board (chessboard), coach (its words)
-core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps),
+feature/          play, learn, library, progress, settings, update screens
+ui/               design (theme), board (chessboard), coach (its words), study (pages with a board and a card),
+                  testing (windows for layout tests)
+core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps, academy),
                   analysis (coach, review), player (Chess Twin, practice), data (storage)
 engine/           native (vendored Stockfish), stockfish (Android package)
 build-logic/      shared build settings

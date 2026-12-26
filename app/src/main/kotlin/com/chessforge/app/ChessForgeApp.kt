@@ -52,6 +52,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.chessforge.analysis.Cause
 import com.chessforge.chess.Move
+import com.chessforge.chess.Square
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
@@ -61,6 +62,15 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.Course
+import com.chessforge.knowledge.Lesson
+import com.chessforge.learn.AcademyActions
+import com.chessforge.learn.AcademyScreen
+import com.chessforge.learn.AcademyViewModel
+import com.chessforge.learn.StudyActions
+import com.chessforge.learn.StudyKind
+import com.chessforge.learn.StudyScreen
+import com.chessforge.learn.StudyViewModel
 import com.chessforge.library.LibraryScreen
 import com.chessforge.library.LibraryViewModel
 import com.chessforge.play.GameActions
@@ -77,6 +87,7 @@ import com.chessforge.play.PracticeActions
 import com.chessforge.play.PracticeScreen
 import com.chessforge.play.PracticeViewModel
 import com.chessforge.player.Measure
+import com.chessforge.player.NextLesson
 import com.chessforge.player.suggestLevel
 import com.chessforge.progress.Claim
 import com.chessforge.progress.EvidenceScreen
@@ -87,7 +98,6 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
-import com.chessforge.study.Hinge
 import com.chessforge.update.Arrival
 import com.chessforge.update.UpdateActions
 import com.chessforge.update.UpdateNotice
@@ -100,6 +110,11 @@ import kotlinx.serialization.Serializable
 import com.chessforge.play.R as PlayR
 
 @Serializable internal data object HomeRoute
+
+@Serializable internal data object LearnRoute
+
+/** [kind] is the name of a [StudyKind], [id] that of a lesson or a course. */
+@Serializable internal data class StudyRoute(val kind: String, val id: String)
 
 @Serializable internal data object GamesRoute
 
@@ -125,6 +140,7 @@ import com.chessforge.play.R as PlayR
 
 private enum class Tab(val route: Any, val type: KClass<*>, val art: Art, @StringRes val label: Int) {
     PLAY(HomeRoute, HomeRoute::class, Art.PAWN, R.string.nav_play),
+    LEARN(LearnRoute, LearnRoute::class, Art.BOOKS, R.string.nav_learn),
     GAMES(GamesRoute, GamesRoute::class, Art.SCROLL, R.string.nav_games),
     PROGRESS(ProgressRoute, ProgressRoute::class, Art.CHART, R.string.nav_progress),
     SETTINGS(SettingsRoute, SettingsRoute::class, Art.GEAR, R.string.nav_settings),
@@ -208,7 +224,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         exitTransition = { fadeOut(tween(FADE_MILLIS)) },
     ) {
         composable<HomeRoute> {
-            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.clock) }
+            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.study, container::academy, container.clock) }
             val state by model.state.collectAsStateWithLifecycle()
             val actions = remember(navigator) {
                 object : HomeActions {
@@ -217,6 +233,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun playFriend(time: TimeControl?) =
                         navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun learn(next: NextLesson) = navigator.study(next)
                     override fun showProgress() = navigator.open(Tab.PROGRESS)
                 }
             }
@@ -264,6 +281,19 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         ) { entry ->
             GameDestination(entry.toRoute(), container, activity, navigator, files)
         }
+        composable<LearnRoute> {
+            val model = viewModel { AcademyViewModel(container::academy, container.study, container.reviews, container.clock) }
+            val state by model.state.collectAsStateWithLifecycle()
+            val actions = remember(navigator) {
+                object : AcademyActions {
+                    override fun open(lesson: Lesson) = navigator.study(StudyKind.LESSON, lesson.id)
+                    override fun revise(lesson: Lesson) = navigator.study(StudyKind.REVISION, lesson.id)
+                    override fun examine(course: Course) = navigator.study(StudyKind.EXAMINATION, course.id)
+                }
+            }
+            AcademyScreen(state, actions, tabPage)
+        }
+        composable<StudyRoute> { entry -> StudyDestination(entry.toRoute(), container, activity, navigator) }
         composable<GamesRoute> {
             val model = viewModel { LibraryViewModel(container.games) }
             val state by model.state.collectAsStateWithLifecycle()
@@ -279,7 +309,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<ProgressRoute> {
             val model = viewModel {
-                ProgressViewModel(container.games, container.reviews, container.practice, container.settings, container.analyst, container.clock)
+                ProgressViewModel(
+                    container.games, container.reviews, container.practice, container.study, container::academy, container.settings, container.analyst, container.clock,
+                )
             }
             LifecycleStartEffect(model) {
                 model.setVisible(true)
@@ -292,6 +324,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun stop() = model.stop()
                     override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun learn(next: NextLesson) = navigator.study(next)
                     override fun play(level: ComputerLevel) = navigator.navigate(NewComputerGameRoute(level.number)) { launchSingleTop = true }
                     override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
                     override fun showEvidence(measure: Measure, happened: Boolean) =
@@ -427,6 +460,38 @@ private fun PracticeDestination(container: AppContainer, activity: Activity, nav
         }
     }
     PracticeScreen(state, actions, hinge = rememberHinge(activity))
+}
+
+private fun NavHostController.study(kind: StudyKind, id: String) = navigate(StudyRoute(kind.name, id)) { launchSingleTop = true }
+
+private fun NavHostController.study(next: NextLesson) = study(if (next is NextLesson.Revise) StudyKind.REVISION else StudyKind.LESSON, next.lesson.id)
+
+@Composable
+private fun StudyDestination(route: StudyRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
+    val model = viewModel { StudyViewModel(StudyKind.valueOf(route.kind), route.id, container::academy, container.study, container.analyst, container.clock) }
+    LifecycleStartEffect(model) {
+        model.setVisible(true)
+        onStopOrDispose { model.setVisible(false) }
+    }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val state by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : StudyActions {
+            override fun play(move: Move) = model.play(move)
+            override fun touch(square: Square) = model.touch(square)
+            override fun answer(index: Int) = model.answer(index)
+            override fun help() = model.help()
+            override fun tryAgain() = model.tryAgain()
+            override fun next() = model.next()
+            override fun back() = model.back()
+            override fun changeView() = container.changeView()
+            override fun leave() = leave()
+            override fun open(lesson: Lesson) = navigator.navigate(StudyRoute(StudyKind.LESSON.name, lesson.id)) {
+                popUpTo<StudyRoute> { inclusive = true }
+            }
+        }
+    }
+    StudyScreen(state, actions, hinge = rememberHinge(activity))
 }
 
 @Composable

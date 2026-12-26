@@ -58,6 +58,7 @@ import com.chessforge.player.Estimate
 import com.chessforge.player.Habit
 import com.chessforge.player.Mastery
 import com.chessforge.player.Measure
+import com.chessforge.player.NextLesson
 import com.chessforge.player.PlayerModel
 import com.chessforge.player.Skill
 import com.chessforge.player.Task
@@ -75,6 +76,9 @@ interface ProgressActions {
     fun stop()
     fun setMinutes(minutes: Int)
     fun practise()
+
+    /** Opens the lesson, or its revision if that is what it is about. */
+    fun learn(next: NextLesson)
     fun play(level: ComputerLevel)
 
     /** Shows the moves behind a statement. */
@@ -160,6 +164,20 @@ private fun Plan(state: ProgressState, actions: ProgressActions) = SectionCard(s
                 task,
                 // More of the same is welcome, but only while something is waiting.
                 actions::practise.takeIf { state.practice.waiting > 0 },
+            )
+            is Task.Revise -> Step(
+                Art.BOOKS,
+                pluralStringResource(R.plurals.progress_plan_revise, task.lessons, task.lessons),
+                state.due?.let { stringResource(R.string.progress_plan_first, it.name) } ?: stringResource(R.string.progress_plan_revise_detail),
+                task,
+                state.due?.let { due -> { actions.learn(NextLesson.Revise(due, others = 0)) } },
+            )
+            is Task.Learn -> Step(
+                Art.SEEDLING,
+                task.next?.let { stringResource(R.string.progress_plan_learn, it.lesson.name) } ?: stringResource(R.string.progress_plan_learned),
+                task.next?.lesson?.goal ?: stringResource(R.string.progress_plan_learned_detail),
+                task,
+                task.next?.let { next -> { actions.learn(next) } },
             )
             is Task.Play -> Step(
                 task.level.opponent.art,

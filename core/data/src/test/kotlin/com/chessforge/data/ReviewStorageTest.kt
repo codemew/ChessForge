@@ -345,4 +345,12 @@ class ReviewStorageTest {
             .isEqualTo(GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.EVERYTHING, lesson = null))
         assertThat(storage.teaching.memoryFor("a").times("opening:scotch")).isEqualTo(0)
     }
+
+    @Test
+    fun `what the coach has said before the academy opened is kept`() = runTest {
+        val storage = open(earlier(5) { execSQL("INSERT INTO topics VALUES ('trap:legal',2,100)") })
+        assertThat(storage.teaching.memoryFor("a").times("trap:legal")).isEqualTo(2)
+        assertThat(storage.study.lessons.first()).isEmpty()
+        assertThat(storage.study.seenAt()).isEmpty()
+    }
 }

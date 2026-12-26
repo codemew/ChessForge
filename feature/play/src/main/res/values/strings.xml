@@ -172,6 +172,7 @@
         <item quantity="one">%d position from your games is waiting</item>
         <item quantity="other">%d positions from your games are waiting</item>
     </plurals>
+    <string name="play_home_academy">Academy · %s</string>
     <string name="play_home_review">Go over your games</string>
     <plurals name="play_home_review_detail">
         <item quantity="one">%d finished game hasn’t been looked at</item>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -82,6 +83,14 @@ private const val MOVE_MILLIS = 190
 private const val LIFT_MILLIS = 330
 
 /**
+ * Lets the player point at squares instead of playing moves.
+ *
+ * @property meant the squares it may well be about. On a leaning board a piece stands in front of the square behind
+ *   it, and this tells which of the two a finger there means.
+ */
+class BoardTouch(val meant: Set<Square>, val onTouch: (Square) -> Unit)
+
+/**
  * A board that shows [position] and, while [interactive], lets the side to move play on it by tapping,
  * dragging, keyboard or accessibility service.
  *
@@ -91,6 +100,7 @@ private const val LIFT_MILLIS = 330
  * @param lastMove highlighted with the move's two squares.
  * @param marks points things out on the board.
  * @param upsideDownSide draws this side's pieces rotated, for a player sitting on the far side.
+ * @param touch takes the place of moves, whether or not the board is [interactive].
  */
 @Composable
 fun Chessboard(
@@ -102,6 +112,7 @@ fun Chessboard(
     marks: BoardMarks = BoardMarks.None,
     interactive: Boolean = false,
     upsideDownSide: Side? = null,
+    touch: BoardTouch? = null,
     onMove: (Move) -> Unit = {},
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -110,7 +121,8 @@ fun Chessboard(
         if (geometry.squareSize == 0) return@BoxWithConstraints
         val boardSize = with(LocalDensity.current) { DpSize(view.size.width.toDp(), view.size.height.toDp()) }
 
-        val input = remember(position, interactive) { BoardInput(position, interactive) }
+        val isPlayable = interactive && touch == null
+        val input = remember(position, isPlayable) { BoardInput(position, isPlayable) }
         val haptics = LocalHapticFeedback.current
         // A piece the player has just dropped is already where it belongs and must not slide there again.
         val landed = remember { arrayOf<Square?>(null) }
@@ -121,8 +133,19 @@ fun Chessboard(
         fun touched() {
             if (style.hapticFeedback) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         }
+        fun use(square: Square) {
+            if (touch == null) {
+                input.tap(square)?.let(::play)
+            } else {
+                touched()
+                touch.onTouch(square)
+            }
+        }
         val currentInput = rememberUpdatedState(input)
         val currentPlay = rememberUpdatedState(::play)
+        val currentTouch = rememberUpdatedState(touch)
+        // Lambdas and not references: two references to `use` count as equal, whatever position they were made for.
+        val currentUse = rememberUpdatedState { square: Square -> use(square) }
 
         val motion = rememberMotion(position, style.animateMoves, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS)
         val artist = rememberBoardArtist(geometry, style)
@@ -148,7 +171,7 @@ fun Chessboard(
                         Key.DirectionUp -> 0 to -1
                         Key.DirectionDown -> 0 to 1
                         Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
-                            input.tap(cursor)?.let(::play)
+                            use(cursor)
                             return@onKeyEvent true
                         }
                         Key.Escape -> {
@@ -165,6 +188,11 @@ fun Chessboard(
                 .pointerInput(view) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
+                        currentTouch.value?.let { pointing ->
+                            val square = view.pick(down.position, currentInput.value.position) { it in pointing.meant }
+                            if (waitForUpOrCancellation() != null && square != null) currentUse.value(square)
+                            return@awaitEachGesture
+                        }
                         val active = currentInput.value
                         val square = view.pick(down.position, active.position) { active.canPickUp(it) || it in active.targets }
                             ?: return@awaitEachGesture
@@ -310,7 +338,7 @@ fun Chessboard(
                     }
                 }
             }
-            SquareNodes(view, position, input, marks.rings.keys) { square -> input.tap(square)?.let(::play) }
+            SquareNodes(view, position, input, marks.rings.keys, input.enabled || touch != null) { use(it) }
 
             if (input.promotion != null) {
                 PromotionPicker(
@@ -358,11 +386,11 @@ private fun rememberMotion(position: Position, animate: Boolean, landed: Array<S
 
 /** One accessible node per square, laid over the drawing. */
 @Composable
-private fun SquareNodes(view: BoardView, position: Position, input: BoardInput, marked: Set<Square>, onClick: (Square) -> Unit) {
+private fun SquareNodes(view: BoardView, position: Position, input: BoardInput, marked: Set<Square>, enabled: Boolean, onClick: (Square) -> Unit) {
     val targets = input.targets
     Layout(content = {
         for (square in Square.all) {
-            SquareNode(square, position.pieceAt(square), square == input.selected, square in targets, square in marked, input.enabled, onClick)
+            SquareNode(square, position.pieceAt(square), square == input.selected, square in targets, square in marked, enabled, onClick)
         }
     }) { measurables, _ ->
         val places = Square.all.map { view.bounds(it).roundToIntRect() }

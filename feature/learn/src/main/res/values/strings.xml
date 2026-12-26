@@ -1,0 +1,145 @@
+<resources>
+    <!-- The academy -->
+    <string name="learn_academy_kind">Professor Hoot’s academy</string>
+    <string name="learn_academy_title">Learn</string>
+    <plurals name="learn_learned">
+        <item quantity="one">%1$d of %2$d lesson learned</item>
+        <item quantity="other">%1$d of %2$d lessons learned</item>
+    </plurals>
+    <string name="learn_next_revise">About to be forgotten</string>
+    <string name="learn_next_continue">Where you left off</string>
+    <string name="learn_next_helps">Picked for you</string>
+    <string name="learn_next_learn">Next lesson</string>
+    <string name="learn_next_revise_detail">You learned this a while ago. A few new tasks will keep it fresh.</string>
+    <plurals name="learn_next_revise_more">
+        <item quantity="one">%d more lesson is waiting to be revised.</item>
+        <item quantity="other">%d more lessons are waiting to be revised.</item>
+    </plurals>
+    <string name="learn_next_continue_detail">You had come to page %d.</string>
+    <string name="learn_next_helps_detail">It helps against what costs you most at the moment: %s.</string>
+    <string name="learn_revise">Revise</string>
+    <string name="learn_continue">Go on</string>
+    <string name="learn_start">Start</string>
+    <string name="learn_all_done">Everything is learned</string>
+    <string name="learn_all_done_detail">There is nothing left that I could teach you today. Lessons come back when it is time.</string>
+    <plurals name="learn_course_progress">
+        <item quantity="one">%1$d of %2$d learned</item>
+        <item quantity="other">%1$d of %2$d learned</item>
+    </plurals>
+    <string name="learn_course_open">Show the lessons</string>
+    <string name="learn_course_close">Hide the lessons</string>
+    <string name="learn_lesson_begun">Page %1$d of %2$d</string>
+    <string name="learn_lesson_due">Learned. Time to revise</string>
+    <plurals name="learn_lesson_returns">
+        <item quantity="one">Learned. Comes back tomorrow</item>
+        <item quantity="other">Learned. Comes back in %d days</item>
+    </plurals>
+    <plurals name="learn_lesson_kept">
+        <item quantity="one">Well remembered. Comes back tomorrow</item>
+        <item quantity="other">Well remembered. Comes back in %d days</item>
+    </plurals>
+    <string name="learn_examination">Examination</string>
+    <string name="learn_examination_detail">Tasks from every lesson of this course, without help. What you know counts as learned.</string>
+
+    <!-- At the board -->
+    <string name="learn_leave">Leave</string>
+    <string name="learn_kind_lesson">Lesson · page %1$d of %2$d</string>
+    <string name="learn_kind_revision">Revision · task %1$d of %2$d</string>
+    <string name="learn_kind_examination">Examination · task %1$d of %2$d</string>
+    <string name="learn_next">Next</string>
+    <string name="learn_finish">Finish</string>
+    <string name="learn_back">Back</string>
+    <string name="learn_hint">Hint</string>
+    <string name="learn_which_piece">Which piece?</string>
+    <string name="learn_show_me">Show me</string>
+    <string name="learn_no_idea">I don’t know</string>
+    <string name="learn_again">Try again</string>
+
+    <string name="learn_look">Have a look</string>
+    <string name="learn_warning">Mind this one</string>
+    <string name="learn_mistake">%s is a mistake</string>
+    <string name="learn_together">Try it</string>
+    <string name="learn_your_turn">Your turn</string>
+    <string name="learn_on_your_own">Now on your own</string>
+    <string name="learn_question">A question</string>
+    <string name="learn_find_white">You are White. Find the best move.</string>
+    <string name="learn_find_black">You are Black. Find the best move.</string>
+    <string name="learn_find_more">That was right. And now?</string>
+    <string name="learn_watch">Watch the board</string>
+    <string name="learn_checking">Let me look at that…</string>
+    <string name="learn_not_yet">Not quite</string>
+    <string name="learn_not_yet_detail">That is not the move this is about. Have another look.</string>
+    <string name="learn_almost">Good, but there is better</string>
+    <string name="learn_almost_detail">Nothing wrong with that move. There is a stronger one, though.</string>
+    <string name="learn_touch_pawn">Touch every square this pawn can go to.</string>
+    <string name="learn_touch_knight">Touch every square this knight can go to.</string>
+    <string name="learn_touch_bishop">Touch every square this bishop can go to.</string>
+    <string name="learn_touch_rook">Touch every square this rook can go to.</string>
+    <string name="learn_touch_queen">Touch every square this queen can go to.</string>
+    <string name="learn_touch_king">Touch every square this king can go to.</string>
+    <plurals name="learn_touch_left">
+        <item quantity="one">%d square is still missing.</item>
+        <item quantity="other">%d squares are still missing.</item>
+    </plurals>
+    <string name="learn_touch_wrong">Not %s. Look again.</string>
+    <string name="learn_answer_wrong">Not that one. What else could it be?</string>
+    <string name="learn_noted">Noted</string>
+    <string name="learn_noted_detail">I say nothing until the end. Owls can keep a secret.</string>
+    <string-array name="learn_right">
+        <item>That’s it!</item>
+        <item>Exactly</item>
+        <item>Well seen</item>
+        <item>Right!</item>
+    </string-array>
+    <string name="learn_right_helped">There you are</string>
+    <string name="learn_shown">This was it</string>
+    <string name="learn_done_alone">You found it by yourself.</string>
+    <string name="learn_done_helped">It took a second look, and that is how it is learned.</string>
+    <string name="learn_done_shown">Take your time with it. You will meet something like it again.</string>
+
+    <!-- What to think of in a position nobody has written a hint for -->
+    <string name="learn_hint_usual">Look at checks first, then at captures, then at threats.</string>
+    <plurals name="learn_hint_mate">
+        <item quantity="one">There is a checkmate in one move.</item>
+        <item quantity="other">There is a checkmate in %d moves. Every move is a check, or leaves no way out.</item>
+    </plurals>
+    <string name="learn_hint_fork">One piece can attack two things at once.</string>
+    <string name="learn_hint_pin">Something cannot move, because of what stands behind it.</string>
+    <string name="learn_hint_skewer">Attack the more valuable piece, and take what is behind it.</string>
+    <string name="learn_hint_discovery">When one piece moves away, another one behind it starts to work.</string>
+    <string name="learn_hint_double_check">Two pieces can give check at the same time. Then only the king can move.</string>
+    <string name="learn_hint_hanging">Something stands around without protection.</string>
+    <string name="learn_hint_trapped">One of the pieces has nowhere left to go.</string>
+    <string name="learn_hint_defender">Something important is protected only once. Deal with the protector.</string>
+    <string name="learn_hint_lure">Offer something, so that a piece has to go where you want it.</string>
+    <string name="learn_hint_sacrifice">You may have to give something up first.</string>
+    <string name="learn_hint_back_rank">The king has no way out from behind his own pawns.</string>
+    <string name="learn_hint_between">You do not have to take back at once. Is there something stronger in between?</string>
+    <string name="learn_hint_defence">This time it is about staying alive. What does the other side want?</string>
+    <string name="learn_hint_quiet">The best move is neither a check nor a capture.</string>
+    <string name="learn_hint_clearance">Get your own piece out of the way.</string>
+    <string name="learn_hint_promotion">A pawn is close to becoming something bigger.</string>
+    <string name="learn_hint_king">The king is short of friends. Bring your pieces towards him.</string>
+    <string name="learn_hint_f7">The square next to the king is protected by nobody but the king.</string>
+    <string name="learn_hint_en_passant">A pawn has just gone two steps. Do you remember the special rule?</string>
+    <string name="learn_hint_zugzwang">What if the other side had to move, and every move were bad?</string>
+    <string name="learn_hint_pawn_endgame">Count the steps, and think of the kings.</string>
+    <string name="learn_hint_endgame">Few pieces are left. Make each of them work, the king too.</string>
+
+    <!-- At the end -->
+    <string name="learn_lesson_over">Lesson finished</string>
+    <string name="learn_revision_over">Still there</string>
+    <string name="learn_revision_faded">It has faded a little</string>
+    <string name="learn_examination_over">Examination finished</string>
+    <plurals name="learn_result">
+        <item quantity="one">%1$d of %2$d task without help.</item>
+        <item quantity="other">%1$d of %2$d tasks without help.</item>
+    </plurals>
+    <string name="learn_returns">It will come back when you are about to forget it.</string>
+    <string name="learn_read_again">Going through the lesson once more will bring it back.</string>
+    <string name="learn_examination_good">What was right counts as learned.</string>
+    <string name="learn_examination_open">Worth a lesson: %s</string>
+    <string name="learn_following">Next: %s</string>
+    <string name="learn_open_lesson">Go through the lesson</string>
+    <string name="learn_to_academy">Back to the academy</string>
+</resources>

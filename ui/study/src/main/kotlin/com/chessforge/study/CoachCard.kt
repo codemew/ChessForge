@@ -1,5 +1,6 @@
 package com.chessforge.study
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,13 +30,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -50,6 +54,7 @@ import com.chessforge.design.Meaning
 import com.chessforge.design.PillButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
+import com.chessforge.design.forge
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.study.CardSpace
@@ -72,6 +77,8 @@ class CardContent(
     /** Steps done so far and in all, while something is being worked out; 0 in all when nobody knows. */
     val progress: Pair<Int, Int>? = null,
     val rows: List<CardRow> = emptyList(),
+    /** Answers to choose from. */
+    val choices: List<CardChoice> = emptyList(),
     /** What to think about before the next move, after [text] about the last one. */
     val next: String? = null,
     val pun: String? = null,
@@ -86,6 +93,9 @@ class CardContent(
 private val CardContent.buttons: Int get() = actions.size + if (more.isEmpty()) 0 else 1
 
 class CardRow(val title: String, val detail: String, val onClick: () -> Unit)
+
+/** An answer. [verdict] is null as long as nobody knows whether it is right; without [onClick] it can no longer be chosen. */
+class CardChoice(val words: String, val verdict: Boolean? = null, val onClick: (() -> Unit)? = null)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -135,6 +145,31 @@ private fun Words(content: CardContent, open: Boolean) {
     if (open) for (paragraph in content.more) Text(paragraph, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
     if (content.pun != null) Quiet(content.pun, Modifier.padding(top = 2.dp).testTag("pun"), MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
     for (row in content.rows) CardLine(row)
+    for (choice in content.choices) ChoiceLine(choice)
+}
+
+@Composable
+private fun ChoiceLine(choice: CardChoice) {
+    val forge = MaterialTheme.forge
+    val tone = choice.verdict?.let { forge.tone(if (it) Meaning.GOOD else Meaning.MISTAKE) }
+    val shape = MaterialTheme.shapes.small
+    val verdict = choice.verdict?.let { stringResource(if (it) R.string.study_right else R.string.study_wrong) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(shape)
+            .border(if (tone == null) 1.dp else 2.dp, tone?.strong ?: MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(enabled = choice.onClick != null, role = Role.Button) { choice.onClick?.invoke() }
+            .semantics { if (verdict != null) stateDescription = verdict }
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        Arrangement.spacedBy(10.dp),
+        Alignment.CenterVertically,
+    ) {
+        Text(choice.words, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (choice.verdict == true) ArtImage(Art.CHECK, 20.dp)
+    }
 }
 
 @Composable

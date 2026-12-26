@@ -24,6 +24,9 @@ Professor Hoot, the opponents and most of the small pictures, by Microsoft, http
 OPENING NAMES
 From the Lichess collection, https://github.com/lichess-org/chess-openings. Dedicated to the public domain under CC0 1.0.
 
+POSITIONS OF THE ACADEMY
+Many of the exercises are a selection from the Lichess puzzle database, https://database.lichess.org. Dedicated to the public domain under CC0 1.0.
+
 MATERIAL SYMBOLS, ANDROIDX, JETPACK COMPOSE, KOTLIN AND KOTLINX LIBRARIES
 By Google and the Android Open Source Project, and by JetBrains and the Kotlin contributors. Apache License 2.0, printed below.
 

@@ -7,14 +7,18 @@ import com.chessforge.data.GameRepository
 import com.chessforge.data.GameSummary
 import com.chessforge.data.PracticeRepository
 import com.chessforge.data.ReviewRepository
+import com.chessforge.data.StudyRepository
 import com.chessforge.data.played
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
+import com.chessforge.knowledge.Academy
 import com.chessforge.player.Attempt
 import com.chessforge.player.Exercise
 import com.chessforge.player.Mastery
+import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
 import com.chessforge.player.PlayerModel
+import com.chessforge.player.nextLesson
 import com.chessforge.player.queue
 import com.chessforge.player.startOfDay
 import com.chessforge.player.suggestLevel
@@ -22,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
@@ -45,6 +50,8 @@ sealed interface HomeState {
         val scores: Map<ComputerLevel, Score>,
         /** Finished games nobody has gone over yet. */
         val unreviewed: Int,
+        /** Null while the academy is being read, and once there is nothing left to learn. */
+        val lesson: NextLesson? = null,
     ) : HomeState
 }
 
@@ -55,15 +62,22 @@ class HomeViewModel(
     games: GameRepository,
     practice: PracticeRepository,
     reviews: ReviewRepository,
+    study: StudyRepository,
+    load: suspend () -> Academy,
     private val clock: () -> Long,
 ) : ViewModel() {
 
     val state: StateFlow<HomeState> =
         combine(games.summaries, practice.exercises, practice.attempts, reviews.player, reviews.unreviewed) { summaries, exercises, attempts, player, unreviewed ->
             describe(summaries, exercises, attempts, player, unreviewed.size)
+        }.combine(
+            // Nobody has to wait for the academy to start a game.
+            combine(flow<Academy?> { emit(null); emit(load()) }, study.lessons, ::Pair),
+        ) { state, (academy, studied) ->
+            if (academy == null) state else state.copy(lesson = nextLesson(academy, studied, state.player.focus, state.player.strength, clock()))
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState.Loading)
 
-    private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState {
+    private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState.Ready {
         val now = clock()
         return HomeState.Ready(
             unfinished = summaries.firstOrNull { it.result == null && it.plyCount > 0 },

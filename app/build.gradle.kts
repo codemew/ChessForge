@@ -55,6 +55,7 @@ dependencies {
     implementation(projects.ui.board)
     implementation(projects.ui.coach)
     implementation(projects.feature.play)
+    implementation(projects.feature.learn)
     implementation(projects.feature.library)
     implementation(projects.feature.progress)
     implementation(projects.feature.settings)

@@ -50,14 +50,18 @@ Decided along the way:
 **Exit:** simulated players with planted weaknesses are diagnosed correctly; nothing is claimed below the minimum
 sample; deleting derived data and recomputing gives the same result. All three are tests.
 
-## Phase 4: academy
+## Phase 4: academy (built)
 
-- Curriculum from first moves to advanced play as data files, not code.
-- Lessons that are played on the board: explain, show, try, find it in a new position.
-- Mastery decided by results over time, not by finishing a page.
+- 60 lessons in 8 courses, from first moves to advanced play, as text files, not code.
+- Lessons that are played on the board: look, try, spot the mistake, find it in a new position, answer a question.
+- 2,427 positions from the Lichess puzzle database, so that every lesson ends with something the player has not seen.
+- Lessons come back at growing intervals. Mastery is decided by results over time, not by finishing a page.
+- Examinations, which also let experienced players skip what they know.
+- What to learn next follows from the player's own games, and is part of the plan for the day.
 
-**Exit:** every position and answer in the content is checked by the rules and Stockfish in the build; a chess teacher
-has reviewed the curriculum.
+**Exit:** every position and answer in the content is checked by the rules and Stockfish in the build: done, in
+`AcademyTest`. A chess teacher has reviewed the curriculum: **still open**. The tests prove that the moves are right, not
+that they are explained well.
 
 ## Phase 5: opponents with character
 
@@ -69,7 +73,7 @@ has reviewed the curriculum.
 
 ## Phase 6: training
 
-- Puzzles from a licensed set, scheduled like the player's own mistakes, to test a theme in unfamiliar positions.
+- Puzzles by theme from the academy's collection.
 - Visualisation, calculation, defence and endgame drills against Stockfish.
 - Opening repertoire; PGN reader; full backup and restore.
 

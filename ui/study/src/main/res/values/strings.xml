@@ -2,6 +2,8 @@
     <string name="study_more">Tell me more</string>
     <string name="study_open">Open</string>
     <string name="study_close">Close</string>
+    <string name="study_right">right</string>
+    <string name="study_wrong">wrong</string>
     <string name="study_view_flat">Flat board</string>
     <string name="study_view_table">Board on a table</string>
 </resources>
