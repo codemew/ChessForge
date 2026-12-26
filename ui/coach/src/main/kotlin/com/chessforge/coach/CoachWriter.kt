@@ -29,6 +29,7 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.MoveNotation
+import com.chessforge.design.Meaning
 import com.chessforge.board.write
 import com.chessforge.chess.Move
 import com.chessforge.chess.PieceType
@@ -65,7 +66,33 @@ val LocalCoachDetail = staticCompositionLocalOf { Detail.STANDARD }
 
 /** Something the coach says: a headline, some paragraphs, and what to point at on the board. */
 @Immutable
-data class Remark(val title: String, val paragraphs: List<String>, val marks: BoardMarks = BoardMarks.None)
+data class Remark(
+    val title: String,
+    /** Sentences that belong together, the most important first. */
+    val groups: List<List<String>>,
+    val marks: BoardMarks = BoardMarks.None,
+    val meaning: Meaning = Meaning.PLAIN,
+) {
+    val paragraphs: List<String> get() = groups.map { it.joinToString(" ") }
+
+    /** As much as is read at a glance: two sentences. */
+    val short: String get() = groups.flatten().take(SHORT).joinToString(" ")
+
+    /** What [short] leaves out. */
+    val more: List<String>
+        get() {
+            var skip = SHORT
+            return groups.mapNotNull { group ->
+                val rest = group.drop(skip)
+                skip = (skip - group.size).coerceAtLeast(0)
+                rest.joinToString(" ").takeIf { it.isNotEmpty() }
+            }
+        }
+
+    private companion object {
+        const val SHORT = 2
+    }
+}
 
 @Composable
 fun rememberCoachWriter(): CoachWriter {
@@ -85,8 +112,8 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
 
     /** @param step 1 asks, 2 points, 3 explains. */
     fun hint(advice: Advice, step: Int): Remark = when (step) {
-        1 -> Remark(text(R.string.coach_hint_title), listOf(text(advice.question.text)))
-        2 -> Remark(text(R.string.coach_guide_title), guidance(advice), pointers(advice))
+        1 -> Remark(text(R.string.coach_hint_title), listOf(listOf(text(advice.question.text))))
+        2 -> Remark(text(R.string.coach_guide_title), guidance(advice).map(::listOf), pointers(advice))
         else -> Remark(
             text(R.string.coach_best_title, san(advice.position, advice.best.move)),
             paragraphs(
@@ -99,6 +126,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
                 rings = advice.line.ideas.firstOrNull()?.takeIf { it.ply == 0 }?.focus.orEmpty().associateWith { Mark.FOCUS },
                 arrows = mapOf(advice.best.move to Mark.GOOD),
             ),
+            Meaning.GOOD,
         )
     }
 
@@ -154,12 +182,17 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
         val move = san(review.position, review.move)
         val cause = checkNotNull(review.cause) { "Nothing is wrong with $move" }
         return when (step) {
-            1 -> Remark(text(R.string.coach_warning_title), listOf(text(R.string.coach_warning_look, move), text(cause.question)))
-            2 -> Remark(text(R.string.coach_warning_title), hintAt(review, cause), hintMarks(review, cause))
+            1 -> Remark(
+                text(R.string.coach_warning_title),
+                listOf(listOf(text(R.string.coach_warning_look, move)), listOf(text(cause.question))),
+                meaning = Meaning.CAREFUL,
+            )
+            2 -> Remark(text(R.string.coach_warning_title), hintAt(review, cause).map(::listOf), hintMarks(review, cause), meaning(review))
             else -> Remark(
                 text(R.string.coach_better_title, san(review.position, review.better.moves.first())),
                 paragraphs(reasons(review), continuation(review.better, review.before), outlook(review.better, review.before)),
                 BoardMarks(arrows = mapOf(review.better.moves.first() to Mark.GOOD)),
+                Meaning.GOOD,
             )
         }
     }
@@ -206,6 +239,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
                 listOf(text(R.string.coach_review_preferred, san(review.position, review.better.moves.first()))).filter { review.quality != Quality.BEST },
                 if (now.score is Score.Mate) emptyList() else listOf(standing(now.score, now.position.sideToMove, R.string.coach_now)),
             ),
+            meaning = Meaning.GOOD,
         )
     }
 
@@ -223,7 +257,15 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
                 outlook(review.better, review.before),
             ),
             shown.copy(arrows = shown.arrows + (best to Mark.GOOD)),
+            meaning(review),
         )
+    }
+
+    private fun meaning(review: MoveReview): Meaning = when {
+        // The opponent had set something up, and the move fell for it.
+        review.cause == Cause.ALLOWED_TACTIC || review.cause == Cause.OVERLOOKED_THREAT -> Meaning.TRAP
+        review.quality == Quality.INACCURACY -> Meaning.CAREFUL
+        else -> Meaning.MISTAKE
     }
 
     /** What speaks for the better move. */
@@ -268,7 +310,7 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     // --- Shared parts ---
 
     /** Each group of sentences makes one paragraph. */
-    private fun paragraphs(vararg groups: List<String>): List<String> = groups.filter { it.isNotEmpty() }.map { it.joinToString(" ") }
+    private fun paragraphs(vararg groups: List<String>): List<List<String>> = groups.filter { it.isNotEmpty() }
 
     /** Why [line] is good: what it wins, how, and otherwise what its first move does. */
     private fun purpose(line: Line, mateIn: Int?, facts: List<MoveFact>, parried: String?): List<String> = when {

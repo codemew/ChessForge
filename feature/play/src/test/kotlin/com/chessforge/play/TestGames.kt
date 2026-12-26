@@ -24,6 +24,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
+import com.chessforge.game.TimeControl
 import com.chessforge.player.Exercise
 
 /** Builds real games from move text, so that tests can only show legal positions. */
@@ -38,7 +39,7 @@ internal object TestGames {
     )
 
     val computer = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true)
-    fun local(seating: Seating = Seating.FIXED) = GameMode.TwoPlayers("Ann", "Ben", seating)
+    fun local(seating: Seating = Seating.FIXED, time: TimeControl? = null) = GameMode.TwoPlayers("Ann", "Ben", seating, time)
 
     fun ui(
         game: Game = Game.new(),
@@ -153,6 +154,7 @@ internal object NoPracticeActions : PracticeActions {
     override fun tryAgain() = Unit
     override fun next() = Unit
     override fun openGame(gameId: String, ply: Int) = Unit
+    override fun changeView() = Unit
     override fun leave() = Unit
 }
 
@@ -161,6 +163,7 @@ internal open class NoActions : GameActions {
     override fun undo() = Unit
     override fun redo() = Unit
     override fun flipBoard() = Unit
+    override fun changeView() = Unit
     override fun view(ply: Int) = Unit
     override fun browse(index: Int) = Unit
     override fun askCoach() = Unit

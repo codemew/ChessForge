@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -24,13 +23,11 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -55,13 +52,20 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.chessforge.analysis.Cause
 import com.chessforge.chess.Move
+import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
+import com.chessforge.design.ForgeBackground
 import com.chessforge.design.SecondaryButton
+import com.chessforge.design.forge
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.TimeControl
 import com.chessforge.library.LibraryScreen
 import com.chessforge.library.LibraryViewModel
 import com.chessforge.play.GameActions
 import com.chessforge.play.GameScreen
 import com.chessforge.play.GameScreenState
 import com.chessforge.play.GameViewModel
+import com.chessforge.play.HomeActions
 import com.chessforge.play.HomeScreen
 import com.chessforge.play.HomeViewModel
 import com.chessforge.play.NewComputerGameScreen
@@ -81,11 +85,10 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
-import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import java.io.IOException
 import kotlin.reflect.KClass
-import com.chessforge.design.R as DesignR
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import com.chessforge.play.R as PlayR
 
 @Serializable internal data object HomeRoute
@@ -98,9 +101,11 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object LicencesRoute
 
-@Serializable internal data object NewComputerGameRoute
+/** [level] is the opponent chosen before, or 0. */
+@Serializable internal data class NewComputerGameRoute(val level: Int = 0)
 
-@Serializable internal data object NewTwoPlayerGameRoute
+/** [minutes] and [increment] are the clock chosen before, or 0. */
+@Serializable internal data class NewTwoPlayerGameRoute(val minutes: Int = 0, val increment: Int = 0)
 
 /** [reviewAt] opens a finished game with its review at that move, unless it is 0. */
 @Serializable internal data class GameRoute(val id: String, val reviewAt: Int = 0)
@@ -110,11 +115,11 @@ import com.chessforge.play.R as PlayR
 /** The names of a [Cause] or else of a [Measure]. */
 @Serializable internal data class EvidenceRoute(val cause: String? = null, val measure: String? = null, val happened: Boolean = true)
 
-private enum class Tab(val route: Any, val type: KClass<*>, @DrawableRes val icon: Int, @StringRes val label: Int) {
-    PLAY(HomeRoute, HomeRoute::class, DesignR.drawable.ic_play_arrow, R.string.nav_play),
-    GAMES(GamesRoute, GamesRoute::class, DesignR.drawable.ic_history, R.string.nav_games),
-    PROGRESS(ProgressRoute, ProgressRoute::class, DesignR.drawable.ic_trending_up, R.string.nav_progress),
-    SETTINGS(SettingsRoute, SettingsRoute::class, DesignR.drawable.ic_settings, R.string.nav_settings),
+private enum class Tab(val route: Any, val type: KClass<*>, val art: Art, @StringRes val label: Int) {
+    PLAY(HomeRoute, HomeRoute::class, Art.PAWN, R.string.nav_play),
+    GAMES(GamesRoute, GamesRoute::class, Art.SCROLL, R.string.nav_games),
+    PROGRESS(ProgressRoute, ProgressRoute::class, Art.CHART, R.string.nav_progress),
+    SETTINGS(SettingsRoute, SettingsRoute::class, Art.GEAR, R.string.nav_settings),
 }
 
 /**
@@ -126,7 +131,7 @@ fun ChessForgeApp(container: AppContainer, activity: Activity) {
     val navigator = rememberNavController()
     val entry by navigator.currentBackStackEntryAsState()
     val tab = Tab.entries.firstOrNull { entry?.destination?.hasRoute(it.type) == true }
-    Surface(color = MaterialTheme.colorScheme.background) {
+    ForgeBackground {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val tabsAtSide = maxWidth >= 600.dp
             Row {
@@ -142,14 +147,14 @@ fun ChessForgeApp(container: AppContainer, activity: Activity) {
 
 @Composable
 private fun SideTabs(selected: Tab, navigator: NavHostController) {
-    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    NavigationRail(containerColor = Color.Transparent) {
         // Keeps the tabs near the middle of the edge, where the thumb rests on a tablet.
         Box(Modifier.weight(1f))
         for (tab in Tab.entries) {
             NavigationRailItem(
                 selected = tab == selected,
                 onClick = { navigator.open(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
                 label = { Text(stringResource(tab.label)) },
             )
         }
@@ -159,12 +164,12 @@ private fun SideTabs(selected: Tab, navigator: NavHostController) {
 
 @Composable
 private fun BottomTabs(selected: Tab, navigator: NavHostController) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    NavigationBar(containerColor = MaterialTheme.forge.card) {
         for (tab in Tab.entries) {
             NavigationBarItem(
                 selected = tab == selected,
                 onClick = { navigator.open(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
                 label = { Text(stringResource(tab.label)) },
             )
         }
@@ -195,18 +200,22 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         exitTransition = { fadeOut(tween(FADE_MILLIS)) },
     ) {
         composable<HomeRoute> {
-            val model = viewModel { HomeViewModel(container.games, container.practice, container.clock) }
+            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.clock) }
             val state by model.state.collectAsStateWithLifecycle()
-            HomeScreen(
-                state,
-                onContinue = { navigator.navigate(GameRoute(it)) { launchSingleTop = true } },
-                onPlayComputer = { navigator.navigate(NewComputerGameRoute) { launchSingleTop = true } },
-                onTwoPlayers = { navigator.navigate(NewTwoPlayerGameRoute) { launchSingleTop = true } },
-                onPractise = { navigator.navigate(PracticeRoute) { launchSingleTop = true } },
-                modifier = tabPage,
-            )
+            val actions = remember(navigator) {
+                object : HomeActions {
+                    override fun resume(gameId: String) = navigator.navigate(GameRoute(gameId)) { launchSingleTop = true }
+                    override fun playComputer(level: ComputerLevel?) = navigator.navigate(NewComputerGameRoute(level?.number ?: 0)) { launchSingleTop = true }
+                    override fun playFriend(time: TimeControl?) =
+                        navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
+                    override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
+                    override fun showProgress() = navigator.open(Tab.PROGRESS)
+                }
+            }
+            HomeScreen(state, actions, tabPage)
         }
-        composable<NewComputerGameRoute> {
+        composable<NewComputerGameRoute> { entry ->
+            val route = entry.toRoute<NewComputerGameRoute>()
             // The results are read first, so that the level does not jump while the page is open.
             val model = viewModel { NewGameViewModel(container.games) }
             val results by model.results.collectAsStateWithLifecycle()
@@ -215,13 +224,16 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     suggested = played.takeIf { it.isNotEmpty() }?.let(::suggestLevel),
                     onStart = { mode -> navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() } },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
+                    chosen = ComputerLevel.entries.firstOrNull { it.number == route.level },
                 )
             }
         }
-        composable<NewTwoPlayerGameRoute> {
+        composable<NewTwoPlayerGameRoute> { entry ->
+            val route = entry.toRoute<NewTwoPlayerGameRoute>()
             NewTwoPlayerGameScreen(
                 onStart = { mode -> navigator.navigate(GameRoute(container.starter.start(mode))) { popUpTo<HomeRoute>() } },
                 onLeave = dropUnlessResumed { navigator.popBackStack() },
+                chosen = TimeControl.CHOICES.firstOrNull { it.minutes == route.minutes && it.increment == route.increment },
             )
         }
         composable<GameRoute>(
@@ -259,7 +271,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun stop() = model.stop()
                     override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
-                    override fun play() = navigator.navigate(NewComputerGameRoute) { launchSingleTop = true }
+                    override fun play(level: ComputerLevel) = navigator.navigate(NewComputerGameRoute(level.number)) { launchSingleTop = true }
                     override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
                     override fun showEvidence(measure: Measure, happened: Boolean) =
                         navigator.navigate(EvidenceRoute(measure = measure.name, happened = happened)) { launchSingleTop = true }
@@ -324,6 +336,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                     override fun undo() = model.undo()
                     override fun redo() = model.redo()
                     override fun flipBoard() = model.flipBoard()
+                    override fun changeView() = container.changeView()
                     override fun view(ply: Int) = model.view(ply)
                     override fun browse(index: Int) = model.browse(index)
                     override fun askCoach() = model.askCoach()
@@ -370,6 +383,7 @@ private fun PracticeDestination(container: AppContainer, activity: Activity, nav
             override fun tryAgain() = model.tryAgain()
             override fun next() = model.next()
             override fun openGame(gameId: String, ply: Int) = navigator.navigate(GameRoute(gameId, reviewAt = ply)) { launchSingleTop = true }
+            override fun changeView() = container.changeView()
             override fun leave() = leave()
         }
     }

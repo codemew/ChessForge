@@ -233,4 +233,78 @@ class GameSessionTest {
         assertThat(pgn).contains("[Termination \"resignation\"]")
         assertThat(pgn).endsWith("1. e4 0-1\n")
     }
+
+    private val blitz = twoPlayers.copy(timeControl = TimeControl(3, 2))
+
+    @Test
+    fun `the first move starts the clocks and every later one is paid for`() = runTest {
+        val session = session(blitz, null)
+        session.resume()
+        advanceTimeBy(100.seconds)
+        assertThat(session.state.value.timeLeft(Side.WHITE)).isEqualTo(180.seconds)
+
+        session.play("e2e4")
+        advanceTimeBy(10.seconds)
+        assertThat(session.state.value.runningClock).isEqualTo(Side.BLACK)
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(170.seconds)
+        session.play("e7e5")
+        advanceTimeBy(5.seconds)
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(172.seconds)
+        assertThat(session.state.value.timeLeft(Side.WHITE)).isEqualTo(175.seconds)
+        assertThat(session.state.value.canUndo).isFalse()
+    }
+
+    @Test
+    fun `leaving stops the clock without giving time back`() = runTest {
+        val session = session(blitz, null)
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(30.seconds)
+        session.pause()
+        assertThat(saved.last().turnMillis).isEqualTo(30_000)
+        advanceTimeBy(1_000.seconds)
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(150.seconds)
+
+        val later = GameSession(saved.last(), null, { saved += it }, backgroundScope, { 0 }, testScheduler.timeSource)
+        later.resume()
+        advanceTimeBy(10.seconds)
+        assertThat(later.state.value.timeLeft(Side.BLACK)).isEqualTo(140.seconds)
+        later.play("e7e5")
+        assertThat(later.state.value.game.plies.last().thinkTimeMillis).isEqualTo(40_000)
+        assertThat(saved.last().turnMillis).isEqualTo(0)
+    }
+
+    @Test
+    fun `whoever runs out of time loses`() = runTest {
+        val session = session(blitz, null)
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(179.seconds)
+        assertThat(session.state.value.game.isOver).isFalse()
+        advanceTimeBy(2.seconds)
+        assertThat(session.state.value.game.result).isEqualTo(GameResult(Side.WHITE, EndReason.TIME))
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(0.seconds)
+        assertThat(saved.last().game.isOver).isTrue()
+    }
+
+    @Test
+    fun `a lone king cannot win on time`() = runTest {
+        val game = Game.new(Fen.parse("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"))
+        val session = session(blitz, null, game)
+        session.resume()
+        session.play("e2e4")
+        session.play("e8e7")
+        advanceTimeBy(200.seconds)
+        assertThat(session.state.value.game.result).isEqualTo(GameResult(null, EndReason.TIME))
+    }
+
+    @Test
+    fun `a game without clocks never runs out of time`() = runTest {
+        val session = session(twoPlayers, null)
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(100_000.seconds)
+        assertThat(session.state.value.game.isOver).isFalse()
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isNull()
+    }
 }

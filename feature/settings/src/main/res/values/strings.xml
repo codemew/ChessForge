@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_kind">The way you like it</string>
     <string name="settings_title">Settings</string>
+    <string name="settings_look">Look</string>
+    <string name="settings_reading">Reading</string>
     <string name="settings_theme">Light or dark</string>
     <string name="settings_theme_system">Same as device</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_colors">Colour theme</string>
+    <string name="settings_colors_violet">Violet</string>
     <string name="settings_colors_verdigris">Verdigris</string>
     <string name="settings_colors_ink">Ink</string>
     <string name="settings_colors_walnut">Walnut</string>
@@ -17,7 +21,11 @@
     <string name="settings_text_normal">Normal</string>
     <string name="settings_text_large">Large</string>
     <string name="settings_text_largest">Largest</string>
-    <string name="settings_board">Board colours</string>
+    <string name="settings_board">Board</string>
+    <string name="settings_board_table">3D, on a table</string>
+    <string name="settings_board_flat">Flat</string>
+    <string name="settings_board_colors">Colours</string>
+    <string name="settings_board_varied">A new one each game</string>
     <string name="settings_board_boxwood">Boxwood</string>
     <string name="settings_board_walnut">Walnut</string>
     <string name="settings_board_rosewood">Rosewood</string>
@@ -25,8 +33,10 @@
     <string name="settings_board_tournament">Tournament</string>
     <string name="settings_board_sage">Sage</string>
     <string name="settings_board_ocean">Ocean</string>
+    <string name="settings_board_royal">Royal</string>
     <string name="settings_board_slate">Slate</string>
     <string name="settings_board_heather">Heather</string>
+    <string name="settings_board_candy">Candy</string>
     <string name="settings_board_marble">Marble</string>
     <string name="settings_board_midnight">Midnight</string>
     <string name="settings_board_contrast">High contrast</string>
@@ -35,7 +45,7 @@
     <string name="settings_board_dark_squares">Dark squares</string>
     <!-- Spoken for a colour swatch, for example "Light squares, colour 3". -->
     <string name="settings_swatch">%1$s, colour %2$d</string>
-    <string name="settings_pieces">Pieces</string>
+    <string name="settings_pieces">Pieces on the flat board</string>
     <string name="settings_pieces_staunton">Staunton</string>
     <string name="settings_pieces_classic">Classic</string>
     <string name="settings_pieces_print">Print</string>
@@ -43,12 +53,11 @@
     <string name="settings_notation">Move notation</string>
     <string name="settings_notation_letters">Letters, Nf3</string>
     <string name="settings_notation_figurines">Figurines, ♘f3</string>
-    <string name="settings_behaviour">On the board</string>
     <string name="settings_coordinates">Show coordinates</string>
     <string name="settings_legal_moves">Show where a piece can go</string>
     <string name="settings_animate">Animate moves</string>
     <string name="settings_haptics">Vibrate on moves</string>
-    <string name="settings_coach">The coach’s explanations</string>
+    <string name="settings_coach">Professor Hoot explains</string>
     <string name="settings_coach_automatic">Automatic</string>
     <string name="settings_coach_automatic_detail">Fits the explanations to how strong your reviewed games are.</string>
     <string name="settings_forget">Forget what you know about me</string>
@@ -68,6 +77,7 @@
     <string name="settings_data_detail">Games stay on this device. Export them as a PGN file to keep a copy or open them in other chess software.</string>
     <string name="settings_export">Export all games</string>
     <string name="settings_about">About</string>
+    <string name="settings_about_detail">All opponents are the chess engine Stockfish, held back to their level. Professor Hoot’s words are put together from what Stockfish finds.</string>
     <string name="settings_version">ChessForge %1$s</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_back">Back</string>

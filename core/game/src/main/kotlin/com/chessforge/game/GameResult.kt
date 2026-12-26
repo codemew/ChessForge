@@ -12,6 +12,9 @@ enum class EndReason {
     FIFTY_MOVES,
     SEVENTY_FIVE_MOVES,
     AGREEMENT,
+
+    /** A player ran out of time. */
+    TIME,
 }
 
 /** How a finished game ended. [winner] is null for a draw. */

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="progress_kind">What your games say</string>
     <string name="progress_title">Progress</string>
-    <string name="progress_empty">Finish a game against Stockfish and have it reviewed. What you do well, and what costs you games, will show here.</string>
+    <string name="progress_reviews">Professor Hoot</string>
+    <string name="progress_empty">Finish a game against the computer and have it reviewed. What you do well, and what costs you games, will show here.</string>
     <plurals name="progress_unreviewed">
         <item quantity="one">%d finished game has not been reviewed yet.</item>
         <item quantity="other">%d finished games have not been reviewed yet.</item>
@@ -61,7 +63,8 @@
     <string name="progress_plan_practise_detail">They come from mistakes in your own games.</string>
     <!-- For example "What to work on first: Overlooking a threat" -->
     <string name="progress_plan_first">What to work on first: %1$s</string>
-    <string name="progress_plan_play">Play Stockfish, level %1$d</string>
+    <!-- The opponent's name and level, for example "Play Pip, level 1". -->
+    <string name="progress_plan_play">Play %1$s, level %2$d</string>
     <string name="progress_plan_play_detail">Going by your results, this should be an even game.</string>
 
     <string name="progress_overall">How you play</string>
@@ -155,7 +158,7 @@
 
     <string name="progress_evidence">These moves are what this is based on, the latest first. Open one to see it in its game.</string>
     <string name="progress_evidence_none">There are no such moves in your last games.</string>
-    <!-- For example "Move 14 against level 3, 12 Dec" -->
-    <string name="progress_example">Move %1$d against level %2$d, %3$s</string>
-    <string name="progress_example_stopped">Move %1$d against level %2$d, %3$s. The coach stopped you.</string>
+    <!-- The opponent, the move number and the date, for example "Pip, level 1 · move 14 · 12 Dec". -->
+    <string name="progress_example">%1$s · move %2$d · %3$s</string>
+    <string name="progress_example_stopped">%1$s · move %2$d · %3$s. The coach stopped you.</string>
 </resources>

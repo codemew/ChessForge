@@ -50,6 +50,8 @@ sealed interface GameMode {
         val whiteName: String,
         val blackName: String,
         val seating: Seating,
+        /** Null for a game without clocks. */
+        val timeControl: TimeControl? = null,
     ) : GameMode
 }
 
@@ -60,6 +62,8 @@ data class GameRecord(
     val game: Game,
     val startedAtMillis: Long,
     val updatedAtMillis: Long,
+    /** Time already spent on the next move, if the game was left in the middle of a turn. */
+    val turnMillis: Long = 0,
 ) {
     fun nameOf(side: Side, you: String, computer: String): String = when (mode) {
         is GameMode.VersusComputer -> if (side == mode.humanSide) you else computer
@@ -78,6 +82,7 @@ data class GameRecord(
             add("White" to nameOf(Side.WHITE, you, computerName))
             add("Black" to nameOf(Side.BLACK, you, computerName))
             add("Result" to (result?.score ?: "*"))
+            (mode as? GameMode.TwoPlayers)?.timeControl?.let { add("TimeControl" to "${it.minutes * 60}+${it.increment}") }
             result?.let { add("Termination" to it.reason.name.lowercase().replace('_', ' ')) }
         }
         return Pgn.write(tags, game.start, game.moves, result?.score ?: "*")

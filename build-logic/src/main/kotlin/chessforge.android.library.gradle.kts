@@ -18,7 +18,11 @@ android {
     }
     testOptions.unitTests {
         isIncludeAndroidResources = true
-        all { it.maxHeapSize = "3g" }
+        all {
+            it.maxHeapSize = "3g"
+            // Drawing whole screens takes long, and each process needs much memory.
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+        }
     }
     lint {
         warningsAsErrors = true

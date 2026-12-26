@@ -9,9 +9,12 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -41,9 +44,11 @@ import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.EndReason
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
+import com.chessforge.game.TimeControl
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
@@ -102,26 +107,34 @@ class AppTest {
     private fun openTab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
 
     private fun startTwoPlayerGame() {
-        waitForText("Two players").performClick()
+        waitForText("Play a friend").performClick()
         waitForText("Start game").performClick()
         waitForText("White to move")
+    }
+
+    private fun button(name: String) = compose.onNode(hasText(name) and hasClickAction())
+
+    private fun fromMenu(name: String) {
+        compose.onNodeWithContentDescription("More actions").performClick()
+        waitForText(name)
+        button(name).performClick()
     }
 
     private fun savedGames() = runBlocking { container.games.loadAll() }
 
     @Test
     fun `Stockfish answers a move and a take-back returns to the player's turn`() {
-        waitForText("Play Stockfish").performClick()
-        waitForText("Start game").performClick()
+        waitForText("Play the computer").performClick()
+        waitForText("Play Clover").performClick()
         waitForText("Your move")
         move("e2", "e4")
         waitFor("Stockfish's move") { savedGames().single().game.plies.size == 2 }
         waitForText("Your move")
 
-        compose.onNodeWithContentDescription("Take back").performClick()
+        button("Take back").performClick()
         waitFor("the take-back") { savedGames().single().game.plies.isEmpty() }
         square("e2").assertContentDescriptionEquals("e2, white pawn")
-        compose.onNodeWithContentDescription("Replay").performClick()
+        fromMenu("Replay")
         waitFor("the replay") { savedGames().single().game.plies.size == 2 }
     }
 
@@ -137,8 +150,8 @@ class AppTest {
         save("hint", "e4 e5 Qh5 Nc6 Bc4 Nf6")
         waitForText("Continue").performClick()
         waitForText("Your move")
-        compose.onNodeWithContentDescription("Hint").performClick()
-        waitForText("Show me where to look").performClick()
+        button("Hint").performClick()
+        waitForText("Show me where").performClick()
         waitForText("Show me the move").performClick()
         waitForText("Best: Qxf7#")
         move("h5", "f7")
@@ -161,9 +174,9 @@ class AppTest {
         waitForText("Your move")
         touch("h5")
         square("h5").assertIsSelected()
-        compose.onNodeWithContentDescription("Take back").performClick()
+        button("Take back").performClick()
         waitForText("Your move")
-        compose.onNodeWithContentDescription("Replay").performClick()
+        fromMenu("Replay")
         waitForText("Your move")
         touch("h5")
         square("h5").assertIsSelected()
@@ -176,7 +189,7 @@ class AppTest {
         waitForText("Your move")
         move("h5", "e5")
         waitForText("Have another look")
-        waitForText("Stockfish is waiting")
+        waitForText("Pip is waiting")
         compose.onNode(hasText("Take back") and hasClickAction()).performClick()
         waitForText("Your move")
         square("h5").assertContentDescriptionEquals("h5, white queen")
@@ -198,7 +211,7 @@ class AppTest {
         waitForText("Black wins by checkmate").performClick()
         waitForText("Review").performClick()
         waitForText("The game in short")
-        waitForText("These moves mattered most:")
+        waitFor("the turning points") { compose.onAllNodes(hasText("These moves mattered most:", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         waitForText("Allowing checkmate").performClick()
         waitForText("Nf3 is a serious mistake")
         waitForText("Play it through").performClick()
@@ -231,15 +244,15 @@ class AppTest {
         waitForText("Review it").performClick()
         waitForText("Practise 1 position").performClick()
         waitForText("You went wrong here")
-        waitForText("White is to move. This was move 4 in your game. Find something better than you played then.")
+        waitForText("White is to move. Find something better than you played in your game.")
         // The same mistake again.
         move("g1", "f3")
         waitForText("Not yet")
         waitForText("Try again").performClick()
         waitForText("You went wrong here")
         move("d1", "e2")
-        waitForText("In your game it went like this:")
-        waitForText("Nf3 is a serious mistake")
+        waitForText("Tell me more").performClick()
+        waitForText("In your game it went like this: Nf3 is a serious mistake")
         val attempt = runBlocking { container.practice.attempts.first().single() }
         assertThat(attempt.outcome).isEqualTo(Outcome.WITH_HELP)
 
@@ -253,7 +266,7 @@ class AppTest {
         waitForText("Finish").performClick()
         waitForText("1 position in training")
         openTab("Play")
-        waitForText("New game")
+        waitForText("Play the computer")
         compose.onNodeWithText("Practise your mistakes").assertDoesNotExist()
     }
 
@@ -303,14 +316,14 @@ class AppTest {
     fun `two people play without any help and the game is kept`() {
         startTwoPlayerGame()
         for ((from, to) in listOf("f2" to "f3", "e7" to "e5", "g2" to "g4", "d8" to "h4")) move(from, to)
-        waitForText("Black won").assertIsDisplayed()
+        waitFor("the result") { compose.onNode(hasText("Black won") and hasAnyAncestor(hasTestTag("result"))).isDisplayed() }
         assertThat(runBlocking { container.reviews.unreviewed.first() }).isEmpty()
         for (help in listOf("Hint", "Review", "Evaluation", "Best", "Stockfish")) {
             compose.onAllNodes(hasText(help, substring = true) or hasContentDescription(help, substring = true)).assertCountEquals(0)
         }
 
-        compose.onNodeWithContentDescription("Back").performClick()
-        waitForText("New game")
+        button("Home").performClick()
+        waitForText("Play the computer")
         openTab("Games")
         waitForText("Black wins by checkmate").assertIsDisplayed()
 
@@ -351,7 +364,48 @@ class AppTest {
         waitForText("Undo")
         openTab("Play")
         waitFor("the game to be deleted") { savedGames().isEmpty() }
-        waitForText("Set up a game to begin.")
+        waitForText("A good first opponent")
+        compose.onNodeWithText("Continue").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an opponent can be picked on the first page`() {
+        compose.onNode(hasText("Opponents") and isSelectable()).performClick()
+        waitForText("Talon").performScrollTo().performClick()
+        waitForText("Play Talon").performClick()
+        waitForText("Your move")
+        val mode = savedGames().single().mode as GameMode.VersusComputer
+        assertThat(mode.level).isEqualTo(ComputerLevel.LEVEL_7)
+    }
+
+    @Test
+    fun `friends can play with clocks and no way to take back moves`() {
+        compose.onNode(hasText("Friend") and isSelectable()).performClick()
+        waitForText("3 minutes + 2 s").performScrollTo().performClick()
+        waitForText("Start game").performClick()
+        waitForText("White to move")
+        move("d2", "d4")
+        waitForText("Black to move")
+        waitFor("White's clock to be set") { compose.onAllNodesWithTag("clock:WHITE").fetchSemanticsNodes().isNotEmpty() }
+        assertThat((savedGames().single().mode as GameMode.TwoPlayers).timeControl).isEqualTo(TimeControl(3, 2))
+        compose.onNode(hasText("Take back")).assertDoesNotExist()
+        button("Draw").performClick()
+        waitForText("Agree").performClick()
+        waitFor("the draw") { savedGames().single().game.result?.reason == EndReason.AGREEMENT }
+    }
+
+    @Test
+    fun `the board can be laid flat and set up again during a game`() {
+        startTwoPlayerGame()
+        val leaning = compose.onNodeWithTag("board").fetchSemanticsNode().size
+        compose.onNodeWithContentDescription("Flat board").performClick()
+        waitFor("the flat board") { compose.onNodeWithTag("board").fetchSemanticsNode().size.let { it.width == it.height } }
+        move("d2", "d4")
+        waitForText("Black to move")
+        assertThat(runBlocking { container.settings.settings.first() }.tiltedBoard).isFalse()
+        compose.onNodeWithContentDescription("Board on a table").performClick()
+        waitFor("the table") { compose.onNodeWithTag("board").fetchSemanticsNode().size == leaning }
+        square("d4").assertContentDescriptionEquals("d4, white pawn")
     }
 
     @Test

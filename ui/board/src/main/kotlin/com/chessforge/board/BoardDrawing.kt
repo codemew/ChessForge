@@ -26,7 +26,7 @@ import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
-import com.chessforge.design.Atkinson
+import com.chessforge.design.Figtree
 
 /** Draws squares and pieces for one geometry and style. Shared by the playable board and diagrams. */
 @Stable
@@ -92,8 +92,8 @@ internal class BoardArtist(
         }
     }
 
-    /** Drawn over the pieces, with a pale edge so that marks stand out from any board and any piece. */
-    fun DrawScope.marks(marks: BoardMarks) {
+    /** Marks have a pale edge so that they stand out from any board and any piece. */
+    fun DrawScope.rings(marks: BoardMarks) {
         for ((square, mark) in marks.rings) {
             val width = cell.width * 0.07f
             val topLeft = geometry.topLeft(square)
@@ -113,6 +113,9 @@ internal class BoardArtist(
                 }
             }
         }
+    }
+
+    fun DrawScope.arrows(marks: BoardMarks) {
         for ((move, mark) in marks.arrows) {
             val path = arrow(geometry.center(move.from), geometry.center(move.to), cell.width)
             drawPath(path, Color.White.copy(alpha = 0.9f), style = Stroke(cell.width * 0.06f, join = StrokeJoin.Round))
@@ -176,7 +179,7 @@ internal fun rememberBoardArtist(geometry: BoardGeometry, style: BoardStyle): Bo
         if (!style.showCoordinates) return@remember null
         // Sized to the square, not to the font scale: a larger label would run under the pieces.
         val fontSize = with(density) { (geometry.squareSize * 0.2f).coerceIn(8.dp.toPx(), 14.dp.toPx()).toSp() }
-        val textStyle = TextStyle(fontFamily = Atkinson, fontWeight = FontWeight.SemiBold, fontSize = fontSize)
+        val textStyle = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = fontSize)
         (('a'..'h') + ('1'..'8')).map { measurer.measure(it.toString(), textStyle) }
     }
     return remember(geometry, style.palette, style.pieces, painters, labels) {

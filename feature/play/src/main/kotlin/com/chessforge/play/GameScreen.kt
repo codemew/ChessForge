@@ -1,5 +1,8 @@
 package com.chessforge.play
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -28,11 +32,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,20 +61,28 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Side
-import com.chessforge.design.ForgeIconButton
+import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
+import com.chessforge.design.ForgeBackground
+import com.chessforge.design.TileButton
 import com.chessforge.game.GameMode
 import kotlinx.coroutines.delay
 import com.chessforge.design.R as DesignR
 
 /** Time for the last move to be seen before the board turns to the next player. */
 private const val TURN_DELAY_MILLIS = 550L
+
+/** Time for the last move to be seen before the result is celebrated. */
+private const val RESULT_DELAY_MILLIS = 1_100L
 
 /**
  * The game, laid out for whatever space there is. Holds no game state of its own, so changing the size,
@@ -83,34 +96,64 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
     // Keyboard shortcuts work from the start, before anything on the screen has been touched.
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Surface(
-        modifier
-            .fillMaxSize()
-            // People think for longer than a screen stays on by itself.
-            .then(if (ui.game.isOver && ui.review?.isWorking != true) Modifier else Modifier.keepScreenOn())
-            .onPreviewKeyEvent { handleShortcut(it, ui, actions) }
-            .focusRequester(focus)
-            .focusTarget(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
-            val left = insets.calculateLeftPadding(LocalLayoutDirection.current)
-            val top = insets.calculateTopPadding()
-            val localHinge = hinge?.let {
-                val shift = if (it.isVertical) left else top
-                it.copy(start = it.start - shift, end = it.end - shift)
+    val chosen = LocalBoardStyle.current
+    val style = remember(chosen, ui.session.record.id, ui.isFaceToFace) {
+        // A board that leans towards one player would lean away from the other.
+        chosen.forGame(ui.session.record.id).copy(isTilted = chosen.isTilted && !ui.isFaceToFace)
+    }
+    var asking by rememberSaveable { mutableStateOf<Question?>(null) }
+    var resultShown by rememberResultShown(ui)
+    val isResultShown = resultShown && ui.game.isOver && ui.review == null
+    CompositionLocalProvider(LocalBoardStyle provides style) {
+        ForgeBackground(
+            modifier
+                .fillMaxSize()
+                // People think for longer than a screen stays on by itself.
+                .then(if (ui.game.isOver && ui.review?.isWorking != true) Modifier else Modifier.keepScreenOn())
+                .onPreviewKeyEvent { handleShortcut(it, ui, actions) }
+                .focusRequester(focus)
+                .focusTarget(),
+        ) {
+            // What lies behind the result cannot be seen, so it is not read out either.
+            val covered = if (isResultShown) Modifier.clearAndSetSemantics {} else Modifier
+            BoxWithConstraints(covered.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
+                val left = insets.calculateLeftPadding(LocalLayoutDirection.current)
+                val top = insets.calculateTopPadding()
+                val localHinge = hinge?.let {
+                    val shift = if (it.isVertical) left else top
+                    it.copy(start = it.start - shift, end = it.end - shift)
+                }
+                val orientation = settledOrientation(ui)
+                val parts = GameParts(ui, actions, orientation) { asking = it }
+                when (val layout = chooseGameLayout(maxWidth, maxHeight, localHinge, style.aspect)) {
+                    is GameLayout.Stacked -> parts.Stacked(layout)
+                    is GameLayout.SideBySide -> parts.SideBySide(layout)
+                    is GameLayout.Book -> parts.Book(layout)
+                    is GameLayout.Tabletop -> parts.Tabletop(layout)
+                    is GameLayout.Scrolling -> parts.Scrolling(layout)
+                }
             }
-            val orientation = settledOrientation(ui)
-            when (val layout = chooseGameLayout(maxWidth, maxHeight, localHinge)) {
-                is GameLayout.Stacked -> Stacked(ui, actions, layout, orientation, maxWidth)
-                is GameLayout.SideBySide -> SideBySide(ui, actions, layout, orientation)
-                is GameLayout.ThreePane -> ThreePane(ui, actions, layout, orientation)
-                is GameLayout.Book -> Book(ui, actions, layout, orientation)
-                is GameLayout.Tabletop -> Tabletop(ui, actions, layout, orientation)
-                is GameLayout.Scrolling -> Scrolling(ui, actions, layout, orientation)
+            AnimatedVisibility(isResultShown, enter = fadeIn(), exit = fadeOut()) {
+                GameOver(ui, actions, onLook = { resultShown = false })
             }
         }
+        Questions(ui, actions, asking) { asking = null }
     }
+}
+
+/** Whether the result is being shown. A game that ends while someone is looking is celebrated once; one opened later shows its board at once. */
+@Composable
+private fun rememberResultShown(ui: GameUiState): MutableState<Boolean> {
+    var isTold by rememberSaveable { mutableStateOf(ui.game.isOver) }
+    val shown = rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ui.game.isOver) {
+        if (!ui.game.isOver) isTold = false
+        if (isTold || !ui.game.isOver) return@LaunchedEffect
+        delay(RESULT_DELAY_MILLIS)
+        isTold = true
+        shown.value = true
+    }
+    return shown
 }
 
 /** Ctrl+Z and Ctrl+Y as everywhere else, Page Up and Page Down to browse, F to turn the board, H for a hint. */
@@ -145,12 +188,14 @@ private fun settledOrientation(ui: GameUiState): Side {
     return settled
 }
 
-@Composable
-private fun GameBoard(ui: GameUiState, actions: GameActions, orientation: Side, size: Dp) {
-    Chessboard(
+/** The parts of the screen, put together differently by each layout. */
+private class GameParts(val ui: GameUiState, val actions: GameActions, val orientation: Side, val onAsk: (Question) -> Unit) {
+
+    @Composable
+    fun Board(width: Dp) = Chessboard(
         position = ui.position,
         orientation = orientation,
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(width, width * LocalBoardStyle.current.aspect),
         style = LocalBoardStyle.current,
         lastMove = ui.lastMove,
         marks = currentMarks(ui),
@@ -158,62 +203,124 @@ private fun GameBoard(ui: GameUiState, actions: GameActions, orientation: Side, 
         upsideDownSide = orientation.opposite.takeIf { ui.isFaceToFace },
         onMove = actions::play,
     )
-}
 
-@Composable
-private fun FarPlayer(ui: GameUiState, orientation: Side, modifier: Modifier = Modifier) =
-    PlayerStrip(ui, orientation.opposite, if (ui.isFaceToFace) modifier.rotate(180f) else modifier)
+    @Composable
+    fun Far(modifier: Modifier = Modifier, compact: Boolean = false) =
+        PlayerRow(ui, orientation.opposite, if (ui.isFaceToFace) modifier.rotate(180f) else modifier, compact)
 
-@Composable
-private fun NearPlayer(ui: GameUiState, orientation: Side, modifier: Modifier = Modifier) = PlayerStrip(ui, orientation, modifier)
+    @Composable
+    fun Near(modifier: Modifier = Modifier, compact: Boolean = false) = PlayerRow(ui, orientation, modifier, compact)
 
-@Composable
-private fun Stacked(ui: GameUiState, actions: GameActions, layout: GameLayout.Stacked, orientation: Side, width: Dp) {
-    val notice = notice(ui, actions)
-    var showMoves by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        TitleBar(ui, actions, Modifier.fillMaxWidth())
-        FarPlayer(ui, orientation, Modifier.width(layout.board))
-        GameBoard(ui, actions, orientation, layout.board)
-        NearPlayer(ui, orientation, Modifier.width(layout.board))
-        if (layout.scoreSheet) {
-            val sheet = Modifier.weight(1f).padding(horizontal = GameMetrics.Gutter)
-            if (width >= GameMetrics.MinPanel * 2 + GameMetrics.Gutter * 3) {
-                Row(sheet, Arrangement.spacedBy(GameMetrics.Gutter)) {
-                    ScoreSheet(ui, actions::view, Modifier.weight(1f).fillMaxHeight())
-                    CoachOr(ui, actions, Modifier.weight(1f), both = false) { modifier ->
-                        Column(modifier, Arrangement.spacedBy(GameMetrics.Gutter)) {
-                            if (notice != null) Notice(notice)
-                            GameFacts(ui)
-                        }
-                    }
-                }
-            } else {
-                Column(sheet, Arrangement.spacedBy(8.dp)) {
-                    if (notice != null) Notice(notice)
-                    CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f)) { ScoreSheet(ui, actions::view, it) }
+    /** Between two people the board is all there is, until the game is over or someone looks back. */
+    val showsMoves = ui.mode is GameMode.VersusComputer || ui.game.isOver || ui.isLookingBack
+
+    @Composable
+    fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
+
+    @Composable
+    fun card(): CardContent? = notice(ui) ?: coachContent(ui, actions)
+
+    @Composable
+    fun Stacked(layout: GameLayout.Stacked) {
+        val card = card()
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            GameHeader(ui, actions, onAsk)
+            // Without a teacher below, the board moves to the middle.
+            if (!showsMoves) Spacer(Modifier.weight(1f))
+            Far(Modifier.width(layout.board))
+            Board(layout.board)
+            Near(Modifier.width(layout.board))
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), Alignment.TopCenter) {
+                val both = card != null && maxHeight >= GameMetrics.MoveRow + leastCardHeight(card, minOf(maxWidth, 640.dp) - 24.dp)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (showsMoves && (both || card == null)) MoveRow(ui, actions, Modifier.padding(horizontal = 4.dp))
+                    if (card != null) CardSpace(card, Modifier.weight(1f, fill = false).widthIn(max = 640.dp).padding(horizontal = 12.dp))
                 }
             }
-        } else {
-            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp, vertical = 4.dp), both = false) { modifier ->
-                Spacer(modifier)
-            }
-            if (!ui.coachSpeaks) {
-                if (notice != null) {
-                    Notice(notice, Modifier.padding(horizontal = 8.dp))
-                } else {
-                    MoveStrip(ui, actions::view, onExpand = { showMoves = true })
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().height(GameMetrics.ControlBar), verticalAlignment = Alignment.CenterVertically) {
-            PlayControls(ui, actions, Modifier.weight(playControlCount(ui).toFloat()))
-            BrowseControls(ui, actions, Modifier.weight(2f), ends = false)
+            Buttons()
         }
     }
-    if (showMoves) MovesSheet(ui, actions, onDismiss = { showMoves = false })
+
+    /** Everything but the board, in one column beside it. */
+    @Composable
+    fun Panel(modifier: Modifier = Modifier, players: Boolean = true) {
+        val card = card()
+        BoxWithConstraints(modifier.fillMaxHeight()) {
+            val isLow = maxHeight < GameMetrics.LowPanel
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                GameHeader(ui, actions, onAsk)
+                if (players && isLow) {
+                    Row {
+                        Far(Modifier.weight(1f), compact = true)
+                        Near(Modifier.weight(1f), compact = true)
+                    }
+                } else if (players) {
+                    Far()
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val room = maxHeight
+                    val least = if (card == null) 0.dp else leastCardHeight(card, maxWidth)
+                    val sheet = GameMetrics.MinScoreSheet + GameMetrics.MoveRow
+                    val both = room >= least + sheet + 8.dp
+                    Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+                        if (showsMoves && (card == null || both)) {
+                            if (room >= sheet) {
+                                ScoreSheet(ui, actions::view, Modifier.fillMaxWidth().weight(1f))
+                                BrowseControls(ui, actions, Modifier.fillMaxWidth())
+                            } else {
+                                MoveRow(ui, actions)
+                            }
+                        }
+                        if (card != null) CardSpace(card, Modifier.heightIn(max = if (both) maxOf(least, room * 0.55f) else room))
+                    }
+                }
+                if (players && !isLow) Near()
+                Buttons()
+            }
+        }
+    }
+
+    @Composable
+    fun SideBySide(layout: GameLayout.SideBySide) = Row(
+        Modifier.fillMaxSize().padding(GameMetrics.Gutter),
+        Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterHorizontally),
+        Alignment.CenterVertically,
+    ) {
+        Board(layout.board)
+        Panel(Modifier.width(layout.panel))
+    }
+
+    @Composable
+    fun Book(layout: GameLayout.Book) = Row(Modifier.fillMaxSize()) {
+        Column(Modifier.width(layout.hinge.start).fillMaxHeight(), Arrangement.Center, Alignment.CenterHorizontally) {
+            Far(Modifier.width(layout.board))
+            Board(layout.board)
+            Near(Modifier.width(layout.board))
+        }
+        Spacer(Modifier.width(layout.hinge.end - layout.hinge.start))
+        Panel(Modifier.weight(1f).padding(horizontal = 6.dp), players = false)
+    }
+
+    @Composable
+    fun Tabletop(layout: GameLayout.Tabletop) = Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().height(layout.hinge.start), Alignment.Center) { Board(layout.board) }
+        Spacer(Modifier.height(layout.hinge.end - layout.hinge.start))
+        Panel(Modifier.weight(1f).padding(horizontal = 6.dp))
+    }
+
+    @Composable
+    fun Scrolling(layout: GameLayout.Scrolling) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        GameHeader(ui, actions, onAsk)
+        Far()
+        Board(layout.board)
+        Near()
+        card()?.let { CoachCard(it, Modifier.padding(horizontal = 8.dp).heightIn(max = 420.dp)) }
+        if (showsMoves) MoveRow(ui, actions)
+        Buttons()
+    }
 }
 
+/** Every move at once, for windows that show them on one line. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MovesSheet(ui: GameUiState, actions: GameActions, onDismiss: () -> Unit) {
@@ -226,186 +333,89 @@ private fun MovesSheet(ui: GameUiState, actions: GameActions, onDismiss: () -> U
     }
 }
 
-/** Title, players, moves and controls in one column beside the board. */
-@Composable
-private fun SidePanel(ui: GameUiState, actions: GameActions, orientation: Side, modifier: Modifier = Modifier, players: Boolean = true) {
-    BoxWithConstraints(modifier.fillMaxHeight()) {
-        // In a low window the coach needs the space more than the names do.
-        val showPlayers = players && !(ui.coachSpeaks && maxHeight < GameMetrics.MinThreePaneHeight)
-        Column(Modifier.fillMaxSize()) {
-            TitleBar(ui, actions)
-            if (showPlayers) FarPlayer(ui, orientation)
-            notice(ui, actions)?.let { Notice(it, Modifier.padding(bottom = 8.dp)) }
-            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f)) { ScoreSheet(ui, actions::view, it) }
-            if (showPlayers) NearPlayer(ui, orientation)
-            Controls(ui, actions)
-        }
-    }
-}
+/** What has to be confirmed, since it ends the game. */
+internal enum class Question { RESIGN, DRAW }
 
-/** Both control rows, side by side when there is room and one above the other when there is not. */
+/** The less frequent actions. */
 @Composable
-private fun Controls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        if (maxWidth >= 48.dp * (playControlCount(ui) + 4)) {
-            Row(Modifier.fillMaxWidth().height(GameMetrics.ControlBar), verticalAlignment = Alignment.CenterVertically) {
-                PlayControls(ui, actions, Modifier.weight(playControlCount(ui).toFloat()))
-                BrowseControls(ui, actions, Modifier.weight(4f))
-            }
-        } else {
-            Column(Modifier.fillMaxWidth()) {
-                BrowseControls(ui, actions, Modifier.fillMaxWidth())
-                PlayControls(ui, actions, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun SideBySide(ui: GameUiState, actions: GameActions, layout: GameLayout.SideBySide, orientation: Side) {
-    Row(
-        Modifier.fillMaxSize().padding(GameMetrics.Gutter),
-        Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterHorizontally),
-        Alignment.CenterVertically,
-    ) {
-        GameBoard(ui, actions, orientation, layout.board)
-        SidePanel(ui, actions, orientation, Modifier.width(layout.panel))
-    }
-}
-
-@Composable
-private fun ThreePane(ui: GameUiState, actions: GameActions, layout: GameLayout.ThreePane, orientation: Side) {
-    Row(
-        Modifier.fillMaxSize().padding(GameMetrics.Gutter),
-        Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterHorizontally),
-        Alignment.CenterVertically,
-    ) {
-        Column(Modifier.width(layout.panel).fillMaxHeight()) {
-            TitleBar(ui, actions, menu = false)
-            FarPlayer(ui, orientation)
-            CoachOr(ui, actions, Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp), both = false) { modifier ->
-                Column(modifier, Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterVertically)) {
-                    notice(ui, actions)?.let { Notice(it) }
-                    GameFacts(ui)
-                }
-            }
-            NearPlayer(ui, orientation)
-        }
-        GameBoard(ui, actions, orientation, layout.board)
-        Column(Modifier.width(layout.panel).fillMaxHeight()) {
-            Row(Modifier.height(GameMetrics.TitleBar), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.play_moves),
-                    Modifier.weight(1f).padding(start = 12.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                GameMenu(ui, actions)
-            }
-            ScoreSheet(ui, actions::view, Modifier.fillMaxWidth().weight(1f))
-            Controls(ui, actions, Modifier.padding(top = 4.dp))
-        }
-    }
-}
-
-@Composable
-private fun Book(ui: GameUiState, actions: GameActions, layout: GameLayout.Book, orientation: Side) {
-    Row(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.width(layout.hinge.start).fillMaxHeight(),
-            Arrangement.Center,
-            Alignment.CenterHorizontally,
-        ) {
-            FarPlayer(ui, orientation, Modifier.width(layout.board))
-            GameBoard(ui, actions, orientation, layout.board)
-            NearPlayer(ui, orientation, Modifier.width(layout.board))
-        }
-        Spacer(Modifier.width(layout.hinge.end - layout.hinge.start))
-        SidePanel(ui, actions, orientation, Modifier.weight(1f).padding(horizontal = GameMetrics.Gutter), players = false)
-    }
-}
-
-@Composable
-private fun Tabletop(ui: GameUiState, actions: GameActions, layout: GameLayout.Tabletop, orientation: Side) {
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(layout.hinge.start), Alignment.Center) { GameBoard(ui, actions, orientation, layout.board) }
-        Spacer(Modifier.height(layout.hinge.end - layout.hinge.start))
-        SidePanel(ui, actions, orientation, Modifier.weight(1f).padding(horizontal = GameMetrics.Gutter))
-    }
-}
-
-@Composable
-private fun Scrolling(ui: GameUiState, actions: GameActions, layout: GameLayout.Scrolling, orientation: Side) {
+internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit, offerView: Boolean) {
+    var open by remember { mutableStateOf(false) }
     var showMoves by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        TitleBar(ui, actions, Modifier.fillMaxWidth())
-        FarPlayer(ui, orientation)
-        GameBoard(ui, actions, orientation, layout.board)
-        NearPlayer(ui, orientation)
-        notice(ui, actions)?.let { Notice(it, Modifier.padding(horizontal = 8.dp)) }
-        CoachInline(ui, actions, Modifier.padding(horizontal = 8.dp))
-        MoveStrip(ui, actions::view, onExpand = { showMoves = true })
-        Controls(ui, actions)
+    val ongoing = !ui.game.isOver
+
+    Box {
+        TileButton(DesignR.drawable.ic_more_vert, stringResource(R.string.play_more), { open = true })
+        DropdownMenu(open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.medium) {
+            @Composable
+            fun item(icon: Int, label: Int, enabled: Boolean = true, onClick: () -> Unit) = DropdownMenuItem(
+                text = { Text(stringResource(label)) },
+                leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+                enabled = enabled,
+                onClick = { open = false; onClick() },
+            )
+            if (offerView && !ui.isFaceToFace) {
+                item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) R.string.play_view_flat else R.string.play_view_table, onClick = actions::changeView)
+            }
+            item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
+            if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_history, R.string.play_show_moves) { showMoves = true }
+            if (ongoing) {
+                if (ui.allowsTakebacks) {
+                    item(DesignR.drawable.ic_undo, R.string.play_undo, ui.canUndo, actions::undo)
+                    item(DesignR.drawable.ic_redo, R.string.play_redo, ui.canRedo, actions::redo)
+                }
+                if (ui.mode is GameMode.TwoPlayers) item(DesignR.drawable.ic_handshake, R.string.play_agree_draw) { onAsk(Question.DRAW) }
+                item(DesignR.drawable.ic_flag, R.string.play_resign) { onAsk(Question.RESIGN) }
+            } else {
+                if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, onClick = actions::review)
+                item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, onClick = actions::playAgain)
+            }
+            if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_share, R.string.play_share, onClick = actions::share)
+        }
     }
     if (showMoves) MovesSheet(ui, actions, onDismiss = { showMoves = false })
 }
 
-private enum class Question { RESIGN, DRAW }
-
-/** The less frequent actions, and the questions asked before the final ones. */
-@Composable
-internal fun GameMenu(ui: GameUiState, actions: GameActions) {
-    var open by remember { mutableStateOf(false) }
-    var question by rememberSaveable { mutableStateOf<Question?>(null) }
-    val ongoing = !ui.game.isOver
-
-    Box {
-        ForgeIconButton(DesignR.drawable.ic_more_vert, stringResource(R.string.play_more), { open = true })
-        DropdownMenu(open, onDismissRequest = { open = false }) {
-            @Composable
-            fun item(icon: Int, label: Int, onClick: () -> Unit) = DropdownMenuItem(
-                text = { Text(stringResource(label)) },
-                leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-                onClick = { open = false; onClick() },
-            )
-            if (ongoing) {
-                if (ui.mode is GameMode.TwoPlayers) item(DesignR.drawable.ic_handshake, R.string.play_agree_draw) { question = Question.DRAW }
-                item(DesignR.drawable.ic_flag, R.string.play_resign) { question = Question.RESIGN }
-            } else {
-                if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, actions::review)
-                item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, actions::playAgain)
-            }
-            if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_share, R.string.play_share, actions::share)
-        }
+private val GameUiState.allowsTakebacks: Boolean
+    get() = when (val mode = mode) {
+        is GameMode.VersusComputer -> mode.takebacksAllowed
+        is GameMode.TwoPlayers -> mode.timeControl == null
     }
 
-    when (question.takeIf { ongoing }) {
+/** Asked before anything that ends the game. */
+@Composable
+private fun Questions(ui: GameUiState, actions: GameActions, question: Question?, onDone: () -> Unit) {
+    val mode = ui.mode
+    when (question.takeIf { !ui.game.isOver }) {
         null -> Unit
         Question.RESIGN -> Confirmation(
+            Art.FLAG,
             title = stringResource(R.string.play_resign_title),
-            body = if (ui.mode is GameMode.VersusComputer) {
-                stringResource(R.string.play_resign_computer)
+            body = if (mode is GameMode.VersusComputer) {
+                stringResource(R.string.play_resign_computer, playerName(mode, mode.humanSide.opposite))
             } else {
-                stringResource(R.string.play_resign_local, playerName(ui.mode, ui.game.sideToMove))
+                stringResource(R.string.play_resign_local, playerName(mode, ui.game.sideToMove))
             },
             confirm = stringResource(R.string.play_resign),
             onConfirm = actions::resign,
-            onDismiss = { question = null },
+            onDismiss = onDone,
         )
         Question.DRAW -> Confirmation(
+            Art.HANDSHAKE,
             title = stringResource(R.string.play_draw_title),
             body = stringResource(R.string.play_draw_body),
             confirm = stringResource(R.string.play_agree),
             onConfirm = actions::agreeDraw,
-            onDismiss = { question = null },
+            onDismiss = onDone,
         )
     }
 }
 
 @Composable
-private fun Confirmation(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun Confirmation(art: Art, title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        icon = { ArtImage(art, 44.dp) },
+        title = { Text(title, textAlign = TextAlign.Center) },
         text = { Text(body) },
         confirmButton = { TextButton({ onDismiss(); onConfirm() }) { Text(confirm) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.play_keep_playing)) } },

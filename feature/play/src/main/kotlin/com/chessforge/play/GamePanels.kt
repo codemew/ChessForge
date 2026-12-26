@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -26,31 +27,34 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.chessforge.analysis.CoachState
+import com.chessforge.analysis.Quality
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.piecePainter
@@ -59,79 +63,173 @@ import com.chessforge.chess.PieceType
 import com.chessforge.chess.Side
 import com.chessforge.coach.glyph
 import com.chessforge.coach.label
+import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
+import com.chessforge.design.ForgeCard
 import com.chessforge.design.ForgeIconButton
+import com.chessforge.design.Meaning
+import com.chessforge.design.PrimaryButton
+import com.chessforge.design.Quiet
+import com.chessforge.design.ScreenHeader
+import com.chessforge.design.SecondaryButton
+import com.chessforge.design.SpeechBubble
+import com.chessforge.design.TileButton
+import com.chessforge.design.forge
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.DrawClaim
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import com.chessforge.design.R as DesignR
 
-/** Leaves the game and says what is happening in it. */
+/** The way out, what is happening, and the view of the board. */
 @Composable
-internal fun TitleBar(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier, menu: Boolean = true) {
-    Row(modifier.height(GameMetrics.TitleBar), verticalAlignment = Alignment.CenterVertically) {
-        ForgeIconButton(DesignR.drawable.ic_arrow_back, stringResource(R.string.play_leave), actions::leave)
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            Text(
-                statusText(ui),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                gameTitle(ui.mode),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+internal fun GameHeader(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // On a narrow panel the words need the room, and the menu has the same switch.
+        val showView = maxWidth >= 300.dp && !ui.isFaceToFace
+        ScreenHeader(
+            overline = gameKind(ui.mode).takeIf { maxWidth >= 300.dp },
+            title = statusText(ui),
+            Modifier.height(GameMetrics.Header),
+            onBack = actions::leave,
+            backLabel = stringResource(R.string.play_leave),
+            titleModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
+        ) {
+            if (showView) ViewButton(actions::changeView)
+            GameMenu(ui, actions, onAsk, offerView = !showView)
         }
-        // While going over the game, the arrows and the overview lead everywhere.
-        if (ui.isLookingBack && ui.review == null) {
-            TextButton({ actions.view(ui.game.plies.size) }, Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(R.string.play_return_live), maxLines = 1) }
-        }
-        if (menu) GameMenu(ui, actions)
     }
 }
 
-/** Who plays [side], what they have captured, and whether it is their turn. */
+/** One tap from the table to the flat board and back. Shows where it leads. */
 @Composable
-internal fun PlayerStrip(ui: GameUiState, side: Side, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
+internal fun ViewButton(onChange: () -> Unit) {
+    val isTilted = LocalBoardStyle.current.isTilted
+    TileButton(stringResource(if (isTilted) R.string.play_view_flat else R.string.play_view_table), onChange) {
+        Text(if (isTilted) "2D" else "3D", style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+/** Who plays [side], what they have captured, and whether it is their turn. [compact] leaves out what can be missed. */
+@Composable
+internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifier, compact: Boolean = false) {
+    val mode = ui.mode
     val toMove = ui.position.sideToMove == side && !(ui.game.isOver && !ui.isLookingBack)
-    val toMoveText = stringResource(R.string.play_to_move)
-    Row(
-        modifier.height(GameMetrics.PlayerStrip).fillMaxWidth().padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The disc is the player's colour; the ring around it means it is their turn.
-        Box(
-            Modifier
-                .size(24.dp)
-                .border(2.dp, if (toMove) colors.primary else Color.Transparent, CircleShape)
-                .padding(4.dp)
-                .background(if (side == Side.WHITE) Color.White else Color.Black, CircleShape)
-                .border(1.dp, colors.outline, CircleShape)
-                .semantics { contentDescription = if (toMove) toMoveText else "" },
-        )
-        Spacer(Modifier.width(10.dp))
+    if (mode is GameMode.TwoPlayers) {
+        FriendCard(ui, mode, side, toMove, modifier, compact)
+        return
+    }
+    val opponent = (mode as GameMode.VersusComputer).level.opponent.takeIf { side != mode.humanSide }
+    Row(modifier.height(GameMetrics.PlayerRow).fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        if (opponent != null) ArtImage(opponent.art, if (compact) 30.dp else 40.dp) else SideDisc(side, toMove, null, 26.dp)
         Column(Modifier.weight(1f)) {
-            Text(
-                playerName(ui.mode, side),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (toMove) FontWeight.Bold else FontWeight.Medium,
-                color = if (toMove) colors.onSurface else colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Captured(ui, side)
+            PlayerName(playerName(mode, side), toMove)
+            val captured = remember(ui.game, ui.shownPly, side) { ui.capturedBy(side) }
+            when {
+                compact -> Unit
+                captured.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Captured(ui, side)
+                    val lead = ui.lead(side)
+                    if (lead > 0) Text("+$lead", color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.labelMedium)
+                }
+                opponent != null -> Text(
+                    stringResource(R.string.play_setup_level_value, mode.level.number),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        if (ui.isComputerThinking && (ui.mode as? GameMode.VersusComputer)?.humanSide == side.opposite) {
-            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        if (opponent != null && !compact && ui.game.plies.size < 2 && !ui.game.isOver) {
+            SpeechBubble(stringResource(opponent.greeting), Modifier.widthIn(max = 220.dp))
         }
     }
+}
+
+@Composable
+private fun PlayerName(name: String, toMove: Boolean, modifier: Modifier = Modifier) = Text(
+    name,
+    modifier,
+    color = if (toMove) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+    style = MaterialTheme.typography.titleMedium,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+
+/** The colour someone plays. A ring around it means that it is their turn. */
+@Composable
+private fun SideDisc(side: Side, toMove: Boolean, letter: String?, size: Dp) {
+    val toMoveText = stringResource(R.string.play_to_move)
+    val isWhite = side == Side.WHITE
+    Box(
+        Modifier
+            .size(size)
+            .border(2.dp, if (toMove) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+            .padding(4.dp)
+            .background(if (isWhite) Color(0xFFF3E3C6) else Color(0xFF3B2A22), CircleShape)
+            .border(1.dp, if (isWhite) Color(0xFFB8A078) else Color(0xFF8C7568), CircleShape)
+            .semantics { contentDescription = if (toMove) toMoveText else "" },
+        Alignment.Center,
+    ) {
+        if (letter != null) Text(letter, color = if (isWhite) Color(0xFF3B2A22) else Color(0xFFF3E3C6), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** A friend across the table: name, clock and captured pieces, and nothing that could be advice. */
+@Composable
+private fun FriendCard(ui: GameUiState, mode: GameMode.TwoPlayers, side: Side, toMove: Boolean, modifier: Modifier, compact: Boolean) {
+    val name = playerName(mode, side)
+    Box(modifier.height(GameMetrics.PlayerRow).fillMaxWidth().padding(horizontal = if (compact) 2.dp else 8.dp, vertical = 3.dp)) {
+        val background = if (toMove) MaterialTheme.forge.spotlight else null
+        ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), background = background, shape = MaterialTheme.shapes.small) {
+            Row(Modifier.fillMaxHeight().padding(start = 8.dp, end = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                if (!compact || mode.timeControl == null) SideDisc(side, toMove, name.take(1).uppercase(), 38.dp)
+                Column(Modifier.weight(1f)) {
+                    PlayerName(name, toMove)
+                    if (!compact) Captured(ui, side)
+                }
+                if (mode.timeControl != null) ClockFace(ui, side)
+            }
+        }
+    }
+}
+
+/** The last seconds are shown in tenths and in the colour for a mistake. */
+private val Hurry: Duration = 20.seconds
+
+@Composable
+private fun ClockFace(ui: GameUiState, side: Side) {
+    val session = ui.session
+    var left by remember(session) { mutableStateOf(session.timeLeft(side) ?: Duration.ZERO) }
+    if (session.runningClock == side) {
+        LaunchedEffect(session) {
+            while (left > Duration.ZERO) {
+                delay(100)
+                left = session.timeLeft(side) ?: Duration.ZERO
+            }
+        }
+    }
+    val spoken = stringResource(R.string.play_clock, left.inWholeMinutes, left.inWholeSeconds % 60)
+    Text(
+        clockText(left),
+        Modifier.testTag("clock:$side").semantics { contentDescription = spoken },
+        color = if (left < Hurry) MaterialTheme.forge.mistake.strong else MaterialTheme.colorScheme.onSurface,
+        // Digits of one width, so that the clock does not tremble.
+        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+        maxLines = 1,
+    )
+}
+
+internal fun clockText(left: Duration): String {
+    // Rounded up, so that a clock with time on it never shows none.
+    val tenths = (left.inWholeMilliseconds + 99) / 100
+    if (left < Hurry) return "%d.%d".format(tenths / 10, tenths % 10)
+    val seconds = (tenths + 9) / 10
+    return if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60) else "%d:%02d".format(seconds / 60, seconds % 60)
 }
 
 /** Captured pieces only. No material count: in a two-player game that would already be advice. */
@@ -147,13 +245,13 @@ private fun Captured(ui: GameUiState, side: Side) {
             .semantics { contentDescription = description }
             // On the board's own colour, the one background both sides' pieces are drawn to stand out from.
             .background(style.palette.dark, MaterialTheme.shapes.extraSmall)
-            .padding(horizontal = 2.dp),
+            .padding(horizontal = 3.dp),
     ) {
         pieces.forEachIndexed { index, piece ->
             // Overlap equal pieces so that a full set still fits on a narrow phone.
             val overlap = index > 0 && pieces[index - 1] == piece
-            Box(Modifier.width(if (overlap) 7.dp else 16.dp).height(18.dp), contentAlignment = Alignment.CenterEnd) {
-                Image(piecePainter(piece), contentDescription = null, Modifier.requiredSize(18.dp))
+            Box(Modifier.width(if (overlap) 6.dp else 15.dp).height(17.dp), contentAlignment = Alignment.CenterEnd) {
+                Image(piecePainter(piece), contentDescription = null, Modifier.requiredSize(17.dp))
             }
         }
     }
@@ -169,46 +267,83 @@ private val PieceType.plural: Int
         PieceType.QUEEN, PieceType.KING -> R.plurals.play_queens
     }
 
-/** What the player should know or decide right now, or null when there is nothing. */
-internal data class NoticeContent(val text: String, val action: String?, val onAction: () -> Unit, val isProblem: Boolean = false)
-
+/** What the player should know or decide right now, or null when there is nothing. Always said, whether or not there is a teacher. */
 @Composable
-internal fun notice(ui: GameUiState, actions: GameActions): NoticeContent? {
+internal fun notice(ui: GameUiState): CardContent? {
     val game = ui.game
     val result = game.result
     return when {
         ui.review != null -> null
-        result != null && ui.canReview -> NoticeContent(resultText(result), stringResource(R.string.play_review), actions::review)
-        result != null -> NoticeContent(resultText(result), stringResource(R.string.play_play_again), actions::playAgain)
+        result != null -> CardContent(statusText(ui.copy(viewedPly = null)), resultText(result), art = if (result.winner == null) Art.HANDSHAKE else Art.TROPHY, tag = "notice")
         ui.session.computer == ComputerStatus.FAILED ->
-            NoticeContent(stringResource(R.string.play_notice_engine), stringResource(R.string.play_try_again), actions::retryComputer, true)
-        ui.saveFailed -> NoticeContent(stringResource(R.string.play_notice_save), null, {}, true)
+            CardContent(statusText(ui), stringResource(R.string.play_notice_engine), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
+        ui.saveFailed -> CardContent(stringResource(R.string.play_notice_save_title), stringResource(R.string.play_notice_save), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
         ui.coachSpeaks -> null
-        game.claimableDraw != null && ui.session.acceptsMoves -> NoticeContent(
-            stringResource(
-                if (game.claimableDraw == DrawClaim.THREEFOLD_REPETITION) R.string.play_notice_threefold else R.string.play_notice_fifty,
-            ),
+        game.claimableDraw != null && ui.session.acceptsMoves -> CardContent(
             stringResource(R.string.play_claim_draw),
-            actions::claimDraw,
+            stringResource(if (game.claimableDraw == DrawClaim.THREEFOLD_REPETITION) R.string.play_notice_threefold else R.string.play_notice_fifty),
+            meaning = Meaning.CAREFUL,
+            art = Art.HANDSHAKE,
+            tag = "notice",
         )
         else -> null
     }
 }
 
+/** One of the few large buttons within reach of the thumb. */
+internal class GameButton(val label: String, val art: Art?, val isMain: Boolean = false, val isEnabled: Boolean = true, val onClick: () -> Unit)
+
+/** What is most likely wanted now. Two at most; everything else is in the menu. */
 @Composable
-internal fun Notice(content: NoticeContent, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier.fillMaxWidth().testTag("notice"),
-        shape = MaterialTheme.shapes.medium,
-        color = if (content.isProblem) colors.errorContainer else colors.primaryContainer,
-        contentColor = if (content.isProblem) colors.onErrorContainer else colors.onPrimaryContainer,
-    ) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(content.text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
-            if (content.action != null) {
-                TextButton(content.onAction, Modifier.defaultMinSize(minHeight = 48.dp)) {
-                    Text(content.action, color = if (content.isProblem) colors.onErrorContainer else colors.onPrimaryContainer)
+internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit): List<GameButton> {
+    @Composable
+    fun button(label: Int, art: Art?, isMain: Boolean = false, isEnabled: Boolean = true, onClick: () -> Unit) =
+        GameButton(stringResource(label), art, isMain, isEnabled, onClick)
+
+    val review = ui.review
+    val computer = ui.mode as? GameMode.VersusComputer
+    val undo = button(R.string.play_undo, Art.BACK, isEnabled = ui.canUndo, onClick = actions::undo)
+    val resign = button(R.string.play_resign, Art.FLAG) { onAsk(Question.RESIGN) }
+    return when {
+        review != null -> when {
+            review.variation != null -> listOf(button(R.string.play_return_live, Art.BACK, true) { actions.showVariation(false) })
+            review.overview -> listOf(button(R.string.play_play_again, Art.SWORDS, true, onClick = actions::playAgain))
+            else -> listOf(button(R.string.play_review_overview, Art.SCROLL, onClick = actions::showOverview))
+        }
+        ui.game.isOver -> listOfNotNull(
+            button(R.string.play_review, Art.OWL, true, onClick = actions::review).takeIf { ui.canReview },
+            button(R.string.play_play_again, Art.SWORDS, !ui.canReview, onClick = actions::playAgain),
+        )
+        ui.session.computer == ComputerStatus.FAILED -> listOf(button(R.string.play_try_again, Art.BACK, true, onClick = actions::retryComputer))
+        ui.isLookingBack -> listOf(button(R.string.play_return_live, Art.BACK, true) { actions.view(ui.game.plies.size) })
+        ui.coach is CoachState.Warning -> listOf(
+            button(R.string.play_undo, Art.BACK, true, onClick = actions::undo),
+            button(R.string.play_coach_play_on, null, onClick = actions::dismissCoach),
+        )
+        ui.game.claimableDraw != null && ui.session.acceptsMoves -> listOf(button(R.string.play_claim_draw, Art.HANDSHAKE, true, onClick = actions::claimDraw))
+        computer == null -> listOf(
+            button(R.string.play_draw, Art.HANDSHAKE) { onAsk(Question.DRAW) },
+            if (ui.session.timeControl == null) undo else resign,
+        )
+        !computer.takebacksAllowed -> listOf(resign)
+        computer.coaching == Coaching.OFF -> listOf(undo)
+        else -> listOf(button(R.string.play_hint, Art.BULB, isEnabled = ui.canAskCoach, onClick = actions::askCoach), undo)
+    }
+}
+
+@Composable
+internal fun ButtonRow(buttons: List<GameButton>, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.height(GameMetrics.Buttons).widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        // In a narrow panel the words need all the room.
+        val showArt = maxWidth / buttons.size >= 146.dp * LocalDensity.current.fontScale
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (button in buttons) {
+                val place = Modifier.weight(1f).height(54.dp)
+                val art = button.art.takeIf { showArt }
+                if (button.isMain) {
+                    PrimaryButton(button.label, button.onClick, place, button.isEnabled, art)
+                } else {
+                    SecondaryButton(button.label, button.onClick, place, art = art, enabled = button.isEnabled)
                 }
             }
         }
@@ -248,9 +383,7 @@ internal fun ScoreSheet(ui: GameUiState, onView: (Int) -> Unit, modifier: Modifi
     }
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         if (maxHeight < GameMetrics.ScoreSheetVanishes) return@BoxWithConstraints
-        Surface(Modifier.testTag("score sheet"), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Moves(ui, rows, list, onView)
-        }
+        ForgeCard(Modifier.testTag("score sheet")) { Moves(ui, rows, list, onView) }
     }
 }
 
@@ -290,137 +423,87 @@ private fun MoveCell(ui: GameUiState, ply: Int?, onView: (Int) -> Unit, modifier
     }
     val current = ply == ui.shownPly && ui.review?.overview != true
     val colors = MaterialTheme.colorScheme
+    val quality = ui.review?.found?.of(ply)?.quality
+    val spoken = quality?.takeIf { it.glyph.isNotEmpty() }?.let { "${ui.game.plies[ply - 1].san}, ${stringResource(it.label)}" }
     Box(
         modifier
             .defaultMinSize(minHeight = 48.dp)
-            .padding(vertical = 3.dp, horizontal = 2.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(if (current) colors.tertiaryContainer else Color.Transparent)
             .clickable { onView(ply) }
             .semantics { selected = current }
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(vertical = 5.dp, horizontal = 2.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val quality = ui.review?.found?.of(ply)?.quality
-        val spoken = quality?.takeIf { it.glyph.isNotEmpty() }?.let { "${ui.game.plies[ply - 1].san}, ${stringResource(it.label)}" }
         Text(
             LocalMoveNotation.current.write(ui.game.plies[ply - 1].san) + quality?.glyph.orEmpty(),
-            Modifier.semantics { if (spoken != null) contentDescription = spoken },
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (current) colors.onTertiaryContainer else colors.onSurface,
+            Modifier
+                .semantics { if (spoken != null) contentDescription = spoken }
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(if (current) colors.primaryContainer else Color.Transparent)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold,
+            color = when {
+                current -> colors.onPrimaryContainer
+                quality == Quality.INACCURACY -> MaterialTheme.forge.careful.strong
+                quality == Quality.MISTAKE || quality == Quality.BLUNDER -> MaterialTheme.forge.mistake.strong
+                else -> colors.onSurface
+            },
             maxLines = 1,
         )
     }
 }
 
-/** The moves on one line, for windows without room for the score sheet. */
+/** The moves on one line, with a way to step through them. */
 @Composable
-internal fun MoveStrip(ui: GameUiState, onView: (Int) -> Unit, onExpand: () -> Unit, modifier: Modifier = Modifier) {
+internal fun MoveRow(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
     val game = ui.game
     val list = rememberLazyListState()
     LaunchedEffect(ui.shownPly) { if (ui.shownPly > 0) list.animateScrollToItem((ui.shownPly - 2).coerceAtLeast(0)) }
-    Row(
-        modifier.height(GameMetrics.MoveStrip).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(modifier.height(GameMetrics.MoveRow).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        StepBack(ui, actions)
         if (game.plies.isEmpty()) {
-            Text(
-                stringResource(R.string.play_no_moves),
-                Modifier.weight(1f).padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            return@Row
-        }
-        LazyRow(Modifier.weight(1f).fillMaxHeight(), list, verticalAlignment = Alignment.CenterVertically) {
-            itemsIndexed(game.plies) { index, ply ->
-                val number = index + 1
-                val showNumber = ply.before.sideToMove == Side.WHITE || index == 0
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (showNumber) {
-                        Text(
-                            moveNumber(number, game.start.sideToMove, game.start.fullmoveNumber),
-                            Modifier.padding(start = 10.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            Quiet(stringResource(R.string.play_no_moves), Modifier.weight(1f), maxLines = 1)
+        } else {
+            LazyRow(Modifier.weight(1f).fillMaxHeight(), list, verticalAlignment = Alignment.CenterVertically) {
+                itemsIndexed(game.plies) { index, ply ->
+                    val number = index + 1
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (ply.before.sideToMove == Side.WHITE || index == 0) {
+                            Quiet(moveNumber(number, game.start.sideToMove, game.start.fullmoveNumber), Modifier.padding(start = 8.dp))
+                        }
+                        MoveCell(ui, number, actions::view, Modifier.defaultMinSize(minWidth = 48.dp))
                     }
-                    MoveCell(ui, number, onView, Modifier.defaultMinSize(minWidth = 48.dp))
                 }
             }
         }
-        ForgeIconButton(DesignR.drawable.ic_history, stringResource(R.string.play_show_moves), onExpand)
+        StepForward(ui, actions)
     }
 }
 
-/** Looks back and forth through the game. */
 @Composable
-internal fun BrowseControls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier, ends: Boolean = true) {
+private fun StepBack(ui: GameUiState, actions: GameActions) = ForgeIconButton(
+    DesignR.drawable.ic_chevron_left,
+    stringResource(R.string.play_previous),
+    { actions.browse(ui.cursor - 1) },
+    enabled = ui.cursor > 0,
+)
+
+@Composable
+private fun StepForward(ui: GameUiState, actions: GameActions) = ForgeIconButton(
+    DesignR.drawable.ic_chevron_right,
+    stringResource(R.string.play_next),
+    { actions.browse(ui.cursor + 1) },
+    enabled = ui.cursor < ui.cursorEnd,
+)
+
+/** Looks back and forth through the game, below a score sheet. */
+@Composable
+internal fun BrowseControls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
     val last = ui.cursorEnd
-    Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-        if (ends) {
-            ForgeIconButton(DesignR.drawable.ic_first_page, stringResource(R.string.play_first), { actions.browse(0) }, enabled = ui.cursor > 0)
-        }
-        ForgeIconButton(
-            DesignR.drawable.ic_chevron_left,
-            stringResource(R.string.play_previous),
-            { actions.browse(ui.cursor - 1) },
-            enabled = ui.cursor > 0,
-        )
-        ForgeIconButton(
-            DesignR.drawable.ic_chevron_right,
-            stringResource(R.string.play_next),
-            { actions.browse(ui.cursor + 1) },
-            enabled = ui.cursor < last,
-        )
-        if (ends) {
-            ForgeIconButton(DesignR.drawable.ic_last_page, stringResource(R.string.play_last), { actions.browse(last) }, enabled = ui.cursor < last)
-        }
-    }
-}
-
-/** Changes the game or the board. Taking back is absent, not greyed out, in games that do not allow it. */
-@Composable
-internal fun PlayControls(ui: GameUiState, actions: GameActions, modifier: Modifier = Modifier) {
-    Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-        if (ui.hasCoach) {
-            ForgeIconButton(DesignR.drawable.ic_lightbulb, stringResource(R.string.play_hint), actions::askCoach, enabled = ui.canAskCoach)
-        }
-        if (ui.allowsTakebacks) {
-            ForgeIconButton(DesignR.drawable.ic_undo, stringResource(R.string.play_undo), actions::undo, enabled = ui.canUndo)
-            ForgeIconButton(DesignR.drawable.ic_redo, stringResource(R.string.play_redo), actions::redo, enabled = ui.canRedo)
-        }
-        ForgeIconButton(DesignR.drawable.ic_swap_vert, stringResource(R.string.play_flip), actions::flipBoard)
-    }
-}
-
-private val GameUiState.allowsTakebacks: Boolean get() = (mode as? GameMode.VersusComputer)?.takebacksAllowed ?: true
-
-internal fun playControlCount(ui: GameUiState): Int = 1 + (if (ui.allowsTakebacks) 2 else 0) + if (ui.hasCoach) 1 else 0
-
-/** What was agreed when this game was set up. */
-@Composable
-internal fun GameFacts(ui: GameUiState, modifier: Modifier = Modifier) {
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(6.dp)) {
-            Text(gameTitle(ui.mode), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            val color = MaterialTheme.colorScheme.onSurfaceVariant
-            val style = MaterialTheme.typography.bodyMedium
-            when (val mode = ui.mode) {
-                is GameMode.VersusComputer -> {
-                    Text(levelDescription(mode.level), style = style, color = color)
-                    if (ui.hasCoach) Text(coachingText(mode.coaching), style = style, color = color)
-                    Text(
-                        stringResource(if (mode.takebacksAllowed) R.string.play_info_takebacks_on else R.string.play_info_takebacks_off),
-                        style = style,
-                        color = color,
-                    )
-                }
-                is GameMode.TwoPlayers -> Text(stringResource(R.string.play_info_local), style = style, color = color)
-            }
-        }
+    Row(modifier.height(GameMetrics.MoveRow), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+        ForgeIconButton(DesignR.drawable.ic_first_page, stringResource(R.string.play_first), { actions.browse(0) }, enabled = ui.cursor > 0)
+        StepBack(ui, actions)
+        StepForward(ui, actions)
+        ForgeIconButton(DesignR.drawable.ic_last_page, stringResource(R.string.play_last), { actions.browse(last) }, enabled = ui.cursor < last)
     }
 }

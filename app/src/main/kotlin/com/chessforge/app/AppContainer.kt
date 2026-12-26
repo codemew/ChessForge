@@ -11,6 +11,7 @@ import com.chessforge.play.GameStarter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** The objects that live as long as the app. Small enough to wire by hand. */
 class AppContainer(context: Context, val engine: ChessEngine) {
@@ -24,4 +25,9 @@ class AppContainer(context: Context, val engine: ChessEngine) {
     val starter = GameStarter(games, clock)
     val opponent: ComputerOpponent = StockfishOpponent(engine)
     val analyst = Analyst(engine)
+
+    /** From the board on a table to the flat one, or back. Kept for the next game too. */
+    fun changeView() {
+        scope.launch { settings.update { it.copy(tiltedBoard = !it.tiltedBoard) } }
+    }
 }

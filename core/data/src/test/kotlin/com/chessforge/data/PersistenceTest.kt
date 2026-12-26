@@ -18,6 +18,8 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameResult
 import com.chessforge.game.Seating
+import com.chessforge.game.TimeControl
+import com.chessforge.game.runOut
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -53,6 +55,8 @@ class PersistenceTest {
             GameRecord("c", local, played("f2f3", "e7e5", "g2g4", "d8h4"), 50, 60),
             GameRecord("d", computer, played("e1g1", start = "4k3/8/8/8/8/8/8/4K2R w K - 0 1"), 70, 80),
             GameRecord("e", computer, Game.new(), 90, 90),
+            GameRecord("f", local.copy(timeControl = TimeControl(15, 10)), played("e2e4", "e7e5"), 100, 110, turnMillis = 4_200),
+            GameRecord("g", local.copy(timeControl = TimeControl(5)), played("e2e4").runOut(Side.BLACK), 120, 130),
         )
         records.forEach(repository::save)
         records.forEach { assertThat(repository.load(it.id)).isEqualTo(it) }

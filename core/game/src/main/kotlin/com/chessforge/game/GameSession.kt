@@ -17,7 +17,15 @@ import kotlin.time.TimeSource
 
 enum class ComputerStatus { IDLE, THINKING, FAILED }
 
-data class SessionState(val record: GameRecord, val computer: ComputerStatus = ComputerStatus.IDLE) {
+/** Since when the player to move has been thinking, after [spent] in earlier stretches of the same turn. */
+data class Turn(val since: ComparableTimeMark, val spent: Duration)
+
+data class SessionState(
+    val record: GameRecord,
+    val computer: ComputerStatus = ComputerStatus.IDLE,
+    /** Null while nobody is looking at the board. */
+    val turn: Turn? = null,
+) {
     val game: Game get() = record.game
     val mode: GameMode get() = record.mode
 
@@ -28,11 +36,26 @@ data class SessionState(val record: GameRecord, val computer: ComputerStatus = C
 
     val canUndo: Boolean
         get() = game.canUndo && when (val mode = mode) {
-            is GameMode.TwoPlayers -> true
+            // Time that has been spent cannot be given back.
+            is GameMode.TwoPlayers -> mode.timeControl == null
             is GameMode.VersusComputer -> mode.takebacksAllowed && game.plies.any { it.before.sideToMove == mode.humanSide }
         }
 
     val canRedo: Boolean get() = game.canRedo
+
+    val timeControl: TimeControl? get() = (mode as? GameMode.TwoPlayers)?.timeControl
+
+    /** Whose clock is running. The first move starts the clocks. */
+    val runningClock: Side? get() = game.sideToMove.takeIf { timeControl != null && turn != null && !game.isOver && game.plies.isNotEmpty() }
+
+    /** What [side] has left at this moment, or null in a game without clocks. */
+    fun timeLeft(side: Side): Duration? {
+        val left = timeControl?.left(game, side) ?: return null
+        if (game.isOver && game.result?.reason == EndReason.TIME && side == game.sideToMove) return Duration.ZERO
+        if (side != game.sideToMove || game.isOver || game.plies.isEmpty()) return left
+        val spent = turn?.let { it.spent + it.since.elapsedNow() } ?: record.turnMillis.milliseconds
+        return (left - spent).coerceAtLeast(Duration.ZERO)
+    }
 }
 
 fun interface GameStore {
@@ -62,9 +85,10 @@ class GameSession(
     val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     private var search: Job? = null
+    private var flag: Job? = null
     private var active = false
     private var turnStarted: ComparableTimeMark = timeSource.markNow()
-    private var thinkTimeBeforePause = Duration.ZERO
+    private var thinkTimeBeforePause = initial.turnMillis.milliseconds
 
     init {
         require((initial.mode is GameMode.VersusComputer) == (opponent != null)) {
@@ -76,7 +100,7 @@ class GameSession(
     fun resume() {
         if (active) return
         active = true
-        turnStarted = timeSource.markNow()
+        startTurn()
         askComputer()
     }
 
@@ -85,7 +109,27 @@ class GameSession(
         if (!active) return
         active = false
         thinkTimeBeforePause += turnStarted.elapsedNow()
+        flag?.cancel()
         stopComputer()
+        val current = state.value
+        val record = current.record.copy(turnMillis = if (current.game.isOver) 0 else thinkTimeBeforePause.inWholeMilliseconds)
+        mutableState.value = current.copy(record = record, turn = null)
+        // Leaving must not give a player their time back.
+        if (current.runningClock != null) store.save(record)
+    }
+
+    /** Stops both clocks for as long as nobody is looking at the board, and drops the flag when time is up. */
+    private fun startTurn() {
+        turnStarted = timeSource.markNow()
+        flag?.cancel()
+        mutableState.value = state.value.copy(turn = if (active) Turn(turnStarted, thinkTimeBeforePause) else null)
+        val side = state.value.runningClock ?: return
+        flag = scope.launch {
+            delay(checkNotNull(state.value.timeLeft(side)))
+            // Any change to the game cancels this job.
+            flag = null
+            update(state.value.game.runOut(side))
+        }
     }
 
     /** Plays a person's move. Returns false, changing nothing, if it is not their turn or not legal. */
@@ -139,10 +183,10 @@ class GameSession(
 
     private fun update(game: Game) {
         stopComputer()
-        val record = state.value.record.copy(game = game, updatedAtMillis = wallClock())
-        mutableState.value = SessionState(record)
-        turnStarted = timeSource.markNow()
+        val record = state.value.record.copy(game = game, updatedAtMillis = wallClock(), turnMillis = 0)
         thinkTimeBeforePause = Duration.ZERO
+        mutableState.value = SessionState(record)
+        startTurn()
         store.save(record)
         askComputer()
     }

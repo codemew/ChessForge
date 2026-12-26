@@ -15,6 +15,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameResult
 import com.chessforge.game.Seating
+import com.chessforge.game.TimeControl
 
 /**
  * One stored game. The moves are the truth; [currentFen], [plyCount] and [isOver] repeat what they imply
@@ -33,6 +34,10 @@ internal data class GameEntity(
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
     val seating: Seating?,
+    /** Null in a game without clocks. */
+    @ColumnInfo(name = "clock_minutes") val clockMinutes: Int?,
+    @ColumnInfo(name = "clock_increment") val clockIncrement: Int?,
+    @ColumnInfo(name = "turn_millis", defaultValue = "0") val turnMillis: Long,
     @ColumnInfo(name = "start_fen") val startFen: String,
     /** Space-separated UCI moves. */
     val moves: String,
@@ -61,6 +66,9 @@ internal fun GameRecord.toEntity(): GameEntity {
         whiteName = local?.whiteName,
         blackName = local?.blackName,
         seating = local?.seating,
+        clockMinutes = local?.timeControl?.minutes,
+        clockIncrement = local?.timeControl?.increment,
+        turnMillis = turnMillis,
         startFen = game.start.fen,
         moves = game.moves.joinToString(" "),
         thinkTimes = (game.plies + game.undone).joinToString(" ") { it.thinkTimeMillis?.toString() ?: "-" },
@@ -88,6 +96,7 @@ internal fun GameEntity.toRecord(): GameRecord = GameRecord(
     ),
     startedAtMillis = startedAt,
     updatedAtMillis = updatedAt,
+    turnMillis = turnMillis,
 )
 
 internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentFen), plyCount, result(), updatedAt)
@@ -96,7 +105,7 @@ private fun GameEntity.mode(): GameMode =
     if (humanSide != null) {
         GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF)
     } else {
-        GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating))
+        GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating), clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
     }
 
 private fun GameEntity.result(): GameResult? = endReason?.let { GameResult(winner, it) }

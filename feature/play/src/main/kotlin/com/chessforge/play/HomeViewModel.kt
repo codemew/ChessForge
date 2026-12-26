@@ -1,32 +1,92 @@
 package com.chessforge.play
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chessforge.data.GameRepository
 import com.chessforge.data.GameSummary
 import com.chessforge.data.PracticeRepository
+import com.chessforge.data.ReviewRepository
+import com.chessforge.data.played
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.GameMode
+import com.chessforge.player.Attempt
+import com.chessforge.player.Exercise
+import com.chessforge.player.Mastery
+import com.chessforge.player.Outcome
+import com.chessforge.player.PlayerModel
 import com.chessforge.player.queue
 import com.chessforge.player.startOfDay
+import com.chessforge.player.suggestLevel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
-/** The home screen's one question: is there a game to continue? */
 sealed interface HomeState {
     data object Loading : HomeState
 
-    /** [exercises] is how many positions are waiting to be practised. */
-    data class Ready(val unfinished: GameSummary?, val exercises: Int = 0) : HomeState
+    @Immutable
+    data class Ready(
+        /** The game to continue, if there is one. */
+        val unfinished: GameSummary?,
+        /** Positions waiting to be practised. */
+        val exercises: Int,
+        val player: PlayerModel,
+        /** Finished games, with or without the computer. */
+        val games: Int,
+        /** Exercises solved without help, and those that stayed solved for a month. */
+        val solved: Int,
+        val mastered: Int,
+        /** Who to play next. */
+        val next: ComputerLevel,
+        val scores: Map<ComputerLevel, Score>,
+        /** Finished games nobody has gone over yet. */
+        val unreviewed: Int,
+    ) : HomeState
 }
 
-class HomeViewModel(games: GameRepository, practice: PracticeRepository, private val clock: () -> Long) : ViewModel() {
+/** Results against one opponent, from the player's side. */
+data class Score(val won: Int, val drawn: Int, val lost: Int)
 
-    val state: StateFlow<HomeState> = combine(games.summaries, practice.exercises, practice.attempts) { summaries, exercises, attempts ->
+class HomeViewModel(
+    games: GameRepository,
+    practice: PracticeRepository,
+    reviews: ReviewRepository,
+    private val clock: () -> Long,
+) : ViewModel() {
+
+    val state: StateFlow<HomeState> =
+        combine(games.summaries, practice.exercises, practice.attempts, reviews.player, reviews.unreviewed) { summaries, exercises, attempts, player, unreviewed ->
+            describe(summaries, exercises, attempts, player, unreviewed.size)
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState.Loading)
+
+    private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState {
         val now = clock()
-        HomeState.Ready(
-            summaries.firstOrNull { it.result == null && it.plyCount > 0 },
-            queue(exercises, attempts, focus = null, now, startOfDay(now)).size,
+        return HomeState.Ready(
+            unfinished = summaries.firstOrNull { it.result == null && it.plyCount > 0 },
+            exercises = queue(exercises, attempts, player.focus, now, startOfDay(now)).size,
+            player = player,
+            games = summaries.count { it.result != null },
+            solved = attempts.filter { it.outcome == Outcome.ALONE }.distinctBy { it.gameId to it.ply }.size,
+            mastered = exercises.count { it.mastery == Mastery.MASTERED },
+            next = suggestLevel(summaries.played()),
+            scores = scores(summaries),
+            unreviewed = unreviewed,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState.Loading)
+    }
+
+    private fun scores(summaries: List<GameSummary>): Map<ComputerLevel, Score> {
+        val finished = summaries.filter { it.result != null && it.mode is GameMode.VersusComputer }
+        return finished.groupBy({ (it.mode as GameMode.VersusComputer).level }) { it.result?.winner to (it.mode as GameMode.VersusComputer).humanSide }
+            .mapValues { (_, results) ->
+                Score(
+                    won = results.count { (winner, own) -> winner == own },
+                    drawn = results.count { (winner, _) -> winner == null },
+                    lost = results.count { (winner, own) -> winner == own.opposite },
+                )
+            }
+    }
 }

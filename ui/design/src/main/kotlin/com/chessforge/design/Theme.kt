@@ -21,118 +21,115 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /*
- * The interface is cool, quiet and nearly colourless so that the board, the only large warm surface, holds
- * the eye. Verdigris marks what can be acted on; boxwood marks where you are in a game. The other themes in
- * [ColorTheme] are derived from these two schemes.
+ * A pale lavender room by day and a deep navy one by night. Purple marks what can be pressed, gold where
+ * something is learned; both stay away from the board. The other themes in [ColorTheme] are derived from these.
  */
 internal val DarkColors = darkColorScheme(
-    primary = Color(0xFF8FC7B5),
-    onPrimary = Color(0xFF0B2C24),
-    primaryContainer = Color(0xFF24483E),
-    onPrimaryContainer = Color(0xFFC6E8DC),
-    secondary = Color(0xFFB4C0C4),
-    onSecondary = Color(0xFF1F282C),
-    secondaryContainer = Color(0xFF2D373C),
-    onSecondaryContainer = Color(0xFFD5DEE1),
-    tertiary = Color(0xFFE0C08C),
-    onTertiary = Color(0xFF38290B),
-    tertiaryContainer = Color(0xFF4A3A1C),
-    onTertiaryContainer = Color(0xFFF4DFB8),
-    error = Color(0xFFF0A092),
-    onError = Color(0xFF4A120A),
-    errorContainer = Color(0xFF67271D),
-    onErrorContainer = Color(0xFFFFDAD3),
-    background = Color(0xFF14181B),
-    onBackground = Color(0xFFE7EAEA),
-    surface = Color(0xFF14181B),
-    onSurface = Color(0xFFE7EAEA),
-    onSurfaceVariant = Color(0xFFA7B0B4),
-    outline = Color(0xFF7A868B),
-    outlineVariant = Color(0xFF353E43),
-    surfaceContainerLowest = Color(0xFF0F1215),
-    surfaceContainerLow = Color(0xFF191E22),
-    surfaceContainer = Color(0xFF1E2428),
-    surfaceContainerHigh = Color(0xFF262D32),
-    surfaceContainerHighest = Color(0xFF30383E),
-    inverseSurface = Color(0xFFE7EAEA),
-    inverseOnSurface = Color(0xFF1E2428),
-    inversePrimary = Color(0xFF1F6A59),
+    primary = Color(0xFFBDACFF),
+    onPrimary = Color(0xFF24136C),
+    primaryContainer = Color(0xFF3F3389),
+    onPrimaryContainer = Color(0xFFE8E1FF),
+    secondary = Color(0xFFB9C2E2),
+    onSecondary = Color(0xFF1E2648),
+    secondaryContainer = Color(0xFF333D73),
+    onSecondaryContainer = Color(0xFFE0E5FA),
+    tertiary = Color(0xFFF4CB63),
+    onTertiary = Color(0xFF3A2900),
+    tertiaryContainer = Color(0xFF4C3B12),
+    onTertiaryContainer = Color(0xFFFFE8B0),
+    error = Color(0xFFFF9DA6),
+    onError = Color(0xFF5A0712),
+    errorContainer = Color(0xFF6A2032),
+    onErrorContainer = Color(0xFFFFDBDE),
+    background = Color(0xFF121840),
+    onBackground = Color(0xFFEFF1FD),
+    surface = Color(0xFF121840),
+    onSurface = Color(0xFFEFF1FD),
+    onSurfaceVariant = Color(0xFFB2BADB),
+    outline = Color(0xFF7B87B2),
+    outlineVariant = Color(0xFF343E74),
+    surfaceContainerLowest = Color(0xFF0D1233),
+    surfaceContainerLow = Color(0xFF1D2450),
+    surfaceContainer = Color(0xFF212958),
+    surfaceContainerHigh = Color(0xFF2A3365),
+    surfaceContainerHighest = Color(0xFF333D73),
+    inverseSurface = Color(0xFFEFF1FD),
+    inverseOnSurface = Color(0xFF1D2450),
+    inversePrimary = Color(0xFF5B3DD1),
     surfaceTint = Color.Transparent,
 )
 
 internal val LightColors = lightColorScheme(
-    primary = Color(0xFF1F6A59),
+    primary = Color(0xFF5B3DD1),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFC4E7DB),
-    onPrimaryContainer = Color(0xFF06291F),
-    secondary = Color(0xFF4A565B),
+    primaryContainer = Color(0xFFE4DCFD),
+    onPrimaryContainer = Color(0xFF25125F),
+    secondary = Color(0xFF4A5576),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD9E1E3),
-    onSecondaryContainer = Color(0xFF1C262A),
-    tertiary = Color(0xFF765720),
+    secondaryContainer = Color(0xFFDDE3F6),
+    onSecondaryContainer = Color(0xFF1A2241),
+    tertiary = Color(0xFF875900),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF1DDB6),
-    onTertiaryContainer = Color(0xFF2C1F05),
-    error = Color(0xFFA63A28),
+    tertiaryContainer = Color(0xFFFFE9B4),
+    onTertiaryContainer = Color(0xFF392500),
+    error = Color(0xFFC0283A),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFBDAD3),
-    onErrorContainer = Color(0xFF410C04),
-    background = Color(0xFFF4F6F6),
-    onBackground = Color(0xFF1A2023),
-    surface = Color(0xFFF4F6F6),
-    onSurface = Color(0xFF1A2023),
-    onSurfaceVariant = Color(0xFF515B60),
-    outline = Color(0xFF717D82),
-    outlineVariant = Color(0xFFCAD2D4),
+    errorContainer = Color(0xFFFFDDE0),
+    onErrorContainer = Color(0xFF4A0610),
+    background = Color(0xFFE9EDFB),
+    onBackground = Color(0xFF121A36),
+    surface = Color(0xFFE9EDFB),
+    onSurface = Color(0xFF121A36),
+    onSurfaceVariant = Color(0xFF525C7B),
+    outline = Color(0xFF727EA0),
+    outlineVariant = Color(0xFFD3DAEE),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEEF1F1),
-    surfaceContainer = Color(0xFFE8ECEC),
-    surfaceContainerHigh = Color(0xFFE1E6E6),
-    surfaceContainerHighest = Color(0xFFDAE0E0),
-    inverseSurface = Color(0xFF2B3236),
-    inverseOnSurface = Color(0xFFEEF1F1),
-    inversePrimary = Color(0xFF8FC7B5),
+    surfaceContainerLow = Color(0xFFFCFDFF),
+    surfaceContainer = Color(0xFFF4F6FD),
+    surfaceContainerHigh = Color(0xFFE7EBF9),
+    surfaceContainerHighest = Color(0xFFDEE3F5),
+    inverseSurface = Color(0xFF1F2745),
+    inverseOnSurface = Color(0xFFEFF1FD),
+    inversePrimary = Color(0xFFBDACFF),
     surfaceTint = Color.Transparent,
 )
 
-/**
- * Atkinson Hyperlegible, drawn by the Braille Institute to keep look-alike characters apart. Chess notation
- * depends on exactly those pairs: `B` and `8`, `b` and `6`, `1` and `l`.
- */
-val Atkinson = FontFamily(
-    Font(R.font.atkinson_next_regular, FontWeight.Normal),
-    Font(R.font.atkinson_next_medium, FontWeight.Medium),
-    Font(R.font.atkinson_next_semibold, FontWeight.SemiBold),
-    Font(R.font.atkinson_next_bold, FontWeight.Bold),
+/** Figtree by Erik Kennedy: friendly and round, yet its `1`, `l`, `6` and `b` stay apart in chess notation. */
+val Figtree = FontFamily(
+    Font(R.font.figtree_regular, FontWeight.Normal),
+    Font(R.font.figtree_medium, FontWeight.Medium),
+    Font(R.font.figtree_semibold, FontWeight.SemiBold),
+    Font(R.font.figtree_bold, FontWeight.Bold),
+    Font(R.font.figtree_extrabold, FontWeight.ExtraBold),
 )
 
 private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, spacing: Double = 0.0) =
-    TextStyle(fontFamily = Atkinson, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.sp)
+    TextStyle(fontFamily = Figtree, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.sp)
 
 private val ForgeTypography = Typography(
-    displayLarge = style(48, 52, FontWeight.SemiBold, -0.8),
-    displayMedium = style(40, 44, FontWeight.SemiBold, -0.6),
-    displaySmall = style(34, 38, FontWeight.SemiBold, -0.5),
-    headlineLarge = style(30, 36, FontWeight.SemiBold, -0.4),
-    headlineMedium = style(26, 32, FontWeight.SemiBold, -0.3),
-    headlineSmall = style(22, 28, FontWeight.SemiBold, -0.2),
-    titleLarge = style(20, 26, FontWeight.SemiBold, -0.1),
-    titleMedium = style(17, 24, FontWeight.SemiBold),
-    titleSmall = style(15, 20, FontWeight.SemiBold),
-    bodyLarge = style(17, 25),
-    bodyMedium = style(15, 22),
+    displayLarge = style(52, 56, FontWeight.ExtraBold, -1.2),
+    displayMedium = style(44, 48, FontWeight.ExtraBold, -1.0),
+    displaySmall = style(36, 40, FontWeight.ExtraBold, -0.8),
+    headlineLarge = style(30, 36, FontWeight.ExtraBold, -0.6),
+    headlineMedium = style(26, 32, FontWeight.ExtraBold, -0.5),
+    headlineSmall = style(22, 28, FontWeight.Bold, -0.3),
+    titleLarge = style(20, 25, FontWeight.Bold, -0.2),
+    titleMedium = style(17, 22, FontWeight.Bold, -0.1),
+    titleSmall = style(15, 20, FontWeight.Bold),
+    bodyLarge = style(17, 24),
+    bodyMedium = style(15, 21),
     bodySmall = style(13, 18),
-    labelLarge = style(15, 20, FontWeight.SemiBold),
-    labelMedium = style(13, 16, FontWeight.Medium),
-    labelSmall = style(12, 16, FontWeight.Medium),
+    labelLarge = style(16, 20, FontWeight.Bold),
+    labelMedium = style(13, 16, FontWeight.SemiBold),
+    labelSmall = style(12, 16, FontWeight.Bold, 0.8),
 )
 
 private val ForgeShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
-    extraLarge = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 /** @param textScale multiplies the font size the player chose in Android's own settings. */
@@ -140,11 +137,14 @@ private val ForgeShapes = Shapes(
 fun ChessForgeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     textScale: Float = 1f,
-    colors: ColorTheme = ColorTheme.VERDIGRIS,
+    colors: ColorTheme = ColorTheme.VIOLET,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * textScale),
+        LocalForgeColors provides remember(colors, darkTheme) { colors.forge(darkTheme) },
+    ) {
         MaterialTheme(
             colorScheme = remember(colors, darkTheme) { colors.colors(darkTheme) },
             typography = ForgeTypography,

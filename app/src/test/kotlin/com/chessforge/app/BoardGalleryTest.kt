@@ -84,8 +84,8 @@ class BoardGalleryTest {
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("d4, white knight") and isSelected())
             .assertCountEquals(BoardColors.entries.size - 1)
-        val file = File("build/screenshots/boards.png")
+        val file = File("build/screenshots/boards.jpg")
         file.parentFile!!.mkdirs()
-        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
 }

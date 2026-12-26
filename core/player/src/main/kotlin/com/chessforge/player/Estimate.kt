@@ -1,5 +1,6 @@
 package com.chessforge.player
 
+import kotlin.math.roundToInt
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
@@ -33,6 +34,9 @@ data class Estimate(val rating: Double, val deviation: Double, val low: Double, 
 
     /** Whether the range has narrowed enough to be put into words. */
     val isTelling: Boolean get() = Level.of(high).ordinal - Level.of(low).ordinal <= 1
+
+    /** The range to the nearest 50; anything finer would pretend to know more. */
+    val shown: IntRange get() = (low / 50).roundToInt() * 50..(high / 50).roundToInt() * 50
 
     companion object {
         /** The scale ends here; people beyond it cannot be told apart by these measures. */

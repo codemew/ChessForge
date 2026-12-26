@@ -1,0 +1,116 @@
+package com.chessforge.play
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.chessforge.chess.Side
+import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
+import com.chessforge.design.Confetti
+import com.chessforge.design.ForgeBackground
+import com.chessforge.design.ForgeCard
+import com.chessforge.design.Overline
+import com.chessforge.design.PrimaryButton
+import com.chessforge.design.Quiet
+import com.chessforge.design.SecondaryButton
+import com.chessforge.game.GameMode
+import com.chessforge.game.GameResult
+
+/** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
+@Composable
+internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit) {
+    val result = ui.game.result ?: return
+    val mode = ui.mode
+    // Between two people somebody always wins or shares.
+    val isWon = result.winner != null && (mode !is GameMode.VersusComputer || result.winner == mode.humanSide)
+    ForgeBackground(
+        // Keeps touches from reaching the board behind.
+        Modifier.fillMaxSize().testTag("result").pointerInput(Unit) {},
+    ) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+            Arrangement.Center,
+            Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 480.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                ArtImage(resultArt(mode, result), 104.dp)
+                Text(
+                    statusText(ui.copy(viewedPly = null)),
+                    Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive },
+                    style = MaterialTheme.typography.displaySmall,
+                    textAlign = TextAlign.Center,
+                )
+                Quiet(resultText(result), style = MaterialTheme.typography.bodyLarge)
+                Numbers(ui)
+                if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.OWL)
+                val again = stringResource(R.string.play_play_again)
+                if (ui.canReview) {
+                    SecondaryButton(again, actions::playAgain, Modifier.fillMaxWidth(), art = Art.SWORDS)
+                } else {
+                    PrimaryButton(again, actions::playAgain, Modifier.fillMaxWidth(), art = Art.SWORDS)
+                }
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+                    SecondaryButton(stringResource(R.string.play_look_at_board), onLook, Modifier.weight(1f))
+                    SecondaryButton(stringResource(R.string.play_go_home), actions::leave, Modifier.weight(1f))
+                }
+            }
+        }
+        if (isWon) Confetti(Modifier.matchParentSize())
+    }
+}
+
+private fun resultArt(mode: GameMode, result: GameResult): Art = when {
+    result.winner == null -> Art.HANDSHAKE
+    mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.level.opponent.art
+    else -> Art.TROPHY
+}
+
+/** What happened on the board, for both players. */
+@Composable
+private fun Numbers(ui: GameUiState) = ForgeCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
+        val moves = (ui.game.plies.size + 1) / 2
+        Overline(pluralStringResource(R.plurals.play_home_moves, moves, moves))
+        Row {
+            Box(Modifier.weight(2f))
+            for ((art, label) in listOf(Art.SWORDS to R.string.play_captures, Art.WARNING to R.string.play_checks)) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ArtImage(art, 22.dp)
+                    Quiet(stringResource(label), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        for (side in Side.entries) {
+            val own = ui.game.plies.filter { it.before.sideToMove == side }
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Text(playerName(ui.mode, side), Modifier.weight(2f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                for (count in listOf(own.count { it.before.isCapture(it.move) }, own.count { it.after.isCheck })) {
+                    Text("$count", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}

@@ -1,11 +1,10 @@
 package com.chessforge.progress
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,9 +19,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,7 +33,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,9 +42,18 @@ import com.chessforge.analysis.Cause
 import com.chessforge.coach.label
 import com.chessforge.coach.remedy
 import com.chessforge.data.Settings
+import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
+import com.chessforge.design.PageTitle
 import com.chessforge.design.PrimaryButton
+import com.chessforge.design.ProgressLine
+import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
+import com.chessforge.design.SectionCard
+import com.chessforge.design.forge
+import com.chessforge.game.ComputerLevel
+import com.chessforge.play.opponent
 import com.chessforge.player.Estimate
 import com.chessforge.player.Habit
 import com.chessforge.player.Mastery
@@ -69,7 +75,7 @@ interface ProgressActions {
     fun stop()
     fun setMinutes(minutes: Int)
     fun practise()
-    fun play()
+    fun play(level: ComputerLevel)
 
     /** Shows the moves behind a statement. */
     fun showEvidence(cause: Cause)
@@ -85,16 +91,12 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
     LazyVerticalStaggeredGrid(
         StaggeredGridCells.Adaptive(minSize = 340.dp),
         modifier.fillMaxSize().then(if (isWorking) Modifier.keepScreenOn() else Modifier),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalItemSpacing = 12.dp,
     ) {
         item(span = StaggeredGridItemSpan.FullLine) {
-            Text(
-                stringResource(R.string.progress_title),
-                Modifier.padding(vertical = 8.dp).semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-            )
+            PageTitle(stringResource(R.string.progress_kind), stringResource(R.string.progress_title), Modifier.padding(bottom = 6.dp))
         }
         if (state.unreviewed > 0 || isWorking) {
             item(key = "work", span = StaggeredGridItemSpan.FullLine) { Reviewing(state, actions) }
@@ -108,16 +110,21 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
                 item(key = "habits") { Habits(player, actions) }
             }
             player.games > 0 -> item(key = "needed") {
-                Card { Detail(pluralStringResource(R.plurals.progress_needed, player.decisionsNeeded, player.decisionsNeeded)) }
+                SectionCard(stringResource(R.string.progress_overall), art = Art.HOURGLASS) {
+                    ProgressLine(player.decisions.toFloat() / (player.decisions + player.decisionsNeeded))
+                    Quiet(pluralStringResource(R.plurals.progress_needed, player.decisionsNeeded, player.decisionsNeeded))
+                }
             }
-            state.unreviewed == 0 -> item(key = "empty") { Card { Detail(stringResource(R.string.progress_empty)) } }
+            state.unreviewed == 0 -> item(key = "empty") {
+                SectionCard(stringResource(R.string.progress_overall), art = Art.SEEDLING) { Quiet(stringResource(R.string.progress_empty)) }
+            }
         }
         if (state.practice.mastery.isNotEmpty()) item(key = "practice") { Practice(state.practice) }
     }
 }
 
 @Composable
-private fun Reviewing(state: ProgressState, actions: ProgressActions) = Card {
+private fun Reviewing(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_reviews), art = Art.OWL) {
     when (val work = state.work) {
         is Work.Running -> {
             Text(
@@ -125,8 +132,8 @@ private fun Reviewing(state: ProgressState, actions: ProgressActions) = Card {
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.titleMedium,
             )
-            LinearProgressIndicator({ work.done }, Modifier.fillMaxWidth().padding(vertical = 4.dp))
-            Detail(stringResource(R.string.progress_reviewing_detail))
+            ProgressLine(work.done, Modifier.padding(vertical = 4.dp))
+            Quiet(stringResource(R.string.progress_reviewing_detail))
             SecondaryButton(stringResource(R.string.progress_stop), actions::stop)
         }
         Work.None -> {
@@ -142,11 +149,11 @@ private fun Reviewing(state: ProgressState, actions: ProgressActions) = Card {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Plan(state: ProgressState, actions: ProgressActions) = Card(R.string.progress_plan) {
+private fun Plan(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_plan), art = Art.CALENDAR) {
     for (task in state.plan) {
         when (task) {
             is Task.Practise -> Step(
-                DesignR.drawable.ic_target,
+                Art.PUZZLE,
                 pluralStringResource(R.plurals.progress_plan_practise, task.exercises, task.exercises),
                 task.focus?.let { stringResource(R.string.progress_plan_first, stringResource(it.label)) }
                     ?: stringResource(R.string.progress_plan_practise_detail),
@@ -155,15 +162,15 @@ private fun Plan(state: ProgressState, actions: ProgressActions) = Card(R.string
                 actions::practise.takeIf { state.practice.waiting > 0 },
             )
             is Task.Play -> Step(
-                DesignR.drawable.ic_smart_toy,
-                stringResource(R.string.progress_plan_play, task.level.number),
+                task.level.opponent.art,
+                stringResource(R.string.progress_plan_play, stringResource(task.level.opponent.label), task.level.number),
                 stringResource(task.focus?.remedy ?: R.string.progress_plan_play_detail),
                 task,
-                actions::play,
+                { actions.play(task.level) },
             )
         }
     }
-    Text(stringResource(R.string.progress_plan_minutes), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.progress_plan_minutes), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall)
     FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
         for (minutes in Settings.DAILY_MINUTES) {
             ChoiceTile(pluralStringResource(R.plurals.progress_minutes, minutes, minutes), minutes == state.minutes, { actions.setMinutes(minutes) })
@@ -172,7 +179,7 @@ private fun Plan(state: ProgressState, actions: ProgressActions) = Card(R.string
 }
 
 @Composable
-private fun Step(@DrawableRes icon: Int, title: String, detail: String, task: Task, onClick: (() -> Unit)?) {
+private fun Step(art: Art, title: String, detail: String, task: Task, onClick: (() -> Unit)?) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -182,37 +189,35 @@ private fun Step(@DrawableRes icon: Int, title: String, detail: String, task: Ta
         Arrangement.spacedBy(14.dp),
         Alignment.CenterVertically,
     ) {
-        Icon(
-            painterResource(if (task.isDone) DesignR.drawable.ic_check else icon),
-            contentDescription = if (task.isDone) stringResource(R.string.progress_plan_done) else null,
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        val done = stringResource(R.string.progress_plan_done)
+        ArtImage(if (task.isDone) Art.CHECK else art, 36.dp, Modifier.semantics { if (task.isDone) contentDescription = done })
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Detail(detail)
+            Quiet(detail)
         }
         Text(pluralStringResource(R.plurals.progress_minutes, task.minutes, task.minutes), style = MaterialTheme.typography.labelMedium)
     }
 }
 
 @Composable
-private fun Overall(player: PlayerModel) = Card(R.string.progress_overall) {
+private fun Overall(player: PlayerModel) = SectionCard(stringResource(R.string.progress_overall), art = Art.CHART, background = MaterialTheme.forge.spotlight) {
     val estimate = player.overall.estimate
     if (estimate != null) {
-        Text(strength(estimate), style = MaterialTheme.typography.headlineSmall)
+        if (estimate.isTelling) Text("${estimate.shown.first}–${estimate.shown.last}", style = MaterialTheme.typography.displaySmall)
+        Text(strength(estimate), style = MaterialTheme.typography.titleMedium)
         Range(estimate)
-        Detail(stringResource(R.string.progress_strength_detail, estimate.low.rounded, estimate.high.rounded))
+        Quiet(stringResource(R.string.progress_strength_detail, estimate.shown.first, estimate.shown.last))
     }
     Text(stringResource(R.string.progress_sound, player.soundShare.percent), style = MaterialTheme.typography.bodyLarge)
     TrendLine(player.overall.trend)
-    Detail(
+    Quiet(
         stringResource(
             R.string.progress_counted,
             pluralStringResource(R.plurals.progress_count_moves, player.decisions, player.decisions),
             pluralStringResource(R.plurals.progress_count_games, player.games, player.games),
         ),
     )
-    if (player.helpedMoves > 0) Detail(pluralStringResource(R.plurals.progress_helped, player.helpedMoves, player.helpedMoves))
+    if (player.helpedMoves > 0) Quiet(pluralStringResource(R.plurals.progress_helped, player.helpedMoves, player.helpedMoves))
 }
 
 /** In words when the games allow it, and otherwise that they do not yet. */
@@ -227,8 +232,8 @@ private fun strength(estimate: Estimate): String {
 @Composable
 private fun Range(estimate: Estimate) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val stretch = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+    val stretch = MaterialTheme.forge.actionStart
+    Canvas(Modifier.fillMaxWidth().height(10.dp)) {
         fun x(rating: Double) = size.height / 2 + ((rating - Estimate.LOWEST) / (Estimate.HIGHEST - Estimate.LOWEST)).toFloat() * (size.width - size.height)
         drawLine(track, Offset(x(Estimate.LOWEST), center.y), Offset(x(Estimate.HIGHEST), center.y), size.height, StrokeCap.Round)
         drawLine(stretch, Offset(x(estimate.low), center.y), Offset(x(estimate.high), center.y), size.height, StrokeCap.Round)
@@ -236,8 +241,8 @@ private fun Range(estimate: Estimate) {
 }
 
 @Composable
-private fun Weaknesses(player: PlayerModel, actions: ProgressActions) = Card(R.string.progress_habits) {
-    if (player.weaknesses.isEmpty()) Detail(stringResource(R.string.progress_no_habits))
+private fun Weaknesses(player: PlayerModel, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_habits), art = Art.TARGET) {
+    if (player.weaknesses.isEmpty()) Quiet(stringResource(R.string.progress_no_habits))
     for (weakness in player.weaknesses.sortedByDescending { it.cause == player.focus }.take(MAX_WEAKNESSES)) {
         Statement(stringResource(weakness.cause.label), stringResource(weakness.cause.remedy), numbers(weakness), weakness.trend) {
             actions.showEvidence(weakness.cause)
@@ -254,7 +259,7 @@ private fun numbers(weakness: Weakness): String = stringResource(
 )
 
 @Composable
-private fun Skills(player: PlayerModel, actions: ProgressActions) = Card(R.string.progress_skills) {
+private fun Skills(player: PlayerModel, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_skills), art = Art.BRAIN) {
     for (skill in player.skills) {
         val standing = when (skill) {
             player.strongest -> R.string.progress_strongest
@@ -270,7 +275,7 @@ private fun Skills(player: PlayerModel, actions: ProgressActions) = Card(R.strin
             { actions.showEvidence(skill.measure, happened = true) }.takeIf { skill.count.hits > 0 },
         )
     }
-    Detail(stringResource(R.string.progress_not_judged))
+    Quiet(stringResource(R.string.progress_not_judged))
 }
 
 @Composable
@@ -287,8 +292,8 @@ private fun numbers(skill: Skill): String {
 }
 
 @Composable
-private fun Habits(player: PlayerModel, actions: ProgressActions) = Card(R.string.progress_tendencies) {
-    if (player.habits.isEmpty()) Detail(stringResource(R.string.progress_no_tendencies))
+private fun Habits(player: PlayerModel, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_tendencies), art = Art.LENS) {
+    if (player.habits.isEmpty()) Quiet(stringResource(R.string.progress_no_tendencies))
     for (habit in player.habits.take(MAX_HABITS)) {
         val text = habit.measure.text
         Statement(stringResource(if (habit.isMore) text.more else text.less), stringResource(text.detail).takeIf { habit.isMore }, numbers(habit), habit.trend) {
@@ -303,7 +308,7 @@ private fun numbers(habit: Habit): String =
         stringResource(R.string.progress_usual, habit.count.share.percent, habit.usual.percent)
 
 @Composable
-private fun Practice(practice: PracticeRecord) = Card(R.string.progress_practice) {
+private fun Practice(practice: PracticeRecord) = SectionCard(stringResource(R.string.progress_practice), art = Art.STAR) {
     for (mastery in Mastery.entries) {
         val positions = practice.mastery[mastery] ?: continue
         Text(
@@ -320,7 +325,7 @@ private fun Practice(practice: PracticeRecord) = Card(R.string.progress_practice
         )
     }
     val kept = practice.kept
-    if (kept.occasions > 0) Detail(pluralStringResource(R.plurals.progress_kept, kept.occasions, kept.hits, kept.occasions))
+    if (kept.occasions > 0) Quiet(pluralStringResource(R.plurals.progress_kept, kept.occasions, kept.hits, kept.occasions))
 }
 
 /** One thing said about the player. Opens the moves it is based on, if there are any. */
@@ -341,7 +346,7 @@ private fun Statement(title: String, body: String?, numbers: String, trend: Tren
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (body != null) Text(body, style = MaterialTheme.typography.bodyMedium)
             picture()
-            if (numbers.isNotEmpty()) Detail(numbers)
+            if (numbers.isNotEmpty()) Quiet(numbers)
             TrendLine(trend)
         }
         if (onClick != null) {
@@ -353,28 +358,13 @@ private fun Statement(title: String, body: String?, numbers: String, trend: Tren
 @Composable
 private fun TrendLine(trend: Trend?) {
     if (trend == null) return
+    val tone = if (trend == Trend.BETTER) MaterialTheme.forge.good else MaterialTheme.forge.careful
     Text(
         stringResource(if (trend == Trend.BETTER) R.string.progress_better else R.string.progress_worse),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        Modifier.background(tone.soft, MaterialTheme.shapes.extraSmall).padding(horizontal = 8.dp, vertical = 3.dp),
+        tone.strong,
+        style = MaterialTheme.typography.labelMedium,
     )
 }
 
 private val Double.percent: Int get() = (this * 100).roundToInt()
-
-/** Ratings to the nearest 50; anything finer would pretend to know more. */
-private val Double.rounded: Int get() = (this / 50).roundToInt() * 50
-
-@Composable
-private fun Detail(text: String) =
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-@Composable
-private fun Card(title: Int? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
-            if (title != null) Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
-    }
-}

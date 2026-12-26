@@ -94,16 +94,16 @@ class Game private constructor(
         return Game(start, plies + undone.first(), undone.drop(1), null)
     }
 
-    fun resign(side: Side): Game = declare(GameResult(side.opposite, EndReason.RESIGNATION))
+    fun resign(side: Side): Game = end(GameResult(side.opposite, EndReason.RESIGNATION))
 
-    fun agreeDraw(): Game = declare(GameResult(null, EndReason.AGREEMENT))
+    fun agreeDraw(): Game = end(GameResult(null, EndReason.AGREEMENT))
 
     fun claimDraw(): Game {
         val claim = checkNotNull(claimableDraw) { "No draw can be claimed" }
-        return declare(GameResult(null, claim.reason))
+        return end(GameResult(null, claim.reason))
     }
 
-    private fun declare(ending: GameResult): Game {
+    internal fun end(ending: GameResult): Game {
         check(!isOver) { "The game is already over" }
         return Game(start, plies, emptyList(), ending)
     }

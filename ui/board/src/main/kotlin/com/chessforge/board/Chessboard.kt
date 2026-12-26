@@ -36,6 +36,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -62,8 +65,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.roundToIntRect
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
@@ -72,6 +77,9 @@ import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 
 private const val MOVE_MILLIS = 190
+
+/** A piece that is lifted and put down needs a moment longer than one that slides. */
+private const val LIFT_MILLIS = 330
 
 /**
  * A board that shows [position] and, while [interactive], lets the side to move play on it by tapping,
@@ -97,9 +105,10 @@ fun Chessboard(
     onMove: (Move) -> Unit = {},
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val geometry = BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation)
+        val view = boardView(constraints, orientation, tilted = style.isTilted && upsideDownSide == null)
+        val geometry = view.flat
         if (geometry.squareSize == 0) return@BoxWithConstraints
-        val boardSize = with(LocalDensity.current) { geometry.boardSize.toDp() }
+        val boardSize = with(LocalDensity.current) { DpSize(view.size.width.toDp(), view.size.height.toDp()) }
 
         val input = remember(position, interactive) { BoardInput(position, interactive) }
         val haptics = LocalHapticFeedback.current
@@ -115,8 +124,9 @@ fun Chessboard(
         val currentInput = rememberUpdatedState(input)
         val currentPlay = rememberUpdatedState(::play)
 
-        val motion = rememberMotion(position, style.animateMoves, landed)
+        val motion = rememberMotion(position, style.animateMoves, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS)
         val artist = rememberBoardArtist(geometry, style)
+        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
         val liftedPainter = piecePainter(input.selected?.let(position::pieceAt) ?: Piece.WHITE_PAWN, style.pieces)
         var liftScale by remember { mutableFloatStateOf(1f) }
@@ -152,11 +162,12 @@ fun Chessboard(
                     true
                 }
                 .focusable()
-                .pointerInput(geometry) {
+                .pointerInput(view) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
-                        val square = geometry.squareAt(down.position) ?: return@awaitEachGesture
                         val active = currentInput.value
+                        val square = view.pick(down.position, active.position) { active.canPickUp(it) || it in active.targets }
+                            ?: return@awaitEachGesture
                         val picksUp = active.canPickUp(square)
                         val wasSelected = active.selected == square
                         if (picksUp) {
@@ -173,7 +184,7 @@ fun Chessboard(
                                 if (change.changedToUp()) {
                                     change.consume()
                                     if (active.dragPoint != null) {
-                                        val target = geometry.squareAt(change.position)
+                                        val target = view.squareAt(change.position)
                                         active.drop(target)?.let {
                                             landed[0] = target
                                             currentPlay.value(it)
@@ -195,19 +206,60 @@ fun Chessboard(
                     }
                 },
         ) {
-            Canvas(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp))) {
-                with(artist) {
-                    squares()
-                    lastMove?.let {
-                        tint(it.from, style.palette.lastMove)
-                        tint(it.to, style.palette.lastMove)
+            fun DrawScope.surface() = with(artist) {
+                squares()
+                lastMove?.let {
+                    tint(it.from, style.palette.lastMove)
+                    tint(it.to, style.palette.lastMove)
+                }
+                input.selected?.let { tint(it, style.palette.selected) }
+                if (position.isCheck) checkGlow(position.kingSquare(position.sideToMove))
+                coordinates()
+            }
+            if (table != null) Canvas(Modifier.fillMaxSize()) { with(table) { shadowOnTable() } }
+            // Kept as a picture of its own, so that moving pieces do not draw it again.
+            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.then(if (table == null) Modifier.clip(FlatShape) else Modifier)) {
+                if (table == null) {
+                    surface()
+                } else {
+                    with(table) {
+                        board()
+                        onSurface { surface() }
+                        sheen()
                     }
-                    input.selected?.let { tint(it, style.palette.selected) }
-                    if (position.isCheck) checkGlow(position.kingSquare(position.sideToMove))
-                    coordinates()
                 }
             }
-            Canvas(Modifier.fillMaxSize()) {
+            if (table != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val progress = motion.value.progress.value
+                    val change = if (progress < 1f) motion.value.change else BoardChange.None
+                    val promotion = input.promotion
+                    val drag = input.dragPoint
+                    val lifted = input.selected?.takeIf { drag != null }
+                    val absent = change.travels.mapTo(mutableSetOf()) { it.to }
+                    lifted?.let(absent::add)
+                    promotion?.let { absent += listOf(it.from, it.to) }
+                    val standing = table.atRest(position, absent) + table.travelling(change, progress) +
+                        listOfNotNull(promotion?.let { TableArtist.Standing(Piece.of(position.sideToMove, PieceType.PAWN), geometry.center(it.to)) })
+                    with(table) {
+                        onSurface {
+                            if (progress == 1f && lifted == null) rings(marks)
+                            if (style.showLegalMoves && promotion == null) {
+                                for (target in input.targets) target(target, occupied = position.pieceAt(target) != null)
+                            }
+                            if (focused) outline(cursor, Color(0xFF14181B))
+                            if (lifted != null && drag != null) view.squareAt(drag)?.let { outline(it, Color.White.copy(alpha = 0.85f)) }
+                        }
+                        stand(standing)
+                        // Arrows lie over the pieces, or those in front would hide where they lead.
+                        if (progress == 1f && lifted == null) onSurface { arrows(marks) }
+                        if (lifted != null && drag != null) {
+                            val piece = checkNotNull(position.pieceAt(lifted))
+                            stand(listOf(TableArtist.Standing(piece, view.toBoard(drag), lift = 0.2f, scale = if (liftScale > 1.5f) 1.35f else 1.1f)))
+                        }
+                    }
+                }
+            } else Canvas(Modifier.fillMaxSize()) {
                 with(artist) {
                     val progress = motion.value.progress.value
                     val change = if (progress < 1f) motion.value.change else BoardChange.None
@@ -231,7 +283,10 @@ fun Chessboard(
                         piece(piece, place, upsideDown = piece.side == upsideDownSide)
                     }
                     // Marks belong to the position at rest: not over a piece that is still sliding into place.
-                    if (progress == 1f && lifted == null) marks(marks)
+                    if (progress == 1f && lifted == null) {
+                        rings(marks)
+                        arrows(marks)
+                    }
                     if (style.showLegalMoves && promotion == null) {
                         for (target in input.targets) {
                             target(target, occupied = position.pieceAt(target) != null)
@@ -255,13 +310,13 @@ fun Chessboard(
                     }
                 }
             }
-            SquareNodes(geometry, position, input, marks.rings.keys) { square -> input.tap(square)?.let(::play) }
+            SquareNodes(view, position, input, marks.rings.keys) { square -> input.tap(square)?.let(::play) }
 
             if (input.promotion != null) {
                 PromotionPicker(
                     side = position.sideToMove,
                     pieces = style.pieces,
-                    boardSize = boardSize,
+                    boardWidth = boardSize.width,
                     onPick = { type ->
                         input.promotion?.let { landed[0] = it.to }
                         input.promote(type)?.let(::play)
@@ -275,9 +330,18 @@ fun Chessboard(
 
 private class Motion(val change: BoardChange, val progress: Animatable<Float, *>)
 
+private val FlatShape = RoundedCornerShape(10.dp)
+
+private fun boardView(constraints: Constraints, orientation: Side, tilted: Boolean): BoardView =
+    if (tilted) {
+        TiltedView.fitting(constraints.maxWidth, constraints.maxHeight, orientation)
+    } else {
+        FlatView(BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation))
+    }
+
 /** Animates from whatever position was shown before to [position]. */
 @Composable
-private fun rememberMotion(position: Position, animate: Boolean, landed: Array<Square?>): State<Motion> {
+private fun rememberMotion(position: Position, animate: Boolean, landed: Array<Square?>, millis: Int): State<Motion> {
     val shown = remember { arrayOf(position) }
     val motion = remember(position) {
         val change = if (animate) BoardChange.between(shown[0], position) else BoardChange.None
@@ -288,26 +352,23 @@ private fun rememberMotion(position: Position, animate: Boolean, landed: Array<S
         shown[0] = position
         landed[0] = null
     }
-    LaunchedEffect(motion) { motion.progress.animateTo(1f, tween(MOVE_MILLIS, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(motion) { motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) }
     return rememberUpdatedState(motion)
 }
 
 /** One accessible node per square, laid over the drawing. */
 @Composable
-private fun SquareNodes(geometry: BoardGeometry, position: Position, input: BoardInput, marked: Set<Square>, onClick: (Square) -> Unit) {
+private fun SquareNodes(view: BoardView, position: Position, input: BoardInput, marked: Set<Square>, onClick: (Square) -> Unit) {
     val targets = input.targets
     Layout(content = {
         for (square in Square.all) {
             SquareNode(square, position.pieceAt(square), square == input.selected, square in targets, square in marked, input.enabled, onClick)
         }
     }) { measurables, _ ->
-        val cell = Constraints.fixed(geometry.squareSize, geometry.squareSize)
-        val placeables = measurables.map { it.measure(cell) }
-        layout(geometry.boardSize, geometry.boardSize) {
-            placeables.forEachIndexed { index, placeable ->
-                val square = Square(index)
-                placeable.place(geometry.column(square) * geometry.squareSize, geometry.row(square) * geometry.squareSize)
-            }
+        val places = Square.all.map { view.bounds(it).roundToIntRect() }
+        val placeables = measurables.mapIndexed { index, node -> node.measure(Constraints.fixed(places[index].width, places[index].height)) }
+        layout(view.size.width, view.size.height) {
+            placeables.forEachIndexed { index, placeable -> placeable.place(places[index].topLeft) }
         }
     }
 }
@@ -348,7 +409,7 @@ private fun SquareNode(
 private fun PromotionPicker(
     side: Side,
     pieces: PieceSet,
-    boardSize: Dp,
+    boardWidth: Dp,
     onPick: (PieceType) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -356,13 +417,14 @@ private fun PromotionPicker(
     Box(
         Modifier
             .fillMaxSize()
+            .clip(MaterialTheme.shapes.large)
             .background(Color.Black.copy(alpha = 0.5f))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = dismiss, onClick = onDismiss),
         contentAlignment = Alignment.Center,
     ) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(Modifier.padding(6.dp)) {
-                val choice = ((boardSize - 20.dp) / 4).coerceAtMost(88.dp)
+                val choice = ((boardWidth - 20.dp) / 4).coerceAtMost(88.dp)
                 for (type in PieceType.promotions) {
                     val piece = Piece.of(side, type)
                     val name = pieceName(piece)
@@ -413,19 +475,35 @@ fun BoardDiagram(
     marks: BoardMarks = BoardMarks.None,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val geometry = BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation)
-        if (geometry.squareSize == 0) return@BoxWithConstraints
-        val artist = rememberBoardArtist(geometry, style)
+        val view = boardView(constraints, orientation, style.isTilted)
+        if (view.flat.squareSize == 0) return@BoxWithConstraints
+        val artist = rememberBoardArtist(view.flat, style)
+        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
         Canvas(
             Modifier
-                .size(with(LocalDensity.current) { geometry.boardSize.toDp() })
-                .clip(RoundedCornerShape(3.dp))
+                .size(with(LocalDensity.current) { DpSize(view.size.width.toDp(), view.size.height.toDp()) })
+                .then(if (table == null) Modifier.clip(RoundedCornerShape(6.dp)) else Modifier)
                 .semantics { if (description != null) contentDescription = description },
         ) {
-            with(artist) {
-                squares()
-                piecesAtRest(position)
-                marks(marks)
+            if (table == null) {
+                with(artist) {
+                    squares()
+                    piecesAtRest(position)
+                    rings(marks)
+                    arrows(marks)
+                }
+            } else {
+                with(table) {
+                    shadowOnTable()
+                    board()
+                    onSurface {
+                        squares()
+                        rings(marks)
+                    }
+                    sheen()
+                    stand(atRest(position))
+                    onSurface { arrows(marks) }
+                }
             }
         }
     }

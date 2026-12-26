@@ -5,6 +5,7 @@ import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.Line
+import com.chessforge.analysis.points
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
@@ -82,6 +83,12 @@ data class GameUiState(
         .map { (before, move) -> before.pieceAt(move.to) ?: Piece.of(by.opposite, PieceType.PAWN) }
         .sortedByDescending { it.type.ordinal }
 
+    /**
+     * By how many points of material [side] is ahead. Only told in games with a teacher; anywhere else counting
+     * is up to the players.
+     */
+    fun lead(side: Side): Int = if (hasCoach) position.pieces.values.filter { it.type != PieceType.KING }.sumOf { (if (it.side == side) 1 else -1) * it.type.points } else 0
+
     private fun shownMoves(): List<Pair<Position, Move>> {
         val line = variation ?: return game.plies.take(shownPly).map { it.before to it.move }
         return game.plies.take(line.from).map { it.before to it.move } + line.line.positions.zip(line.line.moves).take(line.shown)
@@ -116,6 +123,9 @@ interface GameActions {
     fun undo()
     fun redo()
     fun flipBoard()
+
+    /** From the board on a table to the flat one, or back. */
+    fun changeView()
 
     /** Shows the position after [ply] moves without changing the game. */
     fun view(ply: Int)

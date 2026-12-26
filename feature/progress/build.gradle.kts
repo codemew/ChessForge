@@ -12,5 +12,6 @@ dependencies {
     implementation(projects.ui.board)
     // Shares the names of mistakes and their remedies with the coach.
     implementation(projects.ui.coach)
+    implementation(projects.feature.play)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 }

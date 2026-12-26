@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="library_kind">Kept on this device</string>
     <string name="library_title">Games</string>
     <string name="library_empty">Games you play are kept here, so you can return to them or share them.</string>
     <string name="library_unfinished">Unfinished</string>

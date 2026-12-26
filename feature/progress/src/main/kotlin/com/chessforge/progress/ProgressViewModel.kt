@@ -83,6 +83,9 @@ class ProgressViewModel(
     private val work = MutableStateFlow<Work>(Work.None)
     private var job: Job? = null
 
+    /** Whether the player has asked for the reviews and not stopped them, even before the first one has begun. */
+    private var isWanted = false
+
     /** What has been found out about the game being reviewed, so that a pause costs nothing. */
     private var current: Pair<String, List<Evaluated>>? = null
 
@@ -130,6 +133,7 @@ class ProgressViewModel(
 
     fun reviewAll() {
         if (job?.isActive == true) return
+        isWanted = true
         job = viewModelScope.launch {
             try {
                 while (true) {
@@ -141,6 +145,7 @@ class ProgressViewModel(
                 }
                 finish()
             } catch (_: EngineException) {
+                isWanted = false
                 work.value = Work.Failed
             }
         }
@@ -170,6 +175,7 @@ class ProgressViewModel(
     }
 
     private fun finish() {
+        isWanted = false
         handled.clear()
         work.value = Work.None
     }
@@ -177,7 +183,7 @@ class ProgressViewModel(
     /** The engine only works while someone is watching, and takes up where it left off. */
     fun setVisible(isVisible: Boolean) {
         if (isVisible) {
-            if (work.value is Work.Running) reviewAll()
+            if (isWanted) reviewAll()
         } else {
             job?.cancel()
         }

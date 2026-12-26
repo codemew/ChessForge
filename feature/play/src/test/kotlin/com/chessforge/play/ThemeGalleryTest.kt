@@ -24,7 +24,7 @@ class ThemeGalleryTest {
 
     @get:Rule val compose = createComposeRule()
 
-    private var theme by mutableStateOf(ColorTheme.VERDIGRIS)
+    private var theme by mutableStateOf(ColorTheme.VIOLET)
     private var dark by mutableStateOf(false)
 
     @Test
@@ -36,10 +36,10 @@ class ThemeGalleryTest {
             theme = colors
             dark = isDark
             compose.waitForIdle()
-            val file = File("build/screenshots/theme ${colors.name} ${if (isDark) "dark" else "light"}.png")
+            val file = File("build/screenshots/theme ${colors.name} ${if (isDark) "dark" else "light"}.jpg")
             file.parentFile!!.mkdirs()
             val image = compose.onRoot().captureToImage().asAndroidBitmap()
-            file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            file.outputStream().use { image.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         }
     }
 }

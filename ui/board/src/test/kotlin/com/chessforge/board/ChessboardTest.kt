@@ -26,7 +26,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.dragAndDrop
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
@@ -37,11 +36,13 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
 
 /** Plays on the real composable with each kind of input. */
-@RunWith(AndroidJUnit4::class)
+@RunWith(ParameterizedRobolectricTestRunner::class)
 @OptIn(ExperimentalTestApi::class)
-class ChessboardTest {
+class ChessboardTest(private val isTilted: Boolean) {
 
     @get:Rule val compose = createComposeRule()
 
@@ -52,7 +53,7 @@ class ChessboardTest {
         position = start
         compose.setContent {
             ChessForgeTheme {
-                Chessboard(position, orientation, Modifier.size(320.dp), interactive = interactive) { move: Move ->
+                Chessboard(position, orientation, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = interactive) { move: Move ->
                     played += move.uci
                     position = position.play(move)
                 }
@@ -63,12 +64,19 @@ class ChessboardTest {
     private fun board() = compose.onNodeWithTag("board")
     private fun square(name: String) = compose.onNodeWithTag("square:$name", useUnmergedTree = true)
 
-    private fun center(name: String, size: Int, orientation: Side = Side.WHITE): Offset {
-        val geometry = BoardGeometry(size / 8, orientation)
-        return geometry.topLeft(Square.parse(name)) + Offset(geometry.squareSize / 2f, geometry.squareSize / 2f)
-    }
+    /** The middle of a square, in the board's own coordinates. */
+    private fun center(name: String): Offset =
+        square(name).fetchSemanticsNode().boundsInRoot.center - board().fetchSemanticsNode().boundsInRoot.topLeft
 
-    private fun tap(name: String, orientation: Side = Side.WHITE) = board().performTouchInput { click(center(name, width, orientation)) }
+    private fun tap(name: String) = center(name).let { point -> board().performTouchInput { click(point) } }
+
+    private fun drag(from: String, way: List<Offset>) = center(from).let { start ->
+        board().performTouchInput {
+            down(start)
+            way.forEach(::moveTo)
+            up()
+        }
+    }
 
     @Test
     fun `tap to select shows legal moves and tap to move plays`() {
@@ -84,24 +92,15 @@ class ChessboardTest {
     @Test
     fun `dragging plays the move under the finger`() {
         show()
-        board().performTouchInput {
-            down(center("e2", width))
-            moveTo(center("e3", width))
-            moveTo(center("e4", width))
-            up()
-        }
+        drag("e2", listOf(center("e3"), center("e4")))
         assertThat(played).containsExactly("e2e4")
     }
 
     @Test
     fun `dragging off the board or to an illegal square plays nothing`() {
         show()
-        board().performTouchInput {
-            down(center("e2", width)); moveTo(Offset(-60f, -60f)); up()
-        }
-        board().performTouchInput {
-            down(center("e2", width)); moveTo(center("e5", width)); up()
-        }
+        drag("e2", listOf(Offset(-60f, -60f)))
+        drag("e2", listOf(center("e5")))
         assertThat(played).isEmpty()
         square("e2").assertIsSelected()
     }
@@ -109,8 +108,9 @@ class ChessboardTest {
     @Test
     fun `a mouse can click and drag`() {
         show()
-        board().performMouseInput { click(center("e2", width)); click(center("e4", width)) }
-        board().performMouseInput { dragAndDrop(center("e7", width), center("e5", width)) }
+        val (e2, e4, e5, e7) = listOf("e2", "e4", "e5", "e7").map(::center)
+        board().performMouseInput { click(e2); click(e4) }
+        board().performMouseInput { dragAndDrop(e7, e5) }
         assertThat(played).containsExactly("e2e4", "e7e5").inOrder()
     }
 
@@ -140,8 +140,8 @@ class ChessboardTest {
     @Test
     fun `the board plays the same when turned around`() {
         show(Position.START.play(Move.parseUci("e2e4")), Side.BLACK)
-        tap("e7", Side.BLACK)
-        tap("e5", Side.BLACK)
+        tap("e7")
+        tap("e5")
         assertThat(played).containsExactly("e7e5")
     }
 
@@ -160,7 +160,7 @@ class ChessboardTest {
         compose.setContent {
             ChessForgeTheme {
                 val marks = BoardMarks(rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS))
-                Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), marks = marks, interactive = true)
+                Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks, interactive = true)
             }
         }
         square("e2").assert(hasStateDescription("pointed out"))
@@ -173,9 +173,9 @@ class ChessboardTest {
     fun `what is pointed out is drawn and can be heard`() {
         var marks by mutableStateOf(BoardMarks.None)
         compose.setContent {
-            ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), marks = marks) {} }
+            ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} }
         }
-        fun pixels() = board().captureToImage().toPixelMap().let { image -> { x: Float, y: Float -> image[(image.width * x).toInt(), (image.height * y).toInt()] } }
+        fun pixels() = board().captureToImage().toPixelMap().let { image -> { square: String -> center(square).let { image[it.x.toInt(), it.y.toInt()] } } }
         val plain = pixels()
         marks = BoardMarks(
             rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS),
@@ -184,9 +184,9 @@ class ChessboardTest {
         compose.waitForIdle()
         square("e2").assert(hasStateDescription("pointed out"))
         val marked = pixels()
-        // The middle of d3, which the arrow crosses, and the middle of c3, which it does not.
-        assertThat(marked(3.5f / 8, 5.5f / 8)).isNotEqualTo(plain(3.5f / 8, 5.5f / 8))
-        assertThat(marked(2.5f / 8, 5.5f / 8)).isEqualTo(plain(2.5f / 8, 5.5f / 8))
+        // The arrow crosses d3 but not c3.
+        assertThat(marked("d3")).isNotEqualTo(plain("d3"))
+        assertThat(marked("c3")).isEqualTo(plain("c3"))
     }
 
     @Test
@@ -199,4 +199,10 @@ class ChessboardTest {
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.assert(matcher: androidx.compose.ui.test.SemanticsMatcher) =
         also { assertThat(matcher.matches(it.fetchSemanticsNode())).isTrue() }
+
+    companion object {
+        @JvmStatic
+        @Parameters(name = "tilted: {0}")
+        fun views() = listOf(false, true)
+    }
 }

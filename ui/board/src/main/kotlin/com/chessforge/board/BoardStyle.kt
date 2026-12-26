@@ -7,6 +7,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.chessforge.chess.Piece
+import kotlin.math.pow
+
+/** In shadow a colour gets deeper, not greyer. */
+private fun Float.shaded(): Float = pow(2f) * 0.92f
 
 /** Colours of the board itself. They do not change with the app's light or dark theme. */
 @Immutable
@@ -20,7 +24,12 @@ data class BoardPalette(
     /** Dots and rings on squares the selected piece can reach. */
     val target: Color = Color(0x59122B24),
     val check: Color = Color(0xFFD23B26),
+    /** The rim around the squares when the board is seen as a thing of its own. */
+    val frame: Color = lerp(light, dark, 0.3f),
 ) {
+    /** The side of the board that faces the player. */
+    val edge: Color = Color(frame.red.shaded(), frame.green.shaded(), frame.blue.shaded())
+
     /** Coordinates printed on the light squares. */
     val labelOnLight: Color = lerp(dark, Color.Black, 0.4f)
 
@@ -35,7 +44,7 @@ data class BoardPalette(
         private val Green = Color(0xA63FA36B)
         private val Amber = Color(0x99E5B032)
 
-        val Boxwood = BoardPalette(Color(0xFFE8D3AE), Color(0xFFA9784F))
+        val Boxwood = BoardPalette(Color(0xFFF1E1C1), Color(0xFFB7875B), lastMove = Color(0x8CD9BA2B), frame = Color(0xFFE6CD9D))
         val Walnut = BoardPalette(
             light = Color(0xFFE3CBA6),
             dark = Color(0xFF8F6246),
@@ -44,9 +53,25 @@ data class BoardPalette(
         )
         val Dune = BoardPalette(Color(0xFFF5EAD4), Color(0xFFCDAA7A), lastMove = Color(0xA6E3B505))
         val Rosewood = BoardPalette(Color(0xFFEDD7C9), Color(0xFFA9685A))
-        val Tournament = BoardPalette(Color(0xFFEDEBD3), Color(0xFF6A9460), selected = Blue)
+        val Tournament = BoardPalette(Color(0xFFEDEBD3), Color(0xFF6A9460), selected = Blue, frame = Color(0xFF4F7A4B))
         val Sage = BoardPalette(Color(0xFFE6E9DA), Color(0xFF7D9A7B), selected = Blue)
-        val Ocean = BoardPalette(Color(0xFFD9E8EE), Color(0xFF5589AB), lastMove = Amber, selected = Color(0xB32E9E57))
+        val Ocean =
+            BoardPalette(Color(0xFFD9E8EE), Color(0xFF5589AB), lastMove = Amber, selected = Color(0xB32E9E57), frame = Color(0xFF3F7391))
+        val Royal = BoardPalette(
+            light = Color(0xFFA5B0EA),
+            dark = Color(0xFF6270C4),
+            lastMove = Amber,
+            selected = Color(0xB32EA98A),
+            target = Color(0x8010143C),
+            frame = Color(0xFF3D45B4),
+        )
+        val Candy = BoardPalette(
+            light = Color(0xFFFDEAF2),
+            dark = Color(0xFFEE9DC0),
+            lastMove = Amber,
+            selected = Color(0xA64FA7A0),
+            frame = Color(0xFFE27BAA),
+        )
         val Slate = BoardPalette(Color(0xFFDDE3E7), Color(0xFF7F95A5), lastMove = Amber, selected = Green)
         val Heather = BoardPalette(Color(0xFFE9E3EE), Color(0xFF9381AB), lastMove = Amber, selected = Green)
         val Marble = BoardPalette(Color(0xFFEFEDE9), Color(0xFFA3A09B), selected = Color(0xB3489C83))
@@ -68,6 +93,9 @@ data class BoardPalette(
             selected = Color(0xCC00A37A),
             target = Color(0xB3000000),
         )
+
+        /** From classic wood to candy pink, for a change of scene from game to game. */
+        val Varied: List<BoardPalette> = listOf(Boxwood, Tournament, Ocean, Royal, Candy)
     }
 }
 
@@ -118,6 +146,7 @@ enum class PieceSet(private val drawables: IntArray) {
     internal fun drawable(piece: Piece): Int = drawables[piece.ordinal]
 }
 
+/** @property varied boards to choose from, a different one for each game; empty to stay with [palette]. */
 @Immutable
 data class BoardStyle(
     val palette: BoardPalette = BoardPalette.Boxwood,
@@ -126,7 +155,17 @@ data class BoardStyle(
     val showLegalMoves: Boolean = true,
     val animateMoves: Boolean = true,
     val hapticFeedback: Boolean = true,
-)
+    /** Whether the board lies on a table with carved pieces standing on it, or is seen flat from above. */
+    val isTilted: Boolean = false,
+    val varied: List<BoardPalette> = emptyList(),
+) {
+    /** Height of the board for its width. */
+    val aspect: Float get() = if (isTilted) TiltedView.ASPECT else 1f
+
+    /** The same game always gets the same board. */
+    fun forGame(id: String): BoardStyle =
+        if (varied.isEmpty()) this else copy(palette = varied[id.hashCode().mod(varied.size)])
+}
 
 /** How moves are written: with piece letters, or with figurines that need no translation. */
 enum class MoveNotation { LETTERS, FIGURINES }

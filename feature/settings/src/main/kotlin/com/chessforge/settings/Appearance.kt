@@ -23,6 +23,8 @@ fun Settings.toBoardStyle(): BoardStyle = BoardStyle(
     showLegalMoves = showLegalMoves,
     animateMoves = animateMoves,
     hapticFeedback = hapticFeedback,
+    isTilted = tiltedBoard,
+    varied = if (boardColors == BoardColors.VARIED) BoardPalette.Varied else emptyList(),
 )
 
 fun Settings.toMoveNotation(): MoveNotation = when (notation) {
@@ -31,15 +33,17 @@ fun Settings.toMoveNotation(): MoveNotation = when (notation) {
 }
 
 internal fun Settings.palette(colors: BoardColors): BoardPalette = when (colors) {
-    BoardColors.BOXWOOD -> BoardPalette.Boxwood
+    BoardColors.VARIED, BoardColors.BOXWOOD -> BoardPalette.Boxwood
     BoardColors.WALNUT -> BoardPalette.Walnut
     BoardColors.ROSEWOOD -> BoardPalette.Rosewood
     BoardColors.DUNE -> BoardPalette.Dune
     BoardColors.TOURNAMENT -> BoardPalette.Tournament
     BoardColors.SAGE -> BoardPalette.Sage
     BoardColors.OCEAN -> BoardPalette.Ocean
+    BoardColors.ROYAL -> BoardPalette.Royal
     BoardColors.SLATE -> BoardPalette.Slate
     BoardColors.HEATHER -> BoardPalette.Heather
+    BoardColors.CANDY -> BoardPalette.Candy
     BoardColors.MARBLE -> BoardPalette.Marble
     BoardColors.MIDNIGHT -> BoardPalette.Midnight
     BoardColors.HIGH_CONTRAST -> BoardPalette.HighContrast
@@ -47,6 +51,7 @@ internal fun Settings.palette(colors: BoardColors): BoardPalette = when (colors)
 }
 
 fun AppColors.toColorTheme(): ColorTheme = when (this) {
+    AppColors.VIOLET -> ColorTheme.VIOLET
     AppColors.VERDIGRIS -> ColorTheme.VERDIGRIS
     AppColors.INK -> ColorTheme.INK
     AppColors.WALNUT -> ColorTheme.WALNUT

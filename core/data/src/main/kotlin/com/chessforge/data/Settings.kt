@@ -15,10 +15,12 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-enum class AppColors { VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
+enum class AppColors { VIOLET, VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
 
 enum class BoardColors {
-    BOXWOOD, WALNUT, ROSEWOOD, DUNE, TOURNAMENT, SAGE, OCEAN, SLATE, HEATHER, MARBLE, MIDNIGHT, HIGH_CONTRAST, CUSTOM
+    /** Another one of five for each game. */
+    VARIED,
+    BOXWOOD, WALNUT, ROSEWOOD, DUNE, TOURNAMENT, SAGE, OCEAN, ROYAL, SLATE, HEATHER, CANDY, MARBLE, MIDNIGHT, HIGH_CONTRAST, CUSTOM
 }
 
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
@@ -30,8 +32,10 @@ enum class CoachDetail { AUTOMATIC, SIMPLE, STANDARD, ADVANCED, EXPERT }
 
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val appColors: AppColors = AppColors.VERDIGRIS,
-    val boardColors: BoardColors = BoardColors.BOXWOOD,
+    val appColors: AppColors = AppColors.VIOLET,
+    /** Whether the board leans back like one on a table, with carved pieces, or is seen flat from above. */
+    val tiltedBoard: Boolean = true,
+    val boardColors: BoardColors = BoardColors.VARIED,
     /** ARGB colours used by [BoardColors.CUSTOM]. */
     val customLightSquare: Int = 0xFFE8D3AE.toInt(),
     val customDarkSquare: Int = 0xFFA9784F.toInt(),
@@ -66,6 +70,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             val updated = change(read(preferences))
             preferences[Keys.themeMode] = updated.themeMode.name
             preferences[Keys.appColors] = updated.appColors.name
+            preferences[Keys.tiltedBoard] = updated.tiltedBoard
             preferences[Keys.boardColors] = updated.boardColors.name
             preferences[Keys.customLight] = updated.customLightSquare
             preferences[Keys.customDark] = updated.customDarkSquare
@@ -86,6 +91,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         return Settings(
             themeMode = preferences.enum(Keys.themeMode, defaults.themeMode),
             appColors = preferences.enum(Keys.appColors, defaults.appColors),
+            tiltedBoard = preferences[Keys.tiltedBoard] ?: defaults.tiltedBoard,
             boardColors = preferences.enum(Keys.boardColors, defaults.boardColors),
             customLightSquare = preferences[Keys.customLight] ?: defaults.customLightSquare,
             customDarkSquare = preferences[Keys.customDark] ?: defaults.customDarkSquare,
@@ -107,8 +113,11 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
 
     private object Keys {
         val themeMode = stringPreferencesKey("theme_mode")
-        val appColors = stringPreferencesKey("app_colors")
-        val boardColors = stringPreferencesKey("board_colors")
+
+        // Named anew with the redesign, so that everyone gets to see it once. Older choices are still on offer.
+        val appColors = stringPreferencesKey("theme_colors")
+        val tiltedBoard = booleanPreferencesKey("tilted_board")
+        val boardColors = stringPreferencesKey("board_theme")
         val customLight = intPreferencesKey("custom_light_square")
         val customDark = intPreferencesKey("custom_dark_square")
         val pieceStyle = stringPreferencesKey("piece_style")

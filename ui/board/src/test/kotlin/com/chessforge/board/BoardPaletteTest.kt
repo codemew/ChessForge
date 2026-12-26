@@ -15,7 +15,7 @@ class BoardPaletteTest {
         mapOf(
             "boxwood" to Boxwood, "walnut" to Walnut, "rosewood" to Rosewood, "dune" to Dune, "tournament" to Tournament,
             "sage" to Sage, "ocean" to Ocean, "slate" to Slate, "heather" to Heather, "marble" to Marble,
-            "midnight" to Midnight, "high contrast" to HighContrast,
+            "midnight" to Midnight, "high contrast" to HighContrast, "royal" to Royal, "candy" to Candy,
         )
     }
 

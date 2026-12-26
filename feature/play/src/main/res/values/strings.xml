@@ -3,13 +3,48 @@
     <string name="play_you">You</string>
     <string name="play_white">White</string>
     <string name="play_black">Black</string>
-    <string name="play_computer_name">Stockfish, level %1$d</string>
-    <string name="play_title_computer">Stockfish, level %1$d</string>
+    <!-- The opponent's name and level, for example "Pip, level 1". -->
+    <string name="play_title_computer">%1$s, level %2$d</string>
     <string name="play_title_two_players">%1$s and %2$s</string>
+    <string name="play_kind_training">Training game</string>
+    <string name="play_kind_serious">Serious game</string>
+    <string name="play_kind_two_players">Two players</string>
+    <plurals name="play_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <!-- For example "15 minutes + 10 s", where the seconds are added for every move. -->
+    <string name="play_minutes_and_seconds" tools:ignore="PluralsCandidate">%1$s + %2$d s</string>
+
+    <!-- The opponents. All of them are Stockfish, held back to a level. -->
+    <string name="play_name_pip">Pip</string>
+    <string name="play_name_clover">Clover</string>
+    <string name="play_name_bramble">Bramble</string>
+    <string name="play_name_miso">Miso</string>
+    <string name="play_name_reynard">Reynard</string>
+    <string name="play_name_ash">Ash</string>
+    <string name="play_name_talon">Talon</string>
+    <string name="play_name_saber">Saber</string>
+    <string name="play_name_sage">Sage</string>
+    <string name="play_name_stockfish">Stockfish</string>
+    <string name="play_greeting_pip">Let’s play!</string>
+    <string name="play_greeting_clover">Hop to it!</string>
+    <string name="play_greeting_bramble">Mind the spikes.</string>
+    <string name="play_greeting_miso">I’m watching you.</string>
+    <string name="play_greeting_reynard">Try to catch me.</string>
+    <string name="play_greeting_ash">Ready when you are.</string>
+    <string name="play_greeting_talon">I see the whole board.</string>
+    <string name="play_greeting_saber">Careful now.</string>
+    <string name="play_greeting_sage">Take your time.</string>
+    <string name="play_greeting_stockfish">No holding back.</string>
+    <string name="play_teacher">Professor Hoot</string>
+    <string name="play_greeting_hints">I’m here if you want a hint. Otherwise I’ll keep quiet.</string>
+    <string name="play_greeting_mistakes">Play as you like. I’ll speak up before a mistake costs you the game.</string>
+    <string name="play_greeting_everything">Play as you like. I’ll speak up at mistakes and at small slips.</string>
 
     <string name="play_status_your_move">Your move</string>
     <string name="play_status_your_move_check">You are in check</string>
-    <string name="play_status_thinking">Stockfish is thinking</string>
+    <string name="play_status_thinking">%1$s is thinking</string>
     <string name="play_status_engine_stopped">Stockfish has stopped</string>
     <string name="play_status_to_move">%1$s to move</string>
     <string name="play_status_to_move_check">%1$s is in check</string>
@@ -17,7 +52,6 @@
     <string name="play_status_viewing_start">Looking back at the start</string>
 
     <string name="play_status_you_won">You won</string>
-    <string name="play_status_computer_won">Stockfish won</string>
     <string name="play_status_player_won">%1$s won</string>
     <string name="play_status_draw">A draw</string>
 
@@ -33,10 +67,13 @@
     <string name="play_reason_fifty">by the fifty-move rule</string>
     <string name="play_reason_seventy_five">by the seventy-five-move rule</string>
     <string name="play_reason_agreement">by agreement</string>
+    <string name="play_reason_time">on time</string>
+    <string name="play_result_draw_on_time">Time ran out, but a lone king can’t checkmate, so it’s a draw</string>
 
     <string name="play_notice_threefold">This position has occurred three times. Either player may claim a draw.</string>
     <string name="play_notice_fifty">Fifty moves without a capture or pawn move. Either player may claim a draw.</string>
     <string name="play_notice_engine">Stockfish stopped before it could move. Your game is safe.</string>
+    <string name="play_notice_save_title">Not saved</string>
     <string name="play_notice_save">This game can’t be saved. Free some storage on your device to keep it.</string>
     <string name="play_claim_draw">Claim draw</string>
     <string name="play_try_again">Try again</string>
@@ -51,6 +88,15 @@
     <string name="play_next">Next move</string>
     <string name="play_last">Go to the latest move</string>
     <string name="play_more">More actions</string>
+    <string name="play_view_flat">Flat board</string>
+    <string name="play_view_table">Board on a table</string>
+    <string name="play_draw">Draw</string>
+    <!-- A chess clock, read aloud. -->
+    <string name="play_clock" tools:ignore="PluralsCandidate">%1$d minutes %2$d seconds left</string>
+    <string name="play_look_at_board">See the board</string>
+    <string name="play_go_home">Home</string>
+    <string name="play_captures">Captures</string>
+    <string name="play_checks">Checks</string>
     <string name="play_resign">Resign</string>
     <string name="play_agree_draw">Agree to a draw</string>
     <string name="play_share">Share game (PGN)</string>
@@ -82,42 +128,75 @@
     <string name="play_to_move">To move</string>
 
     <string name="play_resign_title">Resign this game?</string>
-    <string name="play_resign_computer">Stockfish will be recorded as the winner.</string>
+    <string name="play_resign_computer">%1$s will be recorded as the winner.</string>
     <string name="play_resign_local">%1$s is to move and will be recorded as resigning.</string>
     <string name="play_draw_title">Do both players agree to a draw?</string>
     <string name="play_draw_body">The game will end as a draw.</string>
     <string name="play_keep_playing">Keep playing</string>
     <string name="play_agree">Agree</string>
 
-    <string name="play_info_takebacks_on">Moves can be taken back</string>
-    <string name="play_info_takebacks_off">Moves are final</string>
-    <string name="play_info_local">No hints or evaluations in two-player games</string>
     <string name="play_unavailable">This game can’t be opened. It may have been deleted.</string>
 
+    <string name="play_home_kind">Your chess school</string>
     <string name="play_home_title">ChessForge</string>
+    <string name="play_home_strength">Playing strength</string>
+    <string name="play_home_strength_open">Still getting to know you</string>
+    <string name="play_home_strength_detail">Play the computer and go over your games. Everything here comes from your own moves.</string>
+    <string name="play_home_show_progress">Show what this is based on</string>
+    <string name="play_home_sound">%1$d %% of your moves are sound</string>
+    <plurals name="play_home_needed">
+        <item quantity="one">%1$d more reviewed move until there is something to say</item>
+        <item quantity="other">%1$d more reviewed moves until there is something to say</item>
+    </plurals>
+    <!-- Labels after a number, for example "12 games". -->
+    <plurals name="play_home_games">
+        <item quantity="one">game</item>
+        <item quantity="other">games</item>
+    </plurals>
+    <string name="play_home_solved">solved</string>
+    <string name="play_home_mastered">mastered</string>
+    <string name="play_home_today">Today</string>
+    <string name="play_home_opponents">Opponents</string>
+    <string name="play_home_friends">Friend</string>
+    <string name="play_home_unfinished">Unfinished game</string>
     <string name="play_home_continue">Continue</string>
-    <string name="play_home_first">Set up a game to begin.</string>
     <string name="play_home_new">New game</string>
-    <string name="play_home_computer">Play Stockfish</string>
-    <string name="play_home_computer_detail">Ten levels, from first games to full strength</string>
+    <string name="play_home_computer">Play the computer</string>
+    <string name="play_home_first_opponent">A good first opponent</string>
+    <string name="play_home_next_opponent">Suggested opponent</string>
+    <!-- Results against one opponent. -->
+    <string name="play_home_score">%1$d won, %2$d drawn, %3$d lost</string>
+    <string name="play_home_opponents_detail">Everyone here is the engine Stockfish, held back to a level. Only the last one plays with all its strength.</string>
+    <string name="play_home_practice_kind">Practice</string>
     <string name="play_home_practice">Practise your mistakes</string>
     <plurals name="play_home_practice_detail">
         <item quantity="one">%d position from your games is waiting</item>
         <item quantity="other">%d positions from your games are waiting</item>
     </plurals>
-    <string name="play_home_two">Two players</string>
-    <string name="play_home_two_detail">Share this device, with no engine involved</string>
+    <string name="play_home_review">Go over your games</string>
+    <plurals name="play_home_review_detail">
+        <item quantity="one">%d finished game hasn’t been looked at</item>
+        <item quantity="other">%d finished games haven’t been looked at</item>
+    </plurals>
+    <string name="play_home_two_kind">Same device, two people</string>
+    <string name="play_home_two">Play a friend</string>
+    <string name="play_home_two_detail">With or without clocks. No hints, no engine.</string>
     <string name="play_home_board">Position in your game: %1$s</string>
     <plurals name="play_home_moves">
         <item quantity="one">%1$d move played</item>
         <item quantity="other">%1$d moves played</item>
     </plurals>
 
-    <string name="play_setup_level">Level</string>
+    <string name="play_setup_opponent">Choose an opponent</string>
+    <!-- For example "Play Pip". -->
+    <string name="play_setup_play">Play %1$s</string>
+    <string name="play_setup_clock">Clock</string>
+    <string name="play_setup_no_clock">No clock</string>
+    <string name="play_setup_no_clock_detail">Take all the time you want. Moves can be taken back.</string>
+    <string name="play_setup_clock_detail">For each player, for the whole game</string>
+    <string name="play_setup_increment_detail">For each player, and a little more for every move</string>
     <string name="play_setup_level_value">Level %1$d</string>
     <string name="play_setup_suggested">Suggested for you, going by your last results</string>
-    <string name="play_setup_easier">Easier</string>
-    <string name="play_setup_harder">Harder</string>
     <string name="play_setup_side">Your pieces</string>
     <string name="play_setup_random">Random</string>
     <string name="play_setup_takebacks">Allow taking back moves</string>
@@ -130,18 +209,17 @@
     <string name="play_setup_turns">Turns to the player to move</string>
     <string name="play_setup_face">Lies between you, facing both players</string>
 
-    <string name="play_setup_coach">Coach</string>
     <string name="play_coaching_off">Silent until the game is over</string>
     <string name="play_coaching_hints">Gives hints when asked</string>
     <string name="play_coaching_mistakes">Gives hints and stops you at mistakes</string>
     <string name="play_coaching_everything">Gives hints and stops you at small slips too</string>
 
-    <string name="play_status_waiting">Stockfish is waiting</string>
+    <string name="play_status_waiting">%1$s is waiting</string>
     <string name="play_hint">Hint</string>
     <string name="play_coach_thinking">Looking at the position</string>
     <string name="play_coach_failed">No hint this time</string>
     <string name="play_coach_failed_detail">Stockfish stopped while looking at the position. Your game is safe.</string>
-    <string name="play_coach_where">Show me where to look</string>
+    <string name="play_coach_where">Show me where</string>
     <string name="play_coach_move">Show me the move</string>
     <string name="play_coach_why">What’s wrong?</string>
     <string name="play_coach_better">What’s better?</string>
@@ -151,6 +229,7 @@
         <item quantity="one">You know this kind of mistake: it happened in %d of your last games.</item>
         <item quantity="other">You know this kind of mistake: it happened in %d of your last games.</item>
     </plurals>
+    <string name="play_coach_more">Tell me more</string>
     <string name="play_coach_open">Open</string>
     <string name="play_coach_close">Close</string>
 
@@ -173,9 +252,11 @@
     <string name="play_review_variation_detail">Use the arrows to step through it. Your game stays as it was.</string>
 
     <string name="play_practice_number">Position %1$d of %2$d</string>
+    <string name="play_practice_kind">Practice</string>
     <string name="play_practice_title">You went wrong here</string>
-    <!-- For example "White is to move. This was move 14 in your game. …" -->
-    <string name="play_practice_task">%1$s is to move. This was move %2$d in your game. Find something better than you played then.</string>
+    <string name="play_practice_task">%1$s is to move. Find something better than you played in your game.</string>
+    <!-- The game and the move number, for example "It comes from your game Pip, level 1, move 14." -->
+    <string name="play_practice_origin" tools:ignore="PluralsCandidate">It comes from your game %1$s, move %2$d.</string>
     <plurals name="play_practice_times">
         <item quantity="one">This position went wrong in %d game.</item>
         <item quantity="other">This position went wrong in %d of your games.</item>

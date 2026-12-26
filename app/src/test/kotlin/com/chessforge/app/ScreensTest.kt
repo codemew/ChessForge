@@ -64,8 +64,13 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
     fun `every screen fits`() {
         val container = (compose.activity.application as ChessForgeApplication).container
         runBlocking { container.settings.update { it.copy(themeMode = theme, appColors = colors) } }
-        waitForText("Set up a game to begin.")
+        waitForText("A good first opponent")
         check("home, first time")
+        for (page in listOf("Opponents", "Friend", "Today")) {
+            openTab(page)
+            compose.waitForIdle()
+            if (page != "Today") check("home, ${page.lowercase()}")
+        }
         openTab("Progress")
         compose.waitForIdle()
         check("progress, first time")
@@ -131,13 +136,13 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.onNodeWithContentDescription("Back").performClick()
 
         openTab("Play")
-        waitForText("Play Stockfish")
-        compose.onNodeWithText("Play Stockfish").performScrollTo().performClick()
-        waitForText("Start game")
+        waitForText("Play the computer")
+        compose.onNodeWithText("Play the computer").performScrollTo().performClick()
+        waitForText("Choose an opponent")
         check("new computer game")
         compose.onNodeWithContentDescription("Back").performClick()
-        waitForText("Two players")
-        compose.onNodeWithText("Two players").performScrollTo().performClick()
+        waitForText("Play a friend")
+        compose.onNodeWithText("Play a friend").performScrollTo().performClick()
         waitForText("White player")
         check("new two-player game")
     }
@@ -175,9 +180,9 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
                     .that(minOf(control.touchBoundsInRoot.width, control.touchBoundsInRoot.height)).isAtLeast(least)
             }
         }
-        val file = File("build/screenshots/$screen - $name.png")
+        val file = File("build/screenshots/$screen - $name.jpg")
         file.parentFile!!.mkdirs()
-        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
 
     private fun SemanticsNode.label() =
@@ -189,11 +194,11 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun windows() = listOf(
-            arrayOf<Any>("phone", "w360dp-h780dp-port-xhdpi", ThemeMode.DARK, AppColors.VERDIGRIS),
+            arrayOf<Any>("phone", "w360dp-h780dp-port-xhdpi", ThemeMode.DARK, AppColors.VIOLET),
             arrayOf<Any>("phone landscape", "w780dp-h360dp-land-xhdpi", ThemeMode.LIGHT, AppColors.INK),
             arrayOf<Any>("fold open", "w884dp-h796dp-land-mdpi", ThemeMode.DARK, AppColors.PLUM),
-            arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT, AppColors.WALNUT),
-            arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.MOSS),
+            arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT, AppColors.VIOLET),
+            arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.VERDIGRIS),
             arrayOf<Any>("split screen", "w320dp-h500dp-port-xhdpi", ThemeMode.LIGHT, AppColors.MONOCHROME),
         )
     }
