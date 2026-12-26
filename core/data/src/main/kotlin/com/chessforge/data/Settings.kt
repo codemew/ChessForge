@@ -15,6 +15,17 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+enum class UpdateMode {
+    /** Downloaded and installed while nobody is using the app. */
+    AUTOMATIC,
+
+    /** Only mentioned. */
+    TELL,
+
+    /** The app never goes online. */
+    OFF,
+}
+
 enum class AppColors { VIOLET, VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
 
 enum class BoardColors {
@@ -50,6 +61,8 @@ data class Settings(
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
     /** How long the player wants to spend on a day, for the plan. */
     val dailyMinutes: Int = 20,
+    val updates: UpdateMode = UpdateMode.AUTOMATIC,
+    val updatesOnMobileData: Boolean = false,
 ) {
     companion object {
         val TEXT_SCALES = listOf(0.85f, 1f, 1.15f, 1.3f)
@@ -83,6 +96,8 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
+            preferences[Keys.updates] = updated.updates.name
+            preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
         }
     }
 
@@ -104,6 +119,8 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
+            updates = preferences.enum(Keys.updates, defaults.updates),
+            updatesOnMobileData = preferences[Keys.updatesOnMobileData] ?: defaults.updatesOnMobileData,
         )
     }
 
@@ -129,5 +146,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
         val dailyMinutes = intPreferencesKey("daily_minutes")
+        val updates = stringPreferencesKey("updates")
+        val updatesOnMobileData = booleanPreferencesKey("updates_on_mobile_data")
     }
 }

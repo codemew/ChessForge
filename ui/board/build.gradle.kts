@@ -13,4 +13,5 @@ android {
 dependencies {
     api(projects.core.chess)
     implementation(projects.ui.design)
+    implementation(libs.androidx.core)
 }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Updates</string>
+    <string name="update_version">You have ChessForge %1$s.</string>
+    <string name="update_mode_automatic">Install by themselves</string>
+    <string name="update_mode_tell">Tell me first</string>
+    <string name="update_mode_off">Never look</string>
+    <string name="update_mode_automatic_detail">New versions come from ChessForge’s page on GitHub. They are fetched over Wi-Fi and installed once you have put the app away for ten minutes. Your games stay.</string>
+    <string name="update_mode_automatic_asks">New versions come from ChessForge’s page on GitHub and are fetched over Wi-Fi. This version of Android then asks you before it installs them. Your games stay.</string>
+    <string name="update_mode_tell_detail">Looks for new versions on ChessForge’s page on GitHub once a day. Nothing is downloaded until you say so.</string>
+    <string name="update_mode_off_detail">The app never goes online.</string>
+    <string name="update_permission">To update by itself, ChessForge needs your permission once to install apps. It only ever installs its own updates.</string>
+    <string name="update_allow">Allow it</string>
+    <string name="update_mobile_data">Also over mobile data</string>
+    <string name="update_check">Look for updates now</string>
+    <string name="update_checking">Looking…</string>
+    <string name="update_none">That is the newest version.</string>
+
+    <string name="update_available">ChessForge %1$s is out</string>
+    <string name="update_available_detail">A download of %1$s.</string>
+    <string name="update_downloading">Fetching ChessForge %1$s</string>
+    <string name="update_ready">ChessForge %1$s is ready</string>
+    <string name="update_ready_later">It moves in once you have put the app away for a while.</string>
+    <string name="update_ready_detail">The app closes for a moment. Your games stay.</string>
+    <string name="update_installing">Installing ChessForge %1$s</string>
+    <string name="update_get">Update</string>
+    <string name="update_install">Install now</string>
+    <string name="update_news">What’s new</string>
+    <string name="update_again">Try again</string>
+
+    <string name="update_failed">The update did not work</string>
+    <string name="update_failed_offline">GitHub could not be reached.</string>
+    <string name="update_failed_space">There is not enough free space on the device.</string>
+    <string name="update_failed_damaged">The download was not what it should be, so it was thrown away.</string>
+    <string name="update_failed_key">Version %1$s is signed with another key, which Android does not accept as an update. To get it, export your games, uninstall ChessForge and install the new version from GitHub.</string>
+    <string name="update_failed_refused">Android did not install it. It may need your permission to install apps from ChessForge.</string>
+</resources>

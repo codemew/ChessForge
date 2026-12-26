@@ -85,6 +85,11 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.update.Arrival
+import com.chessforge.update.UpdateActions
+import com.chessforge.update.UpdateNotice
+import com.chessforge.update.UpdateSettings
+import com.chessforge.update.Updater
 import java.io.IOException
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
@@ -212,7 +217,13 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun showProgress() = navigator.open(Tab.PROGRESS)
                 }
             }
-            HomeScreen(state, actions, tabPage)
+            HomeScreen(state, actions, tabPage) {
+                val updater = container.updater ?: return@HomeScreen
+                val update by updater.state.collectAsStateWithLifecycle()
+                val settings by container.settings.settings.collectAsStateWithLifecycle(null)
+                val isAllowed by updater.isAllowed.collectAsStateWithLifecycle()
+                settings?.let { UpdateNotice(update, Arrival.of(it.updates, updater.isQuiet, isAllowed), updater.actions()) }
+            }
         }
         composable<NewComputerGameRoute> { entry ->
             val route = entry.toRoute<NewComputerGameRoute>()
@@ -305,10 +316,24 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     onForgetPlayer = container.reviews::forgetPlayer,
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
                     modifier = tabPage,
-                )
+                ) {
+                    val updater = container.updater ?: return@SettingsScreen
+                    val update by updater.state.collectAsStateWithLifecycle()
+                    val isAllowed by updater.isAllowed.collectAsStateWithLifecycle()
+                    UpdateSettings(update, "${updater.installed}", updater.isQuiet, isAllowed, it, model::change, updater.actions())
+                }
             }
         }
         composable<LicencesRoute> { LicencesScreen(onLeave = dropUnlessResumed { navigator.popBackStack() }) }
+    }
+}
+
+@Composable
+private fun Updater.actions() = remember(this) {
+    object : UpdateActions {
+        override fun check() = this@actions.check()
+        override fun fetchAndInstall() = this@actions.fetchAndInstall()
+        override fun install() = this@actions.install()
     }
 }
 

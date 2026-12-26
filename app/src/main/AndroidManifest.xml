@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions: the app works entirely offline. -->
+    <!-- The app works entirely offline. What it may do for updates is in feature/update. -->
 
     <!-- Everything can be done with a mouse or a keyboard, so ChromeOS and desktop windows are welcome. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

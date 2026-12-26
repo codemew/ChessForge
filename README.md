@@ -1,7 +1,7 @@
 # ChessForge
 
 A friendly chess school for Android phones, foldables and tablets: a board with depth, animal opponents, and a calm teacher
-who talks in short cards. Everything works offline, and nothing on screen is made up: every move is checked by the rules
+who talks in short cards. Everything but updates works offline, and nothing on screen is made up: every move is checked by the rules
 and every evaluation comes from Stockfish.
 
 <p>
@@ -26,6 +26,7 @@ and every evaluation comes from Stockfish.
   on, which habits stand out. It opens the moves behind every statement, and stays silent until there are enough of them.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.
 - **A plan for today** that fits the time you have.
+- **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. The academy,
@@ -51,7 +52,9 @@ adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ## Release
 
 The [Release workflow](.github/workflows/release.yml) tests and builds `main`, signs the APKs and attaches them to a draft
-release. Nothing is public until someone opens the draft and publishes it.
+release. Nothing is public until someone opens the draft and publishes it. **Publishing it sends it to everyone**: every
+installed app looks at the releases page once a day and, unless its owner has chosen otherwise, installs the newest
+version. That includes releases marked as pre-releases.
 
 It needs a signing key, made once and kept for good: Android only installs an update signed with the same key.
 
@@ -87,7 +90,7 @@ The layout tests save screenshots in `feature/play/build/screenshots` and `app/b
 
 ```
 app/              navigation, folds, sharing
-feature/          play, library, progress, settings screens
+feature/          play, library, progress, settings, update screens
 ui/               design (theme), board (chessboard), coach (its words)
 core/             chess (rules), engine (UCI), game (session, levels), analysis (coach, review),
                   player (Chess Twin, practice), data (storage)

@@ -150,6 +150,8 @@ class PersistenceTest {
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
             dailyMinutes = 45,
+            updates = UpdateMode.TELL,
+            updatesOnMobileData = true,
         )
         repository.update { changed }
         assertThat(repository.settings.first()).isEqualTo(changed)

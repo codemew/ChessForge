@@ -82,6 +82,8 @@ fun SettingsScreen(
     onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The part about updates, which is not about how the app looks or plays. */
+    updates: @Composable () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val showBoard = maxWidth >= 720.dp && maxHeight >= 440.dp
@@ -100,6 +102,7 @@ fun SettingsScreen(
                     SecondaryButton(stringResource(R.string.settings_export), onExportGames)
                     ForgetPlayer(onForgetPlayer)
                 }
+                updates()
                 Section(R.string.settings_about, Art.SHIELD) {
                     Quiet(stringResource(R.string.settings_about_detail))
                     Quiet(stringResource(R.string.settings_version, version))

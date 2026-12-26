@@ -66,14 +66,15 @@ private enum class View(val label: Int, val art: Art) {
     FRIENDS(R.string.play_home_friends, Art.PEOPLE),
 }
 
-/** How the player is doing, one large button to play, and what else there is to do today. */
+/** How the player is doing, one large button to play, and what else there is to do today. [notice] is about the app itself. */
 @Composable
-fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modifier) {
+fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modifier, notice: @Composable () -> Unit = {}) {
     if (state !is HomeState.Ready) return
     var view by rememberSaveable { mutableStateOf(View.TODAY) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val start: @Composable () -> Unit = {
             PageTitle(stringResource(R.string.play_home_kind), stringResource(R.string.play_home_title))
+            notice()
             Strength(state, actions::showProgress)
             PrimaryButton(stringResource(R.string.play_home_computer), { actions.playComputer(null) }, Modifier.fillMaxWidth(), art = Art.PAWN)
         }

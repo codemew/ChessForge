@@ -17,6 +17,8 @@ android {
         versionName = appVersion
     }
 
+    buildFeatures { buildConfig = true }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -56,6 +58,7 @@ dependencies {
     implementation(projects.feature.library)
     implementation(projects.feature.progress)
     implementation(projects.feature.settings)
+    implementation(projects.feature.update)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.splashscreen)

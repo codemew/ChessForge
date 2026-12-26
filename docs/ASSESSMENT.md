@@ -100,7 +100,23 @@ The rules are our own code instead of a library. The whole product stands on the
 never change once made, and correctness can be checked from outside: the suite compares move counts with published
 values, and legal moves with Stockfish's in thousands of random positions.
 
-Analytics, ads, accounts and crash reporting are absent on purpose. The app requests no permissions.
+Analytics, ads, accounts and crash reporting are absent on purpose. The app goes online for one thing: updates.
+
+**Updates** (`:feature:update`) come from the releases page of this repository. Once a day, and when the app is opened after
+a few hours, the app reads the public list of releases. The request is the same from every copy: nothing about the
+player, their games or the device is sent. A newer version is downloaded over Wi-Fi, compared with the SHA-256 that
+GitHub announces and the key the installed app is signed with, and installed once the app has been put away for ten
+minutes. Android checks the key again, so a file from anyone else cannot replace the app.
+
+| | |
+| --- | --- |
+| Permissions | internet, network state, start after a reboot, install packages, update without asking |
+| Asked of the player | once, on Android's own page: that ChessForge may install apps. Without it, Android asks at every update |
+| Android 8 to 11 | always asks before installing |
+| Settings | install by themselves (the default), tell me first, or never look: then the app never goes online |
+| Builds from source | do not update themselves, as their key is another one |
+
+Google Play does not allow apps to update themselves this way. A version for Play has to leave this module out.
 
 ## 4. Screens and navigation
 
