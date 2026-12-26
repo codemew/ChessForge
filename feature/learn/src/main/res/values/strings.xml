@@ -147,6 +147,12 @@
     <string name="learn_trapped">That is the trap</string>
     <string name="learn_trap_hint">Something here only looks natural. What does the last move want you to do?</string>
 
+    <!-- Famous games -->
+    <string name="learn_games">Famous games</string>
+    <string name="learn_kind_game">Famous game · page %1$d of %2$d</string>
+    <string name="learn_game_over">What a game!</string>
+    <string name="learn_game_detail">You have just played in the footsteps of a master.</string>
+
     <!-- Training -->
     <string name="learn_kind_training">Training · task %1$d of %2$d</string>
     <string name="learn_training_puzzles">Puzzles</string>

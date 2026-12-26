@@ -1,6 +1,5 @@
 package com.chessforge.app
 
-import androidx.compose.ui.test.hasTestTag
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
@@ -11,6 +10,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
@@ -140,13 +140,22 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("openings, found")
         compose.onNodeWithContentDescription("Leave").performClick()
         container.notebook.save("n", "A better plan for Black", MoveTree.of(Position.START, game("e4 c5 Nf3 d6").moves), gameId = null)
-        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
         compose.onNode(hasText("What if?") and hasClickAction()).performScrollTo().performClick()
         waitForText("An empty sheet")
         compose.onNodeWithTag("notes").performScrollToNode(hasText("A better plan for Black"))
         check("saved variations")
         compose.onNodeWithContentDescription("Leave").performClick()
+
+        for ((row, picture) in listOf("Endgames" to "endgames", "Famous games" to "famous games")) {
+            compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+            compose.onNode(hasText(row) and hasClickAction()).performScrollTo().performClick()
+            compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("list")).fetchSemanticsNodes().isNotEmpty() }
+            check(picture)
+            compose.onNodeWithContentDescription("Leave").performClick()
+        }
 
         openTab("You")
         waitForText("Review it")

@@ -53,6 +53,9 @@ enum class StudyKind {
     /** Something new, page by page. */
     LESSON,
 
+    /** A famous game, to guess along with. */
+    GAME,
+
     /** Fresh tasks about something learned before. */
     REVISION,
 
@@ -82,6 +85,9 @@ enum class StudyKind {
 
     /** Solving something without seeing any pieces. */
     BLINDFOLD;
+
+    /** Whether it is read page by page, and can be gone back in. */
+    val isRead: Boolean get() = this == LESSON || this == GAME
 
     /** Whether it is made up anew every time and belongs to no lesson. */
     val isTraining: Boolean get() = this >= PUZZLES
@@ -205,7 +211,7 @@ data class StudyUi(
             }
         }
     val isLast: Boolean get() = number == total
-    val canGoBack: Boolean get() = kind == StudyKind.LESSON && (read > 0 || number > 1)
+    val canGoBack: Boolean get() = kind.isRead && (read > 0 || number > 1)
 }
 
 /** How it went with the tasks about [lesson], which is null in training. */
@@ -287,7 +293,7 @@ class StudyViewModel(
             val seenAt = study.seenAt()
             val seed = clock().hashCode()
             when (kind) {
-                StudyKind.LESSON -> begin(checkNotNull(academy.find(id)), seenAt, seed)
+                StudyKind.LESSON, StudyKind.GAME -> begin(checkNotNull(academy.find(id)), seenAt, seed)
                 StudyKind.REVISION -> {
                     val lesson = checkNotNull(academy.find(id))
                     val stage = study.lessons.first()[id]?.progress?.stage ?: 0
@@ -378,7 +384,7 @@ class StudyViewModel(
         val lesson = pages[page].lesson
         val step = pages[page].step
         val sight = pages[page].sight
-        if (kind == StudyKind.LESSON && lesson != null) study.reach(lesson.id, minOf(page, lesson.steps.size))
+        if (kind.isRead && lesson != null) study.reach(lesson.id, minOf(page, lesson.steps.size))
         val done = outcomes[page]
         val problem = (step as? Step.Find)?.problem
         val stage = when {
@@ -397,6 +403,8 @@ class StudyViewModel(
                 sight = sight,
             ),
         )
+        // Without anything to say first, the pieces begin to move.
+        if (step is Step.Show && step.words.isEmpty()) ui?.let { tell(it, 0, spoken(step.moves.map { told -> told.words }, 1)) }
         if (stage == Stage.Watching) move(listOf { show(checkNotNull(ui).copy(played = 0, stage = Stage.Thinking())) })
         think()
     }
@@ -683,7 +691,11 @@ class StudyViewModel(
             kind == StudyKind.EXAMINATION -> study.examine(lesson.id, outcomes)
             else -> study.finish(lesson.id, outcomes)
         }
-        val next = if (kind == StudyKind.LESSON) academy.lessons.getOrNull(academy.lessons.indexOf(results.single().lesson) + 1) else null
+        val next = when (kind) {
+            StudyKind.LESSON -> academy.lessons
+            StudyKind.GAME -> academy.games.lessons
+            else -> null
+        }?.let { all -> all.getOrNull(all.indexOf(results.single().lesson) + 1) }
         if (!kind.isTraining) {
             mutableState.value = StudyState.Finished(kind, name, results, next)
             return

@@ -16,7 +16,6 @@
     <string name="library_undo">Undo</string>
 
     <string name="library_import">Import games</string>
-    <string name="library_import_detail">From other apps and websites, in PGN</string>
     <string name="library_import_file">Open a file</string>
     <string name="library_import_file_detail">A PGN file with one game or many</string>
     <string name="library_import_paste">Paste</string>

@@ -127,6 +127,11 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.train.EndgameActions
+import com.chessforge.train.EndgameScreen
+import com.chessforge.train.EndgameViewModel
+import com.chessforge.train.EndgamesScreen
+import com.chessforge.train.GreatGamesScreen
 import com.chessforge.train.TrainActions
 import com.chessforge.train.TrainScreen
 import com.chessforge.train.TrainViewModel
@@ -185,6 +190,12 @@ import com.chessforge.play.R as PlayR
 @Serializable internal data class LabRoute(
     val gameId: String? = null, val ply: Int = 0, val noteId: String? = null, val fen: String? = null, val moves: String = "", val panel: String = LabPanel.MOVES.name,
 )
+
+@Serializable internal data object EndgamesRoute
+
+@Serializable internal data class EndgameRoute(val id: String)
+
+@Serializable internal data object GreatGamesRoute
 
 /** Pieces can be put anywhere, beginning with [fen]. */
 @Serializable internal data class EditorRoute(val fen: String? = null)
@@ -378,6 +389,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun train(kind: StudyKind, theme: String) = navigator.study(kind, theme)
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
+                    override fun openEndgames() = navigator.navigate(EndgamesRoute) { launchSingleTop = true }
+                    override fun openGames() = navigator.navigate(GreatGamesRoute) { launchSingleTop = true }
                     override fun openLaboratory() = navigator.navigate(NotesRoute) { launchSingleTop = true }
                     override fun openOpenings() = navigator.navigate(OpeningsRoute) { launchSingleTop = true }
                 }
@@ -440,6 +453,20 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<PracticeRoute> { entry -> PracticeDestination(entry.toRoute(), container, activity, navigator) }
         composable<ImportRoute> { ImportDestination(container, navigator, files) }
+        composable<EndgamesRoute> {
+            val studied by container.study.lessons.collectAsStateWithLifecycle(emptyMap())
+            EndgamesScreen(
+                container.endgames, studied, remember { container.clock() },
+                onOpen = { navigator.navigate(EndgameRoute(it.id)) { launchSingleTop = true } },
+                onLeave = dropUnlessResumed { navigator.popBackStack() },
+            )
+        }
+        composable<EndgameRoute> { entry -> EndgameDestination(entry.toRoute(), container, activity, navigator) }
+        composable<GreatGamesRoute> {
+            val studied by container.study.lessons.collectAsStateWithLifecycle(emptyMap())
+            val games by produceState(emptyList()) { value = container.academy().games.lessons }
+            GreatGamesScreen(games, studied, onOpen = { navigator.study(StudyKind.GAME, it.id) }, onLeave = dropUnlessResumed { navigator.popBackStack() })
+        }
         composable<LabRoute> { entry -> LabDestination(entry.toRoute(), container, activity, navigator, files) }
         composable<EditorRoute> { entry ->
             EditorScreen(
@@ -580,6 +607,33 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             GameScreen(current.ui, actions, hinge = rememberHinge(activity))
         }
     }
+}
+
+@Composable
+private fun EndgameDestination(route: EndgameRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
+    val index = container.endgames.indexOfFirst { it.id == route.id }.coerceAtLeast(0)
+    val model = viewModel { EndgameViewModel(container.endgames[index], container.study, container.analyst) }
+    LifecycleStartEffect(model) {
+        model.setVisible(true)
+        onStopOrDispose { model.setVisible(false) }
+    }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val state by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : EndgameActions {
+            override fun play(move: Move) = model.play(move)
+            override fun help() = model.help()
+            override fun tryAgain() = model.tryAgain()
+            override fun startOver() = model.startOver()
+            override fun changeView() = container.changeView()
+            override fun leave() = leave()
+            override fun next() {
+                val next = container.endgames.getOrNull(index + 1) ?: return leave()
+                navigator.navigate(EndgameRoute(next.id)) { popUpTo<EndgameRoute> { inclusive = true } }
+            }
+        }
+    }
+    EndgameScreen(state, actions, hinge = rememberHinge(activity))
 }
 
 @Composable
@@ -734,7 +788,7 @@ private fun StudyDestination(route: StudyRoute, container: AppContainer, activit
             override fun leave() = leave()
             override fun none() = model.none()
             override fun sure(confidence: Confidence) = model.sure(confidence)
-            override fun open(lesson: Lesson) = replace(StudyRoute(StudyKind.LESSON.name, lesson.id))
+            override fun open(lesson: Lesson) = replace(StudyRoute(if (route.kind == StudyKind.GAME.name) route.kind else StudyKind.LESSON.name, lesson.id))
             override fun again() = replace(route)
 
             private fun replace(next: StudyRoute) = navigator.navigate(next) { popUpTo<StudyRoute> { inclusive = true } }

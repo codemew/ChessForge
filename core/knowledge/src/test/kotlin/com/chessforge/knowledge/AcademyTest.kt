@@ -30,7 +30,7 @@ class AcademyTest {
         fun check(where: String, text: String?, limit: Int) {
             if (text != null) assertWithMessage("$where: $text").that(text.length).isAtMost(limit)
         }
-        for (lesson in academy.lessons) {
+        for (lesson in academy.lessons + academy.games.lessons) {
             check("$lesson", lesson.goal, 100)
             check("$lesson", lesson.pun, 110)
             for (step in lesson.steps) {
@@ -40,6 +40,22 @@ class AcademyTest {
                 if (step is Step.Find) check("$lesson", step.hint, 110)
                 if (step is Step.Find) check("$lesson", step.other, 120)
                 if (step is Step.Ask) for (answer in step.answers) check("$lesson", answer, 60)
+            }
+        }
+    }
+
+    @Test
+    fun `famous games are shown whole and leave the great moves to the player`() {
+        assertThat(academy.games.lessons.size).isAtLeast(15)
+        for (game in academy.games.lessons) {
+            assertWithMessage("$game").that(game.tasks.size).isAtLeast(3)
+            // Every page goes on where the last one ended, once the move that was asked for has been played.
+            game.steps.zipWithNext { before, after ->
+                if (before is Step.Show && before.moves.isNotEmpty() && after.position != before.position) {
+                    val end = before.moves.fold(before.position) { position, told -> position.play(told.move) }
+                    assertWithMessage("$game: ${after.words}").that(after.position == end || game.steps.last() == after).isTrue()
+                }
+                if (before is Step.Find && after is Step.Show) assertWithMessage("$game: ${after.words}").that(after.moves.first().move).isEqualTo(before.problem.line.first())
             }
         }
     }
@@ -60,7 +76,7 @@ class AcademyTest {
     /** Stockfish has the last word on what is called right, better or a mistake. */
     @Test
     fun `right moves are right, others are not, and mistakes are mistakes`() {
-        val waiting = ConcurrentLinkedQueue(academy.lessons.flatMap { lesson -> lesson.steps.mapIndexed { index, step -> "${lesson.id}:${index + 1}" to step } })
+        val waiting = ConcurrentLinkedQueue((academy.lessons + academy.games.lessons).flatMap { lesson -> lesson.steps.mapIndexed { index, step -> "${lesson.id}:${index + 1}" to step } })
         val wrong = ConcurrentLinkedQueue<String>()
         Judge.crowd { quick, judge ->
             while (true) {

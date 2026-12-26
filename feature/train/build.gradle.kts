@@ -4,6 +4,10 @@ plugins {
 
 android {
     namespace = "com.chessforge.train"
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.graphicsMode", "NATIVE")
+        it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    }
 }
 
 dependencies {
@@ -12,4 +16,7 @@ dependencies {
     api(projects.feature.learn)
     implementation(projects.ui.design)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+
+    testImplementation(projects.ui.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

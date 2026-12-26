@@ -134,6 +134,7 @@ private fun StudyHeader(ui: StudyUi, actions: StudyActions) = ScreenHeader(
     stringResource(
         when (ui.kind) {
             StudyKind.LESSON -> R.string.learn_kind_lesson
+            StudyKind.GAME -> R.string.learn_kind_game
             StudyKind.REVISION -> R.string.learn_kind_revision
             StudyKind.EXAMINATION -> R.string.learn_kind_examination
             else -> R.string.learn_kind_training
@@ -391,6 +392,7 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                     stringResource(
                         when {
                             state.kind == StudyKind.LESSON -> R.string.learn_lesson_over
+                            state.kind == StudyKind.GAME -> R.string.learn_game_over
                             state.kind == StudyKind.EXAMINATION -> R.string.learn_examination_over
                             state.kind.isTraining -> R.string.learn_training_over
                             isGood -> R.string.learn_revision_over
@@ -408,9 +410,9 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                     textAlign = TextAlign.Center,
                 )
                 when (state.kind) {
-                    StudyKind.LESSON -> {
+                    StudyKind.LESSON, StudyKind.GAME -> {
                         Text(state.results.single().lesson!!.pun, style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic), textAlign = TextAlign.Center)
-                        Quiet(stringResource(R.string.learn_returns))
+                        Quiet(stringResource(if (state.kind == StudyKind.GAME) R.string.learn_game_detail else R.string.learn_returns))
                     }
                     StudyKind.REVISION -> {
                         Text(stringResource(if (isGood) R.string.learn_returns else R.string.learn_read_again), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
@@ -427,11 +429,11 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                     SecondaryButton(stringResource(R.string.learn_to_training), actions::leave, Modifier.fillMaxWidth())
                 } else if (state.kind == StudyKind.REVISION && !isGood) {
                     PrimaryButton(stringResource(R.string.learn_open_lesson), { actions.open(state.results.single().lesson!!) }, Modifier.padding(top = 16.dp).fillMaxWidth())
-                    SecondaryButton(stringResource(R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
+                    SecondaryButton(stringResource(if (state.kind == StudyKind.GAME) R.string.learn_to_training else R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
                 } else if (next != null) {
-                    SecondaryButton(stringResource(R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
+                    SecondaryButton(stringResource(if (state.kind == StudyKind.GAME) R.string.learn_to_training else R.string.learn_to_academy), actions::leave, Modifier.fillMaxWidth())
                 } else {
-                    PrimaryButton(stringResource(R.string.learn_to_academy), actions::leave, Modifier.padding(top = 16.dp).fillMaxWidth())
+                    PrimaryButton(stringResource(if (state.kind == StudyKind.GAME) R.string.learn_to_training else R.string.learn_to_academy), actions::leave, Modifier.padding(top = 16.dp).fillMaxWidth())
                 }
             }
         }

@@ -44,4 +44,49 @@
     </plurals>
     <string name="train_what_if">What if?</string>
     <string name="train_what_if_detail">A board to try things on, any position you like, and Stockfish when you ask.</string>
+
+    <!-- Endgames and famous games -->
+    <string name="train_leave">Leave</string>
+    <string name="train_masters">Endgames and masters</string>
+    <string name="train_endgames">Endgames</string>
+    <string name="train_endgames_about">Play them out against Stockfish at full strength. It tells you at once when a move gives away the win, or the draw.</string>
+    <string name="train_endgames_detail">Win or hold them against the best defence there is.</string>
+    <string name="train_games">Famous games</string>
+    <string name="train_games_about">Take the winner’s seat, or the great defender’s. The game stops before the moves that made it famous, and you try to find them.</string>
+    <string name="train_games_detail">Guess the great moves before you see them.</string>
+    <string name="train_endgame_win">Endgame · play for a win</string>
+    <string name="train_endgame_draw">Endgame · hold the draw</string>
+    <string name="train_win">Win</string>
+    <string name="train_draw">Draw</string>
+    <string name="train_due">Time to try it again</string>
+    <string name="train_known">Mastered</string>
+    <string name="train_done">Done</string>
+    <string name="train_seen">Played through</string>
+    <string name="train_begun">Begun</string>
+    <string name="train_your_turn">Your turn</string>
+    <plurals name="train_moves">
+        <item quantity="one">%d move played</item>
+        <item quantity="other">%d moves played</item>
+    </plurals>
+    <string name="train_goal_mate">Give checkmate.</string>
+    <string name="train_goal_queen">Get a pawn to the last rank and keep what it becomes.</string>
+    <string name="train_goal_draw">You are the one in trouble. Do not lose.</string>
+    <string name="train_answering">Let me see…</string>
+    <string name="train_slipped">That gives it away</string>
+    <string name="train_slip_win">Now the win is gone. Take the move back and look for another way.</string>
+    <string name="train_slip_draw">Now it is lost. Take the move back and look for another way.</string>
+    <string name="train_slip_stalemate">Stalemate: the other side cannot move and is not in check. That is a draw. Leave the king a square.</string>
+    <string name="train_slip_progress">The game is going round in circles, and by the rules that is a draw. Try a plan.</string>
+    <string name="train_reached">Well done!</string>
+    <string name="train_reached_helped">There you are</string>
+    <string name="train_reached_win">That is won. Next time it will come faster.</string>
+    <string name="train_reached_draw">Nobody can take that from you. It is a draw.</string>
+    <string name="train_failed">The engine has stopped</string>
+    <string name="train_failed_detail">Nothing is lost. Try again.</string>
+    <string name="train_start_over">Start over</string>
+    <string name="train_try_again">Take it back</string>
+    <string name="train_next">Next</string>
+    <string name="train_hint">Hint</string>
+    <string name="train_which_piece">Which piece?</string>
+    <string name="train_which_move">Which move?</string>
 </resources>

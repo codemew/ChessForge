@@ -46,6 +46,8 @@ interface TrainActions {
     fun train(kind: StudyKind, theme: String = "")
     fun practise()
     fun askConfidence(isWanted: Boolean)
+    fun openEndgames()
+    fun openGames()
     fun openLaboratory()
     fun openOpenings()
 }
@@ -69,6 +71,14 @@ fun TrainScreen(state: TrainUi?, actions: TrainActions, modifier: Modifier = Mod
             }
             item(key = "thinking") { Thinking(state, actions) }
             item(key = "head") { InTheHead(state, actions) }
+            item(key = "masters") {
+                SectionCard(stringResource(R.string.train_masters), art = Art.CROWN) {
+                    Column {
+                        ListRow(Art.SHIELD, stringResource(R.string.train_endgames), stringResource(R.string.train_endgames_detail), null, onClick = actions::openEndgames)
+                        ListRow(Art.TROPHY, stringResource(R.string.train_games), stringResource(R.string.train_games_detail), null, onClick = actions::openGames)
+                    }
+                }
+            }
             item(key = "laboratory") {
                 SectionCard(stringResource(R.string.train_laboratory), art = Art.LENS) {
                     Column {

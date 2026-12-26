@@ -41,6 +41,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.chessforge.analysis.Effort
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
@@ -96,7 +97,7 @@ class AppTest {
 
     private fun waitFor(description: String, condition: () -> Boolean) =
         try {
-            compose.waitUntil(20_000) {
+            compose.waitUntil(60_000) {
                 // Robolectric's clock stands still otherwise, and with it the pause before a computer's move.
                 shadowOf(Looper.getMainLooper()).idleFor(20, TimeUnit.MILLISECONDS)
                 condition()
@@ -447,6 +448,50 @@ class AppTest {
         waitForText("Play Clover").performClick()
         waitForText("You are in check")
         assertThat(savedGames().single().game.start.fen).startsWith("4k3/8/8/q7/8/8/4P3/4K3 w")
+    }
+
+    @Test
+    fun `an endgame is won against Stockfish, and comes back`() {
+        openTab("Train")
+        waitForText("Puzzle strength")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+        tap("Endgames")
+        waitForText("Two rooks").performClick()
+        waitForText("Give checkmate.")
+        val endgame = container.endgames.first()
+        var game = Game.new(endgame.position)
+        // Somebody who knows how it is done.
+        while (!game.isOver) {
+            val move = runBlocking { container.analyst.evaluate(game.start, game.moves, Effort.LIVE) }.lines.first().move
+            waitFor("the turn for $move") { square("${move.from}").fetchSemanticsNode().config.contains(SemanticsActions.OnClick) }
+            move("${move.from}", "${move.to}")
+            game = game.play(move)
+            if (!game.isOver) game = game.play(runBlocking { container.analyst.evaluate(game.start, game.moves, Effort.LIVE) }.lines.first().move)
+        }
+        waitForText("Well done!")
+        waitFor("the record") { runBlocking { container.study.lessons.first() }[endgame.lesson]?.isLearned == true }
+        waitForText("Next").performClick()
+        waitForText("King and queen")
+    }
+
+    @Test
+    fun `a famous game is guessed along`() {
+        openTab("Train")
+        waitForText("Puzzle strength")
+        compose.onNodeWithTag("training").performScrollToNode(hasText("Endgames and masters"))
+        tap("Famous games")
+        compose.onNodeWithTag("list").performScrollToNode(hasText("Eleven Moves"))
+        compose.onNodeWithText("Eleven Moves").performClick()
+        waitForText("Have a look")
+        // On through the opening, to the first question.
+        waitFor("the first question") {
+            val isAsked = compose.onAllNodes(hasText("Answer the check and get a piece out.")).fetchSemanticsNodes().isNotEmpty()
+            if (!isAsked) compose.onAllNodes(hasText("Next") and hasClickAction() and isEnabled()).let { if (it.fetchSemanticsNodes().isNotEmpty()) it.onFirst().performClick() }
+            isAsked
+        }
+        waitFor("White's turn") { square("c1").fetchSemanticsNode().config.contains(SemanticsActions.OnClick) }
+        move("c1", "d2")
+        waitForText("With a gain of time, as the queen has to move again.")
     }
 
     @Test

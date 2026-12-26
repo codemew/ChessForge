@@ -42,7 +42,7 @@ sealed interface Step {
     val view: Side
     val words: String
 
-    /** Told and shown. [isWarning] if it is an example of what goes wrong. */
+    /** Told and shown. Without [words] the [moves] speak for themselves. [isWarning] if it is an example of what goes wrong. */
     class Show(override val position: Position, override val view: Side, override val words: String, val pointers: Pointers, val moves: List<Told>, val isWarning: Boolean) :
         Step
 
@@ -136,16 +136,22 @@ class Course internal constructor(block: Block, val lessons: List<Lesson>) {
 }
 
 /** The curriculum, from the first move to advanced play. */
-class Academy internal constructor(val courses: List<Course>, val problems: Problems) {
+class Academy internal constructor(
+    val courses: List<Course>,
+    val problems: Problems,
+    /** Famous games to guess along with. They are made like lessons, but nobody has to learn them. */
+    val games: Course,
+) {
 
     val lessons: List<Lesson> = courses.flatMap { it.lessons }
 
     init {
-        val ids = lessons.map { it.id } + lessons.flatMap { lesson -> lesson.tasks.map { it.id } }
+        val all = lessons + games.lessons
+        val ids = all.map { it.id } + all.flatMap { lesson -> lesson.tasks.map { it.id } }
         check(ids.size == ids.toSet().size) { "Used twice: ${ids.groupBy { it }.filter { it.value.size > 1 }.keys}" }
     }
 
-    fun find(id: String): Lesson? = lessons.firstOrNull { it.id == id }
+    fun find(id: String): Lesson? = lessons.firstOrNull { it.id == id } ?: games.lessons.firstOrNull { it.id == id }
 
     fun courseOf(lesson: Lesson): Course = courses.first { lesson in it.lessons }
 
@@ -195,7 +201,8 @@ class Academy internal constructor(val courses: List<Course>, val problems: Prob
 
         /** Takes a moment on a slow phone, so call this off the main thread. */
         fun load(language: String = "en", problems: Problems = Problems.load()): Academy = 
-            Academy(COURSES.map { readCourse(readFile("academy/$it.txt", language)) } + trapCourse(Traps.load(language), readFile("academy/traps.txt", language)), problems)
+            Academy(COURSES.map { readCourse(readFile("academy/$it.txt", language)) } + trapCourse(Traps.load(language), readFile("academy/traps.txt", language)), problems,
+                readCourse(readFile("academy/games.txt", language)))
     }
 }
 
@@ -238,7 +245,8 @@ private fun readSteps(lesson: String, blocks: List<Block>): List<Step> {
 
 private fun readStep(id: String, block: Block, position: Position): Step {
     val view = block.find("view")?.let { Side.valueOf(it.uppercase()) }
-    val say = block["say"]
+    // Moves that simply go on need no introduction.
+    val say = if (block.kind == "show" && block.find("play") != null) block.find("say").orEmpty() else block["say"]
     return when (block.kind) {
         "show", "slip" -> Step.Show(position, view ?: Side.WHITE, say, readPointers(block), readTold(block.all("play"), position), block.kind == "slip")
         "touch" -> {

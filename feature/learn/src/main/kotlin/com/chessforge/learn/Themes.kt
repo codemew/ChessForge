@@ -71,6 +71,7 @@ val THEME_GROUPS: List<Pair<Int, List<String>>> = listOf(
 val StudyKind.label: Int
     get() = when (this) {
         StudyKind.LESSON, StudyKind.REVISION, StudyKind.EXAMINATION -> R.string.learn_academy_title
+        StudyKind.GAME -> R.string.learn_games
         StudyKind.PUZZLES -> R.string.learn_training_puzzles
         StudyKind.THINKING -> R.string.learn_training_thinking
         StudyKind.CALCULATION -> R.string.learn_training_calculation

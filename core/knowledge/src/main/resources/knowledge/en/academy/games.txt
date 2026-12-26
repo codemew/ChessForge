@@ -1,0 +1,556 @@
+# Famous games to guess along with. The moves are history, the words are ours, and GamesTest has Stockfish check both: every
+# move that is asked for was the best one, and "?" marks what was a mistake, whoever made it.
+
+course games
+name Great games
+about Play the winner’s part: guess each great move before you see it.
+
+lesson game-opera
+name The Opera Game
+goal Attack: Paul Morphy – Duke of Brunswick and Count Isouard, Paris 1858
+pun Morphy came for the music and stayed for the mate.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say Morphy played this in a box at the opera, against two noblemen who consulted. Watch how every white piece joins in.
+play e4 e5 Nf3 d6 d4 Bg4: Pinning the knight looks active, but it loses time.
+play dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6: The bishop looks at f7, and Black covers it with the knight.
+find
+say One move attacks two weak points at once.
+line Qb3
+right f7 and b7. Black can only look after one of them.
+show
+say Black gives up b7 to keep f7.
+play Qb3 Qe7 Nc3 c6 Bg5 b5?: Morphy could have taken on b7, but he would rather bring out more pieces. Black chases the bishop instead of doing the same.
+find
+say The king on e8 is short of friends. Is this the moment to spend something on him?
+line Nxb5
+right A knight for two pawns, and every line to the king is open.
+show
+play Nxb5 cxb5 Bxb5+ Nbd7: Black’s knights are pinned, and the bishop on f8 cannot get out.
+find
+say Bring the last pieces with one move.
+line O-O-O
+right The king steps to safety, and the rook arrives with a threat on d7.
+show
+play O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6: Every white piece takes part. Black still has a rook, a bishop and a king asleep.
+play Bxd7+ Nxd7: The last guard of d8 has been lured away. Almost.
+find
+say Now the famous end. White has a mate in two.
+line Qb8+ Nxb8 Rd8#
+right The queen is given for nothing at all, and the last two pieces give mate. That is what development is for.
+
+lesson game-immortal
+name The Immortal Game
+goal Attack: Adolf Anderssen – Lionel Kieseritzky, London 1851
+pun He gave away the queen, both rooks and a bishop. Generous to a fault, and it was not his.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A friendly game, played in a break. It is not perfect, and that is part of its charm: people played for beauty.
+play e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5: The King’s Gambit. White has lost the right to castle, Black has moved the queen twice.
+play Nh4 Qg5: White threatens to jump forward, and Black attacks two pieces at once.
+find
+say Your bishop on b5 and your knight on h4 are both attacked. Find a square that solves the problem with a threat.
+line Nf5
+right The knight is safe here, and shuts off the queen’s view of b5.
+show
+play Nf5 c6 g4? Nf6 Rg1 cxb5?: White lets the bishop go. Black takes it, and falls behind.
+find
+say Black’s queen has few squares. Begin to hunt her.
+line h4 Qg6 h5 Qg5 Qf3
+right Pawn after pawn wins time, and the queen on f3 threatens to trap her.
+show
+play h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6: The knight had to go home to give the queen air. Look at Black’s pieces: all but one stand where they began.
+find
+say What is missing from your attack?
+line Nc3
+right Development comes first even in the wildest attack. The knight is on its way to d5.
+show
+play Nc3 Bc5 Nd5 Qxb2 Bd6?: A move for the history books, though not for Stockfish. White leaves both rooks to their fate.
+play Bxg1? e5? Qxa1+ Ke2 Na6?: The pawn on e5 cuts the queen off from the defence of g7. Black had better ways out, but would you have found them?
+find
+say Two rooks are gone. End the game like a poet: mate in three.
+line Nxg7+ Kd8 Qf6+ Nxf6 Be7#
+right Three small pieces give mate, with Black’s whole army looking on.
+
+lesson game-evergreen
+name The Evergreen Game
+goal Attack: Adolf Anderssen – Jean Dufresne, Berlin 1852
+pun Leaves fall every autumn. This combination never did.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say An Evans Gambit: White gives a pawn to win time for the centre.
+play e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6: Black has taken two pawns and moved the queen twice.
+play Re1 Nge7 Ba3 b5? Qxb5 Rb8: Black gives a pawn back to win time as well.
+find
+say Your queen is attacked. Where does she stay in the game, and keep an eye on the knight?
+line Qa4
+right From here she still pins things to the king: d7 will be the stage of the finish.
+show
+play Qa4 Bb6 Nbd2 Bb7? Ne4 Qf5?: Black still has not castled, and that will cost everything.
+find
+say One quiet move opens a file and brings the bishop to life.
+line Bxd3
+other A strong move as well. Anderssen’s choice hits the queen and wins time.
+right Now the bishop looks at the queen, and a discovery is in the air.
+show
+play Bxd3 Qh5 Nf6+? gxf6: Brilliant or not, Stockfish would have kept the knight. Anderssen wants open lines.
+find
+say The knight is gone. What did it open?
+line exf6
+right The e-file belongs to the rook, and the knight on e7 is pinned to its king.
+show
+play exf6 Rg8 Rad1 Qxf3?: Black threatens mate on g2, and thinks it is over. He had one defence, and this was not it.
+find
+say Black threatens mate in one. You have five moves, each of them a check, the queen among them.
+line Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#
+right Two bishops and a pawn do what a queen and two rooks could not prevent.
+
+lesson game-rubinstein
+name Rubinstein’s Immortal
+goal Attack: Gersz Rotlewi – Akiba Rubinstein, Łódź 1907
+pun White had a queen, and a queen is a lonely thing.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+view black
+say A quiet opening. Count the moves White loses: the queen moves twice, and the bishop takes two steps to reach c4.
+play d4 d5 Nf3 e6 e3 c5 c4 Nc6 Nc3 Nf6 dxc5 Bxc5 a3 a6 b4 Bd6 Bb2 O-O Qd2 Qe7 Bd3 dxc4 Bxc4 b5 Bd3 Rd8 Qe2: The positions mirror each other, but Black is ahead by two moves.
+find
+say Black’s last sleeping piece?
+line Bb7
+other Playable. But one bishop is still asleep on c8.
+right Both bishops now look at the white king. Nothing has happened yet, and everything is ready.
+show
+view black
+play Bb7 O-O Ne5 Nxe5 Bxe5 f4 Bc7 e4 Rac8 e5? Bb6+ Kh1: White has chased the bishop to an even better diagonal, and opened another.
+find
+say Three black pieces aim at the king. A fourth arrives.
+line Ng4
+right The knight cannot be taken, because the queen would fall on e2 once the rook comes in.
+show
+view black
+play Ng4 Be4 Qh4 g3?: White hits the queen, and hopes she will leave.
+find
+say She does not leave. Remove what holds White’s position together.
+line Rxc3
+right The knight on c3 guarded e4. The queen may be taken now: it costs White everything.
+show
+view black
+play Rxc3 gxh4: White has the queen, and it does not help.
+find
+say Pile it on. No check, no hurry.
+line Rd2
+right Black offers a rook on top of the queen. Whatever White takes, the bishop on e4 falls with a deadly pin.
+show
+view black
+play Rd2 Qxd2 Bxe4+ Qg2 Rh3: Mate on h2 cannot be stopped. White resigned.
+
+lesson game-century
+name The Game of the Century
+goal Attack: Donald Byrne – Bobby Fischer, New York 1956
+pun Thirteen years old, and already knew what a queen is worth.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+view black
+say Black is a boy of thirteen. White is one of the best players of the country.
+play Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5?: White has built a fine centre, but the king is still on e1.
+find
+say A quiet-looking move at the edge attacks the queen and undermines the centre.
+line Na4
+right If White takes, the knight on f6 takes on e4 and hits queen and bishop.
+show
+view black
+play Na4 Qa3 Nxc3 bxc3: The white centre has lost its best guard.
+find
+say Take what is offered.
+line Nxe4
+right The e-file opens while the white king still stands on it.
+show
+view black
+play Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1: White attacks the queen. She seems to have to move.
+find
+say The move that gave the game its name.
+line Be6
+right Black lets the queen go. The bishops and the rook are worth much more here.
+show
+view black
+play Be6 Bxb6?: White cannot resist. Now a windmill starts to turn.
+find
+say Check, take, check again.
+line Bxc4+ Kg1 Ne2+ Kf1 Nxd4+
+right Each check by the bishop lets the knight take something for free.
+show
+view black
+play Bxc4+ Kg1 Ne2+ Kf1 Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1 axb6 Qb4 Ra4 Qxb6 Nxd1 h3 Rxa2 Kh2 Nxf2: A rook, two bishops and a pawn for the queen. The rest is a hunt.
+play Re1 Rxe1 Qd8+ Bf8 Nxe1 Bd5 Nf3 Ne4 Qb8 b5 h4 h5 Ne5 Kg7 Kg1 Bc5+ Kf1 Ng3+ Ke1 Bb4+ Kd1 Bb3+ Kc1 Ne2+ Kb1 Nc3+ Kc1: White’s queen on b8 watches from afar.
+find
+say Mate in one.
+line Rc2#
+right Rook, knight and two bishops work as one. Four pieces beat a queen that stands alone.
+
+lesson game-marshall
+name The Shower of Gold
+goal Attack: Stefan Levitsky – Frank Marshall, Breslau 1912
+pun They say gold coins rained on the board. Some say it was just the bets being paid.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+view black
+say Marshall loved open lines. White helps him to get them.
+play d4 e6 e4 d5 Nc3 c5? Nf3 Nc6 exd5: Which way to take back?
+find
+say Keep pieces in the middle.
+line exd5
+right The pawn holds the centre, and the bishop on c8 may look out.
+show
+view black
+play exd5 Be2 Nf6 O-O Be7 Bg5 O-O dxc5 Be6 Nd4 Bxc5 Nxe6: White gives Black an open file as a present.
+find
+say Take back, and look at the f-file.
+line fxe6
+right The rook on f8 wakes up. In a few moves it decides the game.
+show
+view black
+play fxe6 Bg4 Qd6 Bh3 Rae8 Qd2 Bb4 Bxf6 Rxf6 Rad1 Qc5 Qe2 Bxc3 bxc3 Qxc3 Rxd5 Nd4 Qh5?: White wants to attack. His own pieces are out of play on the edge.
+find
+say Bring everything.
+line Ref8
+right All of Black’s pieces take part, and White’s back rank is thin.
+show
+view black
+play Ref8 Re5 Rh6 Qg5 Rxh3 Rc5: White attacks the queen, and expects her to run.
+play Qg3: The most famous queen move in chess. She can be taken in three ways, and each of them loses. White resigned.
+find
+after d4 e6 e4 d5 Nc3 c5 Nf3 Nc6 exd5 exd5 Be2 Nf6 O-O Be7 Bg5 O-O dxc5 Be6 Nd4 Bxc5 Nxe6 fxe6 Bg4 Qd6 Bh3 Rae8 Qd2 Bb4 Bxf6 Rxf6 Rad1 Qc5 Qe2 Bxc3 bxc3 Qxc3 Rxd5 Nd4 Qh5 Ref8 Re5 Rh6 Qg5 Rxh3 Rc5 Qg3 Qxg3
+say Suppose White takes with the queen. What is the fork?
+line Ne2+ Kh1 Nxg3+
+right The knight takes the queen with another check, and Black stays a piece ahead.
+
+lesson game-zugzwang
+name The Immortal Zugzwang
+goal Position: Friedrich Sämisch – Aron Nimzowitsch, Copenhagen 1923
+pun White had a move. That was the problem.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+view black
+say No fireworks here. Black takes away one square after the other until none is left.
+play d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7 Nc3 O-O O-O d5 Ne5 c6 cxd5: How does Black take back?
+find
+say Think of the c-file and the long diagonal.
+line cxd5
+other Possible, but it lets White have the centre.
+right The centre stays firm. White’s bishop on g2 looks at a wall.
+show
+view black
+play cxd5 Bf4 a6 Rc1 b5 Qb3 Nc6 Nxc6: White trades an active knight for one that had just arrived.
+find
+say Take back.
+line Bxc6
+right The bishop stands well here, and will go to b5 later.
+show
+view black
+play Bxc6 h3 Qd7 Kh2 Nh5 Bd2 f5 Qd1: White has been going round in circles.
+find
+say Take more space, and send the knight away from the centre.
+line b4
+other Not bad at all. There is a move that takes even more away from White.
+right The knight has only b1. White’s pieces get into each other’s way.
+show
+view black
+play b4 Nb1 Bb5 Rg1 Bd6 e4?: White strikes at last, and attacks the knight on h5 by opening the queen’s line.
+find
+say Leave the knight. What does Black get for it?
+line fxe4
+right Two pawns, and the f-file straight to the heart of White’s position.
+show
+view black
+play fxe4 Qxh5 Rxf2 Qg5 Raf8 Kh1 R8f5 Qe3 Bd3: The queen has just one square to breathe.
+play Rce1 h6: A quiet pawn move ends it. White has all but one of his pieces, and every move he can make loses something. He resigned.
+
+lesson game-capablanca
+name The King Walks In
+goal Endgame: José Raúl Capablanca – Savielly Tartakower, New York 1924
+pun Give a king two pawns’ worth of road, and he will walk it.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A Dutch Defence. It will lead to a rook endgame in which an active king is worth more than pawns.
+play d4 e6 Nf3 f5 c4 Nf6 Bg5 Be7 Nc3 O-O e3 b6 Bd3 Bb7 O-O Qe8 Qe2 Ne4 Bxe7 Nxc3 bxc3 Qxe7 a4 Bxf3 Qxf3 Nc6: White’s bishop will be better than the knight.
+play Rfb1 Rae8 Qh3 Rf6 f4 Na5 Qf3 d6 Re1 Qd7 e4 fxe4 Qxe4 g6 g3 Kf8 Kg2 Rf7 h4 d5 cxd5 exd5: The e-file opens, and all heavy pieces can go.
+find
+say Trade everything on the e-file.
+line Qxe8+ Qxe8 Rxe8+
+other That keeps the tension. Capablanca liked it simpler.
+right With fewer pieces the bishop, and soon the rook, will count for more.
+show
+play Qxe8+ Qxe8 Rxe8+ Kxe8 h5 Rf6 hxg6 hxg6 Rh1 Kf8 Rh7 Rc6 g4 Nc4 g5 Ne3+ Kf3 Nf5?: The rook on h7 locks the black king in. Black hopes to hold with the knight.
+find
+say Which piece is worth less than the open road?
+line Bxf5
+right The bishop goes for the knight, and the pawn on g5 becomes free.
+show
+play Bxf5 gxf5: Now Black threatens to take on c3 with check.
+find
+say Two pawns are about to fall. Where does the king belong?
+line Kg3
+right Forward. Capablanca lets the pawns go with check, because each check brings his king closer.
+show
+play Kg3 Rxc3+ Kh4 Rf3?: Black has won a pawn, and attacks another.
+find
+say Do not look back.
+line g6
+right The pawn on f4 may go as well. King, rook and pawn are enough.
+show
+play g6 Rxf4+ Kg5 Re4: White is two pawns down.
+find
+say The final step of the walk.
+line Kf6
+right The black king is in a mating net, and the white pawn shields its own king from checks. This move is in every textbook.
+show
+play Kf6 Kg8 Rg7+ Kh8 Rxc7 Re8 Kxf5 Re4 Kf6 Rf4+ Ke5 Rg4: Now White collects the pawns, one by one.
+play g7+ Kg8 Rxa7 Rg1 Kxd5 Rc1 Kd6 Rc2 d5 Rc1 Rc7 Ra1 Kc6 Rxa4 d6: The d-pawn runs, with king and rook beside it. Black resigned.
+
+lesson game-steinitz
+name The Rook Nobody Could Take
+goal Attack: Wilhelm Steinitz – Curt von Bardeleben, Hastings 1895
+pun The rook stood in the middle of the room, and everyone pretended not to see it.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say An Italian Game with an open centre. Whoever castles first wins time.
+play e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5? exd5 Nxd5: The centre is open. What comes first?
+find
+say Two pieces of yours are attacked, sort of. What matters more?
+line O-O
+right The king leaves the open file, and the rook will take it over.
+show
+play O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5: White trades pieces to keep the black king in the middle.
+find
+say One more trade, with a purpose.
+line Bxe7
+right After the knight takes back, it is pinned on the open file, and Black cannot castle.
+show
+play Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6?: Black wants to walk the king to f7. White must hurry.
+find
+say Give a pawn to win a square for the knight.
+line d5
+right d4 is free now, and from there the knight will jump to e6.
+show
+play d5 cxd5: The square is there.
+find
+say Go on.
+line Nd4 Kf7 Ne6
+right The knight on e6 cuts Black’s position in two.
+show
+play Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8: The king is back in the middle, and only the knight on e7 stands in front of him.
+find
+say Now the famous rook. Find the check that starts it.
+line Rxe7+
+right Taken by the king, it leads to mate; taken by the queen, it loses her to a trade. So it stays, and goes on giving checks.
+show
+play Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+: Black’s pieces cannot touch it, because mate or ruin follows. Black left the hall without a word. Steinitz then showed the mate in ten moves.
+
+lesson game-lasker
+name Both Bishops
+goal Attack: Emanuel Lasker – Johann Bauer, Amsterdam 1889
+pun Two bishops walked into a castle. Only the queen walked out.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say The first game with a sacrifice that now has a name: the double bishop sacrifice.
+play f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nf3 Bb7 Nc3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5? Bxe5? Qc6 Qe2 a6?: White’s bishops look at the king from afar, side by side.
+find
+say Black’s best defender stands on f6. Challenge it.
+line Nh5
+right If the knights are traded, nobody guards h7.
+show
+play Nh5 Nxh5?: The guard has gone.
+find
+say The first bishop.
+line Bxh7+ Kxh7 Qxh5+
+right The queen takes back with check, and the king is drawn out.
+show
+play Bxh7+ Kxh7 Qxh5+ Kg8: Queen alone cannot mate.
+find
+say And the second.
+line Bxg7
+right The king’s last two pawns are gone for two bishops.
+show
+play Bxg7 Kxg7: If the king had not taken, the queen would have mated on h8.
+find
+say Keep the king from running, then bring the rook.
+line Qg4+ Kh7 Rf3
+right The rook swings to h3. Black has to give the queen.
+show
+play Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6: Queen against rook and two bishops: about equal, if it stayed like that.
+find
+say It does not. Find the fork.
+line Qd7
+other Winning too. Lasker’s move wins a whole bishop at once.
+right Both bishops are attacked, and only one can be saved. That is why the whole idea works.
+show
+play Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+: Black resigned.
+
+lesson game-botvinnik
+name The Bishop on a3
+goal Position and attack: Mikhail Botvinnik – José Raúl Capablanca, Netherlands 1938
+pun He gave a bishop to move a queen. Some guards are easily bribed.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say White builds a pawn centre, and gives a pawn on the other side to set it in motion.
+play d4 Nf6 c4 e6 Nc3 Bb4 e3 d5 a3 Bxc3+ bxc3 c5 cxd5 exd5 Bd3 O-O Ne2 b6 O-O Ba6 Bxa6 Nxa6 Bb2 Qd7 a4 Rfe8 Qd3 c4 Qc2 Nb8 Rae1 Nc6 Ng3 Na5?: Black goes for the pawn on a4. What is White’s plan?
+find
+say Prepare the advance that wins the centre.
+line f3
+right Behind it stands e4. The knight on f6 will be driven off, and the king loses his guard.
+show
+play f3 Nb3 e4 Qxa4 e5 Nd7 Qf2 g6 f4 f5 exf6 Nxf6: Black has his pawn, and his pieces are on the wrong side of the board.
+find
+say Open the king’s front door.
+line f5
+right The f-file and the dark squares open at the same time.
+show
+play f5 Rxe1 Rxe1 Re8: Black hopes to trade everything.
+find
+say Offer the trade on your own terms.
+line Re6
+right If Black takes, a pawn lands on e6 with a road to the last rank.
+show
+play Re6 Rxe6 fxe6 Kg7 Qf4 Qe8 Qe5? Qe7?: Black’s queen blocks the pawn and guards the knight. She does two jobs.
+find
+say Give her something else to do.
+line Ba3
+right The queen has to choose, and the bishop is only the first gift.
+show
+play Ba3 Qxa3: She is gone from e7 and f6.
+find
+say And the second one.
+line Nh5+ gxh5 Qg5+ Kf8 Qxf6+
+right The knight clears g5 for the queen. Now the pawn on e6 cannot be stopped.
+show
+play Nh5+ gxh5 Qg5+ Kf8 Qxf6+ Kg8 e7 Qc1+ Kf2 Qc2+ Kg3 Qd3+ Kh4 Qe4+ Kxh5 Qe2+ Kh4 Qe4+ g4 Qe1+ Kh5: The king walks out of the checks. Black resigned.
+
+lesson game-petrosian
+name The Rook That Stood in the Way
+goal Defence: Samuel Reshevsky – Tigran Petrosian, Zürich 1953
+pun Petrosian offered a rook for a bishop, and got a good night’s sleep in return.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+view black
+say White’s centre pawns are about to roll. Black is worse, and knows it. Watch what a great defender does.
+play d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 b6 cxd5 exd5 Bb2 c4 Bc2 Bg4 Qe1 Ne4 Nd2 Nxd2 Qxd2 Bh5 f3 Bg6 e4 Qd7 Rae1 dxe4 fxe4 Rfe8 Qf4 b5 Bd1 Re7 Bg4 Qe8 e5 a5 Re3 Rd8 Rfe1: White threatens e6. Black’s knight would love to stand on d5, but the way there is long.
+play Re6: A rook goes where a bishop can take it. It blocks the pawn, and clears e7 for the knight.
+play a4: White does not take at once.
+find
+say On with the plan.
+line Ne7
+right The knight heads for d5. From there nobody will ever drive it away.
+show
+view black
+play Ne7 Bxe6: White takes the rook after all.
+find
+say Take back.
+line fxe6
+right The pawn holds d5 for the knight, and White’s own pawns lock in his rooks and his bishop.
+show
+view black
+play fxe6 Qf1 Nd5 Rf3 Bd3 Rxd3: White gives the rook back for the strong bishop.
+find
+say And now?
+line cxd3
+right The knight on d5 is worth a rook, and the passed pawn keeps White busy.
+show
+view black
+play cxd3 Qxd3 b4 cxb4 axb4 a5 Ra8 Ra1 Qc6 Bc1 Qc7 a6 Qb6 Bd2 b3 Qc4 h6 h3 b2 Rb1 Kh8 Be1: Neither side can get through. A draw was agreed, and the idea has saved people ever since.
+
+lesson game-reti
+name Eleven Moves
+goal Attack: Richard Réti – Savielly Tartakower, Vienna 1910
+pun Short and sweet, for one of them.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A Caro-Kann in which Black runs after a pawn.
+play e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+: Black will win the pawn on e5 back, or more.
+find
+say Answer the check and get a piece out.
+line Bd2
+right With a gain of time, as the queen has to move again.
+show
+play Bd2 Qxe5: Now the knight on e4 is pinned.
+find
+say Never mind the knight.
+line O-O-O
+right The rook stands behind the queen on the d-file. Black can take the knight, if he dares.
+show
+play O-O-O Nxe4?: He does. Look at the black king and at your three pieces on the left.
+find
+say Mate in three. It begins with the largest gift there is.
+line Qd8+ Kxd8 Bg5+ Kc7 Bd8#
+right A double check: two pieces attack the king at once, so he has to walk, and there is nowhere to go.
+
+lesson game-edlasker
+name The Long Walk
+goal Attack: Edward Lasker – George Alan Thomas, London 1912
+pun The king went out for a walk and met everybody.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A quick game among friends. Black’s king will cross the whole board.
+play d4 e6 Nf3 f5 Nc3 Nf6 Bg5 Be7 Bxf6 Bxf6: A Dutch Defence. What does White do about the centre?
+find
+say Strike before Black has castled.
+line e4 fxe4 Nxe4
+other Sound, but slower. The centre is waiting.
+right The knight is strong in the middle, and the lines to the king are open.
+show
+play e4 fxe4 Nxe4 b6 Ne5 O-O Bd3? Bb7? Qh5 Qe7?: White threatens to take on f6 and mate on h7. Black guards h7 with the queen, and overlooks something.
+find
+say The king’s house has one door. Knock hard, and keep going: three checks in a row.
+line Qxh7+ Kxh7 Nxf6+ Kh6 Neg4+
+right A double check drives the king out, and the next knight drives him on.
+show
+play Qxh7+ Kxh7 Nxf6+ Kh6 Neg4+ Kg5 h4+ Kf4 g3+ Kf3 Be2+ Kg2 Rh2+ Kg1: The black king stands on White’s first rank, surrounded.
+find
+say Mate in one. There are two ways, one of them with castling.
+line Kd2#
+also O-O-O#
+right A king has been mated by a king’s move at the other end of the board. It does not get longer than that.
+
+lesson game-defence
+name The Prepared Ambush
+goal Defence: José Raúl Capablanca – Frank Marshall, New York 1918
+pun Marshall had saved this for years. Capablanca solved it before dinner.
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say Marshall gives a pawn in a way nobody had prepared for. It is now called the Marshall Attack, and is still played.
+play e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5: White has taken the pawn, knowing that a surprise is waiting.
+find
+say Take back.
+line Rxe5
+right A pawn up, but all of Black’s pieces will come for the king.
+show
+play Rxe5 Nf6 Re1 Bd6 h3 Ng4 Qf3 Qh4 d4 Nxf2 Re2 Bg4: Black throws everything in. What now?
+find
+say Cool head. Which piece may be taken?
+line hxg4
+right The queen on f3 stays, and the bishop is gone. The checks that follow run out.
+show
+play hxg4 Bh2+: Where to?
+find
+say One square only.
+line Kf1
+right Out of the discovered check. White defends with the fewest moves possible.
+show
+play Kf1 Bg3 Rxf2 Qh1+: Black still has a few checks.
+find
+say Again there is just one way.
+line Ke2
+right Forward, towards the pieces that protect him.
+show
+play Ke2 Bxf2 Bd2 Bh4 Qh3 Rae8+ Kd3 Qf1+ Kc2 Bf2 Qf3 Qg1: The storm is over. White has two pieces for a rook, and his bishops come to life.
+find
+say From defence to attack.
+line Bd5
+right The best place on the board. From here the bishop looks at both rooks’ squares and at f7.
+show
+play Bd5 c5: Black seeks one more line.
+find
+say Take it, and get a passed pawn.
+line dxc5
+right The pawns on the left will win the game.
+show
+play dxc5 Bxc5 b4 Bd6 a4 a5 axb5 axb4 Ra6 bxc3 Nxc3 Bb4 b6 Bxc3 Bxc3 h6 b7 Re3 Bxf7+: Mate is coming. Black resigned. Defending well is an art of its own.

@@ -138,6 +138,7 @@ class LabViewModelTest {
         lab.follow(judged.engine.lines.first())
         val followed = lab.await("its move") { it.path.size == 1 }
         assertThat(followed.branch!!.marks).containsExactly(ENGINE_MARK)
+        lab.await("the end of thinking") { !it.engine.isWorking }
         lab.ask(false)
         val before = engine.searches
         lab.back()

@@ -14,6 +14,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.StockfishOpponent
 import com.chessforge.knowledge.Academy
+import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
@@ -65,6 +66,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
 
     /** The openings that can be asked for. */
     suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { openings.guides }
+
+    /** To be played out against the engine. */
+    val endgames: List<Endgame> by lazy { Endgame.all(language) }
 
     /** What can be said about openings. */
     suspend fun openingBooks(): Pair<Openings, Traps> = withContext(Dispatchers.Default) { openings to traps }
