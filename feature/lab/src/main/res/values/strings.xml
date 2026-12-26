@@ -49,6 +49,7 @@
     <string name="lab_save">Save</string>
     <string name="lab_save_name">Name</string>
     <string name="lab_comment">Write a note</string>
+    <string name="lab_write">Write in the journal</string>
     <string name="lab_comment_label">Your thoughts about this move</string>
     <string name="lab_promote">Make this the main line</string>
     <string name="lab_remove">Delete from here on</string>

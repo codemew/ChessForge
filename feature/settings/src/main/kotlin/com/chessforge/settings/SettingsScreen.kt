@@ -80,6 +80,8 @@ fun SettingsScreen(
     version: String,
     onChange: ((Settings) -> Settings) -> Unit,
     onExportGames: () -> Unit,
+    onSaveEverything: () -> Unit,
+    onRestore: () -> Unit,
     onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
     onLeave: () -> Unit,
@@ -92,7 +94,7 @@ fun SettingsScreen(
             // As wide as the way back, so that the title is in the middle.
             Box(Modifier.size(48.dp))
         }
-        Choices(settings, version, onChange, onExportGames, onForgetPlayer, onLicences, updates)
+        Choices(settings, version, onChange, onExportGames, onSaveEverything, onRestore, onForgetPlayer, onLicences, updates)
     }
 }
 
@@ -102,6 +104,8 @@ private fun Choices(
     version: String,
     onChange: ((Settings) -> Settings) -> Unit,
     onExportGames: () -> Unit,
+    onSaveEverything: () -> Unit,
+    onRestore: () -> Unit,
     onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
     updates: @Composable () -> Unit,
@@ -120,6 +124,9 @@ private fun Choices(
                 Section(R.string.settings_data, Art.BOX) {
                     Quiet(stringResource(R.string.settings_data_detail))
                     SecondaryButton(stringResource(R.string.settings_export), onExportGames)
+                    Quiet(stringResource(R.string.settings_backup_detail))
+                    SecondaryButton(stringResource(R.string.settings_backup), onSaveEverything)
+                    SecondaryButton(stringResource(R.string.settings_restore), onRestore)
                     ForgetPlayer(onForgetPlayer)
                 }
                 updates()

@@ -47,6 +47,7 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
     }
 
     private object NoActions : LabActions {
+        override fun write() = Unit
         override fun play(move: Move) = Unit
         override fun follow(line: EngineLine) = Unit
         override fun goTo(path: List<Move>) = Unit

@@ -365,6 +365,14 @@ class ReviewStorageTest {
     }
 
     @Test
+    fun `a repertoire from before the journal is kept`() = runTest {
+        val storage = open(earlier(9) { execSQL("INSERT INTO repertoire VALUES ('WHITE','e2e4 e7e5','Open Game',100)") })
+        assertThat(storage.notebook.repertoire.first().single().name).isEqualTo("Open Game")
+        assertThat(storage.journal.entries.first()).isEmpty()
+        assertThat(storage.journal.ratings.first()).isEmpty()
+    }
+
+    @Test
     fun `games from before there were styles are played without one`() = runTest {
         val fen = Game.new().start.fen
         val file = earlier(6) {

@@ -248,7 +248,6 @@
     <string name="learn_to_training">Back to training</string>
 
     <!-- What puzzles are about -->
-    <string name="learn_themes_all">Everything mixed</string>
     <string name="learn_themes_mates">Checkmates</string>
     <string name="learn_themes_tactics">Tactics</string>
     <string name="learn_themes_play">Attack and defence</string>

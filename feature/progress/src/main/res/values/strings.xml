@@ -50,7 +50,10 @@
     <string name="progress_better">Better lately</string>
     <string name="progress_worse">Worse lately</string>
 
-    <string name="progress_plan">Today</string>
+    <string name="progress_plan">Your plan</string>
+    <string name="progress_today">Today</string>
+    <string name="progress_week">Week</string>
+    <string name="progress_month">Month</string>
     <string name="progress_plan_done">Done</string>
     <string name="progress_plan_minutes">Time a day</string>
     <plurals name="progress_minutes">
@@ -170,4 +173,214 @@
     <!-- The opponent, the move number and the date, for example "Pip, level 1 · move 14 · 12 Dec". -->
     <string name="progress_example">%1$s · move %2$d · %3$s</string>
     <string name="progress_example_stopped">%1$s · move %2$d · %3$s. The coach stopped you.</string>
+
+    <string name="progress_drill_puzzles">Solve five puzzles</string>
+    <string name="progress_drill_puzzles_detail">A few minutes a day keep the patterns fresh.</string>
+    <string name="progress_drill_openings">Go through your openings</string>
+    <string name="progress_drill_openings_detail">Some lines of your repertoire are new, or about to be forgotten.</string>
+    <string name="progress_drill_endgames">Play an endgame</string>
+    <string name="progress_drill_endgames_detail">Win it, or hold it, against the best defence there is.</string>
+    <string name="progress_drill_thinking">Ask the right questions</string>
+    <string name="progress_drill_thinking_detail">What is loose, what is threatened, which checks are there?</string>
+
+    <plurals name="progress_goal_learn">
+        <item quantity="one">Learn %d new lesson</item>
+        <item quantity="other">Learn %d new lessons</item>
+    </plurals>
+    <plurals name="progress_goal_solve">
+        <item quantity="one">Solve %d puzzle</item>
+        <item quantity="other">Solve %d puzzles</item>
+    </plurals>
+    <plurals name="progress_goal_play">
+        <item quantity="one">Play %d game against the computer</item>
+        <item quantity="other">Play %d games against the computer</item>
+    </plurals>
+    <string name="progress_of">%1$d of %2$d</string>
+    <string name="progress_keep_in_mind">Keep in mind</string>
+    <plurals name="progress_course_left">
+        <item quantity="one">“%1$s” is nearly done: %2$d lesson is left.</item>
+        <item quantity="other">“%1$s” is begun: %2$d lessons are left.</item>
+    </plurals>
+    <string name="progress_goals_week">Meant for five days of the seven, so there is room for life. What you forget comes back sooner and takes the place of new lessons.</string>
+    <string name="progress_goals_month">Meant for twenty days. It changes with what you remember and what you find hard.</string>
+
+    <string name="progress_way">Your way</string>
+    <string name="progress_record">Look back</string>
+    <string name="progress_record_detail">Weeks, months and how far you have come.</string>
+    <!-- Days, games and tasks, for example "This week: 3 days, 2 games, 14 tasks". -->
+    <string name="progress_record_week">This week: %1$s, %2$s, %3$s</string>
+    <plurals name="progress_count_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="progress_count_tasks">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+
+    <string name="progress_advice">What would help now</string>
+    <string name="progress_advice_revise">Revise before you learn more</string>
+    <string name="progress_advice_revise_why">Much of what you learned is gone a week later.</string>
+    <string name="progress_advice_twice">Look twice when you are certain</string>
+    <string name="progress_advice_twice_why">You were certain and yet often wrong. Ask what the other side would answer.</string>
+    <string name="progress_advice_trust">Trust yourself more</string>
+    <string name="progress_advice_trust_why">What you call a guess is mostly right.</string>
+    <string name="progress_advice_help">Try a game with less help</string>
+    <string name="progress_advice_help_why">Many of your moves came after a hint. Set the professor to speak less, and see how far you get.</string>
+    <string name="progress_advice_slow">Take your time</string>
+    <string name="progress_advice_ahead">Guess their answer first</string>
+    <string name="progress_advice_ahead_why">You seldom foresee the reply. That can be trained.</string>
+    <!-- For example "Work on: Endgame" -->
+    <string name="progress_advice_skill">Work on: %1$s</string>
+
+    <!-- Looking back -->
+    <string name="progress_earlier">Earlier</string>
+    <string name="progress_later">Later</string>
+    <string name="progress_this_week">This week</string>
+    <string name="progress_this_month">This month</string>
+    <string name="progress_week_before">the week before</string>
+    <string name="progress_month_before">the month before</string>
+    <string name="progress_nothing">Nothing here. Breaks are part of learning.</string>
+    <string name="progress_nothing_yet">Nothing yet. There is still time.</string>
+    <plurals name="progress_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="progress_games">
+        <item quantity="one">game</item>
+        <item quantity="other">games</item>
+    </plurals>
+    <plurals name="progress_tasks">
+        <item quantity="one">task</item>
+        <item quantity="other">tasks</item>
+    </plurals>
+    <string name="progress_results">Won %1$d, drawn %2$d, lost %3$d.</string>
+    <plurals name="progress_back_sound">
+        <item quantity="one">%1$d%% of %2$d move of your own was sound.</item>
+        <item quantity="other">%1$d%% of %2$d moves of your own were sound.</item>
+    </plurals>
+    <plurals name="progress_back_tasks">
+        <item quantity="one">You solved %1$d of %2$d task alone, in about %3$d min.</item>
+        <item quantity="other">You solved %1$d of %2$d tasks alone, in about %3$d min.</item>
+    </plurals>
+    <!-- The first is "the week before" or "the month before". -->
+    <string name="progress_compared_better">Better than %1$s, when it was %2$d%%.</string>
+    <string name="progress_compared_worse">Less than %1$s, when it was %2$d%%.</string>
+    <string name="progress_compared_same">About as in %1$s, when it was %2$d%%.</string>
+    <string name="progress_back_learned">New: %1$s.</string>
+    <plurals name="progress_more">
+        <item quantity="one">And %d more.</item>
+        <item quantity="other">And %d more.</item>
+    </plurals>
+    <plurals name="progress_back_revised">
+        <item quantity="one">%d lesson was refreshed.</item>
+        <item quantity="other">%d lessons were refreshed.</item>
+    </plurals>
+    <plurals name="progress_back_helped">
+        <item quantity="one">%d move was made after a hint and is not counted.</item>
+        <item quantity="other">%d moves were made after a hint and are not counted.</item>
+    </plurals>
+    <string name="progress_back_costliest">This cost you the most, %1$s.</string>
+    <string name="progress_back_also">Also %1$s.</string>
+    <plurals name="progress_back_written">
+        <item quantity="one">You wrote %d entry</item>
+        <item quantity="other">You wrote %d entries</item>
+    </plurals>
+    <string name="progress_reflect">Write down what you learned</string>
+    <string name="progress_reflect_week">One sentence is enough. What will you do differently next week?</string>
+    <string name="progress_reflect_month">One sentence is enough. What can you do now that you could not a month ago?</string>
+
+    <string name="progress_months">Month by month</string>
+    <string name="progress_months_empty">After two months of playing and training, you will see here how things have changed.</string>
+    <string name="progress_chart_strength">Strength in games</string>
+    <string name="progress_chart_puzzles">Strength at puzzles</string>
+    <string name="progress_chart_sound">Sound moves</string>
+    <string name="progress_chart_days">Days with chess</string>
+    <string name="progress_months_detail">Touch a month to see its numbers. A bar for your strength is as long as the estimate is unsure. Both strengths are on the scale of Lichess, but puzzles and games are not the same thing.</string>
+
+    <string name="progress_understanding">What you can do alone</string>
+    <string name="progress_understanding_detail">A good move in a game can be luck. What you solve alone, and still can weeks later, you have understood.</string>
+    <string name="progress_alone">Solved alone</string>
+    <string name="progress_stays">Still there after a week or more</string>
+    <plurals name="progress_share">
+        <item quantity="one">%1$d of %2$d time.</item>
+        <item quantity="other">%1$d of %2$d times.</item>
+    </plurals>
+    <string name="progress_share_none">Not tried yet.</string>
+    <plurals name="progress_depth">
+        <item quantity="one">You see %d move of your own ahead</item>
+        <item quantity="other">You see %d moves of your own ahead</item>
+    </plurals>
+    <string name="progress_depth_detail">Puzzles of that length: %1$d of %2$d solved. It is the longest that you mostly solve.</string>
+
+    <string name="progress_sure">How sure are you?</string>
+    <string name="progress_sure_empty">In “Train” you can be asked how sure you are before you hear whether you were right. Here you will see how good your feeling is.</string>
+    <string name="progress_certain">Certain</string>
+    <string name="progress_fairly">Fairly sure</string>
+    <string name="progress_guessing">A guess</string>
+    <string name="progress_overconfident">When you are certain, look once more. You are wrong more often than you think.</string>
+    <string name="progress_hesitant">You know more than you believe. Your guesses are mostly right.</string>
+    <string name="progress_sound_judgement">Your feeling can be trusted.</string>
+    <string name="progress_judgement_open">A few more answers, and it can be said how good your feeling is.</string>
+
+    <string name="progress_knowledge">What you have learned</string>
+    <string name="progress_knowledge_empty">Finish a lesson in “Learn”, and its course will show here.</string>
+    <plurals name="progress_course_kept">
+        <item quantity="one">%d has stayed</item>
+        <item quantity="other">%d have stayed</item>
+    </plurals>
+    <plurals name="progress_course_due">
+        <item quantity="one">%d to refresh</item>
+        <item quantity="other">%d to refresh</item>
+    </plurals>
+
+    <string name="progress_ratings">Ratings from elsewhere</string>
+    <string name="progress_ratings_detail">From your club or another website. They are only for you and change nothing the app says.</string>
+    <!-- For example "FIDE: 1450" -->
+    <string name="progress_rating">%1$s: %2$d</string>
+    <string name="progress_rating_elsewhere">Your rating elsewhere, %1$s: %2$d.</string>
+    <string name="progress_rating_add">Add a rating</string>
+    <string name="progress_rating_source">Where from</string>
+    <string name="progress_rating_value">Rating</string>
+    <string name="progress_rating_save">Add</string>
+    <string name="progress_rating_delete">Delete %1$s: %2$d</string>
+    <string name="progress_cancel">Cancel</string>
+
+    <!-- The journal -->
+    <string name="progress_journal">Journal</string>
+    <string name="progress_journal_detail">Plans, ideas and lessons in your own words.</string>
+    <string name="progress_journal_private">Only for you. It stays on this device.</string>
+    <string name="progress_journal_empty">Write down what you planned, what went wrong and what you want to remember. It is only for you and stays on this device. In a game you will find the journal in the menu, and the position comes along.</string>
+    <plurals name="progress_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="progress_write">Write</string>
+    <string name="progress_all">All</string>
+    <string name="progress_themes">What you keep writing about</string>
+    <string name="progress_themes_detail">Found by the words you use. Touch one to see its entries.</string>
+    <!-- A theme and the number of entries. -->
+    <string name="progress_theme">%1$s · %2$d</string>
+    <string name="progress_theme_lesson">A lesson on this</string>
+    <!-- What kind of entry it is, and the date. -->
+    <string name="progress_entry">%1$s · %2$s</string>
+    <string name="progress_entry_title">Entry</string>
+    <string name="progress_entry_done">Done</string>
+    <string name="progress_explore">Try it out</string>
+    <string name="progress_delete">Delete</string>
+    <string name="progress_delete_title">Delete this entry?</string>
+    <string name="progress_delete_detail">It cannot be brought back.</string>
+    <string name="progress_keep">Keep it</string>
+    <string name="progress_kind_plan">Plan</string>
+    <string name="progress_kind_candidates">Moves to consider</string>
+    <string name="progress_kind_idea">Idea</string>
+    <string name="progress_kind_mistake">Mistake</string>
+    <string name="progress_kind_lesson">Lesson</string>
+    <string name="progress_kind_observation">Observation</string>
+    <string name="progress_ask_plan">What are you trying to do, and where do your pieces belong?</string>
+    <string name="progress_ask_candidates">Which moves are worth a look? What speaks for each?</string>
+    <string name="progress_ask_idea">What have you seen that is worth keeping?</string>
+    <string name="progress_ask_mistake">What went wrong, and what were you thinking?</string>
+    <string name="progress_ask_lesson">What will you do differently next time?</string>
+    <string name="progress_ask_observation">What did you notice?</string>
 </resources>

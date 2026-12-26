@@ -88,20 +88,20 @@ class StudyTest {
     fun `the plan makes room for revision and for something new`() {
         val level = Challenge(ComputerLevel.LEVEL_3, Style.UNIVERSAL, Challenge.Reason.NEXT)
         val next = NextLesson.Learn(academy.lessons.first())
-        assertThat(planToday(30, 4, 2, next, null, level, Today())).containsExactly(
+        assertThat(planToday(30, Waiting(4, 2), next, null, level, Today())).containsExactly(
             Task.Revise(2, 6, isDone = false),
             Task.Practise(4, null, 4, isDone = false),
             Task.Learn(next, 10, isDone = false),
             Task.Play(level, null, 10, isDone = false),
         ).inOrder()
         // With little time, one thing is done properly.
-        assertThat(planToday(15, 0, 0, next, null, level, Today()).single()).isInstanceOf(Task.Play::class.java)
+        assertThat(planToday(15, Waiting(0, 0), next, null, level, Today()).single()).isInstanceOf(Task.Play::class.java)
         for (minutes in listOf(10, 15, 20, 30, 45, 60)) for (waiting in listOf(0, 3, 50)) for (due in listOf(0, 1, 9)) {
-            val plan = planToday(minutes, waiting, due, next, null, level, Today())
+            val plan = planToday(minutes, Waiting(waiting, due), next, null, level, Today())
             assertWithMessage("$minutes, $waiting, $due").that(plan.sumOf { it.minutes }).isAtMost(minutes)
             assertThat(plan).isNotEmpty()
         }
-        val done = planToday(30, 0, 0, null, null, level, Today(exercises = 4, games = 1, revisions = 2, lessons = 1))
+        val done = planToday(30, Waiting(0, 0), null, null, level, Today(exercises = 4, games = 1, revisions = 2, lessons = 1))
         assertThat(done).hasSize(4)
         assertThat(done.all { it.isDone }).isTrue()
     }

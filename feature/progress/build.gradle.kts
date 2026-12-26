@@ -4,6 +4,10 @@ plugins {
 
 android {
     namespace = "com.chessforge.progress"
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.graphicsMode", "NATIVE")
+        it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    }
 }
 
 dependencies {
@@ -15,4 +19,7 @@ dependencies {
     implementation(projects.feature.play)
     implementation(projects.feature.learn)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+
+    testImplementation(projects.ui.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

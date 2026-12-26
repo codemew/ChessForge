@@ -10,6 +10,7 @@ import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.Teacher
 import com.chessforge.chess.Move
 import com.chessforge.data.GameRepository
+import com.chessforge.data.JournalRepository
 import com.chessforge.data.ReviewRepository
 import com.chessforge.engine.EngineException
 import com.chessforge.game.Coaching
@@ -57,6 +58,7 @@ class GameViewModel(
     private val teacherFor: suspend (GameRecord) -> Teacher?,
     /** The level the player wants from now on, also in other games. */
     private val onCoaching: (Coaching) -> Unit,
+    private val journal: JournalRepository,
     private val reviewAt: Int? = null,
 ) : ViewModel() {
 
@@ -126,7 +128,10 @@ class GameViewModel(
             GameUiState(state, ply, viewing.flipped, saveFailed, viewing.blindfold, advice, review)
         }.combine(known) { ui, knownMistakes -> ui.copy(knownMistakes = knownMistakes) }
             .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
-                GameScreenState.Ready(ui.copy(trap = trap))
+                ui.copy(trap = trap)
+            }
+            .combine(journal.entries.map { entries -> entries.filter { it.gameId == record.id && it.ply != null }.map { it.ply!! to it.text } }.distinctUntilChanged()) { ui, written ->
+                GameScreenState.Ready(ui.copy(written = written))
             }
             .collect { mutableState.value = it }
     }

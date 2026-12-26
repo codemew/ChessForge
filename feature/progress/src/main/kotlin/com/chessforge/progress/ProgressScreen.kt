@@ -22,6 +22,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,11 +46,14 @@ import androidx.compose.ui.unit.dp
 import com.chessforge.analysis.Cause
 import com.chessforge.coach.label
 import com.chessforge.coach.remedy
+import com.chessforge.data.Rating
 import com.chessforge.data.Settings
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
+import com.chessforge.design.ListRow
 import com.chessforge.design.PageTitle
+import com.chessforge.design.Pill
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
@@ -55,14 +62,19 @@ import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
 import com.chessforge.play.label
 import com.chessforge.play.opponent
+import com.chessforge.player.Advice
 import com.chessforge.player.Challenge
+import com.chessforge.player.Count
+import com.chessforge.player.Drill
 import com.chessforge.player.Estimate
+import com.chessforge.player.Goal
 import com.chessforge.player.Habit
 import com.chessforge.player.Mastery
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
 import com.chessforge.player.PlayerModel
 import com.chessforge.player.Skill
+import com.chessforge.player.Span
 import com.chessforge.player.Task
 import com.chessforge.player.Trend
 import com.chessforge.player.Weakness
@@ -83,6 +95,12 @@ interface ProgressActions {
     /** Opens the lesson, or its revision if that is what it is about. */
     fun learn(next: NextLesson)
     fun play(challenge: Challenge)
+    fun train(drill: Drill)
+
+    /** Opens what helps with it. */
+    fun follow(advice: Advice)
+    fun openRecord()
+    fun openJournal()
 
     /** Shows the moves behind a statement. */
     fun showEvidence(cause: Cause)
@@ -112,9 +130,11 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
             item(key = "work", span = StaggeredGridItemSpan.FullLine) { Reviewing(state, actions) }
         }
         item(key = "plan") { Plan(state, actions) }
+        item(key = "way") { Way(state, actions) }
+        if (state.advice.isNotEmpty()) item(key = "advice") { AdviceCard(state.advice, actions) }
         when {
             player.isMeaningful -> {
-                item(key = "overall") { Overall(player) }
+                item(key = "overall") { Overall(player, state.rating) }
                 item(key = "weaknesses") { Weaknesses(player, actions) }
                 item(key = "skills") { Skills(player, actions) }
                 item(key = "habits") { Habits(player, actions) }
@@ -157,9 +177,111 @@ private fun Reviewing(state: ProgressState, actions: ProgressActions) = SectionC
     }
 }
 
+/** The plan for today, this week or this month. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Plan(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_plan), art = Art.CALENDAR) {
+private fun Plan(state: ProgressState, actions: ProgressActions) {
+    var span by rememberSaveable { mutableStateOf<Span?>(null) }
+    SectionCard(stringResource(R.string.progress_plan), art = Art.CALENDAR) {
+        FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+            Pill(stringResource(R.string.progress_today), span == null, { span = null })
+            Pill(stringResource(R.string.progress_week), span == Span.WEEK, { span = Span.WEEK })
+            Pill(stringResource(R.string.progress_month), span == Span.MONTH, { span = Span.MONTH })
+        }
+        when (val chosen = span) {
+            null -> TodayPlan(state, actions)
+            else -> Ahead(state, chosen, actions)
+        }
+        Text(stringResource(R.string.progress_plan_minutes), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall)
+        FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+            for (minutes in Settings.DAILY_MINUTES) {
+                ChoiceTile(pluralStringResource(R.plurals.progress_minutes, minutes, minutes), minutes == state.minutes, { actions.setMinutes(minutes) })
+            }
+        }
+    }
+}
+
+/** What there is to do in a longer time, and how far it has come. */
+@Composable
+private fun Ahead(state: ProgressState, span: Span, actions: ProgressActions) {
+    for (goal in state.goals.getValue(span)) {
+        val (art, title) = when (goal.kind) {
+            Goal.Kind.REVISE -> Art.BOOKS to R.plurals.progress_plan_revise
+            Goal.Kind.PRACTISE -> Art.PUZZLE to R.plurals.progress_plan_practise
+            Goal.Kind.LEARN -> Art.SEEDLING to R.plurals.progress_goal_learn
+            Goal.Kind.SOLVE -> Art.TARGET to R.plurals.progress_goal_solve
+            Goal.Kind.PLAY -> Art.SWORDS to R.plurals.progress_goal_play
+        }
+        val done = stringResource(R.string.progress_plan_done)
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            ArtImage(if (goal.isReached) Art.CHECK else art, 36.dp, Modifier.semantics { if (goal.isReached) contentDescription = done })
+            Column(Modifier.weight(1f), Arrangement.spacedBy(5.dp)) {
+                Row {
+                    Text(pluralStringResource(title, goal.amount, goal.amount), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.progress_of, goal.done, goal.amount), style = MaterialTheme.typography.labelMedium)
+                }
+                ProgressLine((goal.done.toFloat() / goal.amount).coerceAtMost(1f))
+            }
+        }
+    }
+    state.player.focus?.let { focus -> Statement(stringResource(R.string.progress_keep_in_mind), stringResource(focus.remedy), "", null) { actions.showEvidence(focus) } }
+    if (span == Span.MONTH) state.course?.let { (name, left) -> Quiet(pluralStringResource(R.plurals.progress_course_left, left, name, left)) }
+    Quiet(stringResource(if (span == Span.WEEK) R.string.progress_goals_week else R.string.progress_goals_month))
+}
+
+/** Where the player comes from, and what they have written on the way. */
+@Composable
+private fun Way(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_way), art = Art.COMPASS) {
+    Column {
+        val week = state.week
+        ListRow(
+            Art.CHART, stringResource(R.string.progress_record),
+            if (week.isEmpty) stringResource(R.string.progress_record_detail)
+            else stringResource(
+                R.string.progress_record_week,
+                pluralStringResource(R.plurals.progress_count_days, week.days, week.days), pluralStringResource(R.plurals.progress_count_games, week.games, week.games),
+                pluralStringResource(R.plurals.progress_count_tasks, week.tasks.occasions, week.tasks.occasions),
+            ),
+            null, onClick = actions::openRecord,
+        )
+        ListRow(
+            Art.SCROLL, stringResource(R.string.progress_journal),
+            if (state.written == 0) stringResource(R.string.progress_journal_detail) else pluralStringResource(R.plurals.progress_entries, state.written, state.written),
+            null, onClick = actions::openJournal,
+        )
+    }
+}
+
+@Composable
+private fun AdviceCard(advice: List<Advice>, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_advice), art = Art.OWL) {
+    Column {
+        for (each in advice) {
+            val (title, detail) = words(each)
+            Statement(title, detail.first, detail.second, null) { actions.follow(each) }
+        }
+    }
+}
+
+/** What to do, why, and the numbers behind it. */
+@Composable
+private fun words(advice: Advice): Pair<String, Pair<String, String>> {
+    @Composable
+    fun share(count: Count) = pluralStringResource(R.plurals.progress_share, count.occasions, count.hits, count.occasions)
+    return when (advice) {
+        is Advice.Revise -> stringResource(R.string.progress_advice_revise) to (stringResource(R.string.progress_advice_revise_why) to share(advice.kept))
+        is Advice.LookTwice -> stringResource(R.string.progress_advice_twice) to (stringResource(R.string.progress_advice_twice_why) to share(advice.certain))
+        is Advice.TrustYourself -> stringResource(R.string.progress_advice_trust) to (stringResource(R.string.progress_advice_trust_why) to share(advice.guesses))
+        is Advice.LessHelp -> stringResource(R.string.progress_advice_help) to
+            (stringResource(R.string.progress_advice_help_why) to pluralStringResource(R.plurals.progress_happened, advice.helped.occasions, advice.helped.hits, advice.helped.occasions))
+        is Advice.SlowDown -> stringResource(R.string.progress_advice_slow) to (stringResource(Measure.QUICK_MISTAKE.text.detail) to numbers(advice.habit))
+        is Advice.LookAhead -> stringResource(R.string.progress_advice_ahead) to (stringResource(R.string.progress_advice_ahead_why) to share(advice.foreseen))
+        is Advice.Strengthen -> stringResource(R.string.progress_advice_skill, stringResource(advice.skill.measure.text.name)) to
+            (stringResource(R.string.progress_weakest) to numbers(advice.skill))
+    }
+}
+
+@Composable
+private fun TodayPlan(state: ProgressState, actions: ProgressActions) {
     for (task in state.plan) {
         when (task) {
             is Task.Practise -> Step(
@@ -192,12 +314,15 @@ private fun Plan(state: ProgressState, actions: ProgressActions) = SectionCard(s
                 task,
                 { actions.play(task.challenge) },
             )
-        }
-    }
-    Text(stringResource(R.string.progress_plan_minutes), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall)
-    FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-        for (minutes in Settings.DAILY_MINUTES) {
-            ChoiceTile(pluralStringResource(R.plurals.progress_minutes, minutes, minutes), minutes == state.minutes, { actions.setMinutes(minutes) })
+            is Task.Train -> {
+                val (art, title, detail) = when (task.drill) {
+                    Drill.PUZZLES -> Triple(Art.TARGET, R.string.progress_drill_puzzles, R.string.progress_drill_puzzles_detail)
+                    Drill.OPENINGS -> Triple(Art.COMPASS, R.string.progress_drill_openings, R.string.progress_drill_openings_detail)
+                    Drill.ENDGAMES -> Triple(Art.CROWN, R.string.progress_drill_endgames, R.string.progress_drill_endgames_detail)
+                    Drill.THINKING -> Triple(Art.BRAIN, R.string.progress_drill_thinking, R.string.progress_drill_thinking_detail)
+                }
+                Step(art, stringResource(title), stringResource(detail), task) { actions.train(task.drill) }
+            }
         }
     }
 }
@@ -224,7 +349,7 @@ private fun Step(art: Art, title: String, detail: String, task: Task, onClick: (
 }
 
 @Composable
-private fun Overall(player: PlayerModel) = SectionCard(stringResource(R.string.progress_overall), art = Art.CHART, background = MaterialTheme.forge.spotlight) {
+private fun Overall(player: PlayerModel, rating: Rating?) = SectionCard(stringResource(R.string.progress_overall), art = Art.CHART, background = MaterialTheme.forge.spotlight) {
     val estimate = player.overall.estimate
     if (estimate != null) {
         if (estimate.isTelling) Text("${estimate.shown.first}–${estimate.shown.last}", style = MaterialTheme.typography.displaySmall)
@@ -241,6 +366,7 @@ private fun Overall(player: PlayerModel) = SectionCard(stringResource(R.string.p
             pluralStringResource(R.plurals.progress_count_games, player.games, player.games),
         ),
     )
+    if (rating != null) Quiet(stringResource(R.string.progress_rating_elsewhere, rating.source, rating.value))
     if (player.helpedMoves > 0) Quiet(pluralStringResource(R.plurals.progress_helped, player.helpedMoves, player.helpedMoves))
 }
 
@@ -391,4 +517,4 @@ private fun TrendLine(trend: Trend?) {
     )
 }
 
-private val Double.percent: Int get() = (this * 100).roundToInt()
+internal val Double.percent: Int get() = (this * 100).roundToInt()

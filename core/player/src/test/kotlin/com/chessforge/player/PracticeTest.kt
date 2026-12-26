@@ -108,21 +108,21 @@ class PracticeTest {
     @Test
     fun `the plan fits the time there is`() {
         for (minutes in listOf(10, 20, 30, 45)) for (waiting in listOf(0, 2, 5, 30)) {
-            val plan = planToday(minutes, waiting, 0, null, Cause.LEFT_LOOSE, challenge, Today())
+            val plan = planToday(minutes, Waiting(waiting, 0), null, Cause.LEFT_LOOSE, challenge, Today())
             assertThat(plan).isNotEmpty()
             assertThat(plan.sumOf { it.minutes }).isAtMost(minutes)
         }
-        assertThat(planToday(20, 5, 0, null, null, challenge, Today()))
+        assertThat(planToday(20, Waiting(5, 0), null, null, challenge, Today()))
             .containsExactly(Task.Practise(5, null, 5, isDone = false), Task.Play(challenge, null, 15, isDone = false)).inOrder()
         // Ten minutes with something to practise are too short for a game as well.
-        assertThat(planToday(10, 5, 0, null, null, challenge, Today()).single()).isInstanceOf(Task.Practise::class.java)
-        assertThat(planToday(10, 0, 0, null, null, challenge, Today()).single()).isInstanceOf(Task.Play::class.java)
+        assertThat(planToday(10, Waiting(5, 0), null, null, challenge, Today()).single()).isInstanceOf(Task.Practise::class.java)
+        assertThat(planToday(10, Waiting(0, 0), null, null, challenge, Today()).single()).isInstanceOf(Task.Play::class.java)
     }
 
     @Test
     fun `the plan stays the same while it is carried out`() {
-        assertThat(planToday(20, 3, 0, null, null, challenge, Today(exercises = 2)).first()).isEqualTo(Task.Practise(5, null, 5, isDone = false))
-        val done = planToday(20, 0, 0, null, null, challenge, Today(exercises = 5, games = 1))
+        assertThat(planToday(20, Waiting(3, 0), null, null, challenge, Today(exercises = 2)).first()).isEqualTo(Task.Practise(5, null, 5, isDone = false))
+        val done = planToday(20, Waiting(0, 0), null, null, challenge, Today(exercises = 5, games = 1))
         assertThat(done.map { it.isDone }).containsExactly(true, true)
     }
 

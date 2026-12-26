@@ -7,11 +7,13 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.chessforge.game.Coaching
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -106,6 +108,38 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.updates] = updated.updates.name
             preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
         }
+    }
+
+    /** All settings as text, one in each line: its kind, its name and what it is set to. */
+    internal suspend fun write(): String = store.data.first().asMap().entries.mapNotNull { (key, value) ->
+        val kind = when (value) {
+            is Boolean -> "yes/no"
+            is Int -> "whole"
+            is Float -> "number"
+            is String -> "word"
+            else -> return@mapNotNull null
+        }
+        "$kind ${key.name} $value"
+    }.joinToString("\n")
+
+    /** Takes over what [write] has written. What cannot be understood is left as it would be in a new app. */
+    internal suspend fun restore(text: String) {
+        val found = mutablePreferencesOf()
+        for (line in text.lines()) {
+            val (kind, name, value) = line.split(' ', limit = 3).takeIf { it.size == 3 } ?: continue
+            when (kind) {
+                "yes/no" -> found[booleanPreferencesKey(name)] = value.toBooleanStrictOrNull() ?: continue
+                "whole" -> found[intPreferencesKey(name)] = value.toIntOrNull() ?: continue
+                "number" -> found[floatPreferencesKey(name)] = value.toFloatOrNull() ?: continue
+                "word" -> found[stringPreferencesKey(name)] = value
+            }
+        }
+        val settings = try {
+            read(found)
+        } catch (_: ClassCastException) {
+            return
+        }
+        update { settings }
     }
 
     private fun read(preferences: Preferences): Settings {

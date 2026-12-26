@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -42,10 +44,13 @@ import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.chessforge.analysis.Effort
+import com.chessforge.chess.Move
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.EntryKind
+import com.chessforge.data.JournalEntry
 import com.chessforge.data.Settings
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.ProcessLauncher
@@ -71,6 +76,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /** The app as shipped, except that Stockfish is the copy compiled for this machine. */
 class TestApplication : ChessForgeApplication() {
@@ -138,7 +144,7 @@ class AppTest {
 
     private fun openSettings() {
         compose.onNode(hasText("You") and isSelectable()).performClick()
-        compose.waitForIdle()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress").performScrollToIndex(0)
         compose.onNodeWithText("Settings").performClick()
     }
@@ -492,6 +498,78 @@ class AppTest {
         waitFor("White's turn") { square("c1").fetchSemanticsNode().config.contains(SemanticsActions.OnClick) }
         move("c1", "d2")
         waitForText("With a gain of time, as the queen has to move again.")
+    }
+
+    @Test
+    fun `a plan written during a game is quoted in its review and waits in the journal`() {
+        val mode = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_1, takebacksAllowed = false)
+        val moves = listOf("e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6")
+        container.games.save(GameRecord("written", mode, moves.fold(Game.new()) { game, san -> game.play(San.parse(game.position, san)!!) }, 1, System.currentTimeMillis()))
+        waitForText("Continue")
+        compose.onNodeWithText("Continue").performScrollTo().performClick()
+        waitFor("the board") { compose.onAllNodes(hasTestTag("board")).fetchSemanticsNodes().isNotEmpty() }
+        fromMenu("Write in the journal")
+        waitFor("the page") { compose.onAllNodes(hasTestTag("entry")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("entry").performTextInput("Queen and bishop, both at f7")
+        button("Done").performScrollTo().performClick()
+
+        waitFor("the game") { compose.onAllNodes(hasTestTag("square:h5"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        move("h5", "f7")
+        waitForText("Review").performClick()
+        waitForText("The game in short")
+        for (way in listOf("Previous move", "Next move")) {
+            compose.onNodeWithContentDescription(way).performClick()
+            compose.waitForIdle()
+        }
+        waitForText("You wrote: “Queen and bishop, both at f7”")
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        openTab("You")
+        waitFor("the page") { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("progress").performScrollToNode(hasText("Journal"))
+        waitForText("1 entry")
+        tap("Journal")
+        waitForText("Queen and bishop, both at f7").performClick()
+        waitForText("Try it out")
+        compose.onNodeWithTag("entry").performTextInput(" and nowhere else")
+        // Leaving in whatever way keeps what was written.
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("nowhere else", substring = true).performClick()
+        compose.onNodeWithContentDescription("Delete").performClick()
+        waitForText("Delete this entry?")
+        compose.onAllNodes(hasText("Delete") and hasClickAction()).onLast().performClick()
+        waitForText("only for you", substring = true)
+        waitFor("the empty journal") { runBlocking { container.journal.entries.first() }.isEmpty() }
+    }
+
+    @Test
+    fun `everything is saved to a file and comes back from it`() {
+        val context = compose.activity
+        val file = Uri.parse("content://files/backup.zip")
+        val written = ByteArrayOutputStream()
+        val game = GameRecord("kept", GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_1, true), Game.new().play(Move.parseUci("e2e4")), 1, 2)
+        container.games.save(game)
+        container.journal.save(JournalEntry("kept", EntryKind.IDEA, "A thought", 5))
+        shadowOf(context.contentResolver).registerOutputStream(file, written)
+        openSettings()
+        button("Save everything").performScrollTo().performClick()
+        val asked = shadowOf(context).nextStartedActivityForResult
+        assertThat(asked.intent.action).isEqualTo(Intent.ACTION_CREATE_DOCUMENT)
+        shadowOf(context).receiveResult(asked.intent, Activity.RESULT_OK, Intent().setData(file))
+        waitFor("the file") { written.size() > 0 && runBlocking { container.games.loadAll() }.isNotEmpty() && ShadowToast.getTextOfLatestToast()?.startsWith("Saved: 1 game") == true }
+
+        container.games.delete("kept")
+        container.journal.delete("kept")
+        shadowOf(context.contentResolver).registerInputStream(file, written.toByteArray().inputStream())
+        button("Restore from a file").performScrollTo().performClick()
+        val opening = shadowOf(context).nextStartedActivityForResult
+        shadowOf(context).receiveResult(opening.intent, Activity.RESULT_OK, Intent().setData(file))
+        waitForText("Replace everything?")
+        assertThat(runBlocking { container.games.loadAll() }).isEmpty()
+        button("Replace").performClick()
+        waitFor("the game") { runBlocking { container.games.loadAll() }.singleOrNull() == game }
+        waitFor("a new beginning") { context.isFinishing }
+        assertThat(runBlocking { container.journal.entries.first() }.single().text).isEqualTo("A thought")
     }
 
     @Test

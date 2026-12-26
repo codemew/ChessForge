@@ -14,10 +14,12 @@ import com.chessforge.player.Count
 import com.chessforge.player.Decision
 import com.chessforge.player.Exercise
 import com.chessforge.player.GameCounts
+import com.chessforge.player.GameDecisions
 import com.chessforge.player.JudgedMove
 import com.chessforge.player.Measure
 import com.chessforge.player.PlayerModel
 import com.chessforge.player.READING_VERSION
+import com.chessforge.player.Verdict
 import com.chessforge.player.readGame
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +52,10 @@ class ReviewRepository internal constructor(
             .map { (id, rows) -> GameCounts(id, rows.associate { it.measure to Count(it.occasions, it.hits) }) }
         PlayerModel(games, moves)
     }.flowOn(Dispatchers.Default)
+
+    /** How the player's moves in every reviewed game were judged, oldest first. */
+    val verdicts: Flow<List<Verdict>> = dao.observeVerdicts().distinctUntilChanged()
+    val decisions: Flow<List<GameDecisions>> = dao.observeDecisions().distinctUntilChanged()
 
     /** The player's finished games that have not been reviewed as they stand, latest first. */
     val unreviewed: Flow<List<String>> = dao.observeUnreviewed().distinctUntilChanged()

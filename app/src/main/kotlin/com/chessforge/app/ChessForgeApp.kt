@@ -62,7 +62,10 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.data.EntryKind
+import com.chessforge.data.JournalEntry
 import com.chessforge.data.Note
+import com.chessforge.data.Rating
 import com.chessforge.data.RepertoireLine
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
@@ -76,6 +79,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Course
+import com.chessforge.knowledge.JournalTheme
 import com.chessforge.knowledge.Lesson
 import com.chessforge.knowledge.Trap
 import com.chessforge.lab.EditorScreen
@@ -114,16 +118,28 @@ import com.chessforge.play.NewTwoPlayerGameScreen
 import com.chessforge.play.PracticeActions
 import com.chessforge.play.PracticeScreen
 import com.chessforge.play.PracticeViewModel
+import com.chessforge.player.Advice
 import com.chessforge.player.Challenge
 import com.chessforge.player.Confidence
+import com.chessforge.player.Drill
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
+import com.chessforge.player.Span
 import com.chessforge.progress.Claim
+import com.chessforge.progress.EntryActions
+import com.chessforge.progress.EntryScreen
+import com.chessforge.progress.EntryViewModel
 import com.chessforge.progress.EvidenceScreen
 import com.chessforge.progress.EvidenceViewModel
+import com.chessforge.progress.JournalActions
+import com.chessforge.progress.JournalScreen
+import com.chessforge.progress.JournalViewModel
 import com.chessforge.progress.ProgressActions
 import com.chessforge.progress.ProgressScreen
 import com.chessforge.progress.ProgressViewModel
+import com.chessforge.progress.RecordActions
+import com.chessforge.progress.RecordScreen
+import com.chessforge.progress.RecordViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
@@ -141,6 +157,7 @@ import com.chessforge.update.UpdateNotice
 import com.chessforge.update.UpdateSettings
 import com.chessforge.update.Updater
 import java.io.IOException
+import java.util.UUID
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -203,6 +220,14 @@ import com.chessforge.play.R as PlayR
 @Serializable internal data object NotesRoute
 
 @Serializable internal data object OpeningsRoute
+
+/** Weeks, months and the way so far. */
+@Serializable internal data object RecordRoute
+
+@Serializable internal data object JournalRoute
+
+/** One entry of the journal, with what it is about if it is new. [kind] is the name of an [EntryKind]. */
+@Serializable internal data class EntryRoute(val id: String, val kind: String? = null, val fen: String? = null, val gameId: String? = null, val ply: Int = -1)
 
 /** Own mistakes that are due or, with a [gameId], the decisions of one game. */
 @Serializable internal data class PracticeRoute(val gameId: String? = null)
@@ -414,7 +439,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<ProgressRoute> {
             val model = viewModel {
                 ProgressViewModel(
-                    container.games, container.reviews, container.practice, container.study, container::academy, container.settings, container.analyst, container.clock,
+                    container.games, container.reviews, container.practice, container.study, container.notebook, container.journal,
+                    container::academy, container.settings, container.analyst, container.clock,
                 )
             }
             LifecycleStartEffect(model) {
@@ -432,6 +458,10 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun play(challenge: Challenge) =
                         navigator.navigate(NewComputerGameRoute(challenge.level.number, challenge.style.name)) { launchSingleTop = true }
+                    override fun train(drill: Drill) = navigator.train(drill)
+                    override fun follow(advice: Advice) = navigator.follow(advice)
+                    override fun openRecord() = navigator.navigate(RecordRoute) { launchSingleTop = true }
+                    override fun openJournal() = navigator.navigate(JournalRoute) { launchSingleTop = true }
                     override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
                     override fun showEvidence(measure: Measure, happened: Boolean) =
                         navigator.navigate(EvidenceRoute(measure = measure.name, happened = happened)) { launchSingleTop = true }
@@ -439,6 +469,47 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             }
             ProgressScreen(state, actions, tabPage)
         }
+        composable<RecordRoute> {
+            val model = viewModel {
+                RecordViewModel(
+                    container.games, container.reviews, container.practice, container.study, container.notebook, container.journal,
+                    container::academy, container.endgames, container.clock,
+                )
+            }
+            val state by model.state.collectAsStateWithLifecycle()
+            val leave = dropUnlessResumed { navigator.popBackStack() }
+            val actions = remember(model, leave) {
+                object : RecordActions {
+                    override fun show(span: Span) = model.show(span)
+                    override fun earlier() = model.earlier()
+                    override fun later() = model.later()
+                    override fun reflect() = navigator.write(EntryKind.LESSON)
+                    override fun openJournal() = navigator.navigate(JournalRoute) { launchSingleTop = true }
+                    override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
+                    override fun rate(source: String, value: Int) = model.rate(source, value)
+                    override fun delete(rating: Rating) = model.delete(rating)
+                    override fun leave() = leave()
+                }
+            }
+            RecordScreen(state, actions)
+        }
+        composable<JournalRoute> {
+            val model = viewModel { JournalViewModel(container.journal, container::journalThemes) }
+            val state by model.state.collectAsStateWithLifecycle()
+            val leave = dropUnlessResumed { navigator.popBackStack() }
+            val actions = remember(model, leave) {
+                object : JournalActions {
+                    override fun write() = navigator.write(EntryKind.OBSERVATION)
+                    override fun open(entry: JournalEntry) = navigator.navigate(EntryRoute(entry.id)) { launchSingleTop = true }
+                    override fun show(kind: EntryKind?) = model.show(kind)
+                    override fun show(theme: JournalTheme) = model.show(theme)
+                    override fun learn(lesson: String) = navigator.study(StudyKind.LESSON, lesson)
+                    override fun leave() = leave()
+                }
+            }
+            JournalScreen(state, actions)
+        }
+        composable<EntryRoute> { entry -> EntryDestination(entry.toRoute(), container, navigator) }
         composable<EvidenceRoute> { entry ->
             val route = entry.toRoute<EvidenceRoute>()
             val claim = route.cause?.let { Claim.Mistake(Cause.valueOf(it)) } ?: Claim.Counted(Measure.valueOf(checkNotNull(route.measure)), route.happened)
@@ -517,6 +588,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     version = remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() },
                     onChange = model::change,
                     onExportGames = export,
+                    onSaveEverything = rememberSaveEverything(activity, container),
+                    onRestore = rememberRestore(activity, container),
                     onForgetPlayer = container.reviews::forgetPlayer,
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
@@ -547,7 +620,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
     val model = viewModel {
         GameViewModel(
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
-            container::teacherFor, container::setCoaching,
+            container::teacherFor, container::setCoaching, container.journal,
             reviewAt = route.reviewAt.takeIf { it > 0 },
         )
     }
@@ -566,6 +639,11 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                 object : GameActions {
                     override fun changeBlindfold() = model.changeBlindfold()
                     override fun explore() = navigator.navigate(LabRoute(gameId = route.id, ply = model.shownPly)) { launchSingleTop = true }
+                    override fun write() {
+                        val ui = (model.state.value as? GameScreenState.Ready)?.ui ?: return
+                        // During the game it is about what to do next, and afterwards about what is to be remembered.
+                        navigator.write(if (ui.game.isOver) EntryKind.LESSON else EntryKind.PLAN, ui.game.positionAt(ui.shownPly), route.id, ui.shownPly)
+                    }
                     override fun decideAgain() = navigator.navigate(PracticeRoute(route.id)) { launchSingleTop = true }
                     override fun learnAbout(cause: Cause) {
                         scope.launch { container.lessonFor(cause)?.let(navigator::study) }
@@ -637,6 +715,59 @@ private fun EndgameDestination(route: EndgameRoute, container: AppContainer, act
 }
 
 @Composable
+private fun EntryDestination(route: EntryRoute, container: AppContainer, navigator: NavHostController) {
+    val model = viewModel {
+        val kind = route.kind?.let { name -> EntryKind.entries.firstOrNull { it.name == name } }
+        EntryViewModel(EntryViewModel.blank(route.id, kind, container.clock(), route.fen, route.gameId, route.ply.takeIf { it >= 0 }), container.journal)
+    }
+    // Another app may take over at any time, and never give the screen back.
+    LifecycleStartEffect(model) { onStopOrDispose { model.save() } }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val state by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : EntryActions {
+            override fun write(text: String) = model.write(text)
+            override fun choose(kind: EntryKind) = model.choose(kind)
+            override fun leave() = leave()
+            override fun delete() {
+                model.delete()
+                leave()
+            }
+
+            override fun explore() {
+                model.state.value?.position?.let { navigator.navigate(LabRoute(fen = it.fen)) { launchSingleTop = true } }
+            }
+        }
+    }
+    EntryScreen(state, actions)
+}
+
+/** Opens an empty page of the journal, about a position if there is one. */
+private fun NavHostController.write(kind: EntryKind, position: Position? = null, gameId: String? = null, ply: Int = -1) =
+    navigate(EntryRoute("${UUID.randomUUID()}", kind.name, position?.fen, gameId, ply)) { launchSingleTop = true }
+
+private fun NavHostController.train(drill: Drill) = when (drill) {
+    Drill.PUZZLES -> study(StudyKind.PUZZLES, "")
+    Drill.THINKING -> study(StudyKind.THINKING, "")
+    Drill.OPENINGS -> study(StudyKind.REPERTOIRE, "")
+    Drill.ENDGAMES -> navigate(EndgamesRoute) { launchSingleTop = true }
+}
+
+/** Where a piece of advice can be put into practice. */
+private fun NavHostController.follow(advice: Advice) = when (advice) {
+    is Advice.Revise -> open(Tab.LEARN)
+    is Advice.LookTwice, is Advice.LookAhead, is Advice.SlowDown -> train(Drill.THINKING)
+    is Advice.TrustYourself -> train(Drill.PUZZLES)
+    is Advice.LessHelp -> navigate(NewComputerGameRoute()) { launchSingleTop = true }
+    is Advice.Strengthen -> when (advice.skill.measure) {
+        Measure.OPENING -> navigate(OpeningsRoute) { launchSingleTop = true }
+        Measure.ENDGAME -> train(Drill.ENDGAMES)
+        Measure.TACTICS -> train(Drill.PUZZLES)
+        else -> train(Drill.THINKING)
+    }
+}
+
+@Composable
 private fun LabDestination(route: LabRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
     val model = viewModel {
         val source = when {
@@ -673,6 +804,10 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
             override fun leave() = leave()
             override fun share() {
                 model.state.value?.let { files.share(it.name, it.tree) }
+            }
+
+            override fun write() {
+                model.state.value?.let { navigator.write(EntryKind.IDEA, it.position) }
             }
 
             override fun setUp() {

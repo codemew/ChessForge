@@ -1,0 +1,61 @@
+# What people write about again and again. An entry belongs to a theme if one of its words begins like one of these, so
+# "hurr" finds hurry and hurried. Nothing is guessed beyond that. "helps" is a lesson of the academy.
+
+theme time
+name Time and hurry
+words clock, time trouble, hurr, rush, too fast, too quick, impatien, impulsive, flagged
+advice Decide before the game which moves deserve your time: when pieces touch, and when the plan changes.
+helps decisions
+
+theme loose
+name Pieces left hanging
+words hanging, hung, undefended, unprotected, unguarded, loose, for free, blunder
+advice Before you let go of a piece, look once at everything that is left without a guard.
+helps loose-pieces
+
+theme threats
+name What the other side wants
+words overlook, threat, did not see, didn't see, did not notice, didn't notice, surprised me, never saw
+advice After each move of theirs ask first: what does it threaten? Then look for your own ideas.
+helps prophylaxis
+
+theme tactics
+name Tactics
+words fork, pin, pins, pinned, skewer, tactic, combination, discovered, double attack, sacrific
+advice Checks, captures, threats, in this order. Five minutes of puzzles a day keep the patterns fresh.
+helps forks
+
+theme king
+name The king
+words castl, king safety, my king, exposed, back rank
+advice Castle early, and leave the pawns in front of the king where they are.
+helps king-safety
+
+theme opening
+name The opening
+words opening, develop, gambit, out of book, first moves
+advice Two or three openings that you understand are worth more than ten that you have only seen.
+helps development
+
+theme plan
+name Finding a plan
+words no plan, without a plan, aimless, what to do, no idea, planless, passive
+advice Find your worst piece and give it a better place. That is nearly always a plan.
+helps plans
+
+theme endgame
+name The endgame
+words endgame, ending, opposition, passed pawn, pawn race, rook ending
+advice With few pieces left the king is a fighter. Bring him to the middle first.
+helps key-squares
+
+theme winning
+name Winning won games
+words was winning, was ahead, threw it away, threw away, let it slip, slipped, won position, winning position
+advice When you are ahead, ask what the other side still hopes for, and trade pieces rather than pawns.
+helps exchanges
+
+theme nerves
+name Nerves
+words nervous, angry, tired, frustrat, afraid, scared, tilt, gave up, lost hope, annoyed, concentrat
+advice A short walk after a lost game is worth more than the next game.

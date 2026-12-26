@@ -15,6 +15,7 @@ import com.chessforge.game.GameRecord
 import com.chessforge.game.StockfishOpponent
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Endgame
+import com.chessforge.knowledge.JournalTheme
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
@@ -49,7 +50,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val teaching = storage.teaching
     val study = storage.study
     val notebook = storage.notebook
+    val journal = storage.journal
     val settings = SettingsRepository(context)
+    val backups = storage.backups(context, settings)
     val starter = GameStarter(games, clock)
     val analyst = Analyst(engine)
 
@@ -66,6 +69,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
 
     /** The openings that can be asked for. */
     suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { openings.guides }
+
+    /** What people keep writing about in their journals. */
+    fun journalThemes(): List<JournalTheme> = JournalTheme.all(language)
 
     /** To be played out against the engine. */
     val endgames: List<Endgame> by lazy { Endgame.all(language) }

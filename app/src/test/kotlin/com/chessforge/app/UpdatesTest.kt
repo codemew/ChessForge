@@ -8,6 +8,7 @@ import android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -93,7 +94,7 @@ class UpdatesTest {
 
     private fun openSettings() {
         compose.onNode(hasText("You") and isSelectable()).performClick()
-        compose.waitForIdle()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress").performScrollToIndex(0)
         compose.onNodeWithText("Settings").performClick()
     }

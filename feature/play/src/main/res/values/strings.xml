@@ -15,6 +15,9 @@
     <string name="play_kind_serious">Serious game</string>
     <string name="play_kind_style">%1$s · %2$s</string>
     <string name="play_what_if">What if?</string>
+    <string name="play_write">Write in the journal</string>
+    <!-- From the player's own journal. -->
+    <string name="play_you_wrote">You wrote: “%1$s”</string>
     <string name="play_decide_again">Decide again</string>
     <string name="play_decide_title">What now?</string>
     <string name="play_decide_task">%1$s to move. This was a moment that mattered. What do you play this time?</string>

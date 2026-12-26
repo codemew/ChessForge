@@ -83,6 +83,9 @@ interface LabActions {
     fun playOn()
     fun share()
 
+    /** Opens the journal for the position on the board. */
+    fun write()
+
     /** From the board on a table to the flat one, or back. */
     fun changeView()
     fun leave()
@@ -177,6 +180,7 @@ private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog
             if (offerView) item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) StudyR.string.study_view_flat else StudyR.string.study_view_table, onClick = actions::changeView)
             item(DesignR.drawable.ic_history, R.string.lab_save, ui.tree.branches.isNotEmpty()) { onDialog(LabDialog.SAVE) }
             item(DesignR.drawable.ic_lightbulb, R.string.lab_comment) { onDialog(LabDialog.COMMENT) }
+            item(DesignR.drawable.ic_history, R.string.lab_write, onClick = actions::write)
             item(DesignR.drawable.ic_first_page, R.string.lab_promote, !ui.isInGame && ui.path.isNotEmpty(), actions::promote)
             item(DesignR.drawable.ic_delete, R.string.lab_remove, !ui.isInGame && ui.path.isNotEmpty(), actions::remove)
             item(DesignR.drawable.ic_swap_vert, R.string.lab_flip, onClick = actions::flip)

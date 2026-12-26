@@ -12,8 +12,10 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Quality
+import com.chessforge.player.GameDecisions
 import com.chessforge.player.JudgedMove
 import com.chessforge.player.Measure
+import com.chessforge.player.Verdict
 import kotlinx.coroutines.flow.Flow
 
 /** The engine's evaluation of every position of a finished game. */
@@ -161,6 +163,20 @@ internal interface ReviewDao {
             "WHERE $HELP = 0 AND g.id IN ($LATEST) GROUP BY f.game_id, o.measure ORDER BY g.started_at, f.game_id",
     )
     fun observeCounts(games: Int): Flow<List<CountRow>>
+
+    /** All games, not only the latest, to look back at. */
+    @Query(
+        "SELECT f.game_id AS gameId, g.started_at AS playedAtMillis, f.quality, f.cause, $HELP > 0 AS isHelped, COUNT(*) AS times, SUM(f.cost) AS cost " +
+            "FROM findings f $CURRENT GROUP BY f.game_id, f.quality, f.cause, isHelped ORDER BY g.started_at, f.game_id",
+    )
+    fun observeVerdicts(): Flow<List<Verdict>>
+
+    @Query(
+        "SELECT f.game_id AS gameId, g.started_at AS playedAtMillis, COUNT(*) AS occasions, SUM(o.happened) AS hits FROM observations o " +
+            "JOIN findings f ON f.game_id = o.game_id AND f.ply = o.ply $CURRENT " +
+            "WHERE $HELP = 0 AND o.measure = 'OVERALL' GROUP BY f.game_id ORDER BY g.started_at, f.game_id",
+    )
+    fun observeDecisions(): Flow<List<GameDecisions>>
 
     @Query(
         "SELECT f.game_id AS gameId, f.ply, f.cost FROM observations o JOIN findings f ON f.game_id = o.game_id AND f.ply = o.ply $CURRENT " +

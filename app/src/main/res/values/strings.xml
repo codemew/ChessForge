@@ -16,4 +16,31 @@
     <string name="import_label">Import into ChessForge</string>
     <string name="import_failed">There is no app on this device to choose files with.</string>
     <string name="export_failed">The file couldn’t be written. Try another location.</string>
+
+    <!-- Backups. The date is part of the name, for example "chessforge-2026-12-26.zip". -->
+    <string name="backup_file_name">chessforge-%1$s.zip</string>
+    <!-- For example "Saved: 12 games, 4 lessons, 3 entries". -->
+    <string name="backup_done">Saved: %1$s</string>
+    <string name="backup_contents">%1$s, %2$s, %3$s</string>
+    <plurals name="backup_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <plurals name="backup_lessons">
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
+    </plurals>
+    <plurals name="backup_entries">
+        <item quantity="one">%d journal entry</item>
+        <item quantity="other">%d journal entries</item>
+    </plurals>
+    <string name="restore_title">Replace everything?</string>
+    <!-- The date of the backup, then what is in it. -->
+    <string name="restore_detail">The file is from %1$s and holds %2$s. All games, lessons, journal entries and settings on this device are replaced by it.</string>
+    <string name="restore_confirm">Replace</string>
+    <string name="restore_cancel">Keep what I have</string>
+    <string name="restore_done">Everything is back</string>
+    <string name="restore_unreadable">This is not a backup of ChessForge, or it is damaged. Nothing has been changed.</string>
+    <string name="restore_newer">This backup is from a later version of ChessForge. Update the app first. Nothing has been changed.</string>
+    <string name="restore_failed">The backup couldn’t be put back. Nothing has been changed.</string>
 </resources>

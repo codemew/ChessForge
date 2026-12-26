@@ -167,8 +167,12 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
         remark != null -> {
             val judged = checkNotNull(review.found.of(ui.shownPly))
             val hasBetter = judged.cause != null && judged.better.moves.size > 1
+            // What was planned before this move, or noted after it.
+            val written = ui.written.lastOrNull { (ply, _) -> ply == ui.shownPly - 1 || ply == ui.shownPly }?.let { (_, text) ->
+                stringResource(R.string.play_you_wrote, text.replace('\n', ' ').let { if (it.length > MOST_QUOTED) it.take(MOST_QUOTED).trimEnd() + "…" else it })
+            }
             CardContent(
-                remark,
+                if (written == null) remark else remark.copy(next = written),
                 actions = listOfNotNull(
                     (stringResource(R.string.play_review_play) to { actions.showVariation(true) }).takeIf { hasBetter },
                     judged.cause?.let { cause -> stringResource(R.string.play_review_learn) to { actions.learnAbout(cause) } }
@@ -186,6 +190,9 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
         )
     }
 }
+
+/** Enough to remember what it was about. */
+private const val MOST_QUOTED = 110
 
 /** Three are remembered, ten are not. */
 private const val MAX_TURNING_POINTS = 3

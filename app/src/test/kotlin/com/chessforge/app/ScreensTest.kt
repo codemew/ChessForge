@@ -33,6 +33,8 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
+import com.chessforge.data.EntryKind
+import com.chessforge.data.JournalEntry
 import com.chessforge.data.ThemeMode
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.Score
@@ -41,6 +43,7 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
+import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
@@ -72,7 +75,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     private fun openSettings() {
         compose.onNode(hasText("You") and isSelectable()).performClick()
-        compose.waitForIdle()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress").performScrollToIndex(0)
         compose.onNodeWithText("Settings").performClick()
     }
@@ -144,6 +147,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
         compose.onNode(hasText("What if?") and hasClickAction()).performScrollTo().performClick()
         waitForText("An empty sheet")
+        // Two ways to begin, and what has been saved.
+        compose.waitUntil(60_000) { compose.onNodeWithTag("notes").fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount == 3 }
         compose.onNodeWithTag("notes").performScrollToNode(hasText("A better plan for Black"))
         check("saved variations")
         compose.onNodeWithContentDescription("Leave").performClick()
@@ -179,11 +184,62 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("These moves are what this is based on, the latest first. Open one to see it in its game.")
         check("evidence")
         compose.onNodeWithContentDescription("Back").performClick()
+
+        // Half a year of games, getting better, and something written.
+        val now = System.currentTimeMillis()
+        for (month in 0..6) for (number in 0..3) {
+            val at = now - (6 - month) * 30 * DAY - number * DAY / 2
+            val record = GameRecord("$month-$number", computer, game(opera33), at, at)
+            container.games.save(record)
+            container.reviews.save(record, reviewed(record.game, slips = (0..6 - month).map { 5 + 4 * it }.toSet()))
+        }
+        val journal = container.journal
+        journal.save(JournalEntry("1", EntryKind.PLAN, "Put a knight on d5, then see what the bishop on f8 can still do.", now, game("e4 e5 Nf3 Nc6").position, "c", 4))
+        journal.save(JournalEntry("2", EntryKind.MISTAKE, "Hurried again, and left the bishop hanging.", now - DAY))
+        journal.save(JournalEntry("3", EntryKind.LESSON, "Look at the clock less. I only hurry when I look at it.", now - 2 * DAY))
+        journal.rate("The club’s own rating list", 1450)
+        container.study.note("tactics:1", "forks", Outcome.ALONE, 30_000, Confidence.CERTAIN)
+        container.study.finish("forks", listOf(Outcome.ALONE))
+        compose.onNodeWithTag("progress").performScrollToNode(hasText("Look back"))
+        check("progress, way")
+        for (span in listOf("Week", "Month")) {
+            compose.onNodeWithTag("progress").performScrollToNode(hasText("Your plan"))
+            openTab(span)
+            compose.waitForIdle()
+            check("progress, ${span.lowercase()}")
+        }
+        compose.onNodeWithTag("progress").performScrollToNode(hasText("Look back"))
+        compose.onNodeWithText("Look back").performClick()
+        waitForText("This week")
+        check("record")
+        for ((heading, name) in listOf("Month by month" to "months", "What you can do alone" to "understanding", "How sure are you?" to "sure", "Ratings from elsewhere" to "ratings")) {
+            compose.onNodeWithTag("record").performScrollToNode(hasText(heading))
+            check("record, $name")
+        }
+        compose.onNodeWithText("Add a rating").performScrollTo().performClick()
+        waitForText("Where from")
+        check("record, add a rating")
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("progress").performScrollToNode(hasText("Journal"))
+        compose.onNodeWithText("Journal").performClick()
+        waitForText("Only for you. It stays on this device.")
+        check("journal")
+        compose.onNodeWithTag("journal").performScrollToNode(hasText("Put a knight on d5", substring = true))
+        compose.onNodeWithText("Put a knight on d5", substring = true).performClick()
+        waitForText("Try it out")
+        check("journal, entry")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Journal")
+        compose.onNodeWithContentDescription("Back").performClick()
+
         openTab("Play")
         waitForText("Practise your mistakes")
         check("home, with practice")
         compose.onNodeWithText("Practise your mistakes").performScrollTo().performClick()
-        waitForText("Position 1 of 2")
+        // How many there are depends on the games above.
+        compose.waitUntil(60_000) { compose.onAllNodes(hasText("Position 1 of", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         check("practice")
         compose.onNodeWithContentDescription("Back").performClick()
 

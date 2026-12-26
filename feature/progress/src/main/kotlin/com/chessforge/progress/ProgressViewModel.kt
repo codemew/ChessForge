@@ -7,31 +7,46 @@ import com.chessforge.analysis.Analyst
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.GameReview
 import com.chessforge.data.GameRepository
-import com.chessforge.data.GameSummary
+import com.chessforge.data.JournalRepository
+import com.chessforge.data.NotebookRepository
 import com.chessforge.data.PracticeRepository
+import com.chessforge.data.Rating
+import com.chessforge.data.RepertoireLine
 import com.chessforge.data.ReviewRepository
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.StudyRepository
 import com.chessforge.data.played
 import com.chessforge.engine.EngineException
-import com.chessforge.game.GameMode
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Lesson
+import com.chessforge.player.Advice
 import com.chessforge.player.Attempt
 import com.chessforge.player.Count
+import com.chessforge.player.Diary
+import com.chessforge.player.Drill
 import com.chessforge.player.Exercise
+import com.chessforge.player.Goal
+import com.chessforge.player.LookBack
 import com.chessforge.player.Mastery
+import com.chessforge.player.NEW_PER_DAY
 import com.chessforge.player.PlayerModel
-import com.chessforge.player.Studied
+import com.chessforge.player.Span
+import com.chessforge.player.Stretch
 import com.chessforge.player.Task
 import com.chessforge.player.Today
+import com.chessforge.player.Topic
+import com.chessforge.player.Waiting
+import com.chessforge.player.advise
 import com.chessforge.player.dueLessons
 import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
+import com.chessforge.player.planAhead
 import com.chessforge.player.planToday
 import com.chessforge.player.queue
 import com.chessforge.player.retention
 import com.chessforge.player.startOfDay
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,6 +74,15 @@ data class ProgressState(
     val due: Lesson?,
     val unreviewed: Int,
     val work: Work,
+    /** What the current week and month should hold. */
+    val goals: Map<Span, List<Goal>>,
+    /** The course that is nearest to its end, and how many lessons are missing. */
+    val course: Pair<String, Int>?,
+    val advice: List<Advice>,
+    val week: LookBack,
+    /** Entries in the journal. */
+    val written: Int,
+    val rating: Rating?,
 )
 
 /** What practising has led to so far. */
@@ -85,6 +109,8 @@ class ProgressViewModel(
     private val reviews: ReviewRepository,
     practice: PracticeRepository,
     study: StudyRepository,
+    notebook: NotebookRepository,
+    journal: JournalRepository,
     load: suspend () -> Academy,
     private val settings: SettingsRepository,
     private val analyst: Analyst,
@@ -104,14 +130,16 @@ class ProgressViewModel(
     private val handled = mutableSetOf<String>()
 
     private val practised = combine(practice.exercises, practice.attempts, ::Pair)
-    private val studied = combine(flow<Academy?> { emit(null); emit(load()) }, study.lessons, ::Pair)
+    private val studied = combine(flow<Academy?> { emit(null); emit(load()) }, notebook.repertoire, ::Pair)
     private val minutes = settings.settings.map { it.dailyMinutes }.distinctUntilChanged()
+    private val own = combine(journal.entries, journal.ratings) { entries, ratings -> entries.size to ratings.lastOrNull() }
 
     /** Null until the first look at the database. */
     val state: StateFlow<ProgressState?> =
-        combine(reviews.player, practised, games.summaries, studied, minutes) { player, (exercises, attempts), summaries, (academy, lessons), minutes ->
-            describe(player, exercises, attempts, summaries, academy, lessons, minutes)
-        }.flowOn(Dispatchers.Default).combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
+        combine(reviews.player, practised, diary(games, reviews, practice, study), studied, minutes) { player, (exercises, attempts), diary, (academy, lines), minutes ->
+            describe(player, exercises, attempts, diary, academy, lines, minutes)
+        }.flowOn(Dispatchers.Default).combine(own) { state, (written, rating) -> state.copy(written = written, rating = rating) }
+            .combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
             .combine(work) { state, work -> state.copy(work = work) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -119,31 +147,76 @@ class ProgressViewModel(
         player: PlayerModel,
         exercises: List<Exercise>,
         attempts: List<Attempt>,
-        summaries: List<GameSummary>,
+        diary: Diary,
         academy: Academy?,
-        lessons: Map<String, Studied>,
+        lines: List<RepertoireLine>,
         minutes: Int,
     ): ProgressState {
         val now = clock()
         val dayStart = startOfDay(now)
+        val lessons = diary.lessons
+        val ids = academy?.lessons.orEmpty().mapTo(mutableSetOf()) { it.id }
         val waiting = queue(exercises, attempts, player.focus, now, dayStart).size
-        val today = Today(
-            exercises = attempts.filter { it.atMillis >= dayStart }.distinctBy { it.gameId to it.ply }.size,
-            games = summaries.count { it.mode is GameMode.VersusComputer && it.result != null && it.updatedAtMillis >= dayStart },
-            revisions = lessons.values.count { (it.revisedAtMillis ?: 0) >= dayStart },
-            lessons = lessons.values.count { (it.learnedAtMillis ?: 0) >= dayStart },
-        )
         val due = academy?.let { dueLessons(it, lessons, now) }.orEmpty()
         val next = academy?.let { newLesson(it, lessons, player.focus, player.strength) }
+        fun learned(isMeant: (String) -> Boolean) = lessons.count { (id, own) -> isMeant(id) && (own.learnedAtMillis ?: 0) >= dayStart }
+        fun revised(isMeant: (String) -> Boolean) = lessons.count { (id, own) -> isMeant(id) && (own.revisedAtMillis ?: 0) >= dayStart }
+        fun practised(prefix: String) = learned { it.startsWith(prefix) } + revised { it.startsWith(prefix) }
+        val tasks = diary.tries.filter { it.atMillis >= dayStart }
+        val today = Today(
+            exercises = attempts.filter { it.atMillis >= dayStart }.distinctBy { it.gameId to it.ply }.size,
+            games = diary.games.count { it.atMillis >= dayStart },
+            revisions = revised { it in ids },
+            lessons = learned { it in ids },
+            drills = mapOf(
+                Drill.PUZZLES to tasks.filter { it.topic == Topic.PUZZLES }.distinctBy { it.task }.size,
+                Drill.THINKING to tasks.filter { it.topic == Topic.THINKING }.size,
+                Drill.OPENINGS to practised(LINE),
+                Drill.ENDGAMES to practised(ENDGAME),
+            ),
+        )
+        val old = Waiting(
+            waiting, due.size,
+            lines = lines.count { line -> lessons[line.lesson].let { it?.isLearned != true || it.isDue(now) } },
+            endgames = lessons.count { (id, own) -> id.startsWith(ENDGAME) && own.isDue(now) },
+        )
+        val kept = diary.kept()
+        val goals = Span.entries.associateWith { span ->
+            val stretch = Stretch.of(span, now, firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek)
+            val (fresh, begun) = exercises.distinctBy { it.position }.partition { it.progress == null }
+            val coming = Waiting(
+                exercises = begun.count { it.progress!!.dueAtMillis < stretch.untilMillis } +
+                    fresh.size.coerceAtMost(NEW_PER_DAY * ((stretch.untilMillis - now) / DAY + 1).toInt()),
+                lessons = academy?.let { dueLessons(it, lessons, stretch.untilMillis) }.orEmpty().size,
+            )
+            planAhead(span, minutes, coming, ids.count { lessons[it]?.isLearned != true }, kept, diary.done(stretch) { it in ids })
+        }
         return ProgressState(
             player,
-            planToday(minutes, waiting, due.size, next, player.focus, nextChallenge(summaries.played(), player.focus), today),
+            planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus), today, player.weakest?.measure),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
             due.firstOrNull(),
             unreviewed = 0,
             Work.None,
+            goals,
+            course = academy?.courses.orEmpty().map { course -> course.name to course.lessons.count { lessons[it.id]?.isLearned != true } to course.lessons.size }
+                .filter { (course, all) -> course.second in 1..<all }.minByOrNull { (course, _) -> course.second }?.first,
+            advise(player, diary.tries, kept).take(MOST_ADVICE),
+            diary.lookBack(Stretch.of(Span.WEEK, now, firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek)),
+            written = 0,
+            rating = null,
         )
+    }
+
+    private companion object {
+        /** How the storage calls lines of the repertoire, and endgames. */
+        const val LINE = "line:"
+        const val ENDGAME = "endgame:"
+
+        /** More at a time would be none. */
+        const val MOST_ADVICE = 3
+        const val DAY = 24 * 3_600_000L
     }
 
     fun setMinutes(minutes: Int) {

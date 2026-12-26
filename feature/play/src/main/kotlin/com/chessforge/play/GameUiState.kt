@@ -36,6 +36,8 @@ data class GameUiState(
     val knownMistakes: Map<Cause, Int> = emptyMap(),
     /** A well-known trap the player has fallen for in this game. */
     val trap: Trap? = null,
+    /** What the player wrote in the journal during this game: after how many moves, and what. */
+    val written: List<Pair<Int, String>> = emptyList(),
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode
@@ -82,6 +84,9 @@ data class GameUiState(
     /** Trying things out with an engine at hand is for games that are over, or in which moves can be taken back anyway. */
     val canExplore: Boolean
         get() = mode.isReviewable && game.plies.isNotEmpty() && (game.isOver || (mode as? GameMode.VersusComputer)?.takebacksAllowed == true)
+
+    /** Writing gives nothing away, so it is welcome in serious games too. */
+    val canWrite: Boolean get() = mode.isReviewable
 
     /** Two people keep their games to themselves. */
     val canReview: Boolean get() = mode.isReviewable && game.isOver && game.plies.isNotEmpty()
@@ -145,6 +150,9 @@ data class Variation(
 interface GameActions {
     /** Opens the laboratory with a copy of the game, at the move that is shown. */
     fun explore()
+
+    /** Opens the journal for the position that is shown. */
+    fun write()
 
     /** Goes through the decisions of the game once more, without seeing what was played. */
     fun decideAgain()

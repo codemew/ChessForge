@@ -74,7 +74,7 @@
     <string name="settings_coach_automatic_detail">Fits the explanations to how strong your reviewed games are.</string>
     <string name="settings_forget">Forget what you know about me</string>
     <string name="settings_forget_title">Forget what the coach has learned?</string>
-    <string name="settings_forget_detail">Reviews, statistics, practice and your progress in the academy are deleted from this device for good. Your games stay, and can be reviewed again.</string>
+    <string name="settings_forget_detail">Reviews, statistics, practice and your progress in the academy are deleted from this device for good. Your games and your journal stay, and the games can be reviewed again.</string>
     <string name="settings_forget_confirm">Forget</string>
     <string name="settings_forget_keep">Keep</string>
     <string name="settings_coach_simple">Simple</string>
@@ -85,9 +85,12 @@
     <string name="settings_coach_standard_detail">Names tactics, shows the reply to expect and compares other moves.</string>
     <string name="settings_coach_advanced_detail">Adds longer variations, evaluations and pawn structure.</string>
     <string name="settings_coach_expert_detail">Whole variations with numbers, also for the other moves.</string>
-    <string name="settings_data">Your games</string>
+    <string name="settings_data">Your games and your journal</string>
     <string name="settings_data_detail">Games stay on this device. Export them as a PGN file to keep a copy or open them in other chess software.</string>
     <string name="settings_export">Export all games</string>
+    <string name="settings_backup_detail">Or put everything into one file: games, lessons, openings, journal and settings. With it you can go on where you were on another device. Whoever has the file can read your journal.</string>
+    <string name="settings_backup">Save everything</string>
+    <string name="settings_restore">Restore from a file</string>
     <string name="settings_about">About</string>
     <string name="settings_about_detail">All opponents are the chess engine Stockfish, held back to their level. Professor Hoot’s words are put together from what Stockfish finds.</string>
     <string name="settings_version">ChessForge %1$s</string>
