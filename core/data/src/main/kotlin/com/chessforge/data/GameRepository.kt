@@ -34,6 +34,7 @@ fun List<GameSummary>.played(): List<Played> = sortedBy { it.updatedAtMillis }.m
             mode.humanSide -> 1.0
             else -> 0.0
         },
+        style = mode.style,
     )
 }
 

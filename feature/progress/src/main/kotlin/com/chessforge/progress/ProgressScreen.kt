@@ -52,8 +52,9 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
-import com.chessforge.game.ComputerLevel
+import com.chessforge.play.label
 import com.chessforge.play.opponent
+import com.chessforge.player.Challenge
 import com.chessforge.player.Estimate
 import com.chessforge.player.Habit
 import com.chessforge.player.Mastery
@@ -79,7 +80,7 @@ interface ProgressActions {
 
     /** Opens the lesson, or its revision if that is what it is about. */
     fun learn(next: NextLesson)
-    fun play(level: ComputerLevel)
+    fun play(challenge: Challenge)
 
     /** Shows the moves behind a statement. */
     fun showEvidence(cause: Cause)
@@ -180,11 +181,11 @@ private fun Plan(state: ProgressState, actions: ProgressActions) = SectionCard(s
                 task.next?.let { next -> { actions.learn(next) } },
             )
             is Task.Play -> Step(
-                task.level.opponent.art,
-                stringResource(R.string.progress_plan_play, stringResource(task.level.opponent.label), task.level.number),
+                task.challenge.level.opponent.art,
+                stringResource(R.string.progress_plan_play, stringResource(task.challenge.level.opponent.label), stringResource(task.challenge.style.label), task.challenge.level.number),
                 stringResource(task.focus?.remedy ?: R.string.progress_plan_play_detail),
                 task,
-                { actions.play(task.level) },
+                { actions.play(task.challenge) },
             )
         }
     }

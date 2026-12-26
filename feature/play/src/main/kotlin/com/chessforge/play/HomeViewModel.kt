@@ -13,15 +13,17 @@ import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
 import com.chessforge.knowledge.Academy
 import com.chessforge.player.Attempt
+import com.chessforge.player.Challenge
 import com.chessforge.player.Exercise
 import com.chessforge.player.Mastery
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
 import com.chessforge.player.PlayerModel
+import com.chessforge.player.beatenStyles
+import com.chessforge.player.nextChallenge
 import com.chessforge.player.nextLesson
 import com.chessforge.player.queue
 import com.chessforge.player.startOfDay
-import com.chessforge.player.suggestLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,8 +47,9 @@ sealed interface HomeState {
         /** Exercises solved without help, and those that stayed solved for a month. */
         val solved: Int,
         val mastered: Int,
-        /** Who to play next. */
-        val next: ComputerLevel,
+        val next: Challenge,
+        /** Styles beaten at that level or above. */
+        val beaten: Int,
         val scores: Map<ComputerLevel, Score>,
         /** Finished games nobody has gone over yet. */
         val unreviewed: Int,
@@ -79,6 +82,8 @@ class HomeViewModel(
 
     private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState.Ready {
         val now = clock()
+        val played = summaries.played()
+        val next = nextChallenge(played, player.focus)
         return HomeState.Ready(
             unfinished = summaries.firstOrNull { it.result == null && it.plyCount > 0 },
             exercises = queue(exercises, attempts, player.focus, now, startOfDay(now)).size,
@@ -86,7 +91,8 @@ class HomeViewModel(
             games = summaries.count { it.result != null },
             solved = attempts.filter { it.outcome == Outcome.ALONE }.distinctBy { it.gameId to it.ply }.size,
             mastered = exercises.count { it.mastery == Mastery.MASTERED },
-            next = suggestLevel(summaries.played()),
+            next = next,
+            beaten = beatenStyles(played, next.level).size,
             scores = scores(summaries),
             unreviewed = unreviewed,
         )

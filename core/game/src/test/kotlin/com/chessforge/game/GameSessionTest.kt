@@ -6,6 +6,7 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.engine.EngineException
 import com.google.common.truth.Truth.assertThat
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
@@ -14,7 +15,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GameSessionTest {
@@ -27,7 +27,7 @@ class GameSessionTest {
         val answered = mutableListOf<String>()
         var failures = 0
 
-        override suspend fun decide(game: Game, level: ComputerLevel): ComputerDecision {
+        override suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision {
             asked += game.position.fen
             delay(2.seconds)
             if (failures > 0) {

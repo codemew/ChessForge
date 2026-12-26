@@ -52,8 +52,8 @@ import com.chessforge.design.ForgeIconButton
 import com.chessforge.design.PageTitle
 import com.chessforge.design.Quiet
 import com.chessforge.game.GameMode
+import com.chessforge.play.art
 import com.chessforge.play.gameTitle
-import com.chessforge.play.opponent
 import com.chessforge.play.resultText
 import com.chessforge.design.R as DesignR
 
@@ -133,7 +133,7 @@ private fun outcomeArt(game: GameSummary): Art {
     val mode = game.mode
     return when {
         result.winner == null -> Art.HANDSHAKE
-        mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.level.opponent.art
+        mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.art
         else -> Art.TROPHY
     }
 }

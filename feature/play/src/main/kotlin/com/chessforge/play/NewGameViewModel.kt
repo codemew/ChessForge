@@ -1,18 +1,27 @@
 package com.chessforge.play
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chessforge.data.GameRepository
+import com.chessforge.data.ReviewRepository
 import com.chessforge.data.played
-import com.chessforge.player.Played
+import com.chessforge.player.Challenge
+import com.chessforge.player.nextChallenge
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-class NewGameViewModel(games: GameRepository) : ViewModel() {
+/** What is known before a new game. [challenge] is null while there are no results to go by. */
+@Immutable
+data class NewGameState(val challenge: Challenge?, val hasTwin: Boolean)
 
-    /** The results so far, from which a level can be suggested. Null until they have been read. */
-    val results: StateFlow<List<Played>?> =
-        games.summaries.map { it.played() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+class NewGameViewModel(games: GameRepository, reviews: ReviewRepository) : ViewModel() {
+
+    /** Null until everything has been read. */
+    val state: StateFlow<NewGameState?> = combine(games.summaries, reviews.player) { summaries, player ->
+        val played = summaries.played()
+        NewGameState(if (played.isEmpty()) null else nextChallenge(played, player.focus), hasTwin = player.isMeaningful)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

@@ -17,6 +17,7 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
+import com.chessforge.knowledge.Trap
 
 @Immutable
 data class GameUiState(
@@ -31,6 +32,8 @@ data class GameUiState(
     val review: ReviewUi? = null,
     /** Kinds of mistakes that keep coming back, with the number of games they happened in. */
     val knownMistakes: Map<Cause, Int> = emptyMap(),
+    /** A well-known trap the player has fallen for in this game. */
+    val trap: Trap? = null,
 ) {
     val game: Game get() = session.game
     val mode: GameMode get() = session.mode
@@ -125,6 +128,8 @@ data class Variation(
 
 /** Everything a player can do on the game screen. */
 interface GameActions {
+    /** Opens the lesson about a trap. */
+    fun learn(trap: Trap)
     fun play(move: Move)
     fun undo()
     fun redo()

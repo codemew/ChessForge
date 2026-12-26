@@ -171,6 +171,7 @@ private fun reason(next: NextLesson): String? = when (next) {
 private val ARTS = mapOf(
     "fundamentals" to Art.PAWN, "opening" to Art.COMPASS, "tactics" to Art.SWORDS, "position" to Art.TARGET,
     "repertoire" to Art.BOOKS, "middlegame" to Art.BRAIN, "endgame" to Art.CROWN, "advanced" to Art.TROPHY,
+    "traps" to Art.WARNING,
 )
 
 @Composable

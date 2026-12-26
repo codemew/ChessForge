@@ -3,6 +3,7 @@ package com.chessforge.player
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Quality
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -116,6 +117,18 @@ class PlayerModel internal constructor(games: List<GameCounts>, moves: List<Judg
         val habit = Habit(measure, count, gamesWith(measure), usual(measure) ?: return null, trend(measure))
         val differsMuch = odds(count.share) / odds(habit.usual) !in 1 / NOTABLE..NOTABLE
         return habit.takeIf { differsMuch && abs(surprise(measure, count)) >= CERTAIN }
+    }
+
+    /**
+     * How much more or less than others of the same strength the player does something: 0 for just as much, above 0 for
+     * more. With few occasions it stays close to 0.
+     */
+    fun leaning(measure: Measure): Double {
+        val count = count(window, measure)
+        val usual = usual(measure) ?: return 0.0
+        if (count.occasions == 0) return 0.0
+        val weight = count.occasions / (count.occasions + if (measure.isOncePerGame) 8.0 else 25.0)
+        return (ln(odds(count.share) / odds(usual)) * weight).coerceIn(-1.5, 1.5)
     }
 
     private fun usual(measure: Measure): Double? = overall.estimate?.let { norm(measure).rate(it.rating) }

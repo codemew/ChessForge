@@ -20,10 +20,12 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
+import com.chessforge.game.Style
 import com.chessforge.player.Attempt
 import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
 import com.google.common.truth.Truth.assertThat
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -34,7 +36,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class ReviewStorageTest {
@@ -352,5 +353,15 @@ class ReviewStorageTest {
         assertThat(storage.teaching.memoryFor("a").times("trap:legal")).isEqualTo(2)
         assertThat(storage.study.lessons.first()).isEmpty()
         assertThat(storage.study.seenAt()).isEmpty()
+    }
+
+    @Test
+    fun `games from before there were styles are played without one`() = runTest {
+        val fen = Game.new().start.fen
+        val file = earlier(6) {
+            execSQL("$games,coaching,lesson) VALUES ('a','BLACK','LEVEL_5',1,NULL,NULL,NULL,'$fen','e2e4','-','',NULL,NULL,1,2,'$fen',1,0,'LIVELY','scotch')")
+        }
+        assertThat(open(file).games.load("a")!!.mode)
+            .isEqualTo(GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_5, takebacksAllowed = true, Coaching.LIVELY, "scotch", Style.UNIVERSAL, opening = null))
     }
 }

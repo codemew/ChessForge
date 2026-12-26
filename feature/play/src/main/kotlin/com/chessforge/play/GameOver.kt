@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Side
 import com.chessforge.coach.Puns
+import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.Confetti
@@ -41,6 +42,7 @@ import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SpeechBubble
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
+import com.chessforge.knowledge.Trap
 import com.chessforge.coach.R as PunR
 
 /** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
@@ -70,6 +72,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                 Quiet(resultText(result), style = MaterialTheme.typography.bodyLarge)
                 if (ui.hasCoach) SaidByHoot(ui, isWon)
                 Numbers(ui)
+                ui.trap?.let { Fallen(it, actions) }
                 if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.OWL)
                 val again = stringResource(R.string.play_play_again)
                 if (ui.canReview) {
@@ -101,9 +104,19 @@ private fun SaidByHoot(ui: GameUiState, isWon: Boolean) {
     }
 }
 
+/** Somebody who has just been caught is most willing to learn how it was done. */
+@Composable
+private fun Fallen(trap: Trap, actions: GameActions) = ActionCard(
+    Art.WARNING,
+    stringResource(R.string.play_trap_fell, trap.name),
+    stringResource(R.string.play_trap_learn),
+    trap.avoid,
+    { actions.learn(trap) },
+)
+
 private fun resultArt(mode: GameMode, result: GameResult): Art = when {
     result.winner == null -> Art.HANDSHAKE
-    mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.level.opponent.art
+    mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.art
     else -> Art.TROPHY
 }
 

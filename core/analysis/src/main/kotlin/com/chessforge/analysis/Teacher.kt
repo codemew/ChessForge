@@ -99,6 +99,8 @@ class Teacher(
     private val side: Side,
     private val level: ComputerLevel,
     private val memory: Memory,
+    /** Off when the player has already chosen what to play. */
+    private val offers: Boolean = true,
 ) {
     /** Topics already mentioned in this game. */
     private val told = mutableSetOf<String>()
@@ -118,7 +120,7 @@ class Teacher(
             Coaching.EVERYTHING -> 1
             else -> return null
         }
-        if (game.plies.isNotEmpty() || !game.isUsual || memory.gamesSinceOffer < pause) return null
+        if (!offers || game.plies.isNotEmpty() || !game.isUsual || memory.gamesSinceOffer < pause) return null
         val suited = when (level.number) {
             in 1..3 -> 1..1
             in 4..6 -> 1..2
@@ -153,6 +155,10 @@ class Teacher(
 
     /** The well-known trap that the last move has just fallen for. */
     fun trapIn(game: Game): Trap? = traps.at(game.position).firstOrNull { it.isSprung && it.trap.by != side }?.trap
+
+    /** The last well-known trap the player fell for in [game]. */
+    fun fallenFor(game: Game): Trap? = (1..minOf(game.plies.size, OPENING)).reversed()
+        .firstNotNullOfOrNull { ply -> traps.at(game.positionAt(ply)).firstOrNull { it.isSprung && it.trap.by != side }?.trap }
 
     // --- After the player's move ---
 
@@ -241,6 +247,9 @@ class Teacher(
     private val Game.isUsual get() = start == Position.START
 
     private companion object {
+        /** No known trap takes longer, in moves of both sides. */
+        const val OPENING = 30
+
         /** Own moves without a word, at least. */
         const val REST = 3
 

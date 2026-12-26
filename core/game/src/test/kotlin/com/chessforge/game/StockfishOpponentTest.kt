@@ -2,6 +2,7 @@ package com.chessforge.game
 
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Side
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.EngineLine
 import com.chessforge.engine.EngineStrength
@@ -9,11 +10,13 @@ import com.chessforge.engine.Score
 import com.chessforge.engine.SearchRequest
 import com.chessforge.engine.SearchResult
 import com.google.common.truth.Truth.assertThat
+import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
-import kotlin.random.Random
 
 class StockfishOpponentTest {
+
+    private fun versus(level: ComputerLevel) = GameMode.VersusComputer(Side.WHITE, level, takebacksAllowed = true)
 
     private class FixedEngine(private val lines: List<EngineLine>) : ChessEngine {
         var request: SearchRequest? = null
@@ -50,18 +53,67 @@ class StockfishOpponentTest {
     @Test
     fun `strong levels use Stockfish's own limiter`() = runBlocking {
         val engine = FixedEngine(lines)
-        StockfishOpponent(engine).decide(Game.new(), ComputerLevel.LEVEL_7)
+        StockfishOpponent(engine).decide(Game.new(), versus(ComputerLevel.LEVEL_7))
         assertThat(engine.request!!.strength).isEqualTo(EngineStrength.Limited(1900))
         assertThat(ComputerLevel.LEVEL_7.engineElo).isEqualTo(1900)
         assertThat(ComputerLevel.LEVEL_1.engineElo).isNull()
         assertThat(ComputerLevel.LEVEL_10.engineElo).isNull()
     }
 
+    /** Likes a certain move, and remembers another for the first turn. */
+    private class Fan(private val favourite: String, private val opening: String? = null) : Character {
+        val asked = mutableListOf<List<String>>()
+        override suspend fun remember(game: Game, mode: GameMode.VersusComputer) = opening?.let(Move::parseUci)
+        override suspend fun appeal(game: Game, mode: GameMode.VersusComputer, lines: List<EngineLine>): List<Double> {
+            asked += lines.map { it.move.uci }
+            return lines.map { if (it.move.uci == favourite) 1.0 else 0.0 }
+        }
+    }
+
+    private fun styled(level: ComputerLevel, style: Style = Style.ATTACKER) = versus(level).copy(style = style)
+
+    @Test
+    fun `a style decides between moves that are about as good, and only between them`() = runBlocking {
+        val fan = Fan("d2d4")
+        assertThat(StockfishOpponent(FixedEngine(lines), character = fan).decide(Game.new(), styled(ComputerLevel.LEVEL_7))).isEqualTo(ComputerDecision.Play(Move.parseUci("d2d4")))
+        assertThat(fan.asked.single()).containsExactly("e2e4", "d2d4")
+        // Too much worse, however attractive.
+        assertThat(StockfishOpponent(FixedEngine(lines), character = Fan("a2a3")).decide(Game.new(), styled(ComputerLevel.LEVEL_7))).isEqualTo(ComputerDecision.Play(Move.parseUci("e2e4")))
+    }
+
+    @Test
+    fun `a mistake of the level stays a mistake`() = runBlocking {
+        val lines = listOf(line("e2e4", 40), line("d2d4", 30), line("f2f3", -400), line("g2g4", -420))
+        assertThat(StockfishOpponent.choose(lines, Move.parseUci("f2f3"), 40) { each -> each.map { if (it.move.uci == "g2g4" || it.move.uci == "e2e4") 1.0 else 0.0 } }.uci).isEqualTo("g2g4")
+    }
+
+    @Test
+    fun `a decided game is finished without style`() = runBlocking {
+        val lines = listOf(line("e2e4", 1_200), line("d2d4", 1_190))
+        assertThat(StockfishOpponent(FixedEngine(lines), character = Fan("d2d4")).decide(Game.new(), styled(ComputerLevel.LEVEL_8))).isEqualTo(ComputerDecision.Play(Move.parseUci("e2e4")))
+    }
+
+    @Test
+    fun `what is known by heart needs no engine, unless it is not legal`() = runBlocking {
+        val engine = FixedEngine(lines)
+        assertThat(StockfishOpponent(engine, character = Fan("d2d4", opening = "g1f3")).decide(Game.new(), styled(ComputerLevel.LEVEL_7))).isEqualTo(ComputerDecision.Play(Move.parseUci("g1f3")))
+        assertThat(engine.request).isNull()
+        assertThat(StockfishOpponent(engine, character = Fan("d2d4", opening = "e7e5")).decide(Game.new(), styled(ComputerLevel.LEVEL_7))).isEqualTo(ComputerDecision.Play(Move.parseUci("d2d4")))
+    }
+
+    @Test
+    fun `the plain style leaves everything to the level`() = runBlocking {
+        val fan = Fan("d2d4")
+        StockfishOpponent(FixedEngine(lines), character = fan).decide(Game.new(), styled(ComputerLevel.LEVEL_7, Style.UNIVERSAL))
+        StockfishOpponent(FixedEngine(lines), character = fan).decide(Game.new(), styled(ComputerLevel.LEVEL_2, Style.UNIVERSAL))
+        assertThat(fan.asked).isEmpty()
+    }
+
     @Test
     fun `claims an available draw only when not better`() = runBlocking {
         val drawn = Game.new(Fen.parse("4k3/8/8/8/8/8/8/R3K3 b - - 100 80"))
         fun decide(score: Int) = runBlocking {
-            StockfishOpponent(FixedEngine(listOf(line("e8e7", score)))).decide(drawn, ComputerLevel.LEVEL_10)
+            StockfishOpponent(FixedEngine(listOf(line("e8e7", score)))).decide(drawn, versus(ComputerLevel.LEVEL_10))
         }
         assertThat(decide(-500)).isEqualTo(ComputerDecision.ClaimDraw)
         assertThat(decide(500)).isEqualTo(ComputerDecision.Play(Move.parseUci("e8e7")))

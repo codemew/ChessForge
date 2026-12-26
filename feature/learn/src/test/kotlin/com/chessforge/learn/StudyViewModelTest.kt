@@ -103,6 +103,11 @@ class StudyViewModelTest {
                 play(step.problem.line[before.played])
                 main.scheduler.advanceUntilIdle()
             }
+            is Step.Avoid -> {
+                await { state -> (state as StudyState.Ready).ui.takeIf { it.isPlayable } }
+                play(step.position.legalMoves.first { it != step.slip })
+                stage<Stage.Done>()
+            }
             is Step.Touch -> step.squares.forEach(::touch)
             is Step.Ask -> answer(0)
         }
@@ -209,6 +214,36 @@ class StudyViewModelTest {
         assertThat(study.stage<Stage.Done>().outcome).isEqualTo(Outcome.SHOWN)
         val end = study.ui()
         assertThat(end.played).isEqualTo((end.step as Step.Find).problem.line.size)
+    }
+
+    @Test
+    fun `falling for a trap shows how it works, and any sound move walks past it`() = runBlocking<Unit> {
+        val step = academy.find("trap-shilling")!!.steps.first() as Step.Avoid
+        val study = open(StudyKind.LESSON, "trap-shilling")
+        study.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+        assertThat(study.ui().lastMove).isEqualTo(step.lead)
+        engine.bad += step.slip
+        study.play(step.slip)
+        assertThat(study.stage<Stage.NotYet>().move).isEqualTo(step.slip)
+        study.tryAgain()
+        study.solve()
+        assertThat(study.stage<Stage.Done>().outcome).isEqualTo(Outcome.WITH_HELP)
+
+        // Without the engine, too.
+        engine.isBroken = true
+        val again = open(StudyKind.REVISION, "trap-shilling")
+        while (again.ui().step !is Step.Avoid) {
+            val number = again.ui().number
+            again.solve()
+            again.next()
+            again.page(number + 1)
+        }
+        again.await { state -> (state as? StudyState.Ready)?.ui?.takeIf { it.isPlayable } }
+        again.play(step.slip)
+        again.stage<Stage.NotYet>()
+        again.tryAgain()
+        again.solve()
+        again.stage<Stage.Done>()
     }
 
     @Test

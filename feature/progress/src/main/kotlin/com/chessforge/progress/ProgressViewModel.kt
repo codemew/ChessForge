@@ -27,11 +27,11 @@ import com.chessforge.player.Task
 import com.chessforge.player.Today
 import com.chessforge.player.dueLessons
 import com.chessforge.player.newLesson
+import com.chessforge.player.nextChallenge
 import com.chessforge.player.planToday
 import com.chessforge.player.queue
 import com.chessforge.player.retention
 import com.chessforge.player.startOfDay
-import com.chessforge.player.suggestLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,7 +137,7 @@ class ProgressViewModel(
         val next = academy?.let { newLesson(it, lessons, player.focus, player.strength) }
         return ProgressState(
             player,
-            planToday(minutes, waiting, due.size, next, player.focus, suggestLevel(summaries.played()), today),
+            planToday(minutes, waiting, due.size, next, player.focus, nextChallenge(summaries.played(), player.focus), today),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
             due.firstOrNull(),

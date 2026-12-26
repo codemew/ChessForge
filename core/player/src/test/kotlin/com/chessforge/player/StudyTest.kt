@@ -2,6 +2,7 @@ package com.chessforge.player
 
 import com.chessforge.analysis.Cause
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.Style
 import com.chessforge.knowledge.Academy
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -85,7 +86,7 @@ class StudyTest {
 
     @Test
     fun `the plan makes room for revision and for something new`() {
-        val level = ComputerLevel.LEVEL_3
+        val level = Challenge(ComputerLevel.LEVEL_3, Style.UNIVERSAL, Challenge.Reason.NEXT)
         val next = NextLesson.Learn(academy.lessons.first())
         assertThat(planToday(30, 4, 2, next, null, level, Today())).containsExactly(
             Task.Revise(2, 6, isDone = false),

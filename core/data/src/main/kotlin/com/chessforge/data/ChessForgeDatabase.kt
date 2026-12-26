@@ -18,8 +18,11 @@ import kotlinx.coroutines.flow.Flow
         GameEntity::class, ReviewEntity::class, WarningEntity::class, HintEntity::class, FindingEntity::class,
         ObservationEntity::class, PracticeEntity::class, AttemptEntity::class, TopicEntity::class, LessonEntity::class, TryEntity::class,
     ],
-    version = 6,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
+    version = 7,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
+    ],
 )
 internal abstract class ChessForgeDatabase : RoomDatabase() {
     abstract fun games(): GameDao

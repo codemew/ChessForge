@@ -88,6 +88,7 @@ data class StudyUi(
         get() = when (step) {
             is Step.Show -> step.moves.take(told).fold(step.position) { position, told -> position.play(told.move) }
             is Step.Find -> if (played < 0) step.problem.origin else step.problem.after(played)
+            is Step.Avoid -> if (played < 0) step.origin else step.position
             else -> step.position
         }
 
@@ -108,10 +109,11 @@ data class StudyUi(
         get() = tried ?: when (step) {
             is Step.Show -> step.moves.getOrNull(told - 1)?.move
             is Step.Find -> if (played > 0) step.problem.line[played - 1] else step.problem.lead.takeIf { played == 0 }
+            is Step.Avoid -> step.lead.takeIf { played == 0 }
             else -> null
         }
 
-    val isPlayable: Boolean get() = step is Step.Find && stage is Stage.Thinking
+    val isPlayable: Boolean get() = (step is Step.Find || step is Step.Avoid) && stage is Stage.Thinking
     val isLast: Boolean get() = number == total
     val canGoBack: Boolean get() = kind == StudyKind.LESSON && (told > 0 || number > 1)
 }
@@ -216,7 +218,7 @@ class StudyViewModel(
         val stage = when {
             step is Step.Show -> Stage.Reading()
             done != null -> Stage.Done(done)
-            problem?.lead != null -> Stage.Watching
+            problem?.lead != null || step is Step.Avoid -> Stage.Watching
             else -> Stage.Thinking(firstHelp(step))
         }
         show(
@@ -271,6 +273,7 @@ class StudyViewModel(
 
     /** The problem as a game, so that the engine sees what led to it. */
     private fun game(ui: StudyUi, vararg next: Move): Game? {
+        if (ui.step is Step.Avoid) return (listOf(ui.step.lead) + next).fold(Game.new(ui.step.origin)) { game, move -> game.play(move) }
         val problem = (ui.step as? Step.Find)?.problem ?: return null
         return (listOfNotNull(problem.lead) + problem.line.take(ui.played) + next).fold(Game.new(problem.origin)) { game, move -> game.play(move) }
     }
@@ -279,7 +282,7 @@ class StudyViewModel(
 
     fun play(move: Move) {
         val ui = ui?.takeIf { it.isPlayable && it.position.isLegal(move) } ?: return
-        val problem = (ui.step as Step.Find).problem
+        val problem = (ui.step as? Step.Find)?.problem ?: return check(ui, move)
         when (problem.answer(ui.played, move)) {
             Answer.Solved -> finish(ui, move)
             is Answer.Right -> {
@@ -303,9 +306,12 @@ class StudyViewModel(
             } catch (_: EngineException) {
                 null
             }
+            val slip = (ui.step as? Step.Avoid)?.slip
             when {
+                // Anything that is not a real mistake walks past the trap. Without the engine, anything but the known one does.
+                slip != null && move != slip && (review == null || review.quality <= Quality.INACCURACY) -> finish(ui, move)
                 // No reason to complain about a good move, even if there is a better one.
-                review != null && review.quality <= Quality.GOOD -> show(ui.copy(stage = Stage.AlmostRight(move)))
+                slip == null && review != null && review.quality <= Quality.GOOD -> show(ui.copy(stage = Stage.AlmostRight(move)))
                 kind == StudyKind.EXAMINATION -> finish(ui, move, Outcome.SHOWN)
                 else -> {
                     hadHelp = true
@@ -351,7 +357,13 @@ class StudyViewModel(
         val ui = ui ?: return
         val stage = ui.stage as? Stage.Thinking ?: return
         when {
-            kind == StudyKind.EXAMINATION || ui.step !is Step.Find || stage.help >= 2 -> reveal(ui)
+            kind == StudyKind.EXAMINATION || stage.help >= 2 -> reveal(ui)
+            // Knowing that there is a trap is help enough.
+            ui.step is Step.Avoid && stage.help == 0 -> {
+                hadHelp = true
+                show(ui.copy(stage = Stage.Thinking(1)))
+            }
+            ui.step !is Step.Find -> reveal(ui)
             else -> {
                 hadHelp = true
                 val hasWords = ui.step.hint != null || ui.step.problem.themes.isNotEmpty()

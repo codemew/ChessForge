@@ -14,6 +14,7 @@ import com.chessforge.game.ComputerDecision
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.Game
+import com.chessforge.game.GameMode
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Traps
@@ -26,6 +27,8 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Test
 
 class CoachTest {
+
+    private fun versus(level: ComputerLevel) = GameMode.VersusComputer(Side.WHITE, level, takebacksAllowed = true)
 
     /** Thinks everything is equal, except positions named in [scores] (for the side to move). */
     private class FakeEngine(private val scores: Map<String, Int> = emptyMap()) : ChessEngine {
@@ -67,14 +70,14 @@ class CoachTest {
 
     @Test
     fun `a good move is met with silence`() = coached(FakeEngine(), Coaching.MISTAKES) { coach, log ->
-        assertThat(coach.beside(opponent).decide(game("e4"), ComputerLevel.LEVEL_1)).isEqualTo(ComputerDecision.Play(reply))
+        assertThat(coach.beside(opponent).decide(game("e4"), versus(ComputerLevel.LEVEL_1))).isEqualTo(ComputerDecision.Play(reply))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)
         assertThat(log.warnings).isEmpty()
     }
 
     @Test
     fun `the computer waits until the player stands by a mistake`() = coached(blunderEngine, Coaching.MISTAKES) { coach, log ->
-        val answer = async { coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1) }
+        val answer = async { coach.beside(opponent).decide(afterBlunder, versus(ComputerLevel.LEVEL_1)) }
         val warning = coach.state.first { it is CoachState.Warning } as CoachState.Warning
         assertThat(warning.step).isEqualTo(1)
         assertThat(warning.review.quality).isEqualTo(Quality.BLUNDER)
@@ -89,12 +92,12 @@ class CoachTest {
         assertThat(answer.await()).isEqualTo(ComputerDecision.Play(reply))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)
         // Coming back to the game must not bring the same warning up again.
-        assertThat(coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1)).isEqualTo(ComputerDecision.Play(reply))
+        assertThat(coach.beside(opponent).decide(afterBlunder, versus(ComputerLevel.LEVEL_1))).isEqualTo(ComputerDecision.Play(reply))
     }
 
     @Test
     fun `taking the move back ends the warning`() = coached(blunderEngine, Coaching.MISTAKES) { coach, _ ->
-        val answer = async { coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1) }
+        val answer = async { coach.beside(opponent).decide(afterBlunder, versus(ComputerLevel.LEVEL_1)) }
         coach.state.first { it is CoachState.Warning }
         answer.cancel()
         coach.state.first { it == CoachState.Silent }
@@ -109,7 +112,7 @@ class CoachTest {
         coached(engine, Coaching.MISTAKES) { coach, _ ->
             coach.watch(Game.new())
             coach.watch(game("e4"))
-            coach.beside(opponent).decide(game("e4"), ComputerLevel.LEVEL_1)
+            coach.beside(opponent).decide(game("e4"), versus(ComputerLevel.LEVEL_1))
             // Once for the position before the move and once for the one after it.
             assertThat(engine.searches).isEqualTo(2)
         }
@@ -117,7 +120,7 @@ class CoachTest {
 
     @Test
     fun `with hints only the coach never interrupts`() = coached(blunderEngine, Coaching.HINTS) { coach, _ ->
-        assertThat(coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1)).isEqualTo(ComputerDecision.Play(reply))
+        assertThat(coach.beside(opponent).decide(afterBlunder, versus(ComputerLevel.LEVEL_1))).isEqualTo(ComputerDecision.Play(reply))
         assertThat(coach.state.value).isEqualTo(CoachState.Silent)
     }
 
@@ -127,7 +130,7 @@ class CoachTest {
         coached(engine, Coaching.OFF) { coach, _ ->
             coach.watch(Game.new())
             coach.ask()
-            coach.beside(opponent).decide(afterBlunder, ComputerLevel.LEVEL_1)
+            coach.beside(opponent).decide(afterBlunder, versus(ComputerLevel.LEVEL_1))
             assertThat(coach.state.value).isEqualTo(CoachState.Silent)
             assertThat(engine.searches).isEqualTo(0)
         }
@@ -195,7 +198,7 @@ class CoachTest {
                     assertThat(log.hints).contains(game.plies.size + 1 to CoachState.LAST_STEP)
                     game = game.play(move)
                 } else {
-                    assertThat(coach.beside(opponent).decide(game, ComputerLevel.LEVEL_2)).isEqualTo(ComputerDecision.Play(move))
+                    assertThat(coach.beside(opponent).decide(game, versus(ComputerLevel.LEVEL_2))).isEqualTo(ComputerDecision.Play(move))
                     game = game.play(move)
                 }
                 coach.watch(game)
@@ -213,7 +216,7 @@ class CoachTest {
         coach.accept()
         coach.watch(game("a3"))
         assertThat((coach.talk { it.back != null }.back as Thought.LessonOver).isComplete).isFalse()
-        assertThat(coach.beside(opponent).decide(game("a3"), ComputerLevel.LEVEL_2)).isEqualTo(ComputerDecision.Play(reply))
+        assertThat(coach.beside(opponent).decide(game("a3"), versus(ComputerLevel.LEVEL_2))).isEqualTo(ComputerDecision.Play(reply))
         coach.watch(game("a3 e5"))
         assertThat((coach.state.value as CoachState.Talk).back).isInstanceOf(Thought.LessonOver::class.java)
         coach.watch(game("a3 e5 b3"))
@@ -223,7 +226,7 @@ class CoachTest {
 
     @Test
     fun `the computer opens the game only after the offer has been answered`() = taught(Coaching.LIVELY, Side.BLACK) { coach, _ ->
-        val first = async { coach.beside(opponent).decide(Game.new(), ComputerLevel.LEVEL_2) }
+        val first = async { coach.beside(opponent).decide(Game.new(), versus(ComputerLevel.LEVEL_2)) }
         coach.talk { it.ahead is Thought.Offer }
         assertThat(first.isCompleted).isFalse()
         coach.dismiss()
@@ -254,7 +257,7 @@ class CoachTest {
         coach.watch(game("a3 a6"))
         coach.talk { it.ahead != null }
         coach.watch(played)
-        coach.beside(opponent).decide(played, ComputerLevel.LEVEL_2)
+        coach.beside(opponent).decide(played, versus(ComputerLevel.LEVEL_2))
         val word = coach.talk { it.back != null }.back
         assertThat(word).isInstanceOf(Thought.Sound::class.java)
         coach.watch(played.play(Move.parseUci("b7b6")))

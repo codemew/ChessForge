@@ -12,18 +12,22 @@ import com.chessforge.game.ComputerStatus
 import com.chessforge.game.EndReason
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 
 @Composable
 fun gameTitle(mode: GameMode): String = when (mode) {
-    is GameMode.VersusComputer -> stringResource(R.string.play_title_computer, stringResource(mode.level.opponent.label), mode.level.number)
+    is GameMode.VersusComputer -> stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
     is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, mode.whiteName, mode.blackName)
 }
 
 /** What kind of game it is, in two or three words. */
 @Composable
 fun gameKind(mode: GameMode): String = when (mode) {
-    is GameMode.VersusComputer -> stringResource(if (mode.takebacksAllowed) R.string.play_kind_training else R.string.play_kind_serious)
+    is GameMode.VersusComputer -> {
+        val kind = stringResource(if (mode.takebacksAllowed) R.string.play_kind_training else R.string.play_kind_serious)
+        if (mode.style == Style.TWIN) kind else stringResource(R.string.play_kind_style, kind, stringResource(mode.style.label))
+    }
     is GameMode.TwoPlayers -> mode.timeControl?.let { timeText(it) } ?: stringResource(R.string.play_kind_two_players)
 }
 
@@ -36,7 +40,7 @@ internal fun timeText(time: TimeControl): String {
 @Composable
 fun playerName(mode: GameMode, side: Side): String = when (mode) {
     is GameMode.VersusComputer ->
-        if (side == mode.humanSide) stringResource(R.string.play_you) else stringResource(mode.level.opponent.label)
+        if (side == mode.humanSide) stringResource(R.string.play_you) else stringResource(mode.label)
     is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
 }
 
@@ -49,7 +53,7 @@ internal fun sideName(side: Side): String =
 internal fun statusText(ui: GameUiState): String {
     val game = ui.game
     if (ui.review?.variation != null) return stringResource(R.string.play_review_variation)
-    val opponent = (ui.mode as? GameMode.VersusComputer)?.let { stringResource(it.level.opponent.label) }.orEmpty()
+    val opponent = (ui.mode as? GameMode.VersusComputer)?.let { stringResource(it.label) }.orEmpty()
     if (ui.coach is CoachState.Warning) return stringResource(R.string.play_status_waiting, opponent)
     if (ui.isLookingBack) {
         return if (ui.shownPly == 0) {
@@ -81,7 +85,7 @@ private fun outcomeText(mode: GameMode, winner: Side?): String = when {
     winner == null -> stringResource(R.string.play_status_draw)
     mode is GameMode.TwoPlayers -> stringResource(R.string.play_status_player_won, if (winner == Side.WHITE) mode.whiteName else mode.blackName)
     winner == (mode as GameMode.VersusComputer).humanSide -> stringResource(R.string.play_status_you_won)
-    else -> stringResource(R.string.play_status_player_won, stringResource(mode.level.opponent.label))
+    else -> stringResource(R.string.play_status_player_won, stringResource(mode.label))
 }
 
 /** "12. " style position in the game, for example `12…` after Black's twelfth move. */

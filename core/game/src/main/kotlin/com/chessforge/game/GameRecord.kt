@@ -37,7 +37,6 @@ sealed interface GameMode {
     /** The same game once more. An opening that was taught has been seen. */
     fun again(): GameMode = if (this is VersusComputer) copy(lesson = null) else this
 
-
     data class VersusComputer(
         val humanSide: Side,
         val level: ComputerLevel,
@@ -47,6 +46,9 @@ sealed interface GameMode {
         val coaching: Coaching = Coaching.OFF,
         /** The opening the coach teaches in this game, while both sides play along; see `OpeningGuide.id`. */
         val lesson: String? = null,
+        val style: Style = Style.UNIVERSAL,
+        /** The opening the computer heads for, whoever plays it; see `OpeningGuide.id`. The player is free to avoid it. */
+        val opening: String? = null,
     ) : GameMode {
         init {
             require(takebacksAllowed || coaching == Coaching.OFF && lesson == null) { "A serious game has no coach" }
@@ -80,7 +82,7 @@ data class GameRecord(
 
     /** [date] uses the PGN form `YYYY.MM.DD`. */
     fun toPgn(date: String, you: String = "Player", computer: String = "Stockfish"): String {
-        val computerName = (mode as? GameMode.VersusComputer)?.let { "$computer (level ${it.level.number})" } ?: computer
+        val computerName = (mode as? GameMode.VersusComputer)?.let { "$computer (level ${it.level.number}${if (it.style == Style.UNIVERSAL) "" else ", ${it.style.name.lowercase()}"})" } ?: computer
         val result = game.result
         val tags = buildList {
             add("Event" to if (mode is GameMode.VersusComputer) "ChessForge training game" else "ChessForge two-player game")

@@ -1,0 +1,183 @@
+# What the computer plays from memory. Each line: who plays it, which styles like it, then the moves.
+# Moves of the other side are only the ones it knows an answer to; a line is entered from any order of moves.
+# RepertoireTest has Stockfish check every move of the side that plays the line. Gambits may cost a little.
+
+# White, 1.e4 e5
+white attacker gambiteer initiative: e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 Bc4 d5 exd5
+white attacker gambiteer: e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1
+white attacker gambiteer: e4 e5 f4 d5 exd5 exf4 Nf3 Nf6
+white attacker gambiteer: e4 e5 f4 Bc5 Nf3 d6 c3 Nf6 d4
+white attacker initiative trapper: e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4
+white attacker initiative: e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 h4 g4 Ng5
+white gambiteer initiative hunter: e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O
+white gambiteer initiative: e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bb6 a4 a6 Nc3
+white gambiteer trapper: e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 e5 d5 Bb5 Ne4 Nxd4
+white gambiteer: e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3 dxc3 Bxf7+ Kxf7 Qd5+ Ke8 Qh5+ g6 Qxc5
+white gambiteer: e4 e5 d4 exd4 c3 dxc3 Nxc3 Nc6 Bc4
+white hunter trapper universal initiative: e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6
+white universal hunter materialist: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O
+white universal defender positional: e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 O-O d6 c3
+white initiative hunter universal: e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5
+white initiative hunter: e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7
+white universal positional squeezer: e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3
+white endgame: e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4
+white endgame: e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1
+white endgame positional: e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Be7 Bf1
+white defender: e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6
+white defender endgame: e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 Bd3
+white universal materialist hunter: e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3
+white attacker initiative: e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Be7 Be3 O-O Qd2
+white endgame: e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Qe2 Qe7 d3 Nf6 Bg5
+white universal attacker hunter initiative squeezer: e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3
+white universal attacker positional: e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O
+white trapper: e4 e5 Bc4 Nc6 Qh5
+white trapper hunter: e4 e5 Bc4 Nf6 d3 Bc5 Nc3
+white trapper: e4 e5 Bc4 Bc5 Qh5 Qe7 Nf3 Nc6 Ng5
+
+# White, 1.e4 c5
+white attacker hunter: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2
+white attacker hunter: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4
+white hunter universal: e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3
+white universal positional: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3
+white hunter universal: e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be2
+white attacker initiative: e4 c5 Nc3 Nc6 f4 g6 Nf3 Bg7 Bc4 e6 f5
+white attacker: e4 c5 Nc3 d6 f4 Nc6 Nf3 g6 Bc4 Bg7 O-O
+white gambiteer initiative: e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O
+white gambiteer trapper: e4 c5 d4 cxd4 c3 Nf6 e5 Nd5 Nf3
+white materialist universal defender: e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6
+white materialist defender: e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3
+white positional squeezer: e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7 Re1 e5 Bxc6
+white positional squeezer endgame: e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7 O-O Nc6 c3 Nf6 Re1
+white squeezer: e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 Be3
+
+# White, other answers to 1.e4
+white attacker squeezer initiative: e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 Nh6 b4
+white gambiteer: e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O
+white attacker hunter universal: e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3
+white hunter universal: e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4
+white positional universal: e4 e6 d4 d5 Nd2 c5 exd5 exd5 Ngf3 Nc6 Bb5
+white endgame defender materialist: e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O
+white attacker squeezer: e4 c6 d4 d5 e5 Bf5 h4 h5 c4 e6 Nc3
+white squeezer positional: e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O
+white gambiteer attacker: e4 c6 d4 d5 f3 dxe4 fxe4 e5 Nf3
+white initiative hunter: e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3
+white endgame defender materialist: e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4
+white universal: e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3
+white universal materialist initiative hunter attacker: e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4
+white materialist universal: e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4
+white attacker hunter: e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3
+white universal positional: e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O
+white attacker: e4 g6 d4 Bg7 Nc3 d6 Be3 a6 Qd2
+white universal initiative: e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2
+white attacker hunter: e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4
+
+# White, 1.d4
+white positional universal squeezer: d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3
+white positional endgame: d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3
+white positional universal: d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3
+white endgame defender: d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bf4 Nc6 e3
+white positional universal: d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O
+white gambiteer initiative: d4 d5 c4 dxc4 e4 e5 Nf3 exd4 Bxc4
+white positional squeezer: d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2
+white positional squeezer: d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O
+white squeezer universal: d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O
+white attacker: d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3
+white positional: d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3
+white universal: d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3
+white squeezer: d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3
+white squeezer defender positional: d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6 Bg3
+white squeezer defender: d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O
+white defender: d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3
+white gambiteer: d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3
+white attacker trapper: d4 Nf6 Bg5 d5 e3 e6 Nd2 Be7 Ngf3
+white positional: d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O
+white attacker gambiteer: d4 f5 e4 fxe4 Nc3 Nf6 Bg5
+
+# White, flank openings
+white positional squeezer: c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O
+white positional squeezer: c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7
+white squeezer counterattacker: c4 Nf6 Nc3 e6 e4 d5 e5
+white counterattacker: Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4
+white counterattacker: Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d3 d6 e4
+white counterattacker: Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5
+white counterattacker: Nf3 d5 c4 d4 b4
+white counterattacker: e4 e6 d3 d5 Nd2 Nf6 Ngf3 Be7 g3 O-O Bg2
+white counterattacker: e4 c5 Nf3 e6 d3 Nc6 g3 g6 Bg2 Bg7 O-O
+white counterattacker: Nf3 c5 c4 Nf6 Nc3 Nc6 g3
+white defender: Nf3 d5 d4 Nf6 Bf4 e6 e3
+
+# Black against 1.e4
+black universal positional: e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O
+black gambiteer attacker: e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5
+black gambiteer attacker: e4 e5 Nf3 Nc6 Bb5 f5 Nc3 fxe4 Nxe4 d5
+black endgame defender: e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5
+black initiative gambiteer attacker hunter: e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6
+black universal hunter initiative: e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O
+black materialist universal: e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4
+black universal: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O
+black trapper: e4 e5 Nf3 Nc6 Bc4 Nd4
+black universal: e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7
+black hunter trapper: e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7
+black universal defender: e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6
+black materialist gambiteer: e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6
+black counterattacker gambiteer initiative: e4 e5 f4 d5 exd5 exf4 Nf3 Nf6
+black materialist: e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d5
+black universal initiative: e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7
+black universal: e4 e5 Bc4 Nf6 d3 Nc6 Nf3 Be7
+black trapper: e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5
+black defender endgame: e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7
+black defender: e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O
+black hunter attacker counterattacker: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7
+black hunter counterattacker: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7
+black attacker counterattacker hunter: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6
+black initiative hunter: e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5
+black counterattacker: e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6
+black counterattacker attacker hunter: e4 c5 Nc3 Nc6 f4 g6 Nf3 Bg7
+black materialist counterattacker: e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6
+black squeezer counterattacker: e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Nc3 Qc7 Bd3 Nf6
+black defender positional squeezer: e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7
+black counterattacker: e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7
+black defender squeezer counterattacker: e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 Nh6
+black defender squeezer positional: e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7 Bd3 c5 c3 Nc6
+black defender: e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6
+black positional defender squeezer universal: e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7
+black positional squeezer defender: e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5
+black endgame positional: e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4
+black endgame: e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6
+black initiative materialist: e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5
+black gambiteer initiative: e4 d5 exd5 Nf6 c4 e6 dxe6 Bxe6
+black initiative: e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6
+black counterattacker: e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 Nc6
+black counterattacker trapper: e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7
+
+# Black against 1.d4
+black positional universal defender squeezer: d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6
+black trapper: d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5
+black gambiteer trapper: d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3
+black materialist endgame universal: d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6
+black positional squeezer defender: d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4
+black endgame: d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bf4 Nc6 e3 Bf5
+black positional universal: d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6
+black positional squeezer: d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7 Bg2 c6
+black attacker counterattacker: d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7
+black attacker counterattacker: d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 e5
+black hunter initiative counterattacker: d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5
+black hunter counterattacker: d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8
+black gambiteer initiative: d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6
+black gambiteer trapper: d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7
+black attacker: d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O c4 d6
+black attacker: d4 f5 c4 Nf6 g3 e6 Bg2 d5 Nf3 c6 O-O Bd6
+black universal positional defender: d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6
+black hunter initiative: d4 d5 Bf4 c5 e3 Nc6 Nf3 Nf6
+black universal defender squeezer endgame: d4 d5 Nf3 Nf6 Bf4 e6 e3 Bd6
+black counterattacker attacker hunter: d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6
+black counterattacker attacker: d4 Nf6 Nf3 g6 c4 Bg7 g3 O-O Bg2 d6 O-O
+
+# Black against flank openings
+black universal positional endgame: c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7
+black defender squeezer: c4 e6 Nc3 d5 d4 Nf6
+black counterattacker attacker: c4 Nf6 Nc3 g6 e4 d6 d4 Bg7
+black positional defender: Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5
+black initiative gambiteer: Nf3 d5 c4 d4 g3 c5
+black universal: Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4
+black counterattacker attacker hunter: Nf3 Nf6 c4 g6 Nc3 Bg7

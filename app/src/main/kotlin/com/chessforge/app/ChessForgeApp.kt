@@ -31,6 +31,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -61,9 +62,11 @@ import com.chessforge.design.forge
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Course
 import com.chessforge.knowledge.Lesson
+import com.chessforge.knowledge.Trap
 import com.chessforge.learn.AcademyActions
 import com.chessforge.learn.AcademyScreen
 import com.chessforge.learn.AcademyViewModel
@@ -86,9 +89,9 @@ import com.chessforge.play.NewTwoPlayerGameScreen
 import com.chessforge.play.PracticeActions
 import com.chessforge.play.PracticeScreen
 import com.chessforge.play.PracticeViewModel
+import com.chessforge.player.Challenge
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
-import com.chessforge.player.suggestLevel
 import com.chessforge.progress.Claim
 import com.chessforge.progress.EvidenceScreen
 import com.chessforge.progress.EvidenceViewModel
@@ -124,8 +127,8 @@ import com.chessforge.play.R as PlayR
 
 @Serializable internal data object LicencesRoute
 
-/** [level] is the opponent chosen before, or 0. */
-@Serializable internal data class NewComputerGameRoute(val level: Int = 0)
+/** [level] is the opponent chosen before, or 0. [style] is the name of their [Style], or null for their own. */
+@Serializable internal data class NewComputerGameRoute(val level: Int = 0, val style: String? = null)
 
 /** [minutes] and [increment] are the clock chosen before, or 0. */
 @Serializable internal data class NewTwoPlayerGameRoute(val minutes: Int = 0, val increment: Int = 0)
@@ -229,7 +232,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val actions = remember(navigator) {
                 object : HomeActions {
                     override fun resume(gameId: String) = navigator.navigate(GameRoute(gameId)) { launchSingleTop = true }
-                    override fun playComputer(level: ComputerLevel?) = navigator.navigate(NewComputerGameRoute(level?.number ?: 0)) { launchSingleTop = true }
+                    override fun playComputer(level: ComputerLevel?, style: Style?) =
+                        navigator.navigate(NewComputerGameRoute(level?.number ?: 0, style?.name)) { launchSingleTop = true }
                     override fun playFriend(time: TimeControl?) =
                         navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
@@ -248,13 +252,14 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<NewComputerGameRoute> { entry ->
             val route = entry.toRoute<NewComputerGameRoute>()
             // The results are read first, so that the level does not jump while the page is open.
-            val model = viewModel { NewGameViewModel(container.games) }
-            val results by model.results.collectAsStateWithLifecycle()
+            val model = viewModel { NewGameViewModel(container.games, container.reviews) }
+            val known by model.state.collectAsStateWithLifecycle()
+            val openings by produceState(emptyList()) { value = container.openings() }
             val settings by container.settings.settings.collectAsStateWithLifecycle(null)
             val usual = settings?.coaching ?: return@composable
-            results?.let { played ->
+            known?.let { (challenge, hasTwin) ->
                 NewComputerGameScreen(
-                    suggested = played.takeIf { it.isNotEmpty() }?.let(::suggestLevel),
+                    suggested = challenge,
                     onStart = { mode ->
                         // A serious game says nothing about how much the player wants to hear in others.
                         (mode as? GameMode.VersusComputer)?.takeIf { it.takebacksAllowed }?.let { container.setCoaching(it.coaching) }
@@ -262,7 +267,10 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
                     chosen = ComputerLevel.entries.firstOrNull { it.number == route.level },
+                    chosenStyle = Style.entries.firstOrNull { it.name == route.style },
                     usual = usual,
+                    openings = openings,
+                    hasTwin = hasTwin,
                 )
             }
         }
@@ -325,7 +333,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun setMinutes(minutes: Int) = model.setMinutes(minutes)
                     override fun practise() = navigator.navigate(PracticeRoute) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
-                    override fun play(level: ComputerLevel) = navigator.navigate(NewComputerGameRoute(level.number)) { launchSingleTop = true }
+                    override fun play(challenge: Challenge) =
+                        navigator.navigate(NewComputerGameRoute(challenge.level.number, challenge.style.name)) { launchSingleTop = true }
                     override fun showEvidence(cause: Cause) = navigator.navigate(EvidenceRoute(cause = cause.name)) { launchSingleTop = true }
                     override fun showEvidence(measure: Measure, happened: Boolean) =
                         navigator.navigate(EvidenceRoute(measure = measure.name, happened = happened)) { launchSingleTop = true }
@@ -384,7 +393,7 @@ private fun Updater.actions() = remember(this) {
 private fun GameDestination(route: GameRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
     val model = viewModel {
         GameViewModel(
-            route.id, container.games, container.reviews, container.opponent, container.analyst, container.clock,
+            route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
             container::teacherFor, container::setCoaching,
             reviewAt = route.reviewAt.takeIf { it > 0 },
         )
@@ -401,6 +410,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         is GameScreenState.Ready -> {
             val actions = remember(model, leave) {
                 object : GameActions {
+                    override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
                     override fun play(move: Move) = model.play(move)
                     override fun undo() = model.undo()
                     override fun redo() = model.redo()

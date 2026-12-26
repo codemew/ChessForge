@@ -15,6 +15,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameResult
 import com.chessforge.game.Seating
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 
 /**
@@ -32,6 +33,10 @@ internal data class GameEntity(
     val coaching: Coaching?,
     /** The opening being taught in this game, or null. */
     val lesson: String?,
+    /** Null in a two-player game and in games from before there were styles. */
+    val style: Style?,
+    /** The opening the computer heads for, or null. */
+    val opening: String?,
     /** Null in a computer game. */
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
@@ -66,6 +71,8 @@ internal fun GameRecord.toEntity(): GameEntity {
         takebacksAllowed = computer?.takebacksAllowed,
         coaching = computer?.coaching,
         lesson = computer?.lesson,
+        style = computer?.style,
+        opening = computer?.opening,
         whiteName = local?.whiteName,
         blackName = local?.blackName,
         seating = local?.seating,
@@ -106,7 +113,7 @@ internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentF
 
 private fun GameEntity.mode(): GameMode =
     if (humanSide != null) {
-        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson)
+        GameMode.VersusComputer(humanSide, requireNotNull(level), requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening)
     } else {
         GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), requireNotNull(seating), clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
     }

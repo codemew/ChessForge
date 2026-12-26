@@ -115,7 +115,7 @@ internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifie
         FriendCard(ui, mode, side, toMove, modifier, compact)
         return
     }
-    val opponent = (mode as GameMode.VersusComputer).level.opponent.takeIf { side != mode.humanSide }
+    val opponent = (mode as GameMode.VersusComputer).takeIf { side != mode.humanSide }
     Row(modifier.height(GameMetrics.PlayerRow).fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         if (opponent != null) ArtImage(opponent.art, if (compact) 30.dp else 40.dp) else SideDisc(side, toMove, null, 26.dp)
         Column(Modifier.weight(1f)) {
@@ -129,7 +129,7 @@ internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifie
                     if (lead > 0) Text("+$lead", color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.labelMedium)
                 }
                 opponent != null -> Text(
-                    stringResource(R.string.play_setup_level_value, mode.level.number),
+                    stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

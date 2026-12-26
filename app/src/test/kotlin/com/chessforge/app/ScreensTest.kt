@@ -10,8 +10,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -164,6 +166,13 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.onNodeWithText("Play the computer").performScrollTo().performClick()
         waitForText("Choose an opponent")
         check("new computer game")
+        compose.onNodeWithText("Whatever comes").performScrollTo().performClick()
+        waitForText("White chooses it")
+        check("new computer game, openings")
+        compose.onNodeWithTag("openings").performScrollToNode(hasText("Evans Gambit"))
+        compose.onNodeWithText("Evans Gambit").performClick()
+        compose.waitForIdle()
+        check("new computer game, opening chosen")
         compose.onNodeWithContentDescription("Back").performClick()
         waitForText("Play a friend")
         compose.onNodeWithText("Play a friend").performScrollTo().performClick()
@@ -192,10 +201,10 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
     /** These screens may scroll up and down, but nothing may leave the window sideways or be too small to touch. */
     private fun check(screen: String) {
         compose.waitForIdle()
-        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
         val least = 47.9f * compose.density.density
         for (control in compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()) {
             val bounds = Rect(control.positionInRoot, control.size.toSize())
+            val root = generateSequence(control) { it.parent }.last().boundsInRoot
             val where = "$name, $screen: ${control.label()} at $bounds"
             assertWithMessage("$where is inside the width").that(bounds.left >= 0 && bounds.right <= root.right).isTrue()
             // One that is scrolled partly out of view has no full touch area to measure.
@@ -204,9 +213,12 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
                     .that(minOf(control.touchBoundsInRoot.width, control.touchBoundsInRoot.height)).isAtLeast(least)
             }
         }
+        // A dialog has a root of its own.
+        val dialogs = compose.onAllNodes(isDialog())
+        val picture = if (dialogs.fetchSemanticsNodes().isEmpty()) compose.onRoot() else dialogs.onFirst()
         val file = File("build/screenshots/$screen - $name.jpg")
         file.parentFile!!.mkdirs()
-        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        file.outputStream().use { picture.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
     }
 
     private fun SemanticsNode.label() =

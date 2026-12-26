@@ -1,0 +1,15 @@
+# The lessons themselves are made from traps.txt. These are the course and the phrases its lessons share.
+
+course traps
+name Traps
+about Famous ways to go wrong. Walk past them, set them, and know when not to.
+goal Walk past it, set it, and know what it is worth.
+meet Your move. Play as you would in a game.
+set Now you have set the trap, and it has worked. What next?
+hint Checks first, then captures. The mistake has left something without cover.
+other That is good too, but it lets the other side off lightly. Look for more.
+worth Would you set this trap in a serious game?
+sound Yes. The moves are good even if nobody falls for it
+surprise Only as a surprise. Whoever knows it gets the better game
+force Always. It wins by force
+free Good moves with a sting in the tail. That is the best kind of trap.

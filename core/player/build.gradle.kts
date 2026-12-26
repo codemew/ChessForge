@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(projects.core.analysis)
+    api(projects.core.opponent)
 
     testImplementation(libs.kotlinx.coroutines.test)
 }

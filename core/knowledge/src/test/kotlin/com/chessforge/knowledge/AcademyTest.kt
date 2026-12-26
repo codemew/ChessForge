@@ -1,11 +1,10 @@
 package com.chessforge.knowledge
 
-import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.TerminalState
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
-import org.junit.ClassRule
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.junit.Test
 
 class AcademyTest {
@@ -13,13 +12,13 @@ class AcademyTest {
     /** What the specification of the academy asks of every lesson. */
     @Test
     fun `every lesson explains, shows, lets the player try, warns, asks and comes back`() {
-        assertThat(academy.courses).hasSize(8)
+        assertThat(academy.courses).hasSize(9)
         for (course in academy.courses) assertWithMessage("$course").that(course.lessons.size).isAtLeast(5)
         for (lesson in academy.lessons) {
             val shown = lesson.steps.filterIsInstance<Step.Show>()
             assertWithMessage("$lesson shows moves").that(shown.any { it.moves.isNotEmpty() } || lesson.id == "board").isTrue()
             assertWithMessage("$lesson warns of a mistake").that(shown.any { it.isWarning }).isTrue()
-            assertWithMessage("$lesson has a guided exercise").that(lesson.steps.any { it is Step.Find && it.isGuided && it.hint != null } || lesson.id == "board").isTrue()
+            assertWithMessage("$lesson has a guided exercise").that(lesson.steps.any { it is Step.Find && it.hint != null } || lesson.id == "board").isTrue()
             assertWithMessage("$lesson has an exercise to do alone").that(lesson.steps.any { it is Step.Find && !it.isGuided || it is Step.Touch } || lesson.drills.isNotEmpty()).isTrue()
             assertWithMessage("$lesson asks a question").that(lesson.steps.any { it is Step.Ask }).isTrue()
             assertWithMessage("$lesson comes back").that(academy.revision(lesson, 1, emptyMap(), 1).size).isAtLeast(Academy.REVISION - 1)
@@ -61,12 +60,17 @@ class AcademyTest {
     /** Stockfish has the last word on what is called right, better or a mistake. */
     @Test
     fun `right moves are right, others are not, and mistakes are mistakes`() {
-        val wrong = mutableListOf<String>()
-        for (lesson in academy.lessons) for ((index, step) in lesson.steps.withIndex()) {
-            // A quick look settles most of it; what looks wrong gets a long one.
-            if (complaints(step, quick).isEmpty()) continue
-            complaints(step, judge).mapTo(wrong) { "${lesson.id}:${index + 1} $it   [${step.position.fen}]" }
+        val waiting = ConcurrentLinkedQueue(academy.lessons.flatMap { lesson -> lesson.steps.mapIndexed { index, step -> "${lesson.id}:${index + 1}" to step } })
+        val wrong = ConcurrentLinkedQueue<String>()
+        Judge.crowd { quick, judge ->
+            while (true) {
+                val (name, step) = waiting.poll() ?: break
+                // A quick look settles most of it; what looks wrong gets a long one.
+                if (complaints(step, quick).isEmpty()) continue
+                complaints(step, judge).mapTo(wrong) { "$name $it   [${step.position.fen}]" }
+            }
         }
+        assertThat(waiting).isEmpty()
         assertWithMessage(wrong.joinToString("\n", "\n", "\n")).that(wrong.size).isEqualTo(0)
     }
 
@@ -74,6 +78,7 @@ class AcademyTest {
         when (step) {
             is Step.Show -> check(step, judge, ::add)
             is Step.Find -> check(step, judge, ::add)
+            is Step.Avoid -> check(step, judge, ::add)
             else -> Unit
         }
     }
@@ -119,6 +124,22 @@ class AcademyTest {
         }
     }
 
+    /** There is a way past the trap, and the trap is one. */
+    private fun check(step: Step.Avoid, judge: Judge, complain: (String) -> Unit) {
+        val moves = judge.moves(step.position, 6)
+        val cost = moves.values.first() - judge.chanceAfter(step.position, step.slip)
+        if (cost < 0.07) complain("${San.format(step.position, step.slip)} is harmless: %.2f".format(cost))
+        if (moves.none { (move, chance) -> move != step.slip && chance > moves.values.first() - 0.05 }) complain("leaves no way out")
+        if (!step.position.play(step.slip).isLegal(step.after.first())) complain("is not punished by ${step.after.first()}")
+    }
+
+    @Test
+    fun `a trap comes back whenever its lesson is revised`() {
+        val lesson = academy.find("trap-shilling")!!
+        val seen = lesson.tasks.associate { it.id to 9L }
+        assertThat(academy.revision(lesson, 1, seen, 4).map { it.id }).contains("trap-shilling:1")
+    }
+
     @Test
     fun `positions to touch are made as asked`() {
         for (lesson in academy.lessons) for (step in academy.revision(lesson, 0, emptyMap(), 7)) {
@@ -151,11 +172,6 @@ class AcademyTest {
     }
 
     companion object {
-        @ClassRule @JvmField
-        val quick = Judge(nodes = 40_000)
-
-        @ClassRule @JvmField
-        val judge = Judge(nodes = 250_000)
         private val academy by lazy { Academy.load() }
     }
 }

@@ -3,6 +3,10 @@ package com.chessforge.game
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
 import com.chessforge.engine.EngineException
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -10,10 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.ComparableTimeMark
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
 
 enum class ComputerStatus { IDLE, THINKING, FAILED }
 
@@ -217,7 +217,7 @@ class GameSession(
         search = scope.launch {
             val started = timeSource.markNow()
             val decision = try {
-                opponent.decide(game, mode.level)
+                opponent.decide(game, mode)
             } catch (_: EngineException) {
                 search = null
                 mutableState.value = state.value.copy(computer = ComputerStatus.FAILED)

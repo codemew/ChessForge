@@ -47,6 +47,26 @@ sealed interface Step {
         override val view get() = problem.side
     }
 
+    /**
+     * Somebody has just set a trap with [lead]. Any sound move will do, only [slip] will not.
+     *
+     * @property after how [slip] is punished.
+     * @property why how the trap works, for those who fall for it.
+     */
+    class Avoid(
+        override val id: String,
+        val origin: Position,
+        val lead: Move,
+        override val words: String,
+        val slip: Move,
+        val after: List<Move>,
+        val why: String,
+        override val praise: String?,
+    ) : Task {
+        override val position: Position = origin.play(lead)
+        override val view: Side get() = position.sideToMove
+    }
+
     /** Touch all [squares]. [from] is the piece in question, if there is one. */
     class Touch(
         override val id: String,
@@ -64,23 +84,28 @@ sealed interface Step {
 }
 
 /** Something the player comes to understand in ten minutes, and keeps by being asked again. */
-class Lesson internal constructor(block: Block, val steps: List<Step>) {
-    val id: String = block.id
-    val name: String = block["name"]
-
+class Lesson internal constructor(
+    val id: String,
+    val name: String,
     /** What can be done afterwards that could not be done before. */
-    val goal: String = block["goal"]
-    val pun: String = block["pun"]
-
+    val goal: String,
+    val pun: String,
+    val steps: List<Step>,
     /** What new positions to look for later: themes of [Problems], or `reach:knight` and the like. */
-    val drills: List<String> = block.find("drills")?.split(' ').orEmpty()
-    val rating: IntRange = block.find("rating")?.split(' ')?.map { it.toInt() }?.let { (from, to) -> from..to } ?: 400..1000
-
+    val drills: List<String>,
+    val rating: IntRange,
     /** The mistakes in games that this helps against, by the names of `Cause`. */
-    val helps: List<String> = block.find("helps")?.split(' ').orEmpty()
-
+    val helps: List<String> = emptyList(),
     /** The openings that go with it; see [OpeningGuide.id]. */
-    val openings: List<String> = block.find("openings")?.split(' ').orEmpty()
+    val openings: List<String> = emptyList(),
+) {
+    internal constructor(block: Block, steps: List<Step>) : this(
+        block.id, block["name"], block["goal"], block["pun"], steps,
+        drills = block.words("drills"),
+        rating = block.find("rating")?.split(' ')?.map { it.toInt() }?.let { (from, to) -> from..to } ?: 400..1000,
+        helps = block.words("helps"),
+        openings = block.words("openings"),
+    )
 
     val tasks: List<Step.Task> get() = steps.filterIsInstance<Step.Task>()
 
@@ -95,9 +120,8 @@ class Course internal constructor(block: Block, val lessons: List<Lesson>) {
 }
 
 /** The curriculum, from the first move to advanced play. */
-class Academy internal constructor(files: List<Sequence<String>>, val problems: Problems) {
+class Academy internal constructor(val courses: List<Course>, val problems: Problems) {
 
-    val courses: List<Course> = files.map(::readCourse)
     val lessons: List<Lesson> = courses.flatMap { it.lessons }
 
     init {
@@ -121,12 +145,14 @@ class Academy internal constructor(files: List<Sequence<String>>, val problems: 
         val target = span.first + (span.last - span.first) * stage.coerceIn(0, 4) / 4
         val (made, themes) = lesson.drills.partition { it.startsWith(Reach.PREFIX) }
         val question = lesson.tasks.filterIsInstance<Step.Ask>().minByOrNull { seenAt[it.id] ?: 0L }
-        val rest = count - if (question == null) 0 else 1
+        // The trap itself comes back every time, since it has to be seen in a game as well.
+        val traps = lesson.tasks.filterIsInstance<Step.Avoid>()
+        val rest = count - traps.size - if (question == null) 0 else 1
         val fresh = if (themes.isEmpty()) emptyList() else problems.choose(themes.toSet(), span, target, seenAt, rest - if (made.isEmpty()) 0 else rest / 2).map(::find)
         val reached = if (made.isEmpty()) emptyList() else List(rest - fresh.size) { Reach.make(made[it % made.size], random) }
         // A lesson about something no collection has is asked with its own positions.
-        val own = lesson.tasks.filter { it !is Step.Ask }.sortedBy { seenAt[it.id] ?: 0L }.take(rest - fresh.size - reached.size)
-        return (fresh + reached + own).shuffled(random) + listOfNotNull(question)
+        val own = lesson.tasks.filter { it !is Step.Ask && it !is Step.Avoid }.sortedBy { seenAt[it.id] ?: 0L }.take(rest - fresh.size - reached.size)
+        return (traps + fresh + reached + own).shuffled(random) + listOfNotNull(question)
     }
 
     /** A bit of everything in [course], to find out what is already known. Each task comes with its lesson. */
@@ -152,7 +178,8 @@ class Academy internal constructor(files: List<Sequence<String>>, val problems: 
         fun find(problem: Problem): Step.Find = Step.Find(problem, "", null, null, null, isGuided = false)
 
         /** Takes a moment on a slow phone, so call this off the main thread. */
-        fun load(language: String = "en", problems: Problems = Problems.load()): Academy = Academy(COURSES.map { readFile("academy/$it.txt", language) }, problems)
+        fun load(language: String = "en", problems: Problems = Problems.load()): Academy = 
+            Academy(COURSES.map { readCourse(readFile("academy/$it.txt", language)) } + trapCourse(Traps.load(language), readFile("academy/traps.txt", language)), problems)
     }
 }
 

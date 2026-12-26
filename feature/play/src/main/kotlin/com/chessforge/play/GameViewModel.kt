@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -86,9 +87,10 @@ class GameViewModel(
     private suspend fun run(record: GameRecord) {
         // A two-player game gets neither an opponent nor a coach, so nothing in it can ask the engine.
         val mode = record.mode as? GameMode.VersusComputer
+        val teacher = teacherFor(record)
         // A serious game has no coach. Any other may be given one at any time.
         val coach = mode?.takeIf { it.takebacksAllowed }?.let {
-            Coach(analyst, it.coaching, it.humanSide, viewModelScope, CoachLog(record.id), teacherFor(record), it.lesson)
+            Coach(analyst, it.coaching, it.humanSide, viewModelScope, CoachLog(record.id), teacher, it.lesson)
         }
         val session = GameSession(
             initial = record,
@@ -117,7 +119,10 @@ class GameViewModel(
         combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
             GameUiState(state, ply, viewing.flipped, saveFailed, advice, review)
-        }.combine(known) { ui, knownMistakes -> GameScreenState.Ready(ui.copy(knownMistakes = knownMistakes)) }
+        }.combine(known) { ui, knownMistakes -> ui.copy(knownMistakes = knownMistakes) }
+            .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
+                GameScreenState.Ready(ui.copy(trap = trap))
+            }
             .collect { mutableState.value = it }
     }
 

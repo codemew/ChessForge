@@ -3,6 +3,7 @@ package com.chessforge.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
@@ -25,10 +26,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -49,10 +49,13 @@ import com.chessforge.game.EndReason
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Openings
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -61,8 +64,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.util.concurrent.TimeUnit
 
 /** The app as shipped, except that Stockfish is the copy compiled for this machine. */
 class TestApplication : ChessForgeApplication() {
@@ -406,6 +407,25 @@ class AppTest {
         waitForText("Your move")
         val mode = savedGames().single().mode as GameMode.VersusComputer
         assertThat(mode.level).isEqualTo(ComputerLevel.LEVEL_7)
+    }
+
+    @Test
+    fun `the computer plays the style and the opening that were asked for`() {
+        waitForText("Play the computer").performClick()
+        waitForText("Gambler").performScrollTo().performClick()
+        waitForText("Whatever comes").performScrollTo().performClick()
+        waitForText("White chooses it")
+        compose.onNodeWithTag("openings").performScrollToNode(hasText("Dutch Defence"))
+        compose.onNodeWithText("Dutch Defence").performClick()
+        waitForText("Play Clover").performClick()
+        waitForText("Your move")
+        move("d2", "d4")
+        waitFor("the Dutch Defence") { savedGames().single().game.moves.getOrNull(1)?.uci == "f7f5" }
+        val mode = savedGames().single().mode as GameMode.VersusComputer
+        assertThat(mode.style).isEqualTo(Style.GAMBITEER)
+        assertThat(mode.opening).isEqualTo("dutch")
+        // Whoever has chosen an opening is not offered another.
+        waitForText("Level 2 · Gambler")
     }
 
     @Test

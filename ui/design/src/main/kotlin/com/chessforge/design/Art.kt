@@ -21,6 +21,7 @@ enum class Art(@DrawableRes internal val picture: Int) {
     TIGER(R.drawable.art_tiger),
     DRAGON(R.drawable.art_dragon),
     FISH(R.drawable.art_fish),
+    PARROT(R.drawable.art_parrot),
     TROPHY(R.drawable.art_trophy),
     BULB(R.drawable.art_bulb),
     PUZZLE(R.drawable.art_puzzle),

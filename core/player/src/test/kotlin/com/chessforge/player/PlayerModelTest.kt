@@ -2,13 +2,21 @@ package com.chessforge.player
 
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Quality
+import com.chessforge.chess.Fen
+import com.chessforge.chess.Move
+import com.chessforge.chess.Position
+import com.chessforge.chess.San
+import com.chessforge.chess.Side
+import com.chessforge.game.ComputerLevel
+import com.chessforge.game.Game
+import com.chessforge.opponent.Trait
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
-import org.junit.Test
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.random.Random
 import kotlin.random.asJavaRandom
+import org.junit.Test
 
 /** Invents players whose strengths and weaknesses are known, and asks whether the model finds them. */
 class PlayerModelTest {
@@ -74,6 +82,22 @@ class PlayerModelTest {
             val found = share(1500, 40, { measure, _ -> if (measure == habit) planted else 1.0 }) { model -> model.habits.any { it.measure == habit && it.isMore } }
             assertWithMessage("$habit").that(found).isAtLeast(0.8)
         }
+    }
+
+    @Test
+    fun `the Twin takes over openings, habits and weak phases`() {
+        fun play(vararg moves: String) = moves.fold(Game.new()) { game, san -> game.play(San.parse(game.position, san)!!) }
+        val games = listOf(Side.WHITE to play("e4", "e5", "f4"), Side.WHITE to play("e4", "c5"), Side.BLACK to play("d4", "f5"))
+        val odds = { measure: Measure, _: Int -> when (measure) { Measure.TRADES -> 6.0; Measure.ENDGAME -> 8.0; else -> 1.0 } }
+        val twin = model(games(1500, 40, Random(3), odds)).twin(games)!!
+        assertThat(twin.persona[Trait.TRADE]).isGreaterThan(0.6)
+        assertThat(twin.persona[Trait.EDGE_PAWN]).isWithin(0.6).of(0.0)
+        assertThat(twin.remember(Position.START, Random(1))).isEqualTo(Move.parseUci("e2e4"))
+        assertThat(twin.remember(play("d4").position, Random(1))).isEqualTo(Move.parseUci("f7f5"))
+        assertThat(twin.remember(play("e4").position, Random(1))).isNull()
+        val endgame = Fen.parse("4k3/4p3/8/8/8/8/4P3/4K3 w - - 0 1")
+        assertThat(twin.levelIn(endgame, ComputerLevel.LEVEL_5)).isLessThan(ComputerLevel.LEVEL_5)
+        assertThat(model(games(1500, 1, Random(1))).twin(games)).isNull()
     }
 
     @Test

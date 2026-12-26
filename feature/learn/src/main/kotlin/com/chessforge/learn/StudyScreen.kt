@@ -156,7 +156,7 @@ private fun marks(ui: StudyUi): BoardMarks {
         is Step.Touch -> BoardMarks(
             listOfNotNull(step.from).associateWith { Mark.FOCUS } + ui.touched.associateWith { Mark.GOOD } + listOfNotNull(ui.missed).associateWith { Mark.DANGER },
         )
-        is Step.Ask -> BoardMarks.None
+        is Step.Avoid, is Step.Ask -> BoardMarks.None
     }
 }
 
@@ -182,6 +182,7 @@ private fun helpLabel(ui: StudyUi): String {
     return stringResource(
         when {
             ui.kind == StudyKind.EXAMINATION -> R.string.learn_no_idea
+            ui.step is Step.Avoid && help == 0 -> R.string.learn_hint
             ui.step !is Step.Find || help >= 2 -> R.string.learn_show_me
             help == 1 -> R.string.learn_which_piece
             else -> R.string.learn_hint
@@ -195,7 +196,9 @@ private fun cardContent(ui: StudyUi, remark: Remark?, actions: StudyActions): Ca
     Stage.Watching -> CardContent(stringResource(R.string.learn_watch), words(ui))
     is Stage.Thinking -> thinking(ui, stage, actions)
     is Stage.Checking -> CardContent(stringResource(R.string.learn_checking), progress = 0 to 0)
-    is Stage.NotYet -> CardContent(
+    is Stage.NotYet -> if (ui.step is Step.Avoid && stage.move == ui.step.slip) {
+        CardContent(stringResource(R.string.learn_trapped), ui.step.why, meaning = Meaning.TRAP)
+    } else CardContent(
         stringResource(R.string.learn_not_yet),
         remark?.short ?: stringResource(R.string.learn_not_yet_detail),
         remark?.more.orEmpty(),
@@ -250,6 +253,7 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             if (ui.played > 0) stringResource(R.string.learn_find_more) else words(ui),
             next = if (stage.help > 0 && ui.played == 0) resources.hint(step) else null,
         )
+        is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN)
         is Step.Touch -> {
             val left = step.squares.size - ui.touched.size
             CardContent(

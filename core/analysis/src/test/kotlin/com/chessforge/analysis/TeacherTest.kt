@@ -7,6 +7,7 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerDecision
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.Game
+import com.chessforge.game.GameMode
 import com.chessforge.game.StockfishOpponent
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Traps
@@ -14,12 +15,17 @@ import com.google.common.collect.Range
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.AfterClass
 import org.junit.Test
 
 /** What the coach says by itself in real games, judged with the Stockfish the app ships. */
 class TeacherTest {
+
+    private fun versus(level: ComputerLevel) = GameMode.VersusComputer(Side.WHITE, level, takebacksAllowed = true)
 
     private fun teacher(side: Side = Side.WHITE, level: ComputerLevel = ComputerLevel.LEVEL_3, memory: Memory = Memory.Fresh()) =
         Teacher(openings, traps, side, level, memory)
@@ -106,45 +112,49 @@ class TeacherTest {
     /** Company, not a second player: these shares are what the levels promise. */
     @Test
     fun `how often the coach speaks fits the level`() = runBlocking {
-        val shares = mutableMapOf<Coaching, Double>()
-        val moments = mutableListOf<Int>()
-        val games = (1..4).map { seed ->
-            // Two weak players, as in many a real game.
-            val opponent = StockfishOpponent(engine, Random(seed))
-            var game = Game.new()
-            while (!game.isOver && game.plies.size < 60) {
-                val decision = opponent.decide(game, ComputerLevel.LEVEL_4)
-                game = if (decision is ComputerDecision.Play) game.play(decision.move) else break
-            }
-            game
-        }
-        for (coaching in listOf(Coaching.LIVELY, Coaching.EVERYTHING)) {
-            var spoken = 0
-            var all = 0
-            for (game in games) {
-                val teacher = teacher()
-                val thoughts = mutableListOf<Thought>()
-                for (ply in 1..game.plies.size) {
-                    val now = game.moves.take(ply).fold(Game.new(), Game::play)
-                    if (now.isOver) break
-                    val thought = if (ply % 2 == 0) {
-                        teacher.lookAhead(now, analyst.advise(now), coaching)
-                    } else {
-                        analyst.review(now, ply, Effort.LIVE).takeIf { it.quality < Quality.MISTAKE }?.let { teacher.lookBack(now, it, coaching) }
-                    }
-                    if (thought != null) thoughts += thought
+        // Every game gets an engine of its own, so that they can be played side by side.
+        val talks = (1..4).map { seed ->
+            async(Dispatchers.Default) {
+                val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+                try {
+                    val game = weakGame(engine, seed)
+                    listOf(Coaching.LIVELY, Coaching.EVERYTHING).associateWith { talk(game, Analyst(engine), it) } to (game.plies.size + 1) / 2
+                } finally {
+                    engine.release()
                 }
-                spoken += thoughts.size
-                all += (game.plies.size + 1) / 2
-                if (coaching == Coaching.LIVELY) moments += thoughts.count { it is Thought.Moment }
             }
-            shares[coaching] = spoken.toDouble() / all
-        }
+        }.awaitAll()
+        val shares = listOf(Coaching.LIVELY, Coaching.EVERYTHING).associateWith { coaching -> talks.sumOf { it.first.getValue(coaching).size }.toDouble() / talks.sumOf { it.second } }
+        val moments = talks.map { (thoughts, _) -> thoughts.getValue(Coaching.LIVELY).count { it is Thought.Moment } }
         println("Words per move: $shares, moments per game: $moments")
         assertWithMessage("$shares").that(shares.getValue(Coaching.LIVELY)).isIn(Range.closed(0.15, 0.5))
         // One about most moves, and one before nearly every move.
         assertWithMessage("$shares").that(shares.getValue(Coaching.EVERYTHING)).isAtLeast(1.4)
         assertThat(moments.max()).isAtMost(2)
+    }
+
+    /** Two weak players, as in many a real game. */
+    private suspend fun weakGame(engine: UciEngine, seed: Int): Game {
+        val opponent = StockfishOpponent(engine, Random(seed))
+        var game = Game.new()
+        while (!game.isOver && game.plies.size < 60) {
+            val decision = opponent.decide(game, versus(ComputerLevel.LEVEL_4))
+            game = if (decision is ComputerDecision.Play) game.play(decision.move) else break
+        }
+        return game
+    }
+
+    /** Everything the coach would say to White in [played]. */
+    private suspend fun talk(played: Game, analyst: Analyst, coaching: Coaching): List<Thought> {
+        val teacher = teacher()
+        return (1..played.plies.size).mapNotNull { ply ->
+            val now = played.moves.take(ply).fold(Game.new(), Game::play)
+            when {
+                now.isOver -> null
+                ply % 2 == 0 -> teacher.lookAhead(now, analyst.advise(now), coaching)
+                else -> analyst.review(now, ply, Effort.LIVE).takeIf { it.quality < Quality.MISTAKE }?.let { teacher.lookBack(now, it, coaching) }
+            }
+        }
     }
 
     companion object {

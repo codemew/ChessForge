@@ -24,6 +24,9 @@ class Trap internal constructor(block: Block) {
     val risk: String? = block.find("risk")
     val pun: String = block["pun"]
 
+    /** Positions of this kind are good for practising it; see [Problems]. */
+    val themes: List<String> = block["themes"].split(' ')
+
     init {
         check(slip >= 0 && (slip % 2 == 0) == (by == Side.BLACK)) { "In $id the mistake is not marked, or made by the wrong side" }
     }

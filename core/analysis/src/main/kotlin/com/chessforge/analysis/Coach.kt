@@ -274,11 +274,11 @@ class Coach(
     }
 
     /** [opponent], made to wait when the player has just made a mistake worth a second look. */
-    fun beside(opponent: ComputerOpponent) = ComputerOpponent { game, level ->
+    fun beside(opponent: ComputerOpponent) = ComputerOpponent { game, mode ->
         if (game.plies.isEmpty()) waitForAnswer(game)
         val planned = lessonMove(game)
         if (planned == null && !isInLesson(game) && coaching >= Coaching.MISTAKES) giveSecondThought(game)
-        planned?.let { ComputerDecision.Play(it) } ?: opponent.decide(game, level)
+        planned?.let { ComputerDecision.Play(it) } ?: opponent.decide(game, mode)
     }
 
     /** Whether to learn an opening has to be settled before the computer opens the game. */

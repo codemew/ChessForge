@@ -5,6 +5,7 @@ trap scholars-mate
 name Scholar’s Mate
 by white
 line e4 e5 Bc4 Nc6 Qh5 Nf6? Qxf7#
+themes mateIn1 attackingF2F7
 tells Queen and bishop both look at f7, the one square only the king protects.
 avoid Answer Qh5 with g6. After Qf3 play Nf6. Then the early queen is only a target.
 risk Against someone who knows it, the queen gets chased and you fall behind.
@@ -14,6 +15,7 @@ trap fools-mate
 name Fool’s Mate
 by black
 line f3 e5 g4? Qh4#
+themes mateIn1 mateIn2
 tells White has opened the line from h4 to the own king and shut its only way out.
 avoid Leave the f-pawn at home early on, and never follow it with the g-pawn.
 pun The fastest mate there is. Blink and you will be owl-most done.
@@ -22,6 +24,7 @@ trap legals-mate
 name Légal’s Mate
 by white
 line e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1? Bxf7+ Ke7 Nd5#
+themes mateIn2 sacrifice
 tells The knight on f3 looks pinned to the queen. It moves anyway, because three small pieces give mate.
 avoid When a pinned piece moves all the same, look for checks before you take the queen.
 pun Perfectly Légal, and still robbery.
@@ -30,6 +33,7 @@ trap shilling
 name Blackburne’s Shilling Gambit
 by black
 line e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5? Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#
+themes mateIn2 fork
 tells The pawn on e5 looks free. Taking it opens the way for the queen to g5, with two targets at once.
 avoid Do not take on e5. Trade on d4 or castle, and enjoy the better position.
 risk If White simply takes on d4 or castles, your knight has moved twice for nothing.
@@ -39,6 +43,7 @@ trap fried-liver
 name Fried Liver Attack
 by white
 line e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5? Nxf7 Kxf7 Qf3+ Ke6 Nc3
+themes attackingF2F7 fork
 tells White gives a knight on f7 to drag the king into the open, where it has to guard its own knight on d5.
 avoid Answer exd5 with Na5. The bishop has to move, and Black gets good play for the pawn.
 pun Fried Liver: best served to someone else.
@@ -47,6 +52,7 @@ trap damiano
 name Damiano’s Defence
 by white
 line e4 e5 Nf3 f6 Nxe5 fxe5? Qh5+ Ke7 Qxe5+ Kf7 Bc4+ d5 Bxd5+
+themes fork exposedKing
 tells The f-pawn should not guard e5. It opens the way for a check on h5.
 avoid Guard e5 with Nc6 or d6. If you did play f6, do not take the knight: play Qe7.
 pun Damiano himself said it was bad. Imagine having that named after you.
@@ -55,6 +61,7 @@ trap petrov
 name Petrov Trap
 by white
 line e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6? Nc6+ Be7 Nxd8
+themes discoveredAttack
 tells The knight jumps away and opens a check from the queen. It attacks Black’s queen as it goes.
 avoid Play d6 before you take on e4. If the queen is already on e2, answer Qe7.
 pun Two pieces on one line and one of them steps aside: say goodbye to Her Majesty.
@@ -63,6 +70,7 @@ trap stafford
 name Stafford Gambit
 by black
 line e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5? Nxe4 Bxd8 Bxf2+ Ke2 Bg4#
+themes mateIn2 discoveredAttack
 tells The pinned knight takes on e4 all the same. If White grabs the queen, two bishops and a knight give mate.
 avoid Play Be2 or c3 and h3 first. White is a healthy pawn up and only has to stay calm.
 risk You are a pawn down for the attack. Against careful play it stays that way.
@@ -72,6 +80,7 @@ trap noahs-ark
 name Noah’s Ark Trap
 by black
 line e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4? c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4
+themes trappedPiece
 tells Black’s pawns roll forward and shut in the bishop on b3.
 avoid Do not take on d4 with the queen. Play c3 or Bd5 first and get the pawn back later.
 pun The pawns went in two by two, and the bishop missed the boat.
@@ -80,6 +89,7 @@ trap tarrasch
 name Tarrasch Trap
 by white
 line e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 c3 Be7 Re1 O-O Nd4 Qd7? Nxe6 Qxe6 Rxe4
+themes pin
 tells After the trade on e6 the pawn on d5 is pinned, so the knight on e4 falls.
 avoid Take the knight on d4 instead. Before you defend, check what is pinned.
 pun Tarrasch talk: rooks behind pawns, knights out of traps.
@@ -88,6 +98,7 @@ trap fishing-pole
 name Fishing Pole
 by black
 line e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 hxg4? hxg4 Ne1 Qh4 f3 g3
+themes mateIn2 kingsideAttack
 tells Black offers the knight to open the h-file towards the castled king.
 avoid Leave the knight on g4 alone. Strike in the centre with d4 or c3 instead.
 risk If White leaves the bait, your h-pawn has weakened your own king.
@@ -97,6 +108,7 @@ trap elephant
 name Elephant Trap
 by black
 line d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5? Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8
+themes pin intermezzo
 tells The knight on f6 is not really pinned: Black gives the queen and gets her back with a check on b4.
 avoid Play e3 and develop. The pawn on d5 is guarded well enough.
 pun An elephant never forgets this one. Neither will your opponent.
@@ -105,6 +117,7 @@ trap lasker
 name Lasker Trap
 by black
 line d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4? exf2+ Ke2 fxg1=N+ Rxg1 Bg4+
+themes intermezzo fork
 tells The pawn on f2 takes the knight and becomes a knight itself, with check. Then the queen falls.
 avoid Do not play e3 against the pawn on d4. Play Nf3 and g3 instead.
 risk Against Nf3 and g3 you simply play a pawn down.
@@ -114,6 +127,7 @@ trap rubinstein
 name Rubinstein Trap
 by white
 line d4 d5 Nf3 Nf6 c4 e6 Nc3 Nbd7 Bg5 Be7 e3 O-O Rc1 Re8 Qc2 a6 cxd5 exd5 Bd3 c6 O-O Ne4 Bf4 f5? Nxd5 cxd5 Bc7
+themes trappedPiece discoveredAttack
 tells The knight takes a guarded pawn. If Black takes back, the bishop on c7 traps the queen.
 avoid Trade on c3 or play Ndf6. Give the queen a way out before you push the f-pawn.
 pun Even the great Rubinstein fell for it. Twice. You are in good company.
@@ -122,6 +136,7 @@ trap clinging-pawn
 name The Clinging Pawn
 by white
 line d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5? Qf3
+themes fork hangingPiece
 tells The long diagonal to a8 is open. Rook, bishop or knight: Black has to lose one of them.
 avoid Let the pawn on c4 go. It was a gift with a string attached.
 pun Finders, keepers, losers, weepers.
@@ -130,6 +145,7 @@ trap budapest
 name Kieninger Trap
 by black
 line d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4? Nd3#
+themes mateIn1 smotheredMate
 tells The pawn on e2 is pinned by the queen, so the knight on d3 gives mate and nobody can take it.
 avoid Take on e5 first, or play e3. Free your king before you win the bishop.
 risk If White simply gives the pawn back and develops, White keeps a small plus.
@@ -139,6 +155,7 @@ trap englund
 name Englund Gambit Trap
 by black
 line d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3? Bb4 Qd2 Bxc3 Qxc3 Qc1#
+themes mateIn1 pin
 tells The bishop on c3 seems to attack the queen, but it is pinned from b4.
 avoid Play Nc3 instead of Bc3. After that the black queen is the one in trouble.
 risk After Nc3 the gambit is simply bad. Against a prepared player, leave it at home.
@@ -148,6 +165,7 @@ trap siberian
 name Siberian Trap
 by black
 line e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3? Nd4 hxg4 Nxe2+
+themes capturingDefender fork
 tells The knight on f3 is the only guard of h2. Black attacks it and the queen with one move.
 avoid Against the knight on g4 play Rd1 first, or Nb5.
 risk Black is a little behind in development. Careful play keeps White slightly better.
@@ -157,6 +175,7 @@ trap magnus-smith
 name Magnus Smith Trap
 by white
 line e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bc4 g6 Nxc6 bxc6 e5 dxe5? Bxf7+ Kxf7 Qxd8
+themes attraction deflection
 tells The bishop check pulls the king away from the queen.
 avoid Do not take on e5. Play Ng4 instead, or avoid g6 against the bishop on c4.
 pun A different Magnus, a hundred years earlier, just as unpleasant.
@@ -165,6 +184,7 @@ trap caro-smothered
 name Caro-Kann Smothered Mate
 by white
 line e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6? Nd6#
+themes smotheredMate mateIn1
 tells The pawn on e7 is pinned by the queen on e2, so it cannot take the knight.
 avoid When the queen comes to e2, look at d6. Play Ndf6 or e6 instead.
 pun Smothered before breakfast. Even I had barely gone to bed.
@@ -173,6 +193,7 @@ trap milner-barry
 name Milner-Barry Trap
 by white
 line e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4? Nxd4 Qxd4 Bb5+ Bd7 Bxd7+ Kxd7 Qxd4
+themes discoveredAttack fork
 tells The pawn on d4 looks free. After the trades a bishop check opens the line to the queen.
 avoid Play Bd7 first. Then d4 is really attacked.
 pun That pawn had a sign on it: do not feed the queen.
@@ -181,6 +202,7 @@ trap kings-gambit-greedy
 name The Greedy King’s Gambit
 by black
 line e4 e5 f4 Bc5 fxe5? Qh4+ g3 Qxe4+ Qe2 Qxh1
+themes fork
 tells The f-pawn has gone, so the queen gives check on h4 and picks up the rook.
 avoid Do not take on e5 at once. Play Nf3 first and stop the check.
 pun White wanted a pawn. Black got the whole corner.
@@ -189,6 +211,7 @@ trap dutch-bishop
 name The Dutch Bishop Hunt
 by white
 line d4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 h5 Bd3 Rh6? Qxh5+ Rxh5 Bg6#
+themes mateIn2 sacrifice
 tells Hunting the bishop has opened every line to the black king. White gives the queen for mate on g6.
 avoid Leave the bishop alone and develop with Nf6 or g6.
 pun The hunter forgot to close the gate.
@@ -197,6 +220,7 @@ trap owen
 name Mate on the Light Squares
 by white
 line e4 b6 d4 Bb7 Bd3 f5 exf5 Bxg2 Qh5+ g6 fxg6 Nf6? gxh7+ Nxh5 Bg6#
+themes mateIn2 sacrifice
 tells While Black takes the pawn on g2 and then the queen, the bishop from d3 arrives on g6.
 avoid Never open the diagonal to your king with f5 this early. Here Bg7 is the only way to go on.
 pun Black took the queen. White took the game.

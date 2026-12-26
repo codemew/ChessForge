@@ -2,12 +2,13 @@ package com.chessforge.player
 
 import com.chessforge.analysis.Cause
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.Style
 import com.google.common.truth.Truth.assertThat
-import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import org.junit.Test
 
 class PracticeTest {
 
@@ -102,38 +103,38 @@ class PracticeTest {
 
     // --- The plan ---
 
-    private val level = ComputerLevel.LEVEL_3
+    private val challenge = Challenge(ComputerLevel.LEVEL_3, Style.UNIVERSAL, Challenge.Reason.NEXT)
 
     @Test
     fun `the plan fits the time there is`() {
         for (minutes in listOf(10, 20, 30, 45)) for (waiting in listOf(0, 2, 5, 30)) {
-            val plan = planToday(minutes, waiting, 0, null, Cause.LEFT_LOOSE, level, Today())
+            val plan = planToday(minutes, waiting, 0, null, Cause.LEFT_LOOSE, challenge, Today())
             assertThat(plan).isNotEmpty()
             assertThat(plan.sumOf { it.minutes }).isAtMost(minutes)
         }
-        assertThat(planToday(20, 5, 0, null, null, level, Today()))
-            .containsExactly(Task.Practise(5, null, 5, isDone = false), Task.Play(level, null, 15, isDone = false)).inOrder()
+        assertThat(planToday(20, 5, 0, null, null, challenge, Today()))
+            .containsExactly(Task.Practise(5, null, 5, isDone = false), Task.Play(challenge, null, 15, isDone = false)).inOrder()
         // Ten minutes with something to practise are too short for a game as well.
-        assertThat(planToday(10, 5, 0, null, null, level, Today()).single()).isInstanceOf(Task.Practise::class.java)
-        assertThat(planToday(10, 0, 0, null, null, level, Today()).single()).isInstanceOf(Task.Play::class.java)
+        assertThat(planToday(10, 5, 0, null, null, challenge, Today()).single()).isInstanceOf(Task.Practise::class.java)
+        assertThat(planToday(10, 0, 0, null, null, challenge, Today()).single()).isInstanceOf(Task.Play::class.java)
     }
 
     @Test
     fun `the plan stays the same while it is carried out`() {
-        assertThat(planToday(20, 3, 0, null, null, level, Today(exercises = 2)).first()).isEqualTo(Task.Practise(5, null, 5, isDone = false))
-        val done = planToday(20, 0, 0, null, null, level, Today(exercises = 5, games = 1))
+        assertThat(planToday(20, 3, 0, null, null, challenge, Today(exercises = 2)).first()).isEqualTo(Task.Practise(5, null, 5, isDone = false))
+        val done = planToday(20, 0, 0, null, null, challenge, Today(exercises = 5, games = 1))
         assertThat(done.map { it.isDone }).containsExactly(true, true)
     }
 
-    private fun played(vararg scores: Double, level: ComputerLevel = this.level) = scores.map { Played(level, it) }
+    private fun played(vararg scores: Double, level: ComputerLevel = ComputerLevel.LEVEL_3) = scores.map { Played(level, it) }
 
     @Test
     fun `the level follows the results`() {
         assertThat(suggestLevel(emptyList())).isEqualTo(ComputerLevel.LEVEL_2)
-        assertThat(suggestLevel(played(1.0, 1.0))).isEqualTo(level)
+        assertThat(suggestLevel(played(1.0, 1.0))).isEqualTo(ComputerLevel.LEVEL_3)
         assertThat(suggestLevel(played(1.0, 1.0, 1.0))).isEqualTo(ComputerLevel.LEVEL_4)
         assertThat(suggestLevel(played(0.0, 0.0, 0.0))).isEqualTo(ComputerLevel.LEVEL_2)
-        assertThat(suggestLevel(played(0.0, 0.0, 1.0, 0.5, 1.0, 0.0))).isEqualTo(level)
+        assertThat(suggestLevel(played(0.0, 0.0, 1.0, 0.5, 1.0, 0.0))).isEqualTo(ComputerLevel.LEVEL_3)
         assertThat(suggestLevel(played(1.0, 1.0, 1.0) + played(0.0, level = ComputerLevel.LEVEL_4))).isEqualTo(ComputerLevel.LEVEL_4)
         assertThat(suggestLevel(played(0.0, 0.0, 0.0, level = ComputerLevel.LEVEL_1))).isEqualTo(ComputerLevel.LEVEL_1)
     }

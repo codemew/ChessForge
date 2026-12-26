@@ -63,13 +63,16 @@ sample; deleting derived data and recomputing gives the same result. All three a
 `AcademyTest`. A chess teacher has reviewed the curriculum: **still open**. The tests prove that the moves are right, not
 that they are explained well.
 
-## Phase 5: opponents with character
+## Phase 5: opponents with character (built)
 
-- Playing styles for the animals, which so far differ in strength only.
-- Personalities built from weights over real engine candidates: attacker, defender, trader, endgame player.
+- Twelve playing styles at every level, built from preferences among real engine candidates, each with its own openings.
+- A game with a chosen opening, for either side.
+- Challenges through all styles, with the one that punishes the player's weakness put forward.
 - Playing against your Twin.
+- A course on 24 traps, and the lesson on a trap offered to whoever has just fallen for it.
 
-**Exit:** in blind games, styles differ measurably (trades, pawn storms, king attacks); strength stays within its band.
+**Exit:** styles differ measurably (trades, king attacks, threats) and strength stays within its band: measured, see section 5
+of the assessment. That people can tell the styles apart is not tested.
 
 ## Phase 6: training
 

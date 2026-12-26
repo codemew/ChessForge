@@ -46,6 +46,7 @@ flowchart TD
     design[":ui:design<br/>theme, components"]
     data[":core:data<br/>Room, DataStore"]
     player[":core:player<br/>player model, practice, plan"]
+    opponent[":core:opponent<br/>playing styles"]
     analysis[":core:analysis<br/>tactics, review, coach"]
     knowledge[":core:knowledge<br/>openings, traps, academy"]
     game[":core:game<br/>session, levels"]
@@ -61,7 +62,7 @@ flowchart TD
     board --> design & chess
     learn & library & settings --> data
     progress --> board
-    data --> player --> analysis --> game --> engine --> chess
+    data --> player --> opponent --> analysis --> game --> engine --> chess
     analysis --> knowledge --> chess
     stockfish --> engine
     stockfish -.builds.-> native
@@ -73,8 +74,9 @@ flowchart TD
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
-| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, the academy's 60 lessons and 2,427 positions |
-| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next; the plan for the day |
+| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 84 lessons and 2,427 positions |
+| `core/opponent` | What a move is like (a trade, a threat, a sacrifice), and which kinds each playing style prefers |
+| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; the player's Twin as an opponent; the plan for the day |
 | `core/data` | Stored games, reviews, everything counted from them, practice, lessons and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
 | `engine/stockfish` | The Android package that carries the engine |
@@ -146,11 +148,11 @@ flowchart LR
     Settings --> Licences
 ```
 
-- **Play**: how strong you play and what to work on, the game you left, today's exercises, ten opponents to pick from, and
+- **Play**: how strong you play and what to work on, the game you left, today's exercises, the next challenge, ten opponents, the Twin, and
   a friend on the same device with or without clocks.
 - **Game**: board, players, moves, controls, and the coach when it has something to say. The same screen serves live
   play, looking back and going over a finished game with the coach.
-- **Learn**: what to learn next and why, then eight courses with their lessons and an examination each. Nothing is locked.
+- **Learn**: what to learn next and why, then nine courses with their lessons and an examination each. Nothing is locked.
 - **Lesson**, **revision**, **examination**: one page after the other on the same kind of page as a game.
 - **Games**: every game, with sharing and deletion that can be undone.
 - **Progress**: the Chess Twin. A plan for today, how strong you play, what to work on, how your skills compare, what you do
@@ -176,8 +178,8 @@ phase 7 the journal. That keeps it at five tabs, the most a phone can carry.
   green is good, amber careful, red a mistake, magenta a trap, gold something learned. On the board each comes with its own
   shape, so no meaning rests on colour alone. The other colour themes turn the quiet colours and leave the meanings.
 - **Voice.** Professor Hoot says one or two plain sentences on a card. What would give too much away waits behind "Show me"
-  or "Tell me more". The ten levels are animals from Pip the chick to Stockfish itself. They differ in strength only:
-  playing styles are phase 5, and the app does not pretend otherwise.
+  or "Tell me more". The ten levels are animals from Pip the chick to Stockfish itself, each with a playing
+  style of its own unless another is asked for.
 - **Movement.** Pieces lift and glide, captured ones tip over, stars fly when something has been learned. With animations
   switched off in Android everything simply appears.
 - **Play with a friend** shows the board, clocks, captured pieces and a draw button. No teacher, no hints, no engine.
@@ -219,6 +221,29 @@ the levels:
 | 7 | 59% | 28 |
 | 8 | 75% | 28 |
 | 9 | 75% | 28 |
+
+**Styles.** A style never makes a move better or worse; the level has already decided that. Once the level has settled on a
+move, Stockfish is asked for the alternatives, and those that are about as good (within 140 centipawns for the weakest
+level, 15 for the strongest) are compared by what they are like. `Scene` reads that off the board: does it trade, offer
+something, aim at the king, take away moves, answer a threat with a threat? Each style likes some of these and dislikes others. A
+Trickster also has Stockfish look at the answers, and prefers moves after which the natural ones are mistakes. In the
+opening each style plays its own lines, 164 in all, for as many moves as fit the level. Stockfish has checked each of them.
+
+Played against the neutral style at level 6, every ten moves. Differences between styles are large; those in strength are
+small, with an error of about 4% where 145 games were played and 8 to 11% elsewhere:
+
+| Style | Score | What shows |
+|---|---|---|
+| Neutral | | queens gone by move 20 in 15% of games, 0.32 more aimed at the king, 1.6 threats |
+| Attacker | 41% (145 games) | 0.57 more aimed at the king, twice as many checks and sacrifices |
+| Counterpuncher | 42% (145) | a threat answered with a threat half again as often |
+| Builder | 47% (145) | healthier pawns, more active pieces |
+| Finisher | 41% (37) | twice as many trades, queens gone in 59% |
+| Hunter | 42% (38) | 2.8 threats |
+| Squeezer | 45% (37) | half again as much space, fewest checks |
+| Defender | 46% (38) | fewest sacrifices and pawn storms |
+
+`./gradlew :core:opponent:styleLadder` repeats the measurement. What nobody has measured is whether people notice.
 
 Repeat with `./gradlew :core:game:levelLadder --args="60 6-7"`. How the levels feel to human beginners has not been
 tested and matters more than these numbers.
@@ -347,7 +372,7 @@ position, the findings and the level, never the journal or a name.
 
 | Table | Columns |
 |---|---|
-| `games` | id, mode, level, side, names, seating, clocks, coaching, start position, moves, thinking times, taken-back moves, result, times |
+| `games` | id, mode, level, style, opening asked for, side, names, seating, clocks, coaching, start position, moves, thinking times, taken-back moves, result, times |
 | `reviews` | game, the moves it covers, Stockfish's lines for every position, the version of the counting rules it was read with |
 | `hints` | game, move, the furthest step seen |
 | `warnings` | game, move, position, the move the coach stopped and the reply to it |
@@ -382,7 +407,8 @@ help it steps back; shown the answer, it starts again. At most five new ones a d
 
 **The academy.** The curriculum is text, in `core/knowledge/src/main/resources/knowledge/en/academy`, one file for each course.
 A lesson is a list of pages: `show` (look, with a line to play through), `try` (guided), `slip` (a mistake and its
-punishment), `find` (alone), `touch` (point at squares) and `ask` (a question). It closes with two positions from the
+punishment), `find` (alone), `touch` (point at squares) and `ask` (a question). Every trap makes a lesson too, with one more kind of page: play any sound
+move but the one that falls for it. It closes with two positions from the
 collection the player has not met, so nobody passes by remembering the page. Finishing a lesson proves little, so it
 comes back like a practice position: 1, 3, 7, 30 and 90 days later, with fresh positions. A revision solved without help
 moves it on, one mostly shown sends the player back to the lesson. What to learn next is, in this order: what is due,
@@ -404,12 +430,16 @@ game at the level at which they neither win nor lose nearly everything.
 | What | Phase | Why not now |
 |---|---|---|
 | Stated confidence and intentions, compared with what happened | 7 | Needs asking the player during a game, which has to be designed with care |
-| Opponents that seek out a weakness; playing as the Twin | 5 | Needs the personalities |
 | Attacking too early, avoiding complications, favourite kinds of position | 5 or 6 | No definition has been found yet that can be measured reliably |
 | Journal | 7 | Private, never analysed or sent anywhere without being asked |
 
-**Playing as the Twin** (phase 5): Stockfish proposes scored candidate moves; the Twin weighs them by the player's own
-tendencies and error rates. The moves are always legal and the evaluation behind them is always real.
+**The Twin as an opponent** plays at the level at which the player scores evenly. It repeats the openings of the player's own
+games, prefers moves by the player's habits (trades, early queen moves, castling late, hasty checks), and is weaker or
+stronger in the opening, the middlegame and the endgame where the player is. It needs the same number of reviewed moves
+as any statement about them. The moves are Stockfish's candidates like everybody else's.
+
+**Challenges** lead through all styles, the plainest first, at the level that makes for even games. A style that punishes the
+player's current weakness is put forward; one that keeps winning is left for later. After all twelve the next level begins.
 
 ### Backup
 
@@ -451,7 +481,7 @@ scope and exit criteria.
 | 2 | Coach, game review, first progress page | Built |
 | 3 | Player model, Chess Twin, practice | Built |
 | 4 | Academy | Built; not yet reviewed by a chess teacher |
-| 5 | Computer personalities, playing as the Twin | Planned |
+| 5 | Computer personalities, traps, playing the Twin | Built |
 | 6 | Training: puzzles, openings, endgames, PGN import | Planned |
 | 7 | Daily plan, journal, calibration, progress | Planned |
 | 8 | Stylus, performance, polish on real devices | Planned |
@@ -466,6 +496,7 @@ scope and exit criteria.
 | Tactics | Named positions; a sample of labelled puzzles | Every pattern the coach names, and that its claims hold on the board |
 | Judging | Real Stockfish on real games | Causes, forced moves, mates, interrupted reviews |
 | Player model | Named positions; invented players with known weaknesses; rated games it has not seen | What is counted, planted weaknesses found, false alarms, silence without a sample |
+| Styles | Named positions; the plain engine as opponent; whole games | What a move is like, no strength lost, no illegal move, every line playable |
 | Practice and plan | Fixed days; scripted engine | Intervals, order, daily limit, wrong tries, help, engine failure |
 | The coach | Scripted engine | When it speaks, when it stays silent, take back, play on, failure |
 | What it knows by heart | Real Stockfish on every opening and trap | Legal moves, playable openings, mistakes that are mistakes, honest risks |

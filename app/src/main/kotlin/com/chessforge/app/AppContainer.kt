@@ -12,9 +12,15 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.StockfishOpponent
 import com.chessforge.knowledge.Academy
+import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
+import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
+import com.chessforge.opponent.Library
+import com.chessforge.opponent.StyledCharacter
+import com.chessforge.opponent.Twin
 import com.chessforge.play.GameStarter
+import com.chessforge.player.twin
 import com.chessforge.update.Updater
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +28,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -37,7 +44,6 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val study = storage.study
     val settings = SettingsRepository(context)
     val starter = GameStarter(games, clock)
-    val opponent: ComputerOpponent = StockfishOpponent(engine)
     val analyst = Analyst(engine)
 
     private val language = Locale.getDefault().language
@@ -45,6 +51,22 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     private val traps by lazy { Traps.load(language) }
 
     private val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
+
+    private val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
+
+    /** The openings that can be asked for. */
+    suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { openings.guides }
+
+    /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
+    fun newOpponent(): ComputerOpponent {
+        val twin = scope.async(start = CoroutineStart.LAZY) { twin() }
+        return StockfishOpponent(engine, character = StyledCharacter(engine, library::await, twin::await))
+    }
+
+    private suspend fun twin(): Twin? {
+        val played = games.loadAll().mapNotNull { record -> (record.mode as? GameMode.VersusComputer)?.let { it.humanSide to record.game } }
+        return reviews.player.first().twin(played)
+    }
 
     /** The curriculum. Read once, when it is first wanted. */
     suspend fun academy(): Academy = lessons.await()
@@ -56,7 +78,7 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     suspend fun teacherFor(record: GameRecord): Teacher? {
         val mode = record.mode as? GameMode.VersusComputer ?: return null
         val memory = teaching.memoryFor(record.id)
-        return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory) }
+        return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers = mode.opening == null) }
     }
 
     fun setCoaching(coaching: Coaching) {

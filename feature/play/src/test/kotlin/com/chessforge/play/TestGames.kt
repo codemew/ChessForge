@@ -30,6 +30,7 @@ import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.Openings
+import com.chessforge.knowledge.Trap
 import com.chessforge.knowledge.Traps
 import com.chessforge.player.Exercise
 
@@ -195,6 +196,7 @@ internal object NoPracticeActions : PracticeActions {
 }
 
 internal open class NoActions : GameActions {
+    override fun learn(trap: Trap) = Unit
     override fun revealTalk() = Unit
     override fun acceptLesson() = Unit
     override fun setCoaching(coaching: Coaching) = Unit

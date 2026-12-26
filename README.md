@@ -14,10 +14,13 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
-**Phases 1 to 4 of 8 are built.**
+**Phases 1 to 5 of 8 are built.**
 
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
+- **Twelve playing styles** at every level: Attacker, Trickster, Gambler, Squeezer and so on, each with its own openings.
+  Ask for a certain opening, follow the challenges through all styles, or play **your Twin**, who has your openings and
+  your habits.
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat with one tap.
 - **Professor Hoot**, a coach with a dial from asleep to chatty. A hint starts with a question, then shows where to look,
@@ -25,9 +28,10 @@ and every evaluation comes from Stockfish.
 - **Openings, traps and plans on the way.** Hoot names your opening, smells traps, notices what the position asks for, and
   every few games offers to teach you an opening, with the computer playing along. He knows 33 openings, 24 traps and
   far too many puns.
-- **An academy** of 60 lessons in 8 courses, from the first knight move to breaking a fortress. Every lesson is played on
+- **An academy** of 84 lessons in 9 courses, from the first knight move to breaking a fortress. Every lesson is played on
   the board: look, try it with a hint, spot the mistake, then find it alone in positions you have not seen. What you
-  learned comes back before you forget it, and an examination lets you skip what you know.
+  learned comes back before you forget it, and an examination lets you skip what you know. One course is all traps: walk
+  past them, set them, and know when not to.
 - **Game review** finds the moves that decided the game, says why in plain words, and lets you play through the better
   line on the board.
 - **Chess Twin**: what your games say about you, compared with people of your strength: how well you play, what to work
@@ -37,8 +41,8 @@ and every evaluation comes from Stockfish.
 - **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
-Two people playing each other get none of the coach: a two-player game has no engine to ask. Opponents
-with their own style and training are planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
+Two people playing each other get none of the coach: a two-player game has no engine to ask. Free training
+(puzzles, blindfold, a what-if board, your own opening repertoire) is planned, not present. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.
 
 ## Build
@@ -102,6 +106,7 @@ feature/          play, learn, library, progress, settings, update screens
 ui/               design (theme), board (chessboard), coach (its words), study (pages with a board and a card),
                   testing (windows for layout tests)
 core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps, academy),
+                  opponent (playing styles),
                   analysis (coach, review), player (Chess Twin, practice), data (storage)
 engine/           native (vendored Stockfish), stockfish (Android package)
 build-logic/      shared build settings

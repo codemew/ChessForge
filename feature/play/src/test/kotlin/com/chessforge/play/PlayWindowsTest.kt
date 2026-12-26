@@ -16,6 +16,9 @@ import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import com.chessforge.game.Style
+import com.chessforge.knowledge.Trap
+import com.chessforge.knowledge.Traps
 import com.chessforge.game.Seating
 import com.chessforge.game.TimeControl
 import com.chessforge.play.TestGames.back
@@ -46,7 +49,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
     }
 
     /** Plays the last moves of a game and waits for what is said about the result. */
-    protected fun end(name: String, mode: GameMode, before: Game, after: Game) {
+    protected fun end(name: String, mode: GameMode, before: Game, after: Game, trap: Trap? = null) {
         var ui by mutableStateOf(TestGames.ui(before, mode))
         compose.setContent {
             CompositionLocalProvider(LocalBoardStyle provides BoardStyle(isTilted = true, varied = BoardPalette.Varied)) {
@@ -55,7 +58,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
-        ui = TestGames.ui(after, mode)
+        ui = TestGames.ui(after, mode).copy(trap = trap)
         // The picture shows the last frame that was really drawn, so time passes in steps.
         repeat(12) {
             compose.mainClock.advanceTimeBy(200)
@@ -180,6 +183,13 @@ class WindowsResultTest(window: Window) : PlayWindowsTest(window) {
 
     @Test
     fun `a loss fits`() = end("lost", TestGames.computer.copy(humanSide = Side.BLACK), opera.back(1), opera)
+
+    @Test
+    fun `a lost game with a trap in it fits`() {
+        val trap = Traps.load().find("legals-mate")!!
+        val game = trap.moves.fold(Game.new(), Game::play)
+        end("trapped", TestGames.computer.copy(humanSide = Side.BLACK, style = Style.TRAPPER), game.back(1), game, trap)
+    }
 
     @Test
     fun `a draw between friends fits`() = opera.back(9).let { end("draw", TestGames.local(), it, it.agreeDraw()) }

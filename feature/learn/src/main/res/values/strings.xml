@@ -142,4 +142,8 @@
     <string name="learn_following">Next: %s</string>
     <string name="learn_open_lesson">Go through the lesson</string>
     <string name="learn_to_academy">Back to the academy</string>
+
+    <!-- Traps -->
+    <string name="learn_trapped">That is the trap</string>
+    <string name="learn_trap_hint">Something here only looks natural. What does the last move want you to do?</string>
 </resources>

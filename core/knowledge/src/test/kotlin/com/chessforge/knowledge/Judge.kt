@@ -8,6 +8,8 @@ import com.chessforge.engine.Score
 import com.chessforge.engine.SearchLimits
 import com.chessforge.engine.SearchRequest
 import com.chessforge.engine.UciEngine
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.concurrent.thread
 import kotlin.math.exp
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
@@ -21,6 +23,12 @@ class Judge(private val nodes: Long) : ExternalResource() {
     }
 
     override fun after() = runBlocking { engine.release() }
+
+    /** For checks that do not run under a rule. */
+    fun <T> use(block: (Judge) -> T): T {
+        before()
+        return try { block(this) } finally { after() }
+    }
 
     /** Centipawns for the side to move; a mate counts as 10,000. */
     fun score(position: Position, nodes: Long = this.nodes): Int = when (position.terminalState) {
@@ -46,6 +54,21 @@ class Judge(private val nodes: Long) : ExternalResource() {
     }
 
     companion object {
+        /** Shares work among as many pairs of a quick and a thorough judge as there are cores. A failure in one of them is passed on. */
+        fun crowd(work: (quick: Judge, thorough: Judge) -> Unit) {
+            val failures = ConcurrentLinkedQueue<Throwable>()
+            List(Runtime.getRuntime().availableProcessors()) {
+                thread {
+                    try {
+                        Judge(nodes = 40_000).use { quick -> Judge(nodes = 250_000).use { work(quick, it) } }
+                    } catch (e: Throwable) {
+                        failures += e
+                    }
+                }
+            }.forEach { it.join() }
+            failures.firstOrNull()?.let { throw it }
+        }
+
         const val MATE = 10_000
     }
 }

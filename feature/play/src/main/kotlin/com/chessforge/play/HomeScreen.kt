@@ -45,8 +45,10 @@ import com.chessforge.design.Stat
 import com.chessforge.design.forge
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.learn.title
+import com.chessforge.player.Challenge
 import com.chessforge.player.NextLesson
 import kotlin.math.roundToInt
 
@@ -54,7 +56,7 @@ interface HomeActions {
     fun resume(gameId: String)
 
     /** Sets up a game against [level], or against whoever suits. */
-    fun playComputer(level: ComputerLevel?)
+    fun playComputer(level: ComputerLevel?, style: Style?)
     fun playFriend(time: TimeControl?)
     fun practise()
 
@@ -81,7 +83,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modi
             PageTitle(stringResource(R.string.play_home_kind), stringResource(R.string.play_home_title))
             notice()
             Strength(state, actions::showProgress)
-            PrimaryButton(stringResource(R.string.play_home_computer), { actions.playComputer(null) }, Modifier.fillMaxWidth(), art = Art.PAWN)
+            PrimaryButton(stringResource(R.string.play_home_computer), { actions.playComputer(null, null) }, Modifier.fillMaxWidth(), art = Art.PAWN)
         }
         val rest: @Composable () -> Unit = {
             BoxWithConstraints {
@@ -169,20 +171,34 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         pluralStringResource(R.plurals.play_home_review_detail, state.unreviewed, state.unreviewed),
         actions::showProgress,
     )
-    val next = state.next.opponent
-    ActionCard(
-        next.art,
-        stringResource(if (state.scores.isEmpty()) R.string.play_home_first_opponent else R.string.play_home_next_opponent),
-        stringResource(R.string.play_setup_play, stringResource(next.label)),
-        levelDescription(next.level),
-        { actions.playComputer(next.level) },
-    )
+    ChallengeCard(state, actions)
     ActionCard(
         Art.PEOPLE,
         stringResource(R.string.play_home_two_kind),
         stringResource(R.string.play_home_two),
         stringResource(R.string.play_home_two_detail),
         { actions.playFriend(null) },
+    )
+}
+
+/** The opponent that teaches most now, and why it is this one. */
+@Composable
+private fun ChallengeCard(state: HomeState.Ready, actions: HomeActions) {
+    val next = state.next
+    val opponent = next.level.opponent
+    ActionCard(
+        opponent.art,
+        stringResource(
+            when {
+                state.scores.isEmpty() -> R.string.play_home_first_opponent
+                next.reason == Challenge.Reason.WEAKNESS -> R.string.play_challenge_weakness
+                next.reason == Challenge.Reason.STRONGER -> R.string.play_challenge_stronger
+                else -> R.string.play_challenge_next
+            },
+        ),
+        stringResource(R.string.play_challenge_title, stringResource(opponent.label), stringResource(next.style.label)),
+        stringResource(next.style.about),
+        { actions.playComputer(next.level, next.style) },
     )
 }
 
@@ -204,15 +220,28 @@ private fun Unfinished(game: GameSummary, onClick: () -> Unit) = ForgeCard(Modif
 
 @Composable
 private fun Opponents(state: HomeState.Ready, actions: HomeActions) {
+    ChallengeCard(state, actions)
+    if (state.scores.isNotEmpty()) Column(Modifier.padding(horizontal = 4.dp), Arrangement.spacedBy(6.dp)) {
+        ProgressLine(state.beaten.toFloat() / Style.all.size)
+        Quiet(pluralStringResource(R.plurals.play_challenge_beaten, Style.all.size, state.beaten, Style.all.size, state.next.level.number))
+    }
+    val hasTwin = state.player.isMeaningful
+    ActionCard(
+        Art.PARROT,
+        stringResource(R.string.play_setup_level_value, state.next.level.number),
+        stringResource(R.string.play_name_twin),
+        stringResource(if (hasTwin) R.string.play_style_twin_detail else R.string.play_twin_wait),
+        { if (hasTwin) actions.playComputer(state.next.level, Style.TWIN) else actions.showProgress() },
+    )
     for (opponent in Opponent.entries) {
         val score = state.scores[opponent.level]
-        val level = stringResource(R.string.play_setup_level_value, opponent.level.number)
+        val level = stringResource(R.string.play_setup_style_value, opponent.level.number, stringResource(opponent.nature.label))
         ActionCard(
             opponent.art,
             score?.let { "$level · " + stringResource(R.string.play_home_score, it.won, it.drawn, it.lost) } ?: level,
             stringResource(opponent.label),
             levelDescription(opponent.level),
-            { actions.playComputer(opponent.level) },
+            { actions.playComputer(opponent.level, null) },
         )
     }
     Quiet(stringResource(R.string.play_home_opponents_detail), Modifier.padding(horizontal = 4.dp))

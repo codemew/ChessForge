@@ -65,7 +65,7 @@ private suspend fun playGame(engine: UciEngine, random: Random, levelOf: (Side) 
     while (!game.isOver && game.plies.size < 200) {
         // Shared, slightly random openings keep the deterministic levels from repeating one game.
         val level = if (game.plies.size < 6) ComputerLevel.LEVEL_4 else levelOf(game.sideToMove)
-        game = when (val decision = opponent.decide(game, level)) {
+        game = when (val decision = opponent.decide(game, GameMode.VersusComputer(Side.WHITE, level, takebacksAllowed = false))) {
             is ComputerDecision.Play -> game.play(decision.move)
             ComputerDecision.ClaimDraw -> game.claimDraw()
         }

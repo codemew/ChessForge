@@ -15,17 +15,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -46,6 +51,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Side
+import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
@@ -60,42 +66,59 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
+import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.OpeningGuide
+import com.chessforge.player.Challenge
 
 /** Null [side] lets chance decide when the game starts. */
 private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null), BLACK(Side.BLACK) }
 
 /**
- * @param suggested the level to begin with, or null while there are no results to go by.
- * @param chosen the opponent that was picked before coming here.
+ * @param suggested who to begin with, or null while there are no results to go by.
+ * @param chosen the opponent that was picked before coming here, and [chosenStyle] their style unless it is their own.
  * @param usual how much the coach said in the last game.
+ * @param openings to pick one from; empty while they are being read.
+ * @param hasTwin whether enough is known about the player to play like them.
  */
 @Composable
 fun NewComputerGameScreen(
-    suggested: ComputerLevel?,
+    suggested: Challenge?,
     onStart: (GameMode) -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
     chosen: ComputerLevel? = null,
+    chosenStyle: Style? = null,
     usual: Coaching = Coaching.LIVELY,
+    openings: List<OpeningGuide> = emptyList(),
+    hasTwin: Boolean = false,
 ) {
-    var level by rememberSaveable { mutableStateOf(chosen ?: suggested ?: ComputerLevel.LEVEL_2) }
+    var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: ComputerLevel.LEVEL_2) }
+    // Null for whatever is the opponent's own nature.
+    var wanted by rememberSaveable { mutableStateOf(chosenStyle ?: suggested?.style?.takeIf { chosen == null }) }
+    var opening by rememberSaveable { mutableStateOf<String?>(null) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
     var coaching by rememberSaveable { mutableStateOf(usual) }
     val opponent = level.opponent
+    val style = wanted ?: opponent.nature
+    val mode = GameMode.VersusComputer(side.side ?: Side.WHITE, level, takebacks, if (takebacks) coaching else Coaching.OFF, style = style, opening = opening)
 
     SetupPage(
         stringResource(R.string.play_setup_opponent),
-        stringResource(R.string.play_setup_play, stringResource(opponent.label)),
-        opponent.art,
+        stringResource(R.string.play_setup_play, stringResource(mode.label)),
+        mode.art,
         onLeave,
         modifier,
-        onStart = {
-            onStart(GameMode.VersusComputer(side.side ?: Side.entries.random(), level, takebacks, if (takebacks) coaching else Coaching.OFF))
-        },
+        onStart = { onStart(mode.copy(humanSide = side.side ?: Side.entries.random())) },
     ) {
-        OpponentPicker(opponent, suggested) { level = it.level }
+        OpponentPicker(mode, suggested) { level = it.level }
+        Section(stringResource(R.string.play_setup_style)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Choices(if (hasTwin) Style.entries else Style.all, style, { wanted = it }) { stringResource(it.label) }
+                Quiet(stringResource(style.about), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        }
         Section(stringResource(R.string.play_setup_side)) {
             Choices(SideChoice.entries, side, { side = it }) {
                 when (it.side) {
@@ -105,6 +128,7 @@ fun NewComputerGameScreen(
                 }
             }
         }
+        if (openings.isNotEmpty()) Section(stringResource(R.string.play_setup_opening)) { OpeningChoice(openings, opening) { opening = it } }
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().toggleable(takebacks, role = Role.Switch) { takebacks = it }.padding(14.dp),
@@ -137,19 +161,20 @@ internal fun CoachingChoice(coaching: Coaching, onChange: (Coaching) -> Unit) {
 /** Everyone there is to play against, and the one chosen in large. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OpponentPicker(opponent: Opponent, suggested: ComputerLevel?, onChange: (Opponent) -> Unit) {
+private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?, onChange: (Opponent) -> Unit) {
+    val opponent = mode.level.opponent
     ForgeCard(Modifier.fillMaxWidth(), background = MaterialTheme.forge.spotlight) {
         Row(
             Modifier.padding(16.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             Arrangement.spacedBy(16.dp),
             Alignment.CenterVertically,
         ) {
-            ArtImage(opponent.art, 84.dp)
+            ArtImage(mode.art, 84.dp)
             Column(Modifier.weight(1f)) {
-                Overline(stringResource(R.string.play_setup_level_value, opponent.level.number))
-                Text(stringResource(opponent.label), style = MaterialTheme.typography.headlineMedium)
+                Overline(stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)))
+                Text(stringResource(mode.label), style = MaterialTheme.typography.headlineMedium)
                 Quiet(levelDescription(opponent.level))
-                if (opponent.level == suggested) {
+                if (mode.level == suggested?.level && mode.style == suggested.style) {
                     Text(stringResource(R.string.play_setup_suggested), Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -178,6 +203,40 @@ private fun OpponentPicker(opponent: Opponent, suggested: ComputerLevel?, onChan
             ) { ArtImage(each.art, 38.dp) }
         }
     }
+}
+
+/** An opening to practise, whichever side chooses it. */
+@Composable
+private fun OpeningChoice(openings: List<OpeningGuide>, chosen: String?, onChange: (String?) -> Unit) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    ActionCard(
+        Art.BOOKS,
+        null,
+        openings.firstOrNull { it.id == chosen }?.name ?: stringResource(R.string.play_setup_opening_any),
+        stringResource(R.string.play_setup_opening_detail),
+        { isOpen = true },
+    )
+    if (!isOpen) return
+    fun choose(id: String?) {
+        onChange(id)
+        isOpen = false
+    }
+    AlertDialog(
+        onDismissRequest = { isOpen = false },
+        confirmButton = { TextButton({ isOpen = false }) { Text(stringResource(R.string.play_setup_opening_close)) } },
+        title = { Text(stringResource(R.string.play_setup_opening)) },
+        text = {
+            LazyColumn(Modifier.selectableGroup().testTag("openings"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { ChoiceTile(stringResource(R.string.play_setup_opening_any), chosen == null, { choose(null) }, Modifier.fillMaxWidth()) }
+                for (side in Side.entries) {
+                    item(side) {
+                        Overline(stringResource(if (side == Side.WHITE) R.string.play_setup_opening_white else R.string.play_setup_opening_black), Modifier.padding(top = 8.dp).semantics { heading() })
+                    }
+                    items(openings.filter { it.side == side }, { it.id }) { ChoiceTile(it.name, it.id == chosen, { choose(it.id) }, Modifier.fillMaxWidth()) }
+                }
+            }
+        },
+    )
 }
 
 @Composable

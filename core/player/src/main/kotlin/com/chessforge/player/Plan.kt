@@ -2,6 +2,7 @@ package com.chessforge.player
 
 import com.chessforge.analysis.Cause
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.Style
 
 /** One thing to do today, with the reason in its own data so that the plan can always explain itself. */
 sealed interface Task {
@@ -18,7 +19,7 @@ sealed interface Task {
     data class Learn(val next: NextLesson?, override val minutes: Int, override val isDone: Boolean) : Task
 
     /** Play a game, with one thing in mind. */
-    data class Play(val level: ComputerLevel, val focus: Cause?, override val minutes: Int, override val isDone: Boolean) : Task
+    data class Play(val challenge: Challenge, val focus: Cause?, override val minutes: Int, override val isDone: Boolean) : Task
 }
 
 /** What has already been done today. */
@@ -33,7 +34,7 @@ data class Today(val exercises: Int = 0, val games: Int = 0, val revisions: Int 
  * @param due lessons to revise.
  * @param next what to learn; null if nothing new is left.
  */
-fun planToday(minutes: Int, waiting: Int, due: Int, next: NextLesson?, focus: Cause?, level: ComputerLevel, today: Today): List<Task> {
+fun planToday(minutes: Int, waiting: Int, due: Int, next: NextLesson?, focus: Cause?, challenge: Challenge, today: Today): List<Task> {
     val old = (minutes / 2).coerceAtLeast(MIN_EXERCISES)
     val revisions = (due + today.revisions).coerceAtMost((old / REVISION_MINUTES).coerceAtLeast(1))
     val exercises = (waiting + today.exercises).coerceAtMost((old - revisions * REVISION_MINUTES).coerceAtLeast(0))
@@ -46,7 +47,7 @@ fun planToday(minutes: Int, waiting: Int, due: Int, next: NextLesson?, focus: Ca
             left -= LESSON_MINUTES
         }
         // Without games there is nothing to learn from, so the first one comes before any limit.
-        if (left >= MIN_GAME_MINUTES || isEmpty()) add(Task.Play(level, focus, left.coerceAtLeast(MIN_GAME_MINUTES), isDone = today.games > 0))
+        if (left >= MIN_GAME_MINUTES || isEmpty()) add(Task.Play(challenge, focus, left.coerceAtLeast(MIN_GAME_MINUTES), isDone = today.games > 0))
     }
 }
 
@@ -57,7 +58,7 @@ private const val MIN_EXERCISES = 3
 private const val MIN_GAME_MINUTES = 10
 
 /** The score of a finished game against the computer: 1 for a win, 0.5 for a draw. */
-data class Played(val level: ComputerLevel, val score: Double)
+data class Played(val level: ComputerLevel, val score: Double, val style: Style = Style.UNIVERSAL)
 
 /** The level that makes for even games: one up after winning nearly everything at it, one down after losing it all. */
 fun suggestLevel(games: List<Played>): ComputerLevel {

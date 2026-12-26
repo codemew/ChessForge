@@ -13,6 +13,7 @@ internal class Block(val kind: String, val id: String, private val fields: List<
     operator fun get(key: String): String = find(key) ?: error("$kind $id has no \"$key\"")
     fun find(key: String): String? = fields.firstOrNull { it.first == key }?.second
     fun all(key: String): List<String> = fields.filter { it.first == key }.map { it.second }
+    fun words(key: String): List<String> = find(key)?.split(' ').orEmpty()
     val keys: List<String> get() = fields.map { it.first }
     fun side(key: String): Side = Side.valueOf(this[key].uppercase())
 }
