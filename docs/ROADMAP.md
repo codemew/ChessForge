@@ -26,15 +26,24 @@ Decided along the way:
 **Exit:** the tactics it names agree with labelled puzzles at the rates in section 6 of the assessment, and a test
 keeps them there; two-player games contain no engine. The validator for language-model text waits for that text.
 
-## Phase 3: the player model
+## Phase 3: the player model (built)
 
-- Tables from section 7 of the assessment, filled from the reviews that phase 2 stores.
-- Skill estimates by theme, tendencies with samples and intervals, mistakes by cause.
-- Chess Twin screen: each statement opens the games behind it.
-- The coach adapts to level and focus themes.
+- Five skills and nine habits, counted in reviewed games and compared with what is usual at the player's strength,
+  measured in rated games. See [PLAYER_MODEL.md](PLAYER_MODEL.md).
+- Chess Twin on the Progress page: each statement opens the moves behind it.
+- Practice with the player's own mistakes, repeated at growing intervals.
+- A plan for the day that fits the time available, and a suggested level.
+- The coach adapts its detail to the player's strength and points out mistakes that keep coming back.
+
+Decided along the way:
+
+- Quiet middlegame play is not judged. Measured on real games it does not tell weak players from strong ones.
+- The daily plan and practice moved here from phases 6 and 7, because the specification puts them in this phase.
+- Confidence, intentions and opponents fitted to a weakness wait for the phases that make them possible; section 7 of the
+  assessment lists them.
 
 **Exit:** simulated players with planted weaknesses are diagnosed correctly; nothing is claimed below the minimum
-sample; deleting derived data and recomputing gives the same result.
+sample; deleting derived data and recomputing gives the same result. All three are tests.
 
 ## Phase 4: academy
 
@@ -54,7 +63,7 @@ has reviewed the curriculum.
 
 ## Phase 6: training
 
-- Puzzles from a licensed set and from the player's own mistakes, scheduled by spaced repetition.
+- Puzzles from a licensed set, scheduled like the player's own mistakes, to test a theme in unfamiliar positions.
 - Visualisation, calculation, defence and endgame drills against Stockfish.
 - Opening repertoire; PGN reader; full backup and restore.
 
@@ -62,7 +71,7 @@ has reviewed the curriculum.
 
 ## Phase 7: development
 
-- Daily plan sized to the time available. Weekly and monthly reflection.
+- Weekly and monthly reflection.
 - Journal, confidence calibration, progress in plain statements instead of points and streaks.
 
 **Exit:** every progress statement can be traced to its data; the journal never appears in a network request.

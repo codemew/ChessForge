@@ -94,7 +94,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             container.games.save(record)
             container.reviews.save(record, reviewed(record.game, slips = setOf(5, 23)))
         }
-        waitForText("Today")
+        waitForText("Practise 2 positions")
         check("progress")
         for ((heading, name) in listOf("How you play" to "strength", "What to work on" to "mistakes", "Skills" to "skills", "Habits" to "habits")) {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(heading))

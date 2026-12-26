@@ -96,6 +96,7 @@ class PracticeViewModel(
     private var total = 0
     private val outcomes = mutableListOf<Outcome>()
     private var work: Job? = null
+    private var turning: Job? = null
 
     /** Whether the player has had help with this exercise, or a try that did not work. */
     private var hadHelp = false
@@ -210,7 +211,8 @@ class PracticeViewModel(
     }
 
     fun next() {
-        if (ui?.isDone == true) viewModelScope.launch { advance() }
+        // A second touch while the next one loads would skip it.
+        if (ui?.isDone == true && turning?.isActive != true) turning = viewModelScope.launch { advance() }
     }
 
     /** The engine only works while someone is watching. */

@@ -147,20 +147,22 @@ private fun report(reviews: File) {
 }
 
 /**
- * Asks whether the player model holds up on games it has not seen. The curves are fitted to every other game. The
- * remaining players of similar strength are put together, [GAMES] at a time, as if they were one: such a player is
+ * Asks whether the player model holds up on games it has not seen. The curves are fitted to every other game, then
+ * to the rest. The remaining players of similar strength are put together, [GAMES] at a time, as if they were one: such a player is
  * average by construction, so the estimate should find their rating and nothing about them should stand out.
  */
 private fun check(reviews: File) {
-    val known = samples(reviews) { it % 2 == 0 }
-    val norms = Measure.entries.associateWith { measure -> fit(known.mapNotNull { sample -> sample.counts[measure]?.let { sample.rating to it } }) }
-    val unseen = samples(reviews) { it % 2 == 1 }.shuffled(Random(1))
     val total = mutableMapOf<String, Count>()
     fun note(what: String, happened: Boolean) { total[what] = (total[what] ?: Count.NONE) + Count(1, if (happened) 1 else 0) }
     val misses = mutableListOf<Double>()
-    repeat(200) { round ->
+    val halves = List(2) { half -> samples(reviews) { it % 2 == half } }
+    val curves = halves.map { half ->
+        Measure.entries.associateWith { measure -> fit(half.mapNotNull { sample -> sample.counts[measure]?.let { sample.rating to it } }) }
+    }
+    repeat(400) { round ->
+        val norms = curves[round % 2]
         val rating = 800 + Random(round).nextInt(1300)
-        val games = unseen.shuffled(Random(round)).filter { abs(it.rating - rating) <= 100 }.take(GAMES)
+        val games = halves[1 - round % 2].shuffled(Random(round)).filter { abs(it.rating - rating) <= 100 }.take(GAMES)
         if (games.size < GAMES) return@repeat
         val real = games.map { it.rating }.average()
         val model = PlayerModel(

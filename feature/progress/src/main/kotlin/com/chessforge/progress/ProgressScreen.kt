@@ -267,7 +267,8 @@ private fun Skills(player: PlayerModel, actions: ProgressActions) = Card(R.strin
             numbers(skill),
             skill.trend,
             { skill.estimate?.let { Range(it) } },
-        ) { actions.showEvidence(skill.measure, happened = true) }
+            { actions.showEvidence(skill.measure, happened = true) }.takeIf { skill.count.hits > 0 },
+        )
     }
     Detail(stringResource(R.string.progress_not_judged))
 }
@@ -322,15 +323,17 @@ private fun Practice(practice: PracticeRecord) = Card(R.string.progress_practice
     if (kept.occasions > 0) Detail(pluralStringResource(R.plurals.progress_kept, kept.occasions, kept.hits, kept.occasions))
 }
 
-/** One thing said about the player. Opens the moves it is based on. */
+/** One thing said about the player. Opens the moves it is based on, if there are any. */
 @Composable
-private fun Statement(title: String, body: String?, numbers: String, trend: Trend?, picture: @Composable () -> Unit = {}, onClick: () -> Unit) {
+private fun Statement(title: String, body: String?, numbers: String, trend: Trend?, picture: @Composable () -> Unit = {}, onClick: (() -> Unit)?) {
     Row(
         Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClickLabel = stringResource(R.string.progress_show_moves), role = Role.Button, onClick = onClick)
+            .then(
+                if (onClick == null) Modifier else Modifier.clickable(onClickLabel = stringResource(R.string.progress_show_moves), role = Role.Button, onClick = onClick),
+            )
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -341,7 +344,9 @@ private fun Statement(title: String, body: String?, numbers: String, trend: Tren
             if (numbers.isNotEmpty()) Detail(numbers)
             TrendLine(trend)
         }
-        Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onClick != null) {
+            Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

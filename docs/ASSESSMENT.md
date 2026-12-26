@@ -1,6 +1,6 @@
 # ChessForge: assessment and plan
 
-This is the assessment asked for before implementation. Phases 1 and 2 have since been built, and sections that describe
+This is the assessment asked for before implementation. Phases 1 to 3 have since been built, and sections that describe
 built parts say what exists today. Everything marked **planned** is design only.
 
 1. [Repository assessment](#1-repository-assessment)
@@ -43,6 +43,7 @@ flowchart TD
     board[":ui:board<br/>chessboard"]
     design[":ui:design<br/>theme, components"]
     data[":core:data<br/>Room, DataStore"]
+    player[":core:player<br/>player model, practice, plan"]
     analysis[":core:analysis<br/>tactics, review, coach"]
     game[":core:game<br/>session, levels"]
     engine[":core:engine<br/>UCI client"]
@@ -56,7 +57,8 @@ flowchart TD
     coach --> board & analysis
     board --> design & chess
     play & library & progress & settings --> data
-    data --> analysis --> game --> engine --> chess
+    progress --> board
+    data --> player --> analysis --> game --> engine --> chess
     stockfish --> engine
     stockfish -.builds.-> native
 ```
@@ -66,8 +68,9 @@ flowchart TD
 | `core/chess` | Positions, legal moves, draw rules, FEN, SAN, PGN writing |
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
-| `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners, recurring mistakes |
-| `core/data` | Stored games, reviews and settings |
+| `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
+| `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes; the plan for the day |
+| `core/data` | Stored games, reviews, everything counted from them, practice and settings |
 | `engine/native` | Vendored Stockfish 19 and its build, for Android and for tests on the build machine |
 | `engine/stockfish` | The Android package that carries the engine |
 | `ui/design`, `ui/board` | Theme and components; the board with touch, mouse, keyboard and screen-reader input |
@@ -75,8 +78,7 @@ flowchart TD
 | `feature/*` | Screens |
 | `app` | Wiring |
 
-Later phases add modules beside these: `core/player`, `feature/academy`, `feature/training`. They depend on
-`core/analysis` and never the other way round.
+Later phases add modules beside these, such as `feature/academy` and `feature/training`.
 
 Dependencies are wired by hand in `AppContainer`. It holds about ten objects; a framework would cost more than it saves.
 
@@ -111,7 +113,10 @@ flowchart LR
     Play -- Continue --> Game
     Games -- open --> Game
     Game -- finished --> Review[Review, on the same screen]
-    Progress
+    Play -- your mistakes --> Practice
+    Progress -- today's plan --> Practice & NewComputer
+    Progress -- any statement --> Evidence[The moves behind it] --> Review
+    Practice -- solved --> Review
     Settings --> Licences
 ```
 
@@ -119,16 +124,17 @@ flowchart LR
 - **Game**: board, players, moves, controls, and the coach when it has something to say. The same screen serves live
   play, looking back and going over a finished game with the coach.
 - **Games**: every game, with sharing and deletion that can be undone.
-- **Progress**: how many of your moves were sound, which kinds of mistake keep coming back and what helps against
-  them, how the parts of the game compare. Plain sentences, each with the number of moves or games behind it.
+- **Progress**: the Chess Twin. A plan for today, how strong you play, what to work on, how your skills compare, what you do
+  more often than others, and what has stayed with you from practice. Plain sentences with their numbers. Each one
+  opens the moves it is based on, and each move opens its game.
+- **Practice**: positions from your own games in which you went wrong. Find something better, with hints if you want them.
 - **Settings**: light or dark, colour theme, text size, board colours, pieces, notation, board behaviour, how much the
-  coach's explanations take for granted, export.
+  coach's explanations take for granted, export, and making the coach forget you.
 
 Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app shows only what works; there are no
 "coming soon" entries.
 
-**Planned.** Home becomes a dashboard once there is something true to put on it: today's plan, puzzles due, the weakest
-theme. "Learn" (academy) and "Train" (puzzles, drills) become tabs in phases 4 and 6. In phase 7 a "You" tab gathers
+**Planned.** "Learn" (academy) and "Train" (puzzles, drills) become tabs in phases 4 and 6. In phase 7 a "You" tab gathers
 progress, the journal and settings. That keeps it at five tabs, the most a phone can carry.
 
 **Visual direction.** The interface is quiet and almost colourless, so the board is the largest coloured surface and
@@ -209,7 +215,7 @@ lost in an equal one. The only legal move is never criticised, and checkmate is 
 **Finding the reason.** The code plays out Stockfish's lines and asks what they win and how: a loose piece, a fork, a
 pin, a skewer, a discovered attack, a removed defender, a trapped piece, a promotion, a mating pattern. A tactic is
 only named if the line really wins material or mates through it. Each mistake gets one cause, such as "left a piece
-unprotected" or "overlooked a threat", which also feeds the progress page.
+unprotected" or "overlooked a threat", which also feeds the player model.
 
 **Agreement with labelled puzzles.** 60,000 Lichess puzzles that were not used while writing the detectors. "Agreement"
 is how often the label confirms a tactic the coach names; "found" is how many of the labelled ones it sees.
@@ -242,7 +248,10 @@ points at squares and names the threat. Only the third names the move, the line,
 worse. Moves made after a hint are kept out of the progress figures.
 
 **Detail.** Simple, standard, advanced and expert change what is said and how much, from "it attacks the rook and the
-king" to whole variations with evaluations and pawn structure.
+king" to whole variations with evaluations and pawn structure. Unless the player chooses one, it follows the strength
+their games show.
+
+**Memory.** When the coach stops a mistake of a kind that keeps coming back, it says so.
 
 **Fairness.** The coach exists only in games against the computer. "Serious" games, without take-backs, keep it silent
 until the game is over. Two-player games have neither coach nor review.
@@ -265,65 +274,52 @@ position, the findings and the level, never the journal or a name.
 
 ## 7. Player data model
 
-### Stored today
+### Stored
 
 | Table | Columns |
 |---|---|
 | `games` | id, mode, level, side, names, seating, coaching, start position, moves, thinking times, taken-back moves, result, times |
-| `reviews` | game, the moves it covers, Stockfish's lines for every position |
-| `findings` | game, move, quality, cause, phase, chance given away, whether the coach stopped it |
+| `reviews` | game, the moves it covers, Stockfish's lines for every position, the version of the counting rules it was read with |
 | `hints` | game, move, the furthest step seen |
+| `warnings` | game, move, position, the move the coach stopped and the reply to it |
+| `findings` | game, move, position, quality, cause, chance given away, whether the coach stopped it |
+| `observations` | game, move, what was counted, whether it happened |
+| `practice` | game, move, stage, when it is due |
+| `attempts` | game, move, when, how it went |
 
-Moves are stored in UCI with thinking times from the first version, because phase 3 needs both for games played now.
-A review is only used while it covers exactly the moves of its game, so a game that goes on after a take-back is
-reviewed again. Everything but the games themselves can be worked out again from them.
+Moves are stored in UCI. A review is only used while it covers exactly the moves of its game, so a game that goes on
+after a take-back is reviewed again. `findings` and `observations` can be worked out again from the rest, and are, whenever
+the rules for counting change.
 
-The progress page is the first, simple use of this: nothing is said before 30 of the player's own moves, a kind of
-mistake counts as a habit only when it appears in at least two games, and moves made after a hint are left out.
+### Chess Twin
 
-### Chess Twin (planned)
+The Twin is a statistical model computed by code. Nothing about the player is stored as a conclusion: strengths, habits
+and trends are worked out from the counts each time, so they cannot drift away from the games. How it counts, what it
+compares with and how well that holds up is in [PLAYER_MODEL.md](PLAYER_MODEL.md). The rules that keep it honest:
 
-The Twin is a statistical model in the database, computed by code. A language model may describe it but never writes to
-it. Every statement it makes can be opened to show the games it came from.
+- **No claim without a sample.** Something is said only when chance is an unlikely explanation. Until then the app says that
+  it does not know yet, and how much more it needs.
+- **Compared with equals.** A count is held against what is usual at the player's own strength, not against perfection.
+- **Recent.** Only the last 40 games count.
+- **Open to checking.** Every statement opens the moves behind it.
+- **Yours.** It stays on the device, and Settings can erase it without touching the games.
 
-```mermaid
-erDiagram
-    GAME ||--o{ DECISION : contains
-    DECISION ||--o{ MISTAKE : "may show"
-    THEME ||--o{ MISTAKE : classifies
-    THEME ||--o| SKILL : "estimated by"
-    THEME ||--o{ REVIEW_ITEM : trains
-    DECISION ||--o{ REVIEW_ITEM : "can become"
-    REVIEW_ITEM ||--o{ ATTEMPT : has
-    TENDENCY ||--|{ EVIDENCE : "is shown by"
-    DECISION ||--o{ EVIDENCE : supplies
-    DECISION ||--o| CONFIDENCE : "may record"
-```
+**Practice.** Every mistake can come back as an exercise. Solved alone, it returns after 1, 3, 7, 30 and 90 days; solved with
+help it steps back; shown the answer, it starts again. At most five new ones a day, those of the current focus first.
+"Reliable" means solved alone after a week, "mastered" after a month.
 
-| Table | Key fields | Purpose |
+**The plan** fits the minutes the player has: up to half for exercises, the rest for a game at the level at which they
+neither win nor lose nearly everything.
+
+**Planned**
+
+| What | Phase | Why not now |
 |---|---|---|
-| `decision` | game, ply, position key, played, best, loss, depth, time spent, phase, was take-back, was hinted | One row for each of the player's moves, after analysis |
-| `mistake` | decision, theme, severity, cause | Cause: missed threat, missed chance, miscalculation, plan, time |
-| `theme` | id, parent, name | Fixed tree: tactics, endgames, openings, strategy, habits |
-| `skill` | theme, rating, deviation, last seen | Estimate with uncertainty (Glicko-2 style) |
-| `tendency` | kind, value, baseline, sample size, interval, trend | For example, captures toward the centre, or trades when ahead |
-| `evidence` | tendency, decision | The positions behind a tendency |
-| `review_item` | theme, position, source, due, stability, difficulty | Spaced repetition (FSRS style) |
-| `attempt` | item, time, correct, hints used, seconds | Training outcomes |
-| `confidence` | decision or attempt, stated, was right | Calibration: how sure, how often right |
-| `mastery` | theme, state, since | New, learning, reliable, mastered, slipping |
-| `plan_day` | date, blocks, done | The daily plan and what came of it |
-| `journal` | date, text, mood | Private. Never analysed or sent anywhere without being asked |
-| `model_version` | component, version | So estimates can be recomputed when methods improve |
-
-Rules that keep it honest:
-
-- **No claim without a sample.** A tendency is stated only when its interval excludes the baseline and it has at least
-  20 occasions. Until then the app says it does not know yet.
-- **Normalised.** Loss is judged against the position's difficulty and the player's level, not against perfection.
-- **Fading.** Recent games weigh more. Mastery slips if it is not shown again.
-- **Rebuildable.** Everything except games, attempts, stated confidence and the journal can be deleted and recomputed.
-- **Yours.** It is stored on the device, can be exported and can be erased from Settings.
+| Stated confidence and intentions, compared with what happened | 7 | Needs asking the player during a game, which has to be designed with care |
+| Opponents that seek out a weakness; playing as the Twin | 5 | Needs the personalities |
+| Testing a concept in positions the player has not seen | 6 | Needs a licensed set of positions |
+| Attacking too early, avoiding complications, favourite kinds of position | 5 or 6 | No definition has been found yet that can be measured reliably |
+| Journal | 7 | Private, never analysed or sent anywhere without being asked |
 
 **Playing as the Twin** (phase 5): Stockfish proposes scored candidate moves; the Twin weighs them by the player's own
 tendencies and error rates. The moves are always legal and the evaluation behind them is always real.
@@ -366,7 +362,7 @@ scope and exit criteria.
 |---|---|---|
 | 1 | Board, rules, Stockfish, computer and two-player games, history, layouts | Built |
 | 2 | Coach, game review, first progress page | Built |
-| 3 | Player model and Chess Twin | Planned |
+| 3 | Player model, Chess Twin, practice | Built |
 | 4 | Academy | Planned |
 | 5 | Computer personalities, playing as the Twin | Planned |
 | 6 | Training: puzzles, openings, endgames, PGN import | Planned |
@@ -382,12 +378,14 @@ scope and exit criteria.
 | Game flow | Virtual time | Turns, take-back, resign, draw claims, engine failure |
 | Tactics | Named positions; a sample of labelled puzzles | Every pattern the coach names, and that its claims hold on the board |
 | Judging | Real Stockfish on real games | Causes, forced moves, mates, interrupted reviews |
+| Player model | Named positions; invented players with known weaknesses; rated games it has not seen | What is counted, planted weaknesses found, false alarms, silence without a sample |
+| Practice and plan | Fixed days; scripted engine | Intervals, order, daily limit, wrong tries, help, engine failure |
 | The coach | Scripted engine | When it speaks, when it stays silent, take back, play on, failure |
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
-| Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrade from the first version |
+| Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from both earlier versions, forgetting |
 | Board | Real composable | Touch, drag, mouse, keyboard, screen reader |
-| Layout | Real game screen in 23 windows, 17 situations, 2 text sizes | Whole board visible, no overlap, 48 dp targets, fold kept clear |
-| App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, restart, folding, deletion, sharing, export |
+| Layout | Real game and practice screens in 23 windows, 25 situations, 2 text sizes | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 
 Layout tests save a screenshot of each window for review. They check geometry, not beauty: someone still has to look.
@@ -413,5 +411,6 @@ again. Start-up on a real, slow device deserves a look.
 - TalkBack users have not tried it. The board exposes every square and move to screen readers, and tests cover that.
 - Nobody has learned from the coach yet. Whether its questions and explanations help beginners needs beginners.
 
-Planned with their phases: validator tests that feed language-model text with false claims and expect rejection, and
-simulated players with known weaknesses that the Twin must find.
+- Nobody has compared what the Twin says about a player with a teacher's opinion of the same player.
+
+Planned with its phase: validator tests that feed language-model text with false claims and expect rejection.

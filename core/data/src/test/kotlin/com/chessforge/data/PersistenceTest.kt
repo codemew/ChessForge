@@ -110,12 +110,27 @@ class PersistenceTest {
     }
 
     @Test
+    fun `results count from the player's side, oldest first`() {
+        val computer = GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_4, takebacksAllowed = false)
+        fun summary(at: Long, mode: GameMode, result: GameResult?) = GameSummary("$at", mode, Game.new().start, 9, result, at)
+        val games = listOf(
+            summary(4, computer, null),
+            summary(3, computer, GameResult(null, EndReason.AGREEMENT)),
+            summary(2, computer, GameResult(Side.WHITE, EndReason.CHECKMATE)),
+            summary(1, computer, GameResult(Side.BLACK, EndReason.RESIGNATION)),
+            summary(0, GameMode.TwoPlayers("Ann", "Ben", Seating.FIXED), GameResult(Side.WHITE, EndReason.CHECKMATE)),
+        )
+        assertThat(games.played().map { it.score }).containsExactly(1.0, 0.0, 0.5).inOrder()
+        assertThat(games.played().map { it.level }.distinct()).containsExactly(ComputerLevel.LEVEL_4)
+    }
+
+    @Test
     fun `settings persist and unknown values fall back to defaults`() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.root.resolve("s.preferences_pb") }
         val repository = SettingsRepository(store)
         assertThat(repository.settings.first()).isEqualTo(Settings())
 
-        val changed = Settings(ThemeMode.DARK, AppColors.PLUM, BoardColors.CUSTOM, 1, 2, PieceStyle.SOFT, Notation.FIGURINES, false, false, false, false, 1.3f, CoachDetail.EXPERT)
+        val changed = Settings(ThemeMode.DARK, AppColors.PLUM, BoardColors.CUSTOM, 1, 2, PieceStyle.SOFT, Notation.FIGURINES, false, false, false, false, 1.3f, CoachDetail.EXPERT, dailyMinutes = 45)
         repository.update { changed }
         assertThat(repository.settings.first()).isEqualTo(changed)
 

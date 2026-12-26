@@ -44,8 +44,9 @@ class ReviewStorageTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val mode = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true, Coaching.MISTAKES)
 
-    private fun TestScope.storage() =
-        Storage(Room.inMemoryDatabaseBuilder(context, ChessForgeDatabase::class.java).build(), backgroundScope)
+    private val database = Room.inMemoryDatabaseBuilder(context, ChessForgeDatabase::class.java).build()
+
+    private fun TestScope.storage() = Storage(database, backgroundScope)
 
     private fun game(vararg moves: String) = moves.fold(Game.new()) { game, uci -> game.play(Move.parseUci(uci)) }
     private val foolsMate = game("f2f3", "e7e5", "g2g4", "d8h4")
@@ -204,6 +205,33 @@ class ReviewStorageTest {
         assertThat(storage.practice.attempts.first()).isEmpty()
         assertThat(storage.reviews.unreviewed.first()).containsExactly("a")
         assertThat(storage.games.load("a")).isNotNull()
+    }
+
+    @Test
+    fun `counting everything again gives the same result`() = runTest {
+        val storage = storage()
+        for (id in listOf("a", "b")) {
+            val record = GameRecord(id, mode, foolsMate, 0, 0)
+            storage.games.save(record)
+            storage.reviews.noteWarning("b", tried)
+            storage.reviews.noteHint("a", 1, 1)
+            storage.reviews.save(record, review(foolsMate))
+        }
+        storage.games.loadAll()
+        val moves = storage.reviews.moves.first()
+        val counts = storage.reviews.player.first().run { skills.map { it.count } + overall.count }
+        assertThat(moves).isNotEmpty()
+        assertThat(counts.sumOf { it.occasions }).isGreaterThan(0)
+
+        database.openHelper.writableDatabase.run {
+            execSQL("DELETE FROM findings")
+            execSQL("DELETE FROM observations")
+            execSQL("UPDATE reviews SET read_as = 0")
+        }
+        storage.reviews.refresh()
+        storage.games.loadAll()
+        assertThat(storage.reviews.moves.first()).isEqualTo(moves)
+        assertThat(storage.reviews.player.first().run { skills.map { it.count } + overall.count }).isEqualTo(counts)
     }
 
     private fun worse(game: Game) =
