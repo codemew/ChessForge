@@ -1,0 +1,33 @@
+# ChessForge
+
+An Android chess coach: play, review, lessons, training and a player model. It works offline and has no accounts.
+Kotlin and Compose; Stockfish runs as a separate process. The README describes the modules, building and testing.
+`docs/ROADMAP.md` says what is done, `docs/ASSESSMENT.md` why it is built this way, and `docs/PLAYER_MODEL.md` how
+the player model and the Twin were measured.
+
+## The knowledge base must always fit the code
+
+`graphify-out/` is a map of the code, drawn by [Graphify](https://pypi.org/project/graphifyy/) and committed.
+
+- **Ask it first** when you look for something: `tools/knowledge.sh query "how does the coach decide to speak"`,
+  `explain Teacher`, `def`, `callers`, `callees`, `tests` or `outline`. Then read only the lines it names. A few files
+  use Kotlin that its parser does not know; if something seems to be missing, search as usual.
+- **Draw it again after every change to the code**: `tools/knowledge.sh update`. The new map belongs in the same commit.
+- **Before every pull request**, and before merging into `main`: `tools/knowledge.sh check` must pass.
+- **After every merge into `main`**, also one made on GitHub: get `main`, run `tools/knowledge.sh check`, and commit
+  the new map if it had to be drawn again. After a conflict in `graphify-out`, take either side and draw it again.
+- Hooks in `.claude/settings.json` do this at every `git commit`, `merge`, `pull` and `rebase` that Claude runs. They
+  cannot see commits made elsewhere, so the rules above still count.
+- When a change makes something in `README.md`, `docs/` or this file untrue, correct it in the same commit.
+
+## Working here
+
+- Warnings and lint warnings are errors. The full check is `./gradlew test lintDebug`. Run it before merging.
+- Never show invented chess: evaluations come from Stockfish, moves are checked by `core:chess`, and what the app says
+  about a player comes from their games. Say what was measured, and on what.
+- `core` modules return data; sentences for people are string resources in the `ui` and `feature` modules, or files in
+  `core/knowledge/src/main/resources/knowledge/en/`. British English, one or two plain sentences on a card.
+- Games between two people get no engine, coach or review. Games without take-backs get no coach. Moves made after help
+  do not count for the player model or the Twin.
+- A change to the database needs a new version, an automatic migration, the exported schema and a migration test.
+- Tests have sentences as names and use Truth. If a test guards a fix, check that it fails without the fix.

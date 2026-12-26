@@ -13,3 +13,8 @@ local.properties
 
 # The NNUE network is ~95 MB and is fetched by :engine:native:fetchNetwork.
 *.nnue
+
+# Of the knowledge base, only the map and its summary are shared. See tools/knowledge.sh.
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md

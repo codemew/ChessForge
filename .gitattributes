@@ -1,0 +1,2 @@
+# Drawn by tools/knowledge.sh. After a merge conflict, take either side and draw it again.
+graphify-out/** linguist-generated -diff -merge

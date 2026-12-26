@@ -25,8 +25,10 @@ and every evaluation comes from Stockfish.
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
   level. Take moves back, replay them, look back through a game, keep and share games as PGN.
 - **Twelve playing styles** at every level: Attacker, Trickster, Gambler, Squeezer and so on, each with its own openings.
-  Ask for a certain opening, follow the challenges through all styles, or play **your Twin**, who has your openings and
-  your habits.
+  Ask for a certain opening, or follow the challenges through all styles.
+- **Your Twin** learns from your latest games to play like you: your openings, your plans, your mistakes, at your level. It is
+  there to be played once it knows ten finished games, your own or imported ones, and it tells you how often it picks your
+  very move. How well that works is [measured](docs/PLAYER_MODEL.md#the-twin-as-an-opponent).
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat with one tap.
 - **Professor Hoot**, an owl who is alive: he follows the pieces with his eyes and has a look for every move, yours and
@@ -124,6 +126,7 @@ yourself, pass `-PappVersion=0.2.0` to Gradle.
 | `./gradlew :app:connectedDebugAndroidTest` | The packaged engine on a connected device |
 | `./gradlew :core:analysis:puzzleScore -Ppuzzles=/path/lichess_db_puzzle.csv` | Compares the tactics the coach names with the themes of Lichess puzzles |
 | `./gradlew :core:player:baseline -Pstep=check -Previews=/path/games.rev` | Tests the player model on rated games; [how to make the file](docs/PLAYER_MODEL.md#repeating-the-measurement) |
+| `./gradlew :core:opponent:twinLab -Pstep=check -Pgames=… -Plooks=…` | Lets Twins learn from real people and tests them on later games; [how to](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
 
 The layout tests save screenshots in `build/screenshots` of `app`, `feature/play`, `feature/learn`, `feature/train` and
@@ -137,11 +140,25 @@ feature/          play, learn, train, lab (what if, openings), library, progress
 ui/               design (theme), board (chessboard), coach (its words), study (pages with a board and a card),
                   testing (windows for layout tests)
 core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps, academy),
-                  opponent (playing styles),
+                  opponent (playing styles, the Twin),
                   analysis (coach, review), player (Chess Twin, practice), data (storage)
 engine/           native (vendored Stockfish), stockfish (Android package)
 build-logic/      shared build settings
 ```
+
+## Knowledge base
+
+`graphify-out/` is a map of the code: what there is, where, and what calls what. [Graphify](https://pypi.org/project/graphifyy/)
+draws it on your own computer, without sending the code anywhere. It needs [uv](https://docs.astral.sh/uv).
+
+```
+tools/knowledge.sh query "how does the coach decide to speak"
+tools/knowledge.sh update     # after changing the code; commit the map with it
+tools/knowledge.sh check      # before a pull request
+```
+
+Claude Code updates it by itself with every commit and merge it makes, see [CLAUDE.md](CLAUDE.md). To look at the map, run
+`update` and open `graphify-out/graph.html`.
 
 ## Licences
 
