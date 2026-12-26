@@ -46,7 +46,9 @@ import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
+import com.chessforge.design.Hoot
 import com.chessforge.design.Meaning
+import com.chessforge.design.Mood
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
@@ -220,33 +222,40 @@ private fun helpLabel(ui: StudyUi): String {
 @Composable
 private fun cardContent(ui: StudyUi, remark: Remark?, actions: StudyActions): CardContent = when (val stage = ui.stage) {
     is Stage.Reading -> reading(ui, ui.step as Step.Show, stage)
-    Stage.Watching -> if (ui.isUnseen) CardContent(stringResource(R.string.learn_your_turn), told(ui).orEmpty()) else CardContent(stringResource(R.string.learn_watch), words(ui))
+    Stage.Watching ->
+        if (ui.isUnseen) CardContent(stringResource(R.string.learn_your_turn), told(ui).orEmpty(), acts = listOf(Mood.SPEAKING, Mood.THINKING)) else CardContent(stringResource(R.string.learn_watch), words(ui), acts = listOf(Mood.POINTING))
     is Stage.Sure -> CardContent(
         stringResource(R.string.learn_sure),
         stringResource(R.string.learn_sure_detail),
+        acts = listOf(Mood.CURIOUS),
         choices = listOf(Confidence.GUESSING to R.string.learn_sure_guessing, Confidence.FAIRLY to R.string.learn_sure_fairly, Confidence.CERTAIN to R.string.learn_sure_certain)
             .map { (confidence, label) -> CardChoice(stringResource(label)) { actions.sure(confidence) } },
     )
     Stage.Predicting -> CardContent(
         stringResource(R.string.learn_predict),
         stringResource(if (ui.position.sideToMove == Side.WHITE) R.string.learn_predict_white else R.string.learn_predict_black),
+        acts = listOf(Mood.CURIOUS, Mood.THINKING),
     )
     is Stage.Predicted -> predicted(ui, stage, remark)
     is Stage.Thinking -> thinking(ui, stage, actions)
-    is Stage.Checking -> CardContent(stringResource(R.string.learn_checking), progress = 0 to 0)
+    is Stage.Checking -> CardContent(stringResource(R.string.learn_checking), progress = 0 to 0, acts = listOf(Mood.THINKING))
     is Stage.NotYet -> if (ui.step is Step.Avoid && stage.move == ui.step.slip) {
-        CardContent(stringResource(R.string.learn_trapped), ui.step.why, meaning = Meaning.TRAP)
+        CardContent(stringResource(R.string.learn_trapped), ui.step.why, meaning = Meaning.TRAP, acts = listOf(Mood.SHOCKED, Mood.COMFORTING), beat = stage)
     } else CardContent(
         stringResource(R.string.learn_not_yet),
         remark?.short ?: stringResource(R.string.learn_not_yet_detail),
         remark?.more.orEmpty(),
         remark?.meaning ?: Meaning.CAREFUL,
         pun = remark?.pun,
+        acts = listOf(Mood.WINCING, Mood.COMFORTING),
+        beat = stage,
     )
     is Stage.AlmostRight -> CardContent(
         stringResource(R.string.learn_almost),
         (ui.step as? Step.Find)?.other ?: stringResource(if (ui.kind == StudyKind.REPERTOIRE) R.string.learn_almost_line else R.string.learn_almost_detail),
         meaning = Meaning.CAREFUL,
+        acts = listOf(Mood.PLEASED, Mood.CURIOUS),
+        beat = stage,
     )
     is Stage.Done -> done(ui, ui.step as Step.Task, stage)
 }
@@ -257,7 +266,12 @@ private fun reading(ui: StudyUi, step: Step.Show, stage: Stage.Reading): CardCon
         stringResource(if (step.isWarning) R.string.learn_warning else R.string.learn_look),
         step.words,
         meaning = if (step.isWarning) Meaning.CAREFUL else Meaning.PLAIN,
-        art = if (step.isWarning) Art.WARNING else Art.OWL,
+        acts = when {
+            step.isWarning -> listOf(Mood.ALERT, Mood.SPEAKING)
+            step.pointers.isEmpty -> listOf(Mood.SPEAKING, Mood.WATCHING)
+            else -> listOf(Mood.SPEAKING, Mood.POINTING)
+        },
+        beat = ui.number,
     )
     val told = step.moves[stage.told - 1]
     // Until the next thing is said, the last one stands.
@@ -268,6 +282,8 @@ private fun reading(ui: StudyUi, step: Step.Show, stage: Stage.Reading): CardCon
         if (told.isMistake) stringResource(R.string.learn_mistake, san) else san,
         words,
         meaning = if (told.isMistake) Meaning.MISTAKE else Meaning.PLAIN,
+        acts = if (told.isMistake) listOf(Mood.WINCING, Mood.SPEAKING) else if (told.words != null) listOf(Mood.SPEAKING, Mood.WATCHING) else listOf(Mood.WATCHING),
+        beat = stage.told,
     )
 }
 
@@ -277,13 +293,14 @@ private fun predicted(ui: StudyUi, stage: Stage.Predicted, remark: Remark?): Car
     val problem = (ui.step as Step.Find).problem
     val real = LocalMoveNotation.current.write(remember(ui) { San.format(problem.after(ui.played), problem.line[ui.played]) })
     return when {
-        stage.move == problem.line[ui.played] -> CardContent(stringResource(R.string.learn_predict_right), stringResource(R.string.learn_predict_right_detail), meaning = Meaning.GOOD)
+        stage.move == problem.line[ui.played] -> CardContent(stringResource(R.string.learn_predict_right), stringResource(R.string.learn_predict_right_detail), meaning = Meaning.GOOD, acts = listOf(Mood.DELIGHTED, Mood.PROUD))
         stage.isRight -> CardContent(stringResource(R.string.learn_predict_right), stringResource(R.string.learn_predict_other, real), meaning = Meaning.GOOD)
         else -> CardContent(
             stringResource(R.string.learn_predict_wrong),
             stringResource(R.string.learn_predict_wrong_detail, real),
             listOfNotNull(remark?.short) + remark?.more.orEmpty(),
             Meaning.CAREFUL,
+            acts = listOf(Mood.SHOCKED, Mood.SPEAKING),
         )
     }
 }
@@ -327,8 +344,10 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             title,
             if (ui.played > 0 && !ui.isUnseen) stringResource(R.string.learn_find_more) else words(ui),
             next = if (stage.help > 0 && ui.played == 0) resources.hint(step) else null,
+            acts = waiting(ui, stage),
+            beat = ui.number to ui.played,
         )
-        is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN)
+        is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN, acts = listOf(Mood.SNEAKY), beat = ui.number)
         is Step.Touch -> {
             val left = step.squares.size - ui.touched.size
             CardContent(
@@ -342,12 +361,20 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
                     else -> pluralStringResource(R.plurals.learn_touch_left, left, left)
                 },
                 progress = if (step.look?.isOpen == true) null else ui.touched.size to step.squares.size,
+                acts = when {
+                    ui.missed != null || ui.missedAll -> listOf(Mood.WINCING, Mood.CURIOUS)
+                    ui.touched.isNotEmpty() -> listOf(Mood.PLEASED, Mood.WATCHING)
+                    else -> waiting(ui, stage)
+                },
+                beat = Triple(ui.number, ui.touched.size, ui.missed),
             )
         }
         is Step.Ask -> CardContent(
             title,
             step.words,
             next = if (ui.ruledOut.isEmpty()) null else stringResource(R.string.learn_answer_wrong),
+            acts = if (ui.ruledOut.isEmpty()) listOf(Mood.CURIOUS) else listOf(Mood.WINCING, Mood.CURIOUS),
+            beat = ui.number to ui.ruledOut.size,
             choices = ui.answers.map { index ->
                 if (index in ui.ruledOut) CardChoice(step.answers[index], verdict = false) else CardChoice(step.answers[index]) { actions.answer(index) }
             },
@@ -355,9 +382,17 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
     }
 }
 
+/** While the player thinks: curious at first, and patient after that. */
+private fun waiting(ui: StudyUi, stage: Stage.Thinking): List<Mood> = when {
+    ui.kind == StudyKind.EXAMINATION -> listOf(Mood.WATCHING)
+    stage.help > 0 -> listOf(Mood.POINTING)
+    ui.played > 0 -> listOf(Mood.PLEASED, Mood.CURIOUS)
+    else -> listOf(Mood.CURIOUS, Mood.WATCHING)
+}
+
 @Composable
 private fun done(ui: StudyUi, step: Step.Task, stage: Stage.Done): CardContent {
-    if (ui.kind == StudyKind.EXAMINATION) return CardContent(stringResource(R.string.learn_noted), stringResource(R.string.learn_noted_detail))
+    if (ui.kind == StudyKind.EXAMINATION) return CardContent(stringResource(R.string.learn_noted), stringResource(R.string.learn_noted_detail), acts = listOf(Mood.WATCHING))
     val seed = step.id.hashCode()
     val right = stringArrayResource(R.array.learn_right)
     return CardContent(
@@ -374,6 +409,12 @@ private fun done(ui: StudyUi, step: Step.Task, stage: Stage.Done): CardContent {
             },
         ),
         meaning = if (stage.outcome == Outcome.SHOWN) Meaning.PLAIN else Meaning.LEARNED,
+        acts = when (stage.outcome) {
+            Outcome.ALONE -> listOf(if (ui.number % 2 == 0) Mood.DELIGHTED else Mood.CELEBRATING, Mood.PROUD)
+            Outcome.WITH_HELP -> listOf(Mood.PLEASED, Mood.WATCHING)
+            Outcome.SHOWN -> listOf(Mood.COMFORTING)
+        },
+        beat = ui.number,
         choices = if (step is Step.Ask) listOf(CardChoice(step.answers.first(), verdict = true)) else emptyList(),
         // Not after every task, or the jokes wear off.
         pun = if (stage.outcome != Outcome.SHOWN && step is Step.Find && ui.number % 2 == 0) Puns(LocalResources.current).pick(step.puns, seed) else null,
@@ -387,7 +428,14 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                ArtImage(if (isGood) Art.STAR else Art.OWL, 96.dp)
+                Hoot(
+                    when {
+                        !isGood || state.kind == StudyKind.EXAMINATION && !state.isPassed -> listOf(Mood.COMFORTING)
+                        state.outcomes.isEmpty() || alone * 2 >= state.outcomes.size -> listOf(Mood.CELEBRATING)
+                        else -> listOf(Mood.PLEASED, Mood.PROUD)
+                    },
+                    148.dp,
+                )
                 Text(
                     stringResource(
                         when {

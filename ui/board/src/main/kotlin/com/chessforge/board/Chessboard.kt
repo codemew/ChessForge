@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -31,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +55,8 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -79,6 +83,7 @@ import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.design.LocalGaze
 
 private const val MOVE_MILLIS = 190
 
@@ -167,6 +172,18 @@ fun Chessboard(
         // Where a mouse or a pen is held over the board, without touching it.
         var hover by remember { mutableStateOf<Offset?>(null) }
         val hovered by remember(view, input) { derivedStateOf { hover?.let { point -> view.pick(point, currentPieces.value, input::minds) } } }
+
+        // Whoever looks on follows the piece in the player's hand, or the last one that moved.
+        val gaze = LocalGaze.current
+        if (gaze != null) {
+            var corner by remember { mutableStateOf(Offset.Zero) }
+            val watched = Modifier.onGloballyPositioned { corner = it.positionInWindow() }
+            Box(Modifier.size(boardSize).then(watched))
+            LaunchedEffect(gaze, view, input, lastMove) {
+                snapshotFlow { corner + (input.dragPoint ?: (input.selected ?: lastMove?.to)?.let(view::center) ?: return@snapshotFlow null) }.collect { gaze.point = it }
+            }
+            DisposableEffect(gaze) { onDispose { gaze.point = null } }
+        }
 
         var cursor by remember { mutableStateOf(Square.of(4, 3)) }
         var focused by remember { mutableStateOf(false) }

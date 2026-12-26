@@ -425,4 +425,147 @@
         <item>Two owls in one tree: nobody moves, everybody stares.</item>
         <item>Peace on the board, for once.</item>
     </string-array>
+
+    <!-- What he says in passing while he watches. None of it may say whether a move was good, or that there is something to find. -->
+    <string-array name="coach_quip_on_call">
+        <item>Here if you need me.</item>
+        <item>Just watching.</item>
+        <item>My beak is sealed.</item>
+        <item>Not a peep from me.</item>
+        <item>All eyes, no advice.</item>
+    </string-array>
+    <string-array name="coach_quip_their_move">
+        <item>Your turn.</item>
+        <item>Over to you.</item>
+        <item>Now, why did they do that?</item>
+        <item>What does that move want?</item>
+        <item>Take your time. I’m nocturnal.</item>
+        <item>Hoo’s next? You are.</item>
+        <item>Look at the whole board.</item>
+        <item>And what would you like to do?</item>
+        <item>One look at every piece, then go.</item>
+        <item>I’m all eyes.</item>
+    </string-array>
+    <string-array name="coach_quip_your_move">
+        <item>Noted.</item>
+        <item>I see, I see.</item>
+        <item>Let’s hear their answer.</item>
+        <item>Onwards.</item>
+        <item>Feathers crossed.</item>
+        <item>Now we wait.</item>
+        <item>Hm-hoo.</item>
+        <item>Your move is on its way.</item>
+    </string-array>
+    <string-array name="coach_quip_you_check">
+        <item>Check! How bold.</item>
+        <item>Knock, knock, your majesty.</item>
+        <item>Check! Nobody move. Except the king.</item>
+        <item>A royal wake-up call.</item>
+    </string-array>
+    <string-array name="coach_quip_they_check">
+        <item>Check! Mind your king.</item>
+        <item>Check! First things first.</item>
+        <item>Hoo dares wake the king?</item>
+        <item>Careful, that was a check.</item>
+    </string-array>
+    <string-array name="coach_quip_you_capture">
+        <item>Snap!</item>
+        <item>Off the board it goes.</item>
+        <item>One for the collection.</item>
+        <item>Swooped in like an owl.</item>
+        <item>Into the box with it.</item>
+    </string-array>
+    <string-array name="coach_quip_they_capture">
+        <item>Ouch. I felt that.</item>
+        <item>Hey! That was ours.</item>
+        <item>There goes one of us.</item>
+        <item>They have sharp claws, too.</item>
+    </string-array>
+    <string-array name="coach_quip_trade">
+        <item>Fair’s fair.</item>
+        <item>Tit for tat.</item>
+        <item>A swap! Who is happier now?</item>
+        <item>One of ours, one of theirs.</item>
+        <item>Count the pieces again.</item>
+    </string-array>
+    <string-array name="coach_quip_you_castle">
+        <item>Home, sweet home.</item>
+        <item>Snug as an owl in an oak.</item>
+        <item>King in, door shut.</item>
+        <item>The rook gets some fresh air.</item>
+    </string-array>
+    <string-array name="coach_quip_they_castle">
+        <item>Their king has moved house.</item>
+        <item>They have locked the door.</item>
+        <item>New address for the other king.</item>
+    </string-array>
+    <string-array name="coach_quip_you_promote">
+        <item>From tiny steps to a crown!</item>
+        <item>A pawn with a career!</item>
+        <item>They grow up so fast.</item>
+    </string-array>
+    <string-array name="coach_quip_they_promote">
+        <item>Oh dear. They have a new piece.</item>
+        <item>Their pawn made it all the way.</item>
+        <item>Deep breath. It isn’t over yet.</item>
+    </string-array>
+    <string-array name="coach_quip_well_done">
+        <item>Nice one.</item>
+        <item>I like that.</item>
+        <item>Yes!</item>
+        <item>Hoo-ray!</item>
+        <item>Solid as an oak.</item>
+        <item>That’s the spirit.</item>
+        <item>My feathers approve.</item>
+        <item>You looked first. I saw it.</item>
+        <item>Very wise. I should know.</item>
+    </string-array>
+    <string-array name="coach_quip_not_quite">
+        <item>Hm. Not my favourite.</item>
+        <item>There was a sharper one.</item>
+        <item>Close. Look a little longer next time.</item>
+        <item>A small feather lost.</item>
+    </string-array>
+    <string-array name="coach_quip_stood_by_it">
+        <item>Brave! Let’s see.</item>
+        <item>Your game, your rules.</item>
+        <item>Then we make the best of it.</item>
+        <item>Chin up, eyes open.</item>
+    </string-array>
+    <string-array name="coach_quip_fast">
+        <item>Whoa, that was quick.</item>
+        <item>Blink, and I missed it.</item>
+        <item>Swift! I’m an owl, though.</item>
+    </string-array>
+    <string-array name="coach_quip_slow">
+        <item>Good things take time.</item>
+        <item>That was proper thinking.</item>
+        <item>Worth the wait.</item>
+    </string-array>
+    <string-array name="coach_quip_again">
+        <item>Let’s try that again.</item>
+        <item>Rewind!</item>
+        <item>A second chance. Use it well.</item>
+        <item>It never happened.</item>
+    </string-array>
+    <string-array name="coach_quip_looking_back">
+        <item>Ah, yes. I remember this one.</item>
+        <item>A walk down memory lane.</item>
+        <item>What were they thinking here?</item>
+        <item>Turning back the pages.</item>
+    </string-array>
+    <string-array name="coach_quip_joke">
+        <item>Why do owls love chess? We like the knight shift.</item>
+        <item>I once played a pigeon. It knocked over the pieces and cooed.</item>
+        <item>Hoo invented castling? A king with a mortgage.</item>
+        <item>My favourite opening? The tin of mice.</item>
+        <item>Bishops never argue. They only see one side.</item>
+        <item>That tickles! Eyes on the board, please.</item>
+        <item>A pawn walks into a bar. It couldn’t go back.</item>
+        <item>I can turn my head to look at every file.</item>
+        <item>What do you call a knight with no plan? Jumpy.</item>
+        <item>I sleep all day so that I can play every knight.</item>
+        <item>The rook told me a secret. It was very straight.</item>
+        <item>Never play chess in the savannah. Too many cheetahs.</item>
+    </string-array>
 </resources>

@@ -268,13 +268,13 @@ fun ActionCard(
     }
 }
 
-/** A card about one subject. */
+/** A card about one subject. With [hoot], the professor has something to say about it, in these moods. */
 @Composable
-fun SectionCard(title: String?, modifier: Modifier = Modifier, art: Art? = null, background: Brush? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SectionCard(title: String?, modifier: Modifier = Modifier, art: Art? = null, background: Brush? = null, hoot: List<Mood>? = null, content: @Composable ColumnScope.() -> Unit) {
     ForgeCard(modifier.fillMaxWidth(), background = background) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
             if (title != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (art != null) ArtImage(art, 28.dp)
+                if (hoot != null) Hoot(hoot, 60.dp) else if (art != null) ArtImage(art, 28.dp)
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             }
             content()
@@ -399,7 +399,7 @@ fun ChoiceTile(
 
 /** What someone says, with the small corner towards them. */
 @Composable
-fun SpeechBubble(words: String, modifier: Modifier = Modifier, textModifier: Modifier = Modifier) {
+fun SpeechBubble(words: String, modifier: Modifier = Modifier, textModifier: Modifier = Modifier, maxLines: Int = 1) {
     val forge = MaterialTheme.forge
     val shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
     Text(
@@ -412,7 +412,7 @@ fun SpeechBubble(words: String, modifier: Modifier = Modifier, textModifier: Mod
             .then(textModifier),
         MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.bodyMedium,
-        maxLines = 1,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
 }

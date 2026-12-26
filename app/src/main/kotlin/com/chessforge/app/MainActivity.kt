@@ -26,6 +26,8 @@ import com.chessforge.coach.LocalCoachDetail
 import com.chessforge.data.Settings
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChessForgeTheme
+import com.chessforge.design.Gaze
+import com.chessforge.design.LocalGaze
 import com.chessforge.settings.toBoardStyle
 import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toDetail
@@ -100,6 +102,7 @@ class MainActivity : ComponentActivity() {
             LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
             LocalCoachDetail provides settings.coachDetail.toDetail(strength),
+            LocalGaze provides remember { Gaze() },
         ) {
             ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { ChessForgeApp(container, this) }
         }

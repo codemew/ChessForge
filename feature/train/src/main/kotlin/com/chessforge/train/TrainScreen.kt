@@ -29,6 +29,7 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.ListRow
+import com.chessforge.design.Mood
 import com.chessforge.design.Overline
 import com.chessforge.design.PageTitle
 import com.chessforge.design.PrimaryButton
@@ -163,7 +164,7 @@ private fun Thinking(state: TrainUi, actions: TrainActions) = SectionCard(string
 }
 
 @Composable
-private fun InTheHead(state: TrainUi, actions: TrainActions) = SectionCard(stringResource(R.string.train_head), art = Art.OWL) {
+private fun InTheHead(state: TrainUi, actions: TrainActions) = SectionCard(stringResource(R.string.train_head), hoot = listOf(Mood.THINKING)) {
     Column {
         Quiet(stringResource(R.string.train_head_detail))
         for ((kind, detail) in HEAD) {

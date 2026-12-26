@@ -36,9 +36,10 @@ import androidx.compose.ui.unit.dp
 import com.chessforge.coach.label
 import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
-import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Hoot
 import com.chessforge.design.ListRow
+import com.chessforge.design.Mood
 import com.chessforge.design.Overline
 import com.chessforge.design.PageTitle
 import com.chessforge.design.PrimaryButton
@@ -124,14 +125,14 @@ private fun Next(next: NextLesson?, actions: AcademyActions) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
             if (next == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ArtImage(Art.TROPHY, 44.dp)
+                    Hoot(listOf(Mood.CELEBRATING, Mood.PROUD), 84.dp)
                     Text(stringResource(R.string.learn_all_done), style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(stringResource(R.string.learn_all_done_detail), style = MaterialTheme.typography.bodyLarge)
                 return@Column
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ArtImage(Art.OWL, 44.dp)
+                Hoot(if (next is NextLesson.Revise) listOf(Mood.CURIOUS, Mood.WATCHING) else listOf(Mood.WAVING, Mood.SPEAKING, Mood.WATCHING), 84.dp)
                 Column {
                     Overline(stringResource(next.title))
                     Text(next.lesson.name, style = MaterialTheme.typography.headlineSmall)

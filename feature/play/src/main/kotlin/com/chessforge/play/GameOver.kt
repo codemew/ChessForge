@@ -35,6 +35,7 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.Confetti
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Hoot
 import com.chessforge.design.Overline
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
@@ -63,7 +64,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
             Alignment.CenterHorizontally,
         ) {
             Column(Modifier.widthIn(max = 480.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                ArtImage(resultArt(mode, result), 104.dp)
+                if (ui.hasCoach && mode is GameMode.VersusComputer) Hoot(resultActs(result.winner, mode.humanSide), 148.dp) else ArtImage(resultArt(mode, result), 104.dp)
                 Text(
                     statusText(ui.copy(viewedPly = null)),
                     Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive },
@@ -79,7 +80,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                     Art.WARNING, stringResource(R.string.play_ambush_sprung), stringResource(R.string.play_ambush_practise),
                     stringResource(R.string.play_ambush_sprung_theme, stringResource(THEMES.getValue(ambush.theme))), { actions.practise(ambush.theme) },
                 )
-                if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.OWL)
+                if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.LENS)
                 val again = stringResource(R.string.play_play_again)
                 if (ui.canReview) {
                     SecondaryButton(again, actions::playAgain, Modifier.fillMaxWidth(), art = Art.SWORDS)
@@ -104,10 +105,7 @@ private fun SaidByHoot(ui: GameUiState, isWon: Boolean) {
         ui.game.result?.winner == null -> PunR.array.coach_pun_draw
         else -> PunR.array.coach_pun_loss
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ArtImage(Art.OWL, 40.dp)
-        SpeechBubble(Puns(LocalResources.current).pick(list, ui.punSeed))
-    }
+    SpeechBubble(Puns(LocalResources.current).pick(list, ui.punSeed), maxLines = 3)
 }
 
 /** Somebody who has just been caught is most willing to learn how it was done. */

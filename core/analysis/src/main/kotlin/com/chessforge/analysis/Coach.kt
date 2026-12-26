@@ -76,6 +76,11 @@ class Coach(
     private val mutableState = MutableStateFlow<CoachState>(CoachState.Silent)
     val state: StateFlow<CoachState> = mutableState.asStateFlow()
 
+    private val mutableJudged = MutableStateFlow<MoveReview?>(null)
+
+    /** The player's last move, once the coach has made up its mind about it. Only a coach that watches for mistakes judges. */
+    val judged: StateFlow<MoveReview?> = mutableJudged.asStateFlow()
+
     private var game: Game? = null
     private var preparation: Job? = null
     private var question: Job? = null
@@ -308,6 +313,7 @@ class Coach(
         } catch (_: EngineException) {
             return // The computer will ask the same engine next and report the failure.
         }
+        mutableJudged.value = review
         if (review.quality < if (coaching == Coaching.EVERYTHING) Quality.INACCURACY else Quality.MISTAKE) {
             val thought = teacher?.let { withContext(Dispatchers.Default) { it.lookBack(game, review, coaching) } } ?: return
             val now = state.value

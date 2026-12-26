@@ -13,6 +13,7 @@ import com.chessforge.board.BoardStyle
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Side
 import com.chessforge.design.ChessForgeTheme
+import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
@@ -80,6 +81,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
         val PICTURED = setOf(
             "start", "middlegame", "finished", "face to face", "two players", "greeting",
             "hint 1", "hint 2", "hint 3", "warning 2", "review", "review of a mistake", "practice", "practice, solved",
+            "their turn", "your turn", "asleep", "their turn with large text",
             "middlegame on a flat board", "review of a mistake on a flat board", "hint 3 with large text", "warning 1 with large text",
         )
     }
@@ -119,6 +121,9 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
         "warning 1" to TestGames.warning(1),
         "warning 2" to TestGames.warning(2),
         "warning 3" to TestGames.warning(3),
+        "their turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O"), TestGames.computer.copy(coaching = Coaching.MISTAKES), ComputerStatus.THINKING),
+        "your turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 Bxf2 Rxf2 Ng4 h3 Nxf2"), TestGames.computer.copy(coaching = Coaching.LIVELY)),
+        "asleep" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6")),
     )
 
     @Test

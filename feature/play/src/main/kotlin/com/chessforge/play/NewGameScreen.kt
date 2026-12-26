@@ -57,6 +57,7 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Hoot
 import com.chessforge.design.Overline
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
@@ -158,8 +159,11 @@ fun NewComputerGameScreen(
 /** How much the teacher says, from nothing to something for every move. */
 @Composable
 internal fun CoachingChoice(coaching: Coaching, onChange: (Coaching) -> Unit) {
-    Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
-        for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { onChange(option) }, Modifier.fillMaxWidth())
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).selectableGroup(), Arrangement.spacedBy(8.dp)) {
+            for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { onChange(option) }, Modifier.fillMaxWidth())
+        }
+        Hoot(coaching.acts, 96.dp)
     }
 }
 

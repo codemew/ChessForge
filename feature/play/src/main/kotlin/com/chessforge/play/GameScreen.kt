@@ -282,7 +282,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
                                 MoveRow(ui, actions)
                             }
                         }
-                        if (card != null) CardSpace(card, Modifier.heightIn(max = if (both) maxOf(least, room * 0.55f) else room))
+                        if (card != null) CardSpace(card, Modifier.heightIn(max = if (both) maxOf(least, room * if (card.isAside) 0.3f else 0.55f) else room))
                     }
                 }
                 if (players && !isLow) Near()
@@ -325,7 +325,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
         Far()
         Board(layout.board)
         Near()
-        card()?.let { CoachCard(it, Modifier.padding(horizontal = 8.dp).heightIn(max = 420.dp)) }
+        card()?.let { CoachCard(it, Modifier.padding(horizontal = 8.dp).heightIn(max = if (it.isAside) 110.dp else 420.dp)) }
         if (showsMoves) MoveRow(ui, actions)
         Buttons()
     }
@@ -425,10 +425,7 @@ private fun Questions(ui: GameUiState, actions: GameActions, question: Question?
         )
         Question.COACHING -> ModalBottomSheet(onDone) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).verticalScroll(rememberScrollState()).navigationBarsPadding(), Arrangement.spacedBy(14.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ArtImage(Art.OWL, 44.dp)
-                    Text(stringResource(R.string.play_coaching_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                }
+                Text(stringResource(R.string.play_coaching_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 CoachingChoice((mode as GameMode.VersusComputer).coaching) {
                     onDone()
                     actions.setCoaching(it)

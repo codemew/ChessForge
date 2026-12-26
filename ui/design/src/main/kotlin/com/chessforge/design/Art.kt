@@ -5,12 +5,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 
 /** The little pictures of the app: its teacher, its opponents and its signs. Fluent Emoji by Microsoft; the pawns are our own. */
-enum class Art(@DrawableRes internal val picture: Int) {
-    OWL(R.drawable.art_owl),
+enum class Art(@DrawableRes internal val picture: Int?) {
+    /** Professor Hoot, who is never just a picture. */
+    OWL(null),
     CHICK(R.drawable.art_chick),
     RABBIT(R.drawable.art_rabbit),
     HEDGEHOG(R.drawable.art_hedgehog),
@@ -56,5 +58,8 @@ enum class Art(@DrawableRes internal val picture: Int) {
 
 /** Decoration beside words that say the same, so it is silent for a screen reader. */
 @Composable
-fun ArtImage(art: Art, size: Dp, modifier: Modifier = Modifier, alpha: Float = 1f) =
-    Image(painterResource(art.picture), contentDescription = null, modifier.size(size), alpha = alpha)
+fun ArtImage(art: Art, size: Dp, modifier: Modifier = Modifier, alpha: Float = 1f) {
+    if (art.picture == null) Hoot(Watching, size, modifier.alpha(alpha)) else Image(painterResource(art.picture), contentDescription = null, modifier.size(size), alpha = alpha)
+}
+
+private val Watching = listOf(Mood.WATCHING)

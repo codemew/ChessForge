@@ -61,6 +61,7 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ColorThemeSample
+import com.chessforge.design.Mood
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
@@ -264,7 +265,14 @@ private fun Reading(settings: Settings, onChange: ((Settings) -> Settings) -> Un
 
 @Composable
 private fun CoachSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
-    Section(R.string.settings_coach, Art.OWL) {
+    val acts = when (settings.coaching) {
+        Coaching.OFF -> listOf(Mood.ASLEEP)
+        Coaching.HINTS -> listOf(Mood.WATCHING)
+        Coaching.MISTAKES -> listOf(Mood.ALERT, Mood.WATCHING)
+        Coaching.LIVELY -> listOf(Mood.PLEASED, Mood.SPEAKING)
+        Coaching.EVERYTHING -> listOf(Mood.DELIGHTED, Mood.SPEAKING)
+    }
+    SectionCard(stringResource(R.string.settings_coach), hoot = acts) {
         Part(R.string.settings_coach_talk)
         Options(Coaching.entries, settings.coaching, { coaching -> onChange { it.copy(coaching = coaching) } }, {
             when (it) {

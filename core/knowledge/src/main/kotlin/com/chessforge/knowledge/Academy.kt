@@ -15,7 +15,9 @@ data class Pointers(
     val danger: Set<Square> = emptySet(),
     /** From one square to another, whether or not a piece can go there. */
     val arrows: Set<Move> = emptySet(),
-)
+) {
+    val isEmpty: Boolean get() = look.isEmpty() && good.isEmpty() && danger.isEmpty() && arrows.isEmpty()
+}
 
 /** A move that is shown, and why it matters. [isMistake] if it is played to see what goes wrong. */
 data class Told(val move: Move, val words: String?, val isMistake: Boolean = false)

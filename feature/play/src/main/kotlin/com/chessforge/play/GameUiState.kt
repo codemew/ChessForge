@@ -5,6 +5,7 @@ import com.chessforge.analysis.Cause
 import com.chessforge.analysis.CoachState
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.Line
+import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.points
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
@@ -35,6 +36,8 @@ data class GameUiState(
     val review: ReviewUi? = null,
     /** Kinds of mistakes that keep coming back, with the number of games they happened in. */
     val knownMistakes: Map<Cause, Int> = emptyMap(),
+    /** What the coach thinks of the last move he has judged, for a coach who watches for mistakes. */
+    val judged: MoveReview? = null,
     /** A well-known trap the player has fallen for in this game. */
     val trap: Trap? = null,
     /** What the player wrote in the journal during this game: after how many moves, and what. */

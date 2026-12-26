@@ -16,6 +16,7 @@ import com.chessforge.chess.Move
 import com.chessforge.coach.Puns
 import com.chessforge.design.Art
 import com.chessforge.design.Meaning
+import com.chessforge.design.Mood
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.knowledge.Endgame
@@ -118,8 +119,10 @@ private fun cardContent(ui: EndgameUi): CardContent {
             if (ui.moves == 0) stringResource(R.string.train_your_turn) else pluralStringResource(R.plurals.train_moves, ui.moves, ui.moves),
             goal,
             next = if (stage.help > 0) ui.endgame.how else null,
+            acts = if (stage.help > 0) listOf(Mood.POINTING) else listOf(Mood.CURIOUS, Mood.WATCHING),
+            beat = ui.moves,
         )
-        EndgameStage.Answering -> CardContent(stringResource(R.string.train_answering), goal, progress = 0 to 0)
+        EndgameStage.Answering -> CardContent(stringResource(R.string.train_answering), goal, progress = 0 to 0, acts = listOf(Mood.THINKING))
         is EndgameStage.Slipped -> CardContent(
             stringResource(R.string.train_slipped),
             stringResource(
@@ -131,12 +134,14 @@ private fun cardContent(ui: EndgameUi): CardContent {
             ),
             listOf(ui.endgame.how),
             Meaning.MISTAKE,
+            acts = listOf(Mood.SHOCKED, Mood.COMFORTING),
         )
         is EndgameStage.Reached -> CardContent(
             stringResource(if (stage.outcome == Outcome.ALONE) R.string.train_reached else R.string.train_reached_helped),
             stringResource(if (ui.endgame.goal == Endgame.Goal.DRAW) R.string.train_reached_draw else R.string.train_reached_win),
             listOf(ui.endgame.how),
             Meaning.LEARNED,
+            acts = listOf(Mood.CELEBRATING, Mood.PROUD),
             pun = Puns(LocalResources.current).pick(CoachR.array.coach_pun_learned, ui.endgame.id.hashCode()),
         )
         EndgameStage.Failed -> CardContent(stringResource(R.string.train_failed), stringResource(R.string.train_failed_detail), meaning = Meaning.MISTAKE, art = Art.WARNING)

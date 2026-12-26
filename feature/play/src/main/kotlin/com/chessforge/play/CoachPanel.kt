@@ -1,7 +1,11 @@
 package com.chessforge.play
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -21,6 +25,7 @@ import com.chessforge.coach.glyph
 import com.chessforge.coach.label
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Meaning
+import com.chessforge.design.Mood
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
 import com.chessforge.knowledge.Ambush
@@ -72,6 +77,7 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
                 else -> emptyList()
             },
             onClose = actions::dismissCoach,
+            acts = coach.acts,
         )
         is CoachState.Warning -> CardContent(
             checkNotNull(remark),
@@ -81,17 +87,39 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
                 2 -> listOf(stringResource(R.string.play_coach_better) to actions::askCoach)
                 else -> emptyList()
             },
+            acts = coach.acts,
         )
         CoachState.Failed -> CardContent(
             stringResource(R.string.play_coach_failed),
             stringResource(R.string.play_coach_failed_detail),
             actions = listOf(stringResource(R.string.play_try_again) to actions::askCoach),
             onClose = actions::dismissCoach,
+            acts = coach.acts,
         )
-        CoachState.Thinking -> CardContent(stringResource(R.string.play_coach_thinking), onClose = actions::dismissCoach, progress = 0 to 0)
-        is CoachState.Talk -> CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach)
-        CoachState.Silent -> ambushContent(ui, actions) ?: greeting(ui, onAsk)
+        CoachState.Thinking -> CardContent(stringResource(R.string.play_coach_thinking), onClose = actions::dismissCoach, progress = 0 to 0, acts = coach.acts)
+        is CoachState.Talk -> CardContent(checkNotNull(remark), actions = talkActions(coach, actions), onClose = actions::dismissCoach, acts = coach.acts)
+        CoachState.Silent -> ambushContent(ui, actions) ?: greeting(ui, onAsk) ?: aside(ui, onAsk)
     }
+}
+
+/** He is there at every turn, with a word in passing or just a look. Whoever taps him gets a joke. */
+@Composable
+private fun aside(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
+    val reaction = reactionTo(ui) ?: return null
+    val puns = Puns(LocalResources.current)
+    var jokes by rememberSaveable(ui.shownPly) { mutableIntStateOf(0) }
+    if (Mood.ASLEEP in reaction.acts) {
+        return CardContent(stringResource(R.string.play_asleep), acts = reaction.acts, tag = "aside", isAside = true, onPoke = stringResource(R.string.play_wake) to { onAsk(Question.COACHING) })
+    }
+    val words = if (jokes > 0) puns.pick(PunR.array.coach_quip_joke, ui.punSeed + ui.shownPly + jokes) else reaction.words?.let { puns.pick(it, ui.punSeed + ui.shownPly / 2) }.orEmpty()
+    return CardContent(
+        words,
+        acts = if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else reaction.acts,
+        tag = "aside",
+        beat = ui.game.plies.size to jokes,
+        isAside = true,
+        onPoke = stringResource(R.string.play_joke) to { jokes++ },
+    )
 }
 
 /** What can be answered to something the teacher said without being asked. */
@@ -128,6 +156,7 @@ private fun ambushContent(ui: GameUiState, actions: GameActions): CardContent? {
             if (name == null) stringResource(R.string.play_ambush_sprung_opening) else stringResource(R.string.play_ambush_sprung_theme, name),
             listOf(stringResource(R.string.play_ambush_remember)),
             Meaning.TRAP,
+            acts = listOf(Mood.SHOCKED, Mood.LAUGHING, Mood.COMFORTING),
             actions = listOfNotNull(
                 (stringResource(R.string.play_undo) to actions::undo).takeIf { ui.canUndo },
                 name?.let { stringResource(R.string.play_ambush_practise) to { actions.practise(ambush.theme) } },
@@ -138,9 +167,10 @@ private fun ambushContent(ui: GameUiState, actions: GameActions): CardContent? {
             stringResource(R.string.play_ambush_avoided),
             if (name == null) stringResource(R.string.play_ambush_avoided_opening) else stringResource(R.string.play_ambush_avoided_theme, name),
             meaning = Meaning.GOOD,
+            acts = listOf(Mood.CELEBRATING, Mood.PROUD),
             pun = puns.pick(PunR.array.coach_pun_praise, ui.punSeed),
         )
-        moves.size <= ambush.slip -> CardContent(stringResource(R.string.play_ambush), stringResource(if (name == null) R.string.play_ambush_opening else R.string.play_ambush_detail), meaning = Meaning.CAREFUL)
+        moves.size <= ambush.slip -> CardContent(stringResource(R.string.play_ambush), stringResource(if (name == null) R.string.play_ambush_opening else R.string.play_ambush_detail), meaning = Meaning.CAREFUL, acts = listOf(Mood.SNEAKY))
         else -> null
     }
 }
@@ -162,6 +192,7 @@ private fun greeting(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
         stringResource(text),
         actions = listOf(stringResource(R.string.play_coaching_change) to { onAsk(Question.COACHING) }),
         pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_start, ui.punSeed),
+        acts = listOf(Mood.WAVING, Mood.LAUGHING, Mood.WATCHING),
     )
 }
 
@@ -185,6 +216,7 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
             remark?.paragraphs.orEmpty(),
             Meaning.GOOD,
             onClose = actions::dismissCoach,
+            acts = listOf(Mood.POINTING, Mood.SPEAKING),
         )
         review.overview -> {
             CardContent(
@@ -194,6 +226,7 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
                 actions = listOfNotNull(again.takeIf { review.failed }, (stringResource(R.string.play_what_if) to actions::explore).takeIf { progress == null && !review.failed }),
                 onClose = actions::dismissCoach,
                 progress = progress,
+                acts = if (review.failed) listOf(Mood.SAD) else overviewActs(review.found, progress != null, turningPoints(review.found, ui.mode.ownSide).isEmpty()),
                 rows = turningPoints(review.found, ui.mode.ownSide).take(MAX_TURNING_POINTS).sortedBy { it.ply }.map { turningPoint(it, ui, actions) },
             )
         }
@@ -213,6 +246,7 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
                 ),
                 onClose = actions::dismissCoach,
                 progress = progress,
+                acts = reviewActs(judged, ui.mode.ownSide),
             )
         }
         else -> CardContent(

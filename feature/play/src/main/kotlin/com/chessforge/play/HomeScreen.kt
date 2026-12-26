@@ -1,5 +1,6 @@
 package com.chessforge.play
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,29 +19,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Side
+import com.chessforge.coach.Puns
 import com.chessforge.coach.remedy
 import com.chessforge.data.GameSummary
 import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Hoot
+import com.chessforge.design.Mood
 import com.chessforge.design.Overline
 import com.chessforge.design.PageTitle
 import com.chessforge.design.Pill
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
+import com.chessforge.design.SpeechBubble
 import com.chessforge.design.Stat
 import com.chessforge.design.forge
 import com.chessforge.game.ComputerLevel
@@ -50,7 +62,10 @@ import com.chessforge.game.TimeControl
 import com.chessforge.learn.title
 import com.chessforge.player.Challenge
 import com.chessforge.player.NextLesson
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.math.roundToInt
+import com.chessforge.coach.R as CoachR
 
 interface HomeActions {
     fun resume(gameId: String)
@@ -80,7 +95,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modi
     var view by rememberSaveable { mutableStateOf(View.TODAY) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val start: @Composable () -> Unit = {
-            PageTitle(stringResource(R.string.play_home_kind), stringResource(R.string.play_home_title))
+            Welcome(state)
             notice()
             Strength(state, actions::showProgress)
             PrimaryButton(stringResource(R.string.play_home_computer), { actions.playComputer(null, null) }, Modifier.fillMaxWidth(), art = Art.PAWN)
@@ -112,6 +127,39 @@ fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modi
                 }
             }
         }
+    }
+}
+
+/** The professor at the door. What he says depends on the time of day, and on what is waiting. */
+@Composable
+private fun Welcome(state: HomeState.Ready) {
+    val puns = Puns(LocalResources.current)
+    val now = remember { LocalTime.now() }
+    val day = remember { LocalDate.now().toEpochDay().toInt() }
+    var jokes by rememberSaveable { mutableIntStateOf(0) }
+    val words = puns.pick(
+        when {
+            jokes > 0 -> CoachR.array.coach_quip_joke
+            state.unfinished != null -> R.array.play_hello_unfinished
+            now.hour in 5..11 -> R.array.play_hello_morning
+            now.hour in 12..17 -> R.array.play_hello_afternoon
+            now.hour in 18..22 -> R.array.play_hello_evening
+            else -> R.array.play_hello_night
+        },
+        day + jokes,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            PageTitle(stringResource(R.string.play_home_kind), stringResource(R.string.play_home_title))
+            SpeechBubble(words, maxLines = 3)
+        }
+        val joke = stringResource(R.string.play_joke)
+        Hoot(
+            if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else listOf(Mood.WAVING, Mood.PLEASED, Mood.WATCHING),
+            112.dp,
+            Modifier.clip(MaterialTheme.shapes.large).clickable(onClickLabel = joke, role = Role.Button) { jokes++ }.semantics { contentDescription = joke },
+            beat = jokes,
+        )
     }
 }
 

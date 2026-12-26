@@ -52,6 +52,7 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ListRow
+import com.chessforge.design.Mood
 import com.chessforge.design.PageTitle
 import com.chessforge.design.Pill
 import com.chessforge.design.PrimaryButton
@@ -154,7 +155,7 @@ fun ProgressScreen(state: ProgressState?, actions: ProgressActions, modifier: Mo
 }
 
 @Composable
-private fun Reviewing(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_reviews), art = Art.OWL) {
+private fun Reviewing(state: ProgressState, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_reviews), hoot = listOf(Mood.THINKING, Mood.WATCHING)) {
     when (val work = state.work) {
         is Work.Running -> {
             Text(
@@ -253,7 +254,7 @@ private fun Way(state: ProgressState, actions: ProgressActions) = SectionCard(st
 }
 
 @Composable
-private fun AdviceCard(advice: List<Advice>, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_advice), art = Art.OWL) {
+private fun AdviceCard(advice: List<Advice>, actions: ProgressActions) = SectionCard(stringResource(R.string.progress_advice), hoot = listOf(Mood.SPEAKING, Mood.WATCHING)) {
     Column {
         for (each in advice) {
             val (title, detail) = words(each)

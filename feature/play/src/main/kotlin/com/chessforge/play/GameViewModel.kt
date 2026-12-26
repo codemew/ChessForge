@@ -139,6 +139,7 @@ class GameViewModel(
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
             GameUiState(state, ply, viewing.flipped, saveFailed, viewing.blindfold, advice, review)
         }.combine(known) { ui, knownMistakes -> ui.copy(knownMistakes = knownMistakes) }
+            .combine(coach?.judged ?: MutableStateFlow(null)) { ui, judged -> ui.copy(judged = judged) }
             .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
                 ui.copy(trap = trap)
             }

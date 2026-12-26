@@ -75,6 +75,10 @@
     <string name="play_greeting_sage">Take your time.</string>
     <string name="play_greeting_stockfish">No holding back.</string>
     <string name="play_teacher">Professor Hoot</string>
+    <string name="play_asleep">Asleep. Tap to wake him.</string>
+    <!-- Said of a tap on the professor, by a screen reader. -->
+    <string name="play_wake">Wake Professor Hoot</string>
+    <string name="play_joke">Ask Professor Hoot for a joke</string>
     <string name="play_greeting_hints">I’m here if you want a hint. Otherwise I’ll keep quiet.</string>
     <string name="play_greeting_mistakes">Play as you like. I’ll speak up before a mistake costs you the game.</string>
     <string name="play_greeting_lively">Play as you like. I’ll stop you at mistakes and say a word now and then.</string>
@@ -375,4 +379,31 @@
     <!-- Elo is a unit that never changes with the number. -->
     <string name="play_level_rated" tools:ignore="PluralsCandidate">About %1$d Elo on Stockfish’s own scale</string>
     <string name="play_level_full">Full strength, far beyond any human player</string>
+
+    <!-- How the professor greets the player on the first page. -->
+    <string-array name="play_hello_unfinished">
+        <item>There you are! Our game is still on the table.</item>
+        <item>I kept your seat warm. Shall we finish the game?</item>
+        <item>Nobody touched a piece while you were away.</item>
+    </string-array>
+    <string-array name="play_hello_morning">
+        <item>Good morning! The early bird gets the pawn.</item>
+        <item>Good morning! I’m just about to go to bed. One game?</item>
+        <item>Good morning! Fresh board, fresh start.</item>
+    </string-array>
+    <string-array name="play_hello_afternoon">
+        <item>Good afternoon! Tea and a gambit?</item>
+        <item>Hello! The pieces have been asking for you.</item>
+        <item>Good afternoon! A little chess goes a long way.</item>
+    </string-array>
+    <string-array name="play_hello_evening">
+        <item>Good evening! Now I’m wide awake.</item>
+        <item>Good evening! Knights are out, and so am I.</item>
+        <item>Good evening! One lesson before the stars come out?</item>
+    </string-array>
+    <string-array name="play_hello_night">
+        <item>Still up? So am I, but I’m an owl.</item>
+        <item>Midnight chess! My favourite kind.</item>
+        <item>It’s late. One puzzle, then off to bed.</item>
+    </string-array>
 </resources>

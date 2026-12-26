@@ -4,4 +4,8 @@ plugins {
 
 android {
     namespace = "com.chessforge.design"
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.graphicsMode", "NATIVE")
+        it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    }
 }

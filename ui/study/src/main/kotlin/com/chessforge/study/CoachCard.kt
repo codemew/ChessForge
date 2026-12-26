@@ -1,5 +1,8 @@
 package com.chessforge.study
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,19 +27,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -50,11 +58,17 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.ForgeIconButton
+import com.chessforge.design.Hoot
 import com.chessforge.design.Meaning
+import com.chessforge.design.Mood
 import com.chessforge.design.PillButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
+import com.chessforge.design.Speech
+import com.chessforge.design.SpokenText
 import com.chessforge.design.forge
+import com.chessforge.design.isCalm
+import com.chessforge.design.rememberSpeech
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.study.CardSpace
@@ -70,7 +84,8 @@ class CardContent(
     /** The rest, for whoever wants to know. */
     val more: List<String> = emptyList(),
     val meaning: Meaning = Meaning.PLAIN,
-    val art: Art = Art.OWL,
+    /** Somebody or something else than Professor Hoot, who says everything that has no other sender. */
+    val art: Art? = null,
     /** Answers that would give too much away at once. The main buttons are at the bottom of the screen instead. */
     val actions: List<Pair<String, () -> Unit>> = emptyList(),
     val onClose: (() -> Unit)? = null,
@@ -84,10 +99,38 @@ class CardContent(
     val pun: String? = null,
     /** What tests know the card by. */
     val tag: String = "coach",
+    /** What he feels while he says it, one after the other. */
+    acts: List<Mood>? = null,
+    /** Differs where the same is said on another occasion. */
+    val beat: Any? = null,
+    /** Only a word in passing, which nobody has to read. [title] is all there is to it. */
+    val isAside: Boolean = false,
+    /** What happens when somebody taps the professor, and what that is called. */
+    val onPoke: Pair<String, () -> Unit>? = null,
 ) {
-    constructor(remark: Remark, extra: List<String> = emptyList(), actions: List<Pair<String, () -> Unit>> = emptyList(), onClose: (() -> Unit)? = null, progress: Pair<Int, Int>? = null) :
-        this(remark.title, remark.short, remark.more + extra, remark.meaning, actions = actions, onClose = onClose, progress = progress, next = remark.next, pun = remark.pun)
+    /** A joke is laughed at, once. */
+    val acts: List<Mood> = (acts ?: meaning.acts).let { if (pun == null || Mood.LAUGHING in it) it else listOf(it.first(), Mood.LAUGHING) + it.last() }
+
+    constructor(
+        remark: Remark,
+        extra: List<String> = emptyList(),
+        actions: List<Pair<String, () -> Unit>> = emptyList(),
+        onClose: (() -> Unit)? = null,
+        progress: Pair<Int, Int>? = null,
+        acts: List<Mood>? = null,
+    ) : this(remark.title, remark.short, remark.more + extra, remark.meaning, actions = actions, onClose = onClose, progress = progress, next = remark.next, pun = remark.pun, acts = acts)
 }
+
+/** How he feels about what he says, unless there is something more fitting. */
+val Meaning.acts: List<Mood>
+    get() = when (this) {
+        Meaning.PLAIN -> listOf(Mood.SPEAKING, Mood.WATCHING)
+        Meaning.GOOD -> listOf(Mood.PLEASED, Mood.WATCHING)
+        Meaning.CAREFUL -> listOf(Mood.CURIOUS, Mood.WATCHING)
+        Meaning.MISTAKE -> listOf(Mood.WINCING, Mood.COMFORTING)
+        Meaning.TRAP -> listOf(Mood.SNEAKY, Mood.CURIOUS)
+        Meaning.LEARNED -> listOf(Mood.DELIGHTED, Mood.PROUD)
+    }
 
 /** How many things there are to press at the bottom of the card. */
 private val CardContent.buttons: Int get() = actions.size + if (more.isEmpty()) 0 else 1
@@ -97,21 +140,74 @@ class CardRow(val title: String, val detail: String, val onClick: () -> Unit)
 /** An answer. [verdict] is null as long as nobody knows whether it is right; without [onClick] it can no longer be chosen. */
 class CardChoice(val words: String, val verdict: Boolean? = null, val onClick: (() -> Unit)? = null)
 
+/** How large he is on a card of [width]: large enough to read his face, and no larger than the words allow. */
+private fun hootSize(width: Dp, height: Dp = 0.dp): Dp = (width * if (height > 250.dp) 0.31f else 0.25f).coerceIn(58.dp, 128.dp)
+
+/** Without much to say he takes what room there is. */
+private fun asideSize(width: Dp, height: Dp): Dp = minOf(width * 0.36f, height - 14.dp, 136.dp)
+
+/** A little jump at every new thing he says, so that nobody misses it. */
+@Composable
+private fun Modifier.popping(occasion: Any): Modifier {
+    if (isCalm()) return this
+    val pop = remember(occasion) { Animatable(0f) }
+    LaunchedEffect(pop) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 500f)) }
+    return graphicsLayer {
+        val rest = 1f - pop.value
+        scaleX = 1f - 0.025f * rest
+        scaleY = 1f - 0.05f * rest
+        translationY = 7.dp.toPx() * rest
+    }
+}
+
+@Composable
+fun CoachCard(content: CardContent, modifier: Modifier = Modifier) = BoxWithConstraints(modifier) {
+    val hoot by animateDpAsState(if (content.isAside) asideSize(maxWidth, maxHeight) else minOf(hootSize(maxWidth, maxHeight), maxHeight - 10.dp), label = "hoot")
+    val speech = rememberSpeech(if (content.isAside) content.title else content.text)
+    ForgeCard(Modifier.fillMaxWidth().then(if (content.isAside) Modifier else Modifier.popping(content.title)).testTag(content.tag), meaning = content.meaning) {
+        // He stays the same on every card, so that one mood can flow into the next.
+        Column {
+            Row(Modifier.weight(1f, fill = false).padding(start = 8.dp), verticalAlignment = if (content.isAside) Alignment.CenterVertically else Alignment.Top) {
+                val art = content.art
+                if (art != null) ArtImage(art, 38.dp, Modifier.padding(start = 4.dp, top = 10.dp)) else Professor(content, hoot, speech)
+                if (content.isAside) Aside(content, speech) else Said(content, speech)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Professor(content: CardContent, size: Dp, speech: Speech) {
+    val poke = content.onPoke
+    Hoot(
+        content.acts,
+        size,
+        Modifier
+            .padding(top = 6.dp, bottom = 2.dp)
+            .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
+        beat = listOf(content.title, content.text, content.beat),
+        isTalking = { !speech.isOver },
+    )
+}
+
+@Composable
+private fun RowScope.Aside(content: CardContent, speech: Speech) =
+    SpokenText(content.title, speech, MaterialTheme.typography.titleMedium, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp).testTag("aside words"))
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
+private fun RowScope.Said(content: CardContent, speech: Speech) {
     var open by rememberSaveable(content.title, content.text) { mutableStateOf(false) }
-    ForgeCard(modifier.fillMaxWidth().testTag(content.tag), meaning = content.meaning) {
+    Column(Modifier.weight(1f)) {
         Column {
-            Row(Modifier.weight(1f, fill = false).padding(start = 12.dp)) {
-                ArtImage(content.art, 38.dp, Modifier.padding(top = 10.dp))
+            Row(Modifier.weight(1f, fill = false)) {
                 // Another card starts at its top again.
                 key(content.title) {
                     Column(
-                        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 12.dp, top = 12.dp, bottom = 8.dp),
+                        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 10.dp, top = 12.dp, bottom = 8.dp),
                         Arrangement.spacedBy(4.dp),
                     ) {
-                        Words(content, open)
+                        Words(content, open, speech)
                     }
                 }
                 val close = content.onClose
@@ -120,7 +216,7 @@ fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
             // Stays in view, however long the text above is.
             val offersMore = content.more.isNotEmpty() && !open
             if (offersMore || content.actions.isNotEmpty()) {
-                FlowRow(Modifier.padding(start = 62.dp, end = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.padding(start = 10.dp, end = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp)) {
                     for ((label, onClick) in content.actions) PillButton(label, onClick)
                     if (offersMore) PillButton(stringResource(R.string.study_more), { open = true })
                 }
@@ -130,7 +226,7 @@ fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Words(content: CardContent, open: Boolean) {
+private fun Words(content: CardContent, open: Boolean, speech: Speech) {
     Text(
         content.title,
         Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
@@ -140,7 +236,7 @@ private fun Words(content: CardContent, open: Boolean) {
         val bar = Modifier.fillMaxWidth().padding(vertical = 5.dp)
         if (total == 0) LinearProgressIndicator(bar) else ProgressLine(done.toFloat() / total, bar)
     }
-    if (content.text.isNotEmpty()) Text(content.text, style = MaterialTheme.typography.bodyMedium)
+    if (content.text.isNotEmpty()) SpokenText(content.text, speech, MaterialTheme.typography.bodyMedium)
     if (content.next != null) Text(content.next, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.titleSmall)
     if (open) for (paragraph in content.more) Text(paragraph, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
     if (content.pun != null) Quiet(content.pun, Modifier.padding(top = 2.dp).testTag("pun"), MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
@@ -185,16 +281,20 @@ private fun CardLine(row: CardRow) = Row(
 /** Room for a title, two lines and the buttons at the current text size, in a card of [width]. */
 @Composable
 fun leastCardHeight(content: CardContent, width: Dp): Dp {
+    if (content.isAside) return LEAST_ASIDE
     val density = LocalDensity.current
-    val rows = if (content.buttons > 1 && width < 370.dp * density.fontScale) 2 else minOf(content.buttons, 1)
+    val rows = if (content.buttons > 1 && width - hootSize(width) < 330.dp * density.fontScale) 2 else minOf(content.buttons, 1)
     return 28.dp + 52.dp * rows + with(density) { 64.sp.toDp() }
 }
+
+/** Smaller than this he cannot be recognised. */
+private val LEAST_ASIDE = 52.dp
 
 /** The card if there is room for it. Otherwise it is announced on one line and opens over the lower part of the window. */
 @Composable
 fun CardSpace(content: CardContent, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
-        if (maxHeight >= leastCardHeight(content, maxWidth)) CoachCard(content, Modifier.heightIn(max = maxHeight)) else AnnouncedCard(content)
+        if (maxHeight >= leastCardHeight(content, maxWidth)) CoachCard(content, Modifier.heightIn(max = maxHeight)) else if (!content.isAside) AnnouncedCard(content)
     }
 }
 
@@ -204,7 +304,7 @@ private fun AnnouncedCard(content: CardContent) {
     var open by rememberSaveable { mutableStateOf(false) }
     ForgeCard(Modifier.fillMaxWidth().testTag(content.tag), meaning = content.meaning, shape = MaterialTheme.shapes.small) {
         Row(Modifier.padding(start = 10.dp, end = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            ArtImage(content.art, 24.dp)
+            if (content.art != null) ArtImage(content.art, 24.dp) else Hoot(content.acts, 40.dp, beat = content.title)
             Text(content.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             PillButton(stringResource(R.string.study_open), { open = true })
         }

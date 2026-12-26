@@ -35,9 +35,10 @@ import com.chessforge.coach.Puns
 import com.chessforge.coach.Remark
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Art
-import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
+import com.chessforge.design.Hoot
 import com.chessforge.design.Meaning
+import com.chessforge.design.Mood
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
@@ -141,9 +142,11 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             stringResource(R.string.play_practice_origin, gameTitle(ui.example.record.mode), ui.position.fullmoveNumber),
             pluralStringResource(R.plurals.play_practice_times, ui.exercise.times, ui.exercise.times).takeIf { ui.exercise.times > 1 },
         ),
+        acts = listOf(Mood.CURIOUS, Mood.WATCHING),
+        beat = ui.exercise,
     )
     is PracticeStep.Working ->
-        CardContent(stringResource(if (step.tried == null) R.string.play_coach_thinking else R.string.play_practice_checking), progress = 0 to 0)
+        CardContent(stringResource(if (step.tried == null) R.string.play_coach_thinking else R.string.play_practice_checking), progress = 0 to 0, acts = listOf(Mood.THINKING))
     is PracticeStep.Hint -> CardContent(
         checkNotNull(remark),
         actions = when (step.step) {
@@ -151,8 +154,9 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             2 -> listOf(stringResource(R.string.play_coach_move) to actions::hint)
             else -> emptyList()
         },
+        acts = hintActs(step.step),
     )
-    is PracticeStep.NotYet -> CardContent(stringResource(R.string.play_practice_not_yet), checkNotNull(remark).short, remark.more, remark.meaning)
+    is PracticeStep.NotYet -> CardContent(stringResource(R.string.play_practice_not_yet), checkNotNull(remark).short, remark.more, remark.meaning, acts = listOf(Mood.WINCING, Mood.COMFORTING), beat = step)
     is PracticeStep.Solved -> {
         val before = rememberCoachWriter().review(ui.example.review)
         CardContent(
@@ -160,6 +164,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             remark.short,
             remark.more + "${stringResource(R.string.play_practice_before)} ${before.title}" + before.paragraphs.take(1),
             Meaning.LEARNED,
+            acts = listOf(Mood.CELEBRATING, Mood.PROUD),
             pun = Puns(LocalResources.current).pick(PunR.array.coach_pun_learned, ui.example.record.id.hashCode() + ui.exercise.ply),
         )
     }
@@ -174,7 +179,7 @@ private fun Finished(state: PracticeState.Finished, actions: PracticeActions) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                ArtImage(if (alone > 0) Art.STAR else Art.OWL, 96.dp)
+                Hoot(if (alone > 0) listOf(Mood.CELEBRATING) else if (outcomes.isEmpty()) listOf(Mood.WAVING, Mood.WATCHING) else listOf(Mood.COMFORTING), 148.dp)
                 Text(
                     stringResource(if (outcomes.isEmpty()) R.string.play_practice_nothing else R.string.play_practice_done),
                     Modifier.semantics { heading() },

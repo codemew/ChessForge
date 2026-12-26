@@ -88,7 +88,7 @@ fun Confetti(modifier: Modifier = Modifier) {
 fun Stars(modifier: Modifier = Modifier) {
     if (isCalm()) return
     val flight = remember { Animatable(0f) }
-    val star = painterResource(Art.STAR.picture)
+    val star = painterResource(R.drawable.art_star)
     LaunchedEffect(Unit) { flight.animateTo(1f, tween(1_100, easing = LinearEasing)) }
     if (flight.value == 1f) return
     Canvas(modifier.fillMaxSize()) {

@@ -266,7 +266,13 @@ internal fun notice(ui: GameUiState): CardContent? {
     val result = game.result
     return when {
         ui.review != null -> null
-        result != null -> CardContent(statusText(ui.copy(viewedPly = null)), resultText(result), art = if (result.winner == null) Art.HANDSHAKE else Art.TROPHY, tag = "notice")
+        result != null -> CardContent(
+            statusText(ui.copy(viewedPly = null)),
+            resultText(result),
+            art = if (ui.hasCoach) null else if (result.winner == null) Art.HANDSHAKE else Art.TROPHY,
+            tag = "notice",
+            acts = (ui.mode as? GameMode.VersusComputer)?.let { resultActs(result.winner, it.humanSide) },
+        )
         ui.session.computer == ComputerStatus.FAILED ->
             CardContent(statusText(ui), stringResource(R.string.play_notice_engine), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
         ui.saveFailed -> CardContent(stringResource(R.string.play_notice_save_title), stringResource(R.string.play_notice_save), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
@@ -306,7 +312,7 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
             else -> listOf(button(R.string.play_review_overview, Art.SCROLL, onClick = actions::showOverview))
         }
         ui.game.isOver -> listOfNotNull(
-            button(R.string.play_review, Art.OWL, true, onClick = actions::review).takeIf { ui.canReview },
+            button(R.string.play_review, Art.LENS, true, onClick = actions::review).takeIf { ui.canReview },
             button(R.string.play_play_again, Art.SWORDS, !ui.canReview, onClick = actions::playAgain).takeIf { ui.canPlayAgain },
         )
         ui.session.computer == ComputerStatus.FAILED -> listOf(button(R.string.play_try_again, Art.BACK, true, onClick = actions::retryComputer))
