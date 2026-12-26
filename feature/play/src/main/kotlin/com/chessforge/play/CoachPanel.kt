@@ -23,6 +23,8 @@ import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Meaning
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
+import com.chessforge.study.CardContent
+import com.chessforge.study.CardRow
 import com.chessforge.coach.R as PunR
 
 /** What the coach says about the position on the board, or null when it says nothing about it. */

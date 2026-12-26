@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.ui.design)
     implementation(projects.ui.board)
     implementation(projects.ui.coach)
+    api(projects.ui.study)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

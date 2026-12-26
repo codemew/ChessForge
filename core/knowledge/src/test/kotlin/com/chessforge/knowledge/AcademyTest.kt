@@ -1,0 +1,161 @@
+package com.chessforge.knowledge
+
+import com.chessforge.chess.Position
+import com.chessforge.chess.San
+import com.chessforge.chess.TerminalState
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.ClassRule
+import org.junit.Test
+
+class AcademyTest {
+
+    /** What the specification of the academy asks of every lesson. */
+    @Test
+    fun `every lesson explains, shows, lets the player try, warns, asks and comes back`() {
+        assertThat(academy.courses).hasSize(8)
+        for (course in academy.courses) assertWithMessage("$course").that(course.lessons.size).isAtLeast(5)
+        for (lesson in academy.lessons) {
+            val shown = lesson.steps.filterIsInstance<Step.Show>()
+            assertWithMessage("$lesson shows moves").that(shown.any { it.moves.isNotEmpty() } || lesson.id == "board").isTrue()
+            assertWithMessage("$lesson warns of a mistake").that(shown.any { it.isWarning }).isTrue()
+            assertWithMessage("$lesson has a guided exercise").that(lesson.steps.any { it is Step.Find && it.isGuided && it.hint != null } || lesson.id == "board").isTrue()
+            assertWithMessage("$lesson has an exercise to do alone").that(lesson.steps.any { it is Step.Find && !it.isGuided || it is Step.Touch } || lesson.drills.isNotEmpty()).isTrue()
+            assertWithMessage("$lesson asks a question").that(lesson.steps.any { it is Step.Ask }).isTrue()
+            assertWithMessage("$lesson comes back").that(academy.revision(lesson, 1, emptyMap(), 1).size).isAtLeast(Academy.REVISION - 1)
+        }
+    }
+
+    @Test
+    fun `texts are short enough for a card`() {
+        fun check(where: String, text: String?, limit: Int) {
+            if (text != null) assertWithMessage("$where: $text").that(text.length).isAtMost(limit)
+        }
+        for (lesson in academy.lessons) {
+            check("$lesson", lesson.goal, 100)
+            check("$lesson", lesson.pun, 110)
+            for (step in lesson.steps) {
+                check("$lesson", step.words, 210)
+                if (step is Step.Show) for (told in step.moves) check("$lesson", told.words, 170)
+                if (step is Step.Task) check("$lesson", step.praise, 150)
+                if (step is Step.Find) check("$lesson", step.hint, 110)
+                if (step is Step.Find) check("$lesson", step.other, 120)
+                if (step is Step.Ask) for (answer in step.answers) check("$lesson", answer, 60)
+            }
+        }
+    }
+
+    @Test
+    fun `the openings named in lessons exist`() {
+        val openings = Openings.load()
+        for (lesson in academy.lessons) for (id in lesson.openings) assertWithMessage("$lesson: $id").that(openings.find(id)).isNotNull()
+    }
+
+    @Test
+    fun `every kind of position that lessons ask for is in the collection`() {
+        for (lesson in academy.lessons) for (theme in lesson.drills.filterNot { it.startsWith("reach:") }) {
+            assertWithMessage("$lesson: $theme").that(academy.problems.entries.count { theme in it.themes && it.rating in lesson.rating }).isAtLeast(4)
+        }
+    }
+
+    /** Stockfish has the last word on what is called right, better or a mistake. */
+    @Test
+    fun `right moves are right, others are not, and mistakes are mistakes`() {
+        val wrong = mutableListOf<String>()
+        for (lesson in academy.lessons) for ((index, step) in lesson.steps.withIndex()) {
+            // A quick look settles most of it; what looks wrong gets a long one.
+            if (complaints(step, quick).isEmpty()) continue
+            complaints(step, judge).mapTo(wrong) { "${lesson.id}:${index + 1} $it   [${step.position.fen}]" }
+        }
+        assertWithMessage(wrong.joinToString("\n", "\n", "\n")).that(wrong.size).isEqualTo(0)
+    }
+
+    private fun complaints(step: Step, judge: Judge): List<String> = buildList {
+        when (step) {
+            is Step.Show -> check(step, judge, ::add)
+            is Step.Find -> check(step, judge, ::add)
+            else -> Unit
+        }
+    }
+
+    private fun check(step: Step.Show, judge: Judge, complain: (String) -> Unit) {
+        if (step.isWarning && step.moves.isNotEmpty() && step.moves.none { it.isMistake }) complain("warns of nothing")
+        var position = step.position
+        val victim = step.moves.indexOfFirst { it.isMistake }
+        step.moves.forEachIndexed { index, told ->
+            val (first, best) = judge.moves(position, 1).entries.first()
+            val cost = if (told.move == first) 0.0 else best - judge.chanceAfter(position, told.move)
+            val san = San.format(position, told.move)
+            when {
+                told.isMistake -> if (cost < 0.05) complain("$san is no mistake: %.2f".format(cost))
+                // Whoever has just gone wrong may go on doing so.
+                victim >= 0 && index > victim && (index - victim) % 2 == 0 -> Unit
+                cost > 0.13 -> complain("$san costs %.2f, better ${San.format(position, judge.best(position))}".format(cost))
+            }
+            position = position.play(told.move)
+        }
+    }
+
+    private fun check(step: Step.Find, judge: Judge, complain: (String) -> Unit) {
+        val problem = step.problem
+        for (index in problem.line.indices step 2) {
+            val position = problem.after(index)
+            val move = problem.line[index]
+            if (problem.answer(index, move) == Answer.Wrong) complain("rejects its own solution")
+            val moves = judge.moves(position, 6)
+            val best = moves.values.first()
+            val right = setOf(move) + if (index == 0) problem.also else emptySet()
+            for (answer in right) {
+                val cost = best - judge.chanceAfter(position, answer)
+                if (cost > if (step.other == null) 0.06 else 0.09) complain("${San.format(position, answer)} costs %.2f, better ${San.format(position, moves.keys.first())}".format(cost))
+            }
+            // Whoever is asked for mate sees that another move is not mate, however strong it is.
+            if (index > 0 || step.other != null || position.play(move).terminalState is TerminalState.Checkmate) continue
+            val worst = right.minOf { judge.chanceAfter(position, it) }
+            for ((other, chance) in moves) {
+                if (other in right || problem.answer(index, other) != Answer.Wrong) continue
+                if (chance > worst - 0.06) complain("${San.format(position, other)} is as good as ${San.format(position, move)}: %.2f and %.2f".format(chance, worst))
+            }
+        }
+    }
+
+    @Test
+    fun `positions to touch are made as asked`() {
+        for (lesson in academy.lessons) for (step in academy.revision(lesson, 0, emptyMap(), 7)) {
+            if (step is Step.Touch) {
+                assertThat(step.squares).isNotEmpty()
+                if (step.from != null) assertThat(step.squares).isEqualTo(step.position.legalMovesFrom(step.from).map { it.to }.toSet())
+            }
+        }
+        assertThat(Reach.make("reach:knight", kotlin.random.Random(3)).position.pieces).hasSize(8)
+    }
+
+    @Test
+    fun `revision prefers what has not been seen, and grows harder`() {
+        val lesson = academy.find("forks")!!
+        val first = academy.revision(lesson, 0, emptyMap(), 1).filterIsInstance<Step.Find>()
+        val seen = first.associate { it.id to 5L }
+        val second = academy.revision(lesson, 0, seen, 2).filterIsInstance<Step.Find>()
+        assertThat(second.map { it.id }).containsNoneIn(first.map { it.id })
+        fun ratings(stage: Int) = academy.revision(lesson, stage, emptyMap(), 1).filterIsInstance<Step.Find>().map { it.problem.rating!! }.average()
+        assertThat(ratings(4)).isGreaterThan(ratings(0) + 500)
+    }
+
+    @Test
+    fun `an examination covers every lesson of its course`() {
+        for (course in academy.courses) {
+            val tasks = academy.examination(course, emptyMap(), 1)
+            assertWithMessage("$course").that(tasks.map { it.first }.toSet()).containsExactlyElementsIn(course.lessons)
+            assertThat(tasks.map { it.second.id }).containsNoDuplicates()
+        }
+    }
+
+    companion object {
+        @ClassRule @JvmField
+        val quick = Judge(nodes = 40_000)
+
+        @ClassRule @JvmField
+        val judge = Judge(nodes = 250_000)
+        private val academy by lazy { Academy.load() }
+    }
+}

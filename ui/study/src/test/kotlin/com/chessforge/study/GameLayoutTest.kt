@@ -1,4 +1,4 @@
-package com.chessforge.play
+package com.chessforge.study
 
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat

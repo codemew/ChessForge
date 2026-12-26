@@ -1,0 +1,303 @@
+course endgame
+name Endgames
+about Fewer pieces, more precise moves. Here half points are won and lost.
+
+lesson pawn-square
+name Can the king catch the pawn?
+goal See at a glance whether a pawn gets through.
+pun Run, pawn, run. The king is not much of a sprinter.
+helps ENDGAME_CHOICE
+drills pawnEndgame promotion
+rating 500 1400
+show
+at 8/8/8/8/1P6/6k1/8/K7 b - - 0 1
+say Draw a square from the pawn to the last rank. If the king can step into it, he catches the pawn.
+look b4 b8 f8 f4
+arrows b4b8 b8f8 f8f4 f4b4
+ask
+say Black is to move. Does the king catch the pawn?
+yes Yes, Kf4 is inside the square
+no No, he is too far away
+no Only if White waits
+right No counting needed.
+touch
+at 8/8/8/P7/8/7k/8/K7 b - - 0 1
+say The pawn has reached a5. Touch the other three corners of its square.
+squares a8 d8 d5
+right The square gets smaller with every step.
+try
+at 8/8/8/8/1P4k1/8/8/7K w - - 0 1
+say White is to move. Win.
+hint Do not let the king into the square.
+line b5
+right Now the square ends on the e-file, and the king is still on the g-file.
+slip
+at 8/8/8/8/1P4k1/8/8/7K w - - 0 1
+say One slow move and it is a draw.
+play Kg2?: The king is too far away to help anyway.
+play Kf4: Inside the square.
+ask
+say A pawn stands on its first square. What do you have to remember?
+yes It can go two squares, so start one rank further on
+no Nothing special
+no It cannot be caught
+right Draw the square as if it were already one step further.
+
+lesson opposition
+name The opposition
+goal Win or save king and pawn against king.
+pun Opposition is healthy. In the endgame it is vital.
+helps ENDGAME_CHOICE
+drills pawnEndgame zugzwang
+rating 700 1700
+show
+at 8/8/4k3/8/4K3/8/4P3/8 w - - 0 1
+say The kings face each other with one square between them. The one who does not have to move has the opposition: the other must step aside.
+look e5
+try
+say Here White has to move. Pass the turn to Black.
+hint You have a pawn move to spare.
+line e3
+other That does not spoil the win. But you can pass the turn right now.
+right Now Black has to give way, and your king goes past.
+show
+at 4k3/8/3KP3/8/8/8/8/8 b - - 0 1
+view black
+say Now from the other side. Black can hold this, but only with the right step.
+look d8 f8
+find
+at 4k3/8/3KP3/8/8/8/8/8 b - - 0 1
+say You are Black. Hold the draw.
+line Kd8
+right Face to face again. If the pawn goes on, it is stalemate or the pawn is lost.
+slip
+at 4k3/8/3KP3/8/8/8/8/8 b - - 0 1
+view black
+say And this is how it is lost.
+play Kf8?: A step to the wrong side.
+play Kd7: The way to e8 is free.
+ask
+say Your king defends against a pawn and a king. Where do you step back to?
+yes Straight back in front of the pawn
+no To the side
+no As far away as possible
+right From there you can always take the opposition.
+
+lesson key-squares
+name Key squares
+goal Know where your king has to go.
+pun Every pawn has the keys to the kingdom. The king just has to pick them up.
+helps ENDGAME_CHOICE
+drills pawnEndgame
+rating 800 1700
+show
+at 8/2k5/8/8/3K4/3P4/8/8 w - - 0 1
+say The king goes first, the pawn follows. If your king reaches one of these squares, the pawn gets through, whoever is to move.
+good c5 d5 e5
+try
+say Reach a key square.
+hint Straight ahead is best.
+line Kd5
+also Kc5 Ke5
+other The pawn alone does not win. Your king has to lead.
+right Two ranks in front of the pawn: remember it like that.
+touch
+at 4k3/8/8/8/3P4/8/8/K7 w - - 0 1
+say The pawn stands on d4 now. Touch its three key squares.
+squares c6 d6 e6
+right Always two ranks ahead, and one file to each side.
+slip
+at 8/8/2k5/8/3K4/3P4/8/8 b - - 0 1
+view black
+say In front of the pawn, one step decides.
+play Kb5?: Where does White want to go?
+play Kd5: Onto a key square.
+find
+at 8/8/2k5/8/3K4/3P4/8/8 b - - 0 1
+say You are Black. Keep White’s king away from the key squares.
+line Kd6
+right With the opposition you guard all three. Draw.
+ask
+say What moves first in a king-and-pawn ending?
+yes The king
+no The pawn
+no It does not matter
+right The pawn keeps its moves for the moment when you need the opposition.
+
+lesson lucena
+name The Lucena position
+goal Win with rook and pawn against rook.
+pun Build a bridge and get over it.
+helps ENDGAME_CHOICE
+drills rookEndgame
+rating 900 1900
+show
+at 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+say The pawn is one step from the end, but your king is in its way and Black’s rook will give checks. The way out is called building a bridge.
+play Rd1+ Ke7: First drive the king further away.
+play Rd4: The first stone of the bridge.
+play Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4: The rook steps in between, and the pawn gets through.
+try
+at 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+say Now you. Start with the check, then place the rook where it will help later.
+hint The rook goes to the fourth rank.
+line Rd1+ Ke7 Rd4
+other That does not spoil the win, but it does not make progress either.
+right With this one position you win most endings of rook and pawn against rook.
+slip
+at 8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 0 1
+say Do not run from the last check. That is what the bridge is for.
+play Kc4?: Away from the rook, and away from the pawn.
+play Rxb7: Draw.
+find
+at 8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 0 1
+say Black has just given check from b1. Finish the bridge.
+line Rb4
+right No more checks.
+ask
+say Why does the rook go to the fourth rank in particular?
+yes It can step in front of the king when the checks come
+no It attacks the black king there
+no It protects the pawn
+right Far enough forward to help, far enough away not to be attacked.
+
+lesson philidor
+name The Philidor position
+goal Save a draw with a rook against rook and pawn.
+pun Third rank, first aid.
+helps ENDGAME_CHOICE
+drills rookEndgame defensiveMove
+rating 900 1900
+show
+at 4k3/R7/7r/3KP3/8/8/8/8 b - - 0 1
+view black
+say White is a pawn ahead. Black’s rook on the sixth rank keeps the white king out.
+look a6 b6 c6 d6 e6 f6 g6
+arrows h6a6
+show
+view black
+say Black just moves along this rank and waits.
+play Rb6 e6: Now the pawn has taken the hiding place from its own king.
+play Rb1: So the rook goes far behind and gives checks from there.
+try
+at 4k3/R7/1r2P3/3K4/8/8/8/8 b - - 0 1
+say You are Black. The pawn has just moved to e6. What now?
+hint As far away from the king as possible.
+line Rb1
+also Rb2 Rb3
+other That may still hold, but learn the safe way.
+right The king can no longer hide in front of his pawn. Draw.
+slip
+at 4k3/R7/7r/3KP3/8/8/8/8 b - - 0 1
+view black
+say Leaving the rank too early is a mistake.
+play Rh5?: It attacks the pawn, but nothing holds the king back any more.
+play Kd6: White does not even protect it. The king stands in front, and mate is threatened.
+ask
+say When does the rook leave the sixth rank?
+yes When the pawn moves there
+no As soon as possible
+no Never
+right Patience first, checks afterwards.
+
+lesson rooks
+name Active rooks
+goal Put your rook where it does the most.
+pun An active rook is worth a pawn. A passive one is a pawn.
+helps ENDGAME_CHOICE
+drills rookEndgame
+rating 800 1800
+show
+at 6k1/5pp1/7p/P7/8/1r6/5PPP/3R2K1 w - - 0 1
+say Rooks belong behind passed pawns, their own and the others’.
+arrows a1a5
+try
+say Put your rook behind your passed pawn.
+hint From a1 it gains room with every step of the pawn.
+line Ra1
+other Playable. But the pawn needs help from behind.
+right In front of the pawn the rook would be in its way.
+slip
+at 6k1/5pp1/7p/P7/8/1r6/5PPP/3R2K1 w - - 0 1
+say Pushing without help throws the pawn away.
+play a6? Ra3: Now Black’s rook stands behind it, and the pawn will be lost.
+touch
+at 8/5pk1/6pp/8/P7/8/5PPP/4R1K1 w - - 0 1
+say To which square does your rook go to support the passed pawn from behind?
+squares a1
+right Every step of the pawn gives it more room.
+ask
+say You are a pawn behind in a rook ending. What matters most?
+yes That your rook is active
+no That your rook protects everything
+no That you trade rooks
+right An active rook often saves the game. A passive one watches it being lost.
+
+lesson minor-pieces
+name Knights and bishops in the endgame
+goal Know which small piece is better, and when an extra one is not enough.
+pun The bishop sees far, the knight gets around. Neither can cook.
+helps ENDGAME_CHOICE
+drills bishopEndgame knightEndgame
+rating 900 1900
+show
+at 7k/8/6K1/7P/8/8/8/3B4 b - - 0 1
+say A bishop and a pawn more, and yet a draw. The pawn would become a queen on h8, a dark square, and this bishop only sees light ones.
+danger h8
+ask
+say Would a dark-squared bishop win here?
+yes Yes, because it controls h8
+no No, it is always a draw
+no Only with a second pawn
+right With a pawn at the edge, the colour of the bishop decides.
+try
+at 8/8/8/5kP1/8/8/2B4P/6K1 b - - 0 1
+say You are Black, and in check. White has two pawns. Take the one that is not at the edge.
+hint Then the h-pawn is left, with the wrong bishop.
+line Kxg5
+right The other pawn alone cannot win. Run to h8.
+slip
+at 7k/8/6KP/8/8/8/8/4B3 w - - 0 1
+say Even with the right bishop, watch the corner. A check on the long diagonal would win here.
+play h7?: One step closer, and the king has no square left. Stalemate.
+show
+at 8/pp3ppp/4b1k1/3p4/3N4/4K3/PP3PPP/8 w - - 0 1
+say When the pawns are fixed on the bishop’s colour, the knight is better. It can use the dark squares, and the bishop cannot.
+good d4
+danger d5
+ask
+say Pawns on both sides of an open board: which is usually better?
+yes The bishop
+no The knight
+no They are equal
+right It looks at both sides at once.
+
+lesson zugzwang
+name Zugzwang
+goal Win because the other side has to move.
+pun Zugzwang: a German word for “your move”, said with a smile.
+helps ENDGAME_CHOICE
+drills zugzwang pawnEndgame
+rating 900 1900
+show
+at 8/8/8/3Kp3/4Pk2/8/8/8 b - - 0 1
+say Whoever has to move here loses his pawn. Moving is a duty in chess, and sometimes a burden.
+play Kf3 Kxe5: Black would have liked to pass.
+try
+at 8/8/8/3Kp3/4Pk2/8/7P/8 w - - 0 1
+say The same, with White to move. But you have a move to spare.
+hint A pawn move changes nothing, except who has to move.
+line h3
+also h4
+right That small reserve is worth the game.
+slip
+at 8/8/8/3Kp3/4Pk2/8/7P/8 w - - 0 1
+say Without counting, it goes wrong.
+play Kd6?: The king gives way.
+play Kxe4: And the pawn is gone.
+ask
+say What does it mean to have a tempo in reserve?
+yes A move that changes nothing, kept for the right moment
+no More time on the clock
+no A piece that has not moved
+right Do not waste such pawn moves early.

@@ -1,0 +1,218 @@
+course opening
+name Good beginnings
+about What to do in the first ten moves, whatever the opening is called.
+
+lesson centre
+name The centre
+goal Claim the middle of the board from the first move.
+pun If you want to be the centre of attention, start with e4.
+helps OPENING_CHOICE
+openings italian queens-gambit-declined
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say Whoever holds d4, e4, d5 and e5 has more room, and gets from one side to the other faster.
+good d4 e4 d5 e5
+show
+say One pawn move does a lot.
+play e4: It takes a central square and lets the queen and a bishop out.
+play a6 d4: If Black does nothing, a second pawn joins it. That is the ideal centre.
+touch
+after e4
+say Which squares does the pawn on e4 guard?
+squares d5 f5
+right Pawns guard diagonally. No black knight will be happy on d5.
+try
+after e4 e5 Nf3 d6
+say White can take more of the centre and attack e5. How?
+hint A second pawn wants to stand beside the first.
+line d4
+other That can be played, but it leaves the centre as it is.
+right Now Black has to decide what to do about e5.
+slip
+after e4 e5
+say Moves at the edge feel safe, but they leave the middle to the other side.
+play a4 d5 h4? dxe4: Black has won a pawn and has all the room. The pawns at the edge do nothing.
+find
+after d4 d5
+say Challenge Black’s central pawn from the side.
+line c4
+other A sound move, but it does not put any pressure on d5.
+right The Queen’s Gambit. If Black takes, the centre belongs to White.
+ask
+say Why is a knight in the middle better than one at the edge?
+yes It reaches more squares
+no It is worth more points when it is traded
+no It cannot be attacked there
+right Eight squares in the middle, four at the edge, two in the corner.
+
+lesson development
+name Bringing pieces out
+goal Get every piece into play before you attack.
+pun A bishop at home is only good for the wallpaper.
+helps OPENING_CHOICE
+openings italian four-knights
+show
+after e4 e5
+say Knights and bishops come first. Each should get a good square in one move.
+play Nf3: Out, and with a threat against e5.
+play Nc6 Bc4: Out, and looking at f7.
+play Bc5 Nc3 Nf6: Nobody has moved a piece twice.
+try
+after e4 e5
+say Develop a piece with a threat.
+hint Which piece can attack the pawn on e5 and still have a good square?
+line Nf3
+other Playable. But one move brings a piece out and attacks something.
+right Black has to answer, and your knight is already in play.
+slip
+after e4 e5 Nf3 Nc6
+say Moving the same piece again and again costs time.
+play Ng5?: Three moves, two of them by one knight.
+play Qxg5: And this square was not even safe.
+touch
+after e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6
+say Which white pieces have not moved yet and should come out next? Touch the two of them, not the rook or the queen.
+squares b1 c1
+right Everyone has to come out before the party starts.
+ask
+say Your pieces are nearly all out. What should come before an attack?
+yes Castling
+no Moving the pawns on the side
+no Trading queens
+right Then the rooks can join in too.
+ask
+say How many of your pieces should be in play before you start attacking?
+yes All of them, or nearly
+no The queen is enough
+no Two
+right One piece alone is a visitor. Four are an attack.
+
+lesson king-safety
+name A safe king
+goal Castle early and keep the pawns in front of the king at home.
+pun Home is where your king is. Close the door.
+helps ALLOWED_MATE OPENING_CHOICE
+drills exposedKing kingsideAttack
+rating 500 1300
+show
+after e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6
+say White’s king stands behind three pawns that have not moved. That is the safest place there is.
+good f2 g2 h2 g1
+show
+at r1bq1rk1/ppp2p1p/2np1np1/4p3/2B1P1b1/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
+say Every pawn that moves leaves holes. Here f6 and h6 have lost their guard.
+danger f6 h6
+try
+at r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1
+say Everything is ready. Make your king safe.
+hint It takes one move, and the rook joins in.
+line O-O
+other Playable. But a king in the middle is a promise that something will go wrong.
+right Now you can open the centre without fear.
+slip
+after e4 e5 Bc4 Nc6 Qh5
+view black
+say Look at your king before you look at your own plans.
+play Nf6?: It attacks the queen, but she is not here for a visit.
+play Qxf7#: The square f7 is protected only by the king.
+find
+after e4 e5 Bc4 Nc6 Qh5
+say You are Black. Stop the mate and do not lose the pawn on e5.
+line Qe7
+also g6 Qf6 Nh6
+right Protected. Next comes the knight to f6, and White’s queen has to run.
+touch
+at r1bq1rk1/ppppbp1p/2n2np1/4p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
+say Black has pushed the g-pawn. Touch the two squares it used to guard.
+squares f6 h6
+right They stay weak for the rest of the game. A bishop on h6 would like it there.
+ask
+say When is a king in the middle in the most danger?
+yes When the central pawns are gone
+no When the queens have been traded
+no When there are many pawns in the middle
+right Open files lead straight to him.
+
+lesson tempo
+name Winning time
+goal Make moves that force an answer, and do not waste any.
+pun Time flies like an arrow. Knights fly like an L.
+helps OPENING_CHOICE
+openings scandinavian vienna
+show
+after e4 d5 exd5 Qxd5
+say In the opening every move counts. A move that the other side must answer costs you nothing.
+play Nc3: White develops, and the queen has to move again. That is called winning a tempo.
+try
+after e4 d5 exd5 Qxd5
+say Bring a piece out and win time.
+hint Which knight attacks the queen?
+line Nc3
+other Fine, but there is a move that makes Black run.
+right One move for you, two for the black queen.
+slip
+after e4 d5 exd5 Qxd5 Nc3
+view black
+say The queen likes to go out early. Everyone else likes to chase her.
+play Qc6?: She has to go somewhere. But not here.
+play Bb5: Pinned against her own king. She is lost.
+find
+after e4 e5 d4 exd4 Qxd4
+say You are Black. Develop with a threat.
+line Nc6
+other Not bad, but the queen on d4 is asking to be chased.
+right A piece out, and the queen has to move once more.
+find
+after e4 Nf6
+say Chase the knight.
+line e5
+other Good enough. But here you can gain space and time at once.
+right The knight has to move again, though Black hopes that your pawns will run too far.
+ask
+say What does it mean to win a tempo?
+yes To make a useful move while the other side has to react
+no To press the clock faster
+no To win a pawn
+right Two or three of them are worth about a pawn.
+
+lesson opening-mistakes
+name Typical opening mistakes
+goal Avoid the early disasters, and punish them.
+pun Bringing the queen out on move two is like turning up at a party at noon.
+helps ALLOWED_MATE LEFT_LOOSE OPENING_CHOICE
+drills opening:italian opening:philidor opening:scotch attackingF2F7
+rating 400 1300
+show
+after e4 e5 Bc4 Bc5 Qh5
+say The square f7, or f2 for White, is protected only by the king. Many early attacks aim at it.
+danger f7
+arrows h5f7 c4f7
+slip
+after e4 e5 Nf3
+view black
+say Protecting a pawn with another pawn that weakens the king is dangerous.
+play f6?: It looks solid.
+play Nxe5 fxe5 Qh5+: And this is why it is not. The king is alone.
+try
+after e4 e5 Nf3 f6 Nxe5 fxe5
+say Punish it.
+hint The diagonal from h5 to e8 is open.
+line Qh5+ Ke7 Qxe5+
+right Two pawns and a hunted king for one knight.
+find
+after e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6
+say Black’s bishop believes that your knight is pinned. Is it?
+line Nxe5 Bxd1 Bxf7+ Ke7 Nd5#
+right Black wins a queen and loses the king. This is Légal’s mate.
+find
+after e4 e5 Qh5 Nc6 Bc4
+say You are Black. Two pieces look at f7. What is the most useful answer?
+line g6
+also Qe7 Qf6 Nh6
+right The threat is gone, and the queen has to move again.
+ask
+say Your opponent plays something strange in the opening. What do you do?
+yes Look for a threat first, then develop as always
+no Attack at once
+no Copy it
+right Most strange moves are punished by simply being ahead later.

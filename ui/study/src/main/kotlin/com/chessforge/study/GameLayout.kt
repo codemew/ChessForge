@@ -1,4 +1,4 @@
-package com.chessforge.play
+package com.chessforge.study
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
@@ -30,7 +30,7 @@ sealed interface GameLayout {
 }
 
 /** Heights and widths that the layout reserves. The composables use the same values. */
-internal object GameMetrics {
+object GameMetrics {
     val Gutter = 12.dp
     val Header = 56.dp
     val PlayerRow = 56.dp

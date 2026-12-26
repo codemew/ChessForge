@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
-import com.chessforge.play.Hinge
+import com.chessforge.study.Hinge
 import kotlinx.coroutines.flow.map
 
 /**

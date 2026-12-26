@@ -1,0 +1,223 @@
+course advanced
+name Advanced play
+about Long lines, uneven positions and difficult decisions.
+
+lesson deep-calculation
+name Deep calculation
+goal See a long line to its end, and trust it.
+pun Still waters run deep. So does the h-pawn.
+helps MISSED_TACTIC ENDGAME_CHOICE
+drills veryLong mateIn4 pawnEndgame
+rating 1300 2500
+show
+at 7K/8/k1P5/7p/8/8/8/8 w - - 0 1
+say Richard Réti, 1921. White’s king is far from both pawns. It looks hopeless, and yet White draws.
+look h5 c6
+try
+say Find the way. The king does two things at once.
+hint A diagonal is as short as a straight line, and it leads towards both pawns.
+line Kg7 h4 Kf6 Kb6 Ke5
+right If Black takes the pawn, the king catches the other one. If not, he helps his own.
+find
+at 8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1
+say A queen on c8 would be a draw after Rc4+, because Qxc4 is stalemate. What wins?
+line c8=R Ra4 Kb3
+right Two threats at once: mate on c1 and the rook on a4. Saavedra, a priest, found this move in 1895.
+slip
+at 8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1
+say The obvious move shows why the last step of a line matters.
+play c8=Q?: More is better, surely.
+play Rc4+ Qxc4: Stalemate.
+ask
+say How do you keep a long line in your head?
+yes Stop at fixed points and see the whole board there
+no Move the pieces with my fingers
+no Remember only the moves
+right Set up the board anew in your mind every few moves.
+
+lesson imbalances
+name Imbalances
+goal Judge positions in which the two sides have different things.
+pun Life is not fair. Neither is a rook against two bishops.
+helps MIDDLEGAME_CHOICE
+openings nimzo-indian
+drills queenRookEndgame bishopEndgame sacrifice
+rating 1200 2300
+show
+after d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3
+view black
+say Positions are rarely better or worse in every respect. One side has the bishops, the other is faster. Play for what you have.
+try
+view black
+say Black’s bishop is attacked. Give White the pair of bishops, and take time for it.
+hint Trade it for the knight.
+line Bxc3+
+other That can be played. But the idea of this opening is the trade.
+right Now Black has to hurry: open the game before White’s bishops wake up.
+slip
+after e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 Ng5 O-O
+say Six points for six points is not always an even trade.
+play Nxf7?: A rook and a pawn for bishop and knight.
+play Rxf7 Bxf7+ Kxf7: Early in the game two active pieces are stronger than a rook that is still at home.
+ask
+say You have a bishop and a knight against a rook and a pawn, with many pieces left. What do you want?
+yes To keep the pieces and attack
+no To trade everything
+no To open files for the rook
+right Rooks become strong when the board is empty.
+ask
+say Bishops of opposite colours, and queens are still on. Whom does that help?
+yes The side that attacks
+no The side that defends
+no Nobody: it is a draw
+right The defending bishop cannot guard the squares the other one attacks. Only without the other pieces it tends to be a draw.
+
+lesson positional-sacrifice
+name Positional sacrifices
+goal Give material for something that lasts.
+pun Some investments pay out late. This rook had a pension plan.
+helps MIDDLEGAME_CHOICE
+openings sicilian-dragon
+drills sacrifice quietMove
+rating 1400 2500
+show
+after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 h4 Nc4 Bxc4 Rxc4 h5 Nxh5 g4 Nf6 Bh6
+view black
+say A sharp line of the Sicilian Dragon. In this opening Black often gives a rook for the knight on c3.
+play Nxe4 Qe3 Rxc3: No mate follows. But White’s king loses his cover for good.
+play bxc3 Nf6: Black has a pawn for it, and work for years.
+ask
+view black
+say What does Black get for the exchange here?
+yes A weak king and weak pawns on White’s side
+no A quick mate by force
+no Two pawns
+right Such advantages do not go away, so Black need not hurry.
+slip
+after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6
+say A sacrifice needs targets. Without them it is only a loss.
+play Bxa6?: A pawn, and the rook has to come out.
+play Rxa6: There is no king to attack and no weakness to press.
+try
+at 6k1/5ppp/4p3/3pP3/1r1n4/2R1N3/5PPP/2R3K1 w - - 0 1
+say First things first. Before you think about sacrifices, look at what can simply be won.
+hint The back rank.
+line Rc8+
+right The best positional idea is worth less than a mate.
+ask
+say How do you test a positional sacrifice?
+yes Ask what the other side can do about it in ten moves
+no Count the points again
+no Look for a check
+right If the answer is “nothing”, it is probably good.
+
+lesson defence
+name Difficult defence
+goal Stay in the game when it looks lost.
+pun Never give up. Resigning has never won anyone a game.
+helps OVERLOOKED_THREAT ALLOWED_MATE ALLOWED_TACTIC
+drills defensiveMove
+rating 1100 2300
+show
+at q4rk1/5p1p/8/8/8/1r6/3Q1PPP/6K1 w - - 0 1
+say White is two rooks behind. But Black’s king has lost the g-pawn.
+look g8
+try
+say Save the game.
+hint Give checks from which the king cannot escape.
+line Qg5+ Kh8 Qf6+ Kg8 Qg5+
+right Perpetual check. The same position three times is a draw.
+show
+say Defend with few moves and many threats: make the winner prove it. A bad position with one trap in it is better than one with none.
+slip
+at 7k/6p1/2p5/8/2Q5/r7/5q2/7K w - - 0 1
+say In a bad position not every check helps.
+play Qh4+?: Check, but with a way out.
+play Qxh4+: The chance is gone. There was a draw: do you remember it?
+find
+at 7k/6p1/2p5/8/2Q5/r7/5q2/7K w - - 0 1
+say Here it is again.
+line Qg8+ Kxg8
+right Stalemate.
+ask
+say You are under attack. Which piece should you trade first?
+yes The strongest attacker
+no Your own worst piece
+no Nothing, wait
+right Without its best piece the attack often stops.
+
+lesson restraint
+name Taking squares away
+goal Win a piece by leaving it nowhere to go.
+pun I did not trap your bishop. I just redecorated around it.
+helps OVERLOOKED_THREAT MIDDLEGAME_CHOICE
+openings ruy-lopez
+drills trappedPiece quietMove zugzwang
+rating 1100 2300
+show
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3
+view black
+say A piece does not have to be attacked to be in danger. Count its squares: this bishop has fewer than it seems.
+danger b3
+try
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4
+say You are Black. Win time with every move, until the bishop has no way out.
+hint A pawn attacks the queen.
+line c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4
+right Every move had a threat, and at the end the door was shut.
+slip
+after e4 e5 Nf3 Nc6 Bc4 Nf6 O-O Nxe4 Nc3 Nxc3 dxc3
+view black
+say Restraint also means leaving some things alone.
+play d6? Ng5: Black is a pawn ahead and has no time to enjoy it. First stop the attack on f7.
+ask
+say How do you find out whether a piece can be trapped?
+yes Count the safe squares it has left
+no Attack it at once
+no Look at how much it is worth
+right If it is one or two, take those away first. Attack last.
+
+lesson decisions
+name Decisions at the board
+goal Spend your time and energy where it matters.
+pun To be or not to be, that is the question. You have four minutes left.
+helps MIDDLEGAME_CHOICE MISSED_TACTIC
+drills intermezzo defensiveMove quietMove sacrifice
+rating 1200 2400
+show
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5
+say Most moves are simple. A few decide everything: when pieces can be taken, when pawns meet, when kings are open. Stop there and think.
+look d5 f7 c4
+ask
+view black
+say Is this such a moment for Black?
+yes Yes: taking back at once loses
+no No: Black simply takes back
+no No: nothing is attacked
+right You know why from the Italian Game.
+try
+say You are Black. Take the time, and play the right move.
+at r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5
+hint Attack the bishop.
+line Na5
+also Nd4 b5
+other Many have tried that, and few enjoyed it. Leave the pawn alone for now.
+right One minute here is worth more than ten later.
+slip
+at 6k1/pp3ppp/8/8/8/1Q6/PPq2PPP/6K1 b - - 0 1
+view black
+say After a mistake, the next one is close behind. Do not try to win everything back at once.
+play Qxb2?: Material, quickly.
+play Qxb2: Take a breath instead.
+ask
+say Two moves look equally good, and you cannot decide. What do you do?
+yes Play the one you understand better
+no Think until the time is up
+no Play the more complicated one
+right You will have to play the position afterwards.
+ask
+say You are clearly winning. How do you play?
+yes Simply, and with an eye on what the other side can still do
+no As fast as possible
+no For the most beautiful mate
+right Won games are lost by hurrying.

@@ -89,8 +89,6 @@
     <string name="play_next">Next move</string>
     <string name="play_last">Go to the latest move</string>
     <string name="play_more">More actions</string>
-    <string name="play_view_flat">Flat board</string>
-    <string name="play_view_table">Board on a table</string>
     <string name="play_draw">Draw</string>
     <!-- A chess clock, read aloud. -->
     <string name="play_clock" tools:ignore="PluralsCandidate">%1$d minutes %2$d seconds left</string>
@@ -238,9 +236,6 @@
         <item quantity="one">You know this kind of mistake: it happened in %d of your last games.</item>
         <item quantity="other">You know this kind of mistake: it happened in %d of your last games.</item>
     </plurals>
-    <string name="play_coach_more">Tell me more</string>
-    <string name="play_coach_open">Open</string>
-    <string name="play_coach_close">Close</string>
 
     <string name="play_review">Review</string>
     <string name="play_review_title">The game in short</string>

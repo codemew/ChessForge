@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,18 +67,19 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.ForgeIconButton
 import com.chessforge.design.Meaning
-import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
-import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SpeechBubble
-import com.chessforge.design.TileButton
 import com.chessforge.design.forge
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.DrawClaim
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import com.chessforge.study.CardContent
+import com.chessforge.study.GameButton
+import com.chessforge.study.GameMetrics
+import com.chessforge.study.ViewButton
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -103,15 +103,6 @@ internal fun GameHeader(ui: GameUiState, actions: GameActions, onAsk: (Question)
             if (showView) ViewButton(actions::changeView)
             GameMenu(ui, actions, onAsk, offerView = !showView)
         }
-    }
-}
-
-/** One tap from the table to the flat board and back. Shows where it leads. */
-@Composable
-internal fun ViewButton(onChange: () -> Unit) {
-    val isTilted = LocalBoardStyle.current.isTilted
-    TileButton(stringResource(if (isTilted) R.string.play_view_flat else R.string.play_view_table), onChange) {
-        Text(if (isTilted) "2D" else "3D", style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -290,9 +281,6 @@ internal fun notice(ui: GameUiState): CardContent? {
     }
 }
 
-/** One of the few large buttons within reach of the thumb. */
-internal class GameButton(val label: String, val art: Art?, val isMain: Boolean = false, val isEnabled: Boolean = true, val onClick: () -> Unit)
-
 /** What is most likely wanted now. Two at most; everything else is in the menu. */
 @Composable
 internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit): List<GameButton> {
@@ -328,25 +316,6 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
         !computer.takebacksAllowed -> listOf(resign)
         computer.coaching == Coaching.OFF -> listOf(undo)
         else -> listOf(button(R.string.play_hint, Art.BULB, isEnabled = ui.canAskCoach, onClick = actions::askCoach), undo)
-    }
-}
-
-@Composable
-internal fun ButtonRow(buttons: List<GameButton>, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.height(GameMetrics.Buttons).widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        // In a narrow panel the words need all the room.
-        val showArt = maxWidth / buttons.size >= 146.dp * LocalDensity.current.fontScale
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            for (button in buttons) {
-                val place = Modifier.weight(1f).height(54.dp)
-                val art = button.art.takeIf { showArt }
-                if (button.isMain) {
-                    PrimaryButton(button.label, button.onClick, place, button.isEnabled, art)
-                } else {
-                    SecondaryButton(button.label, button.onClick, place, art = art, enabled = button.isEnabled)
-                }
-            }
-        }
     }
 }
 

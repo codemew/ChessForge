@@ -1,0 +1,216 @@
+course middlegame
+name The middlegame
+about Making plans, choosing between moves, and attacking.
+
+lesson plans
+name Making a plan
+goal Go from a position to a plan in four questions.
+pun Failing to plan is planning to fail. Usually on move twenty-four.
+helps MIDDLEGAME_CHOICE
+drills quietMove queensideAttack
+rating 900 1900
+show
+after d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7 Rc1 c6 Bd3
+say Four questions: Is anyone threatened? Whose king is weaker? Which pawns are weak? Which piece stands badly?
+show
+view black
+say Black is safe, but the bishop on c8 is shut in. A plan follows: trade a few pieces and open its diagonal.
+danger c8
+arrows e6e5
+try
+view black
+say You are Black. Start with a trade in the centre that makes room.
+hint Take the pawn that White’s bishop has to take back.
+line dxc4
+other That can wait. First make room.
+right The bishop has moved twice now, and Black gains a move.
+slip
+after d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3 b6 Bg5 Bb7
+say The first question always comes first, even if the plan is good.
+play e4?: The whole centre! A fine plan.
+play Nxe4: But the knight was not really pinned: if White takes the queen, Black takes White’s.
+ask
+say How long should a plan last?
+yes A few moves, then look again
+no Until the end of the game
+no One move
+right The other side has plans too, so check yours often.
+
+lesson candidates
+name Choosing between moves
+goal Compare two or three moves before you play one.
+pun Vote for your candidate. Preferably the one that does not lose a rook.
+helps MISSED_TACTIC MIDDLEGAME_CHOICE
+drills sacrifice fork defensiveMove
+rating 900 1900
+show
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5
+say White can take on f7 in two ways. Do not play the first good move you see: look for a second one and compare.
+arrows g5f7 c4f7
+show
+say The knight forks queen and rook, but Black answers with an attack on your king.
+play Nxf7 Bxf2+: And suddenly White has to be careful.
+try
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5
+say So which capture is better?
+hint Which one gives check?
+line Bxf7+
+other Look at what each move leaves Black to do.
+right Black loses the right to castle and has no time for an attack.
+slip
+at 3r2k1/5ppp/8/8/8/8/1p3PPP/1R4K1 w - - 0 1
+say The more obvious a move is, the more it deserves a second look.
+play Rxb2?: Obviously.
+play Rd1#: Obviously not.
+ask
+say How many moves should you compare?
+yes Two or three serious ones
+no All of them
+no One is enough
+right Pick them quickly, then look into each one properly.
+
+lesson exchanges
+name When to trade
+goal Trade the right pieces at the right time.
+pun Fair exchange is no robbery. A good exchange is, though.
+helps MIDDLEGAME_CHOICE ENDGAME_CHOICE
+drills queenEndgame rookEndgame
+rating 800 1800
+show
+at 6k1/5pp1/3q3p/8/8/2N5/3Q1PPP/6K1 w - - 0 1
+say If you are ahead, trade pieces: the fewer are left, the more your extra piece counts.
+try
+say You have a knight more. Do what helps you most.
+hint The strongest black piece can be traded.
+line Qxd6
+other Not bad, but Black’s queen can still make trouble.
+right Without queens there is nothing left to fear.
+slip
+at 3rk3/8/8/p7/8/8/6K1/3R4 w - - 0 1
+say But look at what remains after the trade.
+play Rxd8+?: The last pieces leave the board.
+play Kxd8 Kf3 a4 Ke2 a3: And your king comes too late for the pawn.
+find
+at 3rk3/8/8/p7/8/8/6K1/3R4 w - - 0 1
+say Keep the rooks on, and stop the pawn at once.
+line Ra1
+other The rooks stay on, which is good. But the pawn needs watching.
+right In front of it, the rook holds the pawn until the king arrives.
+ask
+say You have less space than your opponent. Trade or not?
+yes Trade: fewer pieces need less room
+no Keep everything
+no It makes no difference
+right And if you have more space, avoid trades.
+ask
+say You are a pawn behind in a quiet position. What do you trade?
+yes Pawns rather than pieces
+no Pieces rather than pawns
+no Nothing at all
+right With few pawns left, one more is often not enough to win.
+
+lesson breaks
+name Pawn breaks
+goal Open the position when it suits you.
+pun Give me a break. Preferably on c5.
+helps MIDDLEGAME_CHOICE
+openings french-advance queens-gambit-declined
+drills clearance advancedPawn
+rating 900 1900
+show
+after e4 e6 d4 d5 e5
+view black
+say When pawns block each other, the pieces behind them wait. A break is a pawn move that attacks the block and opens lines.
+arrows c7c5 f7f6
+try
+view black
+say You are Black. Play the most natural break.
+hint Attack the pawn that holds up e5.
+line c5
+other Useful, but the block stays.
+right Attack the chain at its foot.
+find
+after d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7 Rc1 c6 Bd3 dxc4 Bxc4 Nd5 Bxe7 Qxe7 O-O Nxc3 Rxc3
+say You are Black. After all the trades, free the bishop on c8 at last.
+line e5
+other Solid, but the bishop on c8 stays shut in.
+right Capablanca played like this again and again. Trade first, then break.
+slip
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1
+view black
+say A break opens lines for both sides. Before that, your own king has to be safe.
+play d5?: The centre opens, with the king still in it.
+play exd5 Nxd5 Nxe5: The e-file belongs to White’s rook.
+ask
+say When is it time for a break?
+yes When your pieces are ready to use the open lines
+no As soon as possible
+no Only in the endgame
+right First the pieces, then the break.
+
+lesson king-attack
+name Attacking the king
+goal Bring enough pieces before you strike.
+pun It takes three to tango around a king.
+helps MISSED_MATE MISSED_TACTIC
+openings sicilian-dragon
+drills kingsideAttack exposedKing hookMate anastasiaMate arabianMate
+rating 800 1900
+show
+at r1b2rk1/ppp2ppp/2n5/3q4/7Q/3B4/PPP2PPP/R4RK1 w - - 0 1
+say Two pieces look at h7, and only the king protects it.
+arrows h4h7 d3h7
+danger h7
+try
+say Finish it.
+hint The queen goes in, and the bishop protects her.
+line Qxh7#
+right Count attackers and protectors around the king, as you would for a pawn.
+slip
+after e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6
+say Two pieces are rarely enough, and pawn moves that chase nothing help the other side.
+play g4?: It wants to drive the knight away.
+play Nd4: The queen has to leave, and c2 is attacked as well. White’s attack is over.
+show
+after e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O
+say Kings on opposite sides: now pawns may storm forward, because your own king does not live there. The faster one wins.
+arrows h2h4 h4h5 a7a5
+ask
+say Both kings have castled on the same side. Should you storm with your pawns there?
+yes Rarely, because your own king loses its cover
+no Always
+no Only the h-pawn
+right Then attack with pieces.
+
+lesson initiative
+name The initiative
+goal Keep the other side busy.
+pun Take the initiative. Nobody has ever been asked to give it back politely.
+helps MISSED_TACTIC MIDDLEGAME_CHOICE
+openings philidor
+drills sacrifice deflection operaMate discoveredAttack
+rating 900 2000
+show
+after e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5
+say Paris, 1858. Paul Morphy played this during an opera, against a duke and a count. All his pieces are out. Black’s are at home.
+play Nxb5: He does not step back, but opens lines at once.
+play cxb5 Bxb5+ Nbd7 O-O-O: Every move brings a new attacker.
+play Rd8 Rxd7 Rxd7 Rd1: Again a new piece, again the same pin.
+try
+after e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7
+say Finish it like Morphy.
+hint The knight on d7 guards b8. Make it go there.
+line Qb8+ Nxb8 Rd8#
+right Everything he had left was needed, and nothing more.
+slip
+after e4 e5 Nf3 d6 d4 Bg4 dxe5
+view black
+say How did it begin? With a pin that does not hold. Black cannot even take back.
+play dxe5?: The natural move.
+play Qxd8+ Kxd8 Nxe5: The queens are gone, the pin is gone, and so is the pawn. So Black had to give up the bishop.
+ask
+say You have the initiative. What must you not do?
+yes Give the other side time for quiet moves
+no Attack with more pieces
+no Give a check
+right It is like a fire: without new wood it goes out.

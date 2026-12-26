@@ -87,6 +87,7 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.study.Hinge
 import com.chessforge.update.Arrival
 import com.chessforge.update.UpdateActions
 import com.chessforge.update.UpdateNotice

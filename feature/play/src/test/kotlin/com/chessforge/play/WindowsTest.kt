@@ -35,14 +35,17 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
 import com.chessforge.game.TimeControl
 import com.chessforge.play.TestGames.back
+import com.chessforge.study.GameLayout
+import com.chessforge.study.Hinge
+import com.chessforge.study.chooseGameLayout
 import com.google.common.truth.Truth.assertWithMessage
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
 
 /**
  * Lays out the real game screen in every window ChessForge promises to support and checks what the eye

@@ -1,4 +1,4 @@
-package com.chessforge.play
+package com.chessforge.study
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,10 +50,15 @@ import com.chessforge.design.Meaning
 import com.chessforge.design.PillButton
 import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
+import com.chessforge.study.CardContent
+import com.chessforge.study.CardRow
+import com.chessforge.study.CardSpace
+import com.chessforge.study.CoachCard
+import com.chessforge.study.leastCardHeight
 import com.chessforge.design.R as DesignR
 
 /** What a card says, whoever is speaking. */
-internal class CardContent(
+class CardContent(
     val title: String,
     /** One or two plain sentences. */
     val text: String = "",
@@ -80,11 +85,11 @@ internal class CardContent(
 /** How many things there are to press at the bottom of the card. */
 private val CardContent.buttons: Int get() = actions.size + if (more.isEmpty()) 0 else 1
 
-internal class CardRow(val title: String, val detail: String, val onClick: () -> Unit)
+class CardRow(val title: String, val detail: String, val onClick: () -> Unit)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
+fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
     var open by rememberSaveable(content.title, content.text) { mutableStateOf(false) }
     ForgeCard(modifier.fillMaxWidth().testTag(content.tag), meaning = content.meaning) {
         Column {
@@ -100,14 +105,14 @@ internal fun CoachCard(content: CardContent, modifier: Modifier = Modifier) {
                     }
                 }
                 val close = content.onClose
-                if (close != null) ForgeIconButton(DesignR.drawable.ic_close, stringResource(R.string.play_coach_close), close) else Spacer(Modifier.width(12.dp))
+                if (close != null) ForgeIconButton(DesignR.drawable.ic_close, stringResource(R.string.study_close), close) else Spacer(Modifier.width(12.dp))
             }
             // Stays in view, however long the text above is.
             val offersMore = content.more.isNotEmpty() && !open
             if (offersMore || content.actions.isNotEmpty()) {
                 FlowRow(Modifier.padding(start = 62.dp, end = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp)) {
                     for ((label, onClick) in content.actions) PillButton(label, onClick)
-                    if (offersMore) PillButton(stringResource(R.string.play_coach_more), { open = true })
+                    if (offersMore) PillButton(stringResource(R.string.study_more), { open = true })
                 }
             }
         }
@@ -144,7 +149,7 @@ private fun CardLine(row: CardRow) = Row(
 
 /** Room for a title, two lines and the buttons at the current text size, in a card of [width]. */
 @Composable
-internal fun leastCardHeight(content: CardContent, width: Dp): Dp {
+fun leastCardHeight(content: CardContent, width: Dp): Dp {
     val density = LocalDensity.current
     val rows = if (content.buttons > 1 && width < 370.dp * density.fontScale) 2 else minOf(content.buttons, 1)
     return 28.dp + 52.dp * rows + with(density) { 64.sp.toDp() }
@@ -152,7 +157,7 @@ internal fun leastCardHeight(content: CardContent, width: Dp): Dp {
 
 /** The card if there is room for it. Otherwise it is announced on one line and opens over the lower part of the window. */
 @Composable
-internal fun CardSpace(content: CardContent, modifier: Modifier = Modifier) {
+fun CardSpace(content: CardContent, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
         if (maxHeight >= leastCardHeight(content, maxWidth)) CoachCard(content, Modifier.heightIn(max = maxHeight)) else AnnouncedCard(content)
     }
@@ -166,7 +171,7 @@ private fun AnnouncedCard(content: CardContent) {
         Row(Modifier.padding(start = 10.dp, end = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             ArtImage(content.art, 24.dp)
             Text(content.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            PillButton(stringResource(R.string.play_coach_open), { open = true })
+            PillButton(stringResource(R.string.study_open), { open = true })
         }
     }
     if (open) {

@@ -1,0 +1,296 @@
+course repertoire
+name Your openings
+about A small set of openings for White and Black, and what to do when nobody follows the book.
+
+lesson italian-game
+name White: the Italian Game
+goal Play your first real opening, and know why each move is there.
+pun Three moves in and already in Italy. Not bad for a pawn and a knight.
+helps OPENING_CHOICE
+openings italian two-knights
+drills opening:italian opening:two-knights
+rating 500 1500
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A good first opening for White: quick development, a safe king and a clear target.
+play e4 e5 Nf3: The knight attacks e5.
+play Nc6 Bc4: The bishop looks at f7.
+play Bc5 c3: This pawn prepares d4.
+play Nf6 d3: Solid. White castles next.
+try
+after e4 e5 Nf3 Nc6
+say Which move makes it an Italian Game?
+hint A bishop that looks at f7.
+line Bc4
+other Good too, but that is another opening.
+right Now White can castle on the next move.
+try
+after e4 e5 Nf3 Nc6 Bc4 Bc5
+say Prepare to take the centre with a second pawn.
+hint Which pawn could support d4?
+line c3
+other Possible. But White’s big idea here is d4, and it needs support.
+right If Black takes on d4 later, a pawn takes back.
+slip
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5
+view black
+say For Black there is one place to be careful.
+play Nxd5?: Taking back looks natural.
+play Nxf7 Kxf7 Qf3+: The king has to walk into the open. This attack is called Fried Liver.
+find
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5
+say You are Black. Do not take back at once. What else attacks something?
+line Na5
+also Nd4 b5
+other Many have tried that, and few enjoyed it. Leave the pawn alone for now.
+right The bishop must move, and Black gets quick development for the pawn.
+ask
+say What is White’s main plan in the quiet Italian Game?
+yes Build up with c3 and d3, castle, and play d4 later
+no Attack f7 with the queen at once
+no Trade all the pieces
+right Slow, but every piece ends up well placed.
+
+lesson against-e4
+name Black: against 1 e4
+goal Answer the most common first move with a plan.
+pun When they open with the king’s pawn, answer in kind. Then unkindly.
+helps OPENING_CHOICE
+openings two-knights petroff caro-kann
+drills opening:two-knights opening:ruy-lopez opening:caro-kann
+rating 600 1600
+show
+after e4
+view black
+say Black has several good answers. The simplest takes the same share of the centre.
+play e5 Nf3 Nc6: The pawn is protected, and a piece is out.
+play Bb5 a6: Asks the bishop what it wants. This is the Ruy Lopez.
+play Ba4 Nf6 O-O Be7: Black castles next. Nothing is weak.
+try
+after e4 e5 Nf3
+say White attacks e5. Protect it with a move that also develops.
+hint Which knight can protect e5?
+line Nc6
+other There are other ways, but one move does two things at once.
+right That is how good openings work: one move, two reasons.
+try
+after e4 e5 Nf3 Nc6 Bc4
+say Develop, and attack something of White’s.
+hint What stands on e4?
+line Nf6
+also Bc5
+other Slower than necessary.
+right Now White has to look after e4.
+slip
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4
+view black
+say Black may take on e4 here. But with the king still in the middle, do not take a second pawn.
+play exd4?: Two pawns, for a moment.
+play Re1: The e-file is open, the knight is attacked, and the king is still at home.
+find
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4
+say You are Black. First drive the bishop away.
+line b5
+other That may hold. But one move wins time and settles things on your side.
+right Next comes d5, and the knight on e4 is well protected.
+ask
+say What is the idea of the Caro-Kann, 1 e4 c6?
+yes To support d5 without shutting in the bishop on c8
+no To attack the king at once
+no To win the pawn on e4
+right A solid choice if you like calm positions.
+
+lesson against-d4
+name Black: against 1 d4
+goal Build a position that is hard to break.
+pun The Queen’s Gambit Declined: no, thank you, we already have a pawn at home.
+helps OPENING_CHOICE
+openings queens-gambit-declined slav
+drills opening:queens-gambit-declined opening:slav
+rating 700 1700
+show
+after d4
+view black
+say Against the queen’s pawn, a strong point on d5 is a good start.
+play d5 c4: White attacks it from the side.
+play e6 Nc3 Nf6: Protected twice.
+play Bg5 Be7 e3 O-O: The king is safe, and nothing hangs.
+try
+after d4 d5 c4
+say Protect d5 with a pawn.
+hint Two pawns can do it. One of them keeps the c8 bishop free.
+line e6
+also c6
+other A real opening as well, but here we hold the centre.
+right With e6 it is the Queen’s Gambit Declined, with c6 the Slav.
+slip
+after d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5
+say A trap for White. The knight on f6 seems to be pinned.
+play Nxd5?: A pawn, because the knight cannot move. Or can it?
+play Nxd5 Bxd8 Bb4+: It can. White has to give the queen back and stays a piece behind.
+find
+after d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5
+say You are Black. Prove that the pin was not real.
+line Nxd5 Bxd8 Bb4+
+right The Elephant Trap. It has worked for a long time.
+ask
+say What is Black’s usual freeing move in the Queen’s Gambit Declined?
+yes The pawn to c5
+no The pawn to h5
+no The pawn to a5
+right It attacks d4 and opens a way for the pieces.
+
+lesson queens-gambit
+name White: the Queen’s Gambit
+goal Use a side pawn to win the centre.
+pun It is called a gambit, but the pawn always comes home for dinner.
+helps OPENING_CHOICE
+openings queens-gambit-accepted queens-gambit-declined
+drills opening:queens-gambit-accepted opening:queens-gambit-declined
+rating 700 1700
+show
+after d4 d5
+say White offers the c-pawn to pull Black’s pawn away from d5.
+play c4 dxc4: If Black takes, White gets the centre.
+play e3 Nf6 Bxc4: And the pawn is back.
+try
+after d4 d5 c4 dxc4
+say Open a way to win the pawn back.
+hint The bishop on f1 would like to see c4.
+line e3
+also Nf3 e4 Nc3
+other Not wrong, but slower.
+right There is no hurry. Black cannot keep the pawn.
+slip
+after d4 d5 c4 dxc4 e3
+view black
+say What if Black tries to keep it?
+play b5?: Protected. For now.
+play a4 c6 axb5 cxb5 Qf3: The rook on a8 has no way out.
+find
+after d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5
+say You are White. Punish the greedy pawns.
+line Qf3
+right The long diagonal is open, and the rook is in the corner.
+ask
+say What does White get if Black takes on c4?
+yes More pawns in the centre
+no A pawn more for good
+no A quick checkmate
+right Space and easy development.
+
+lesson leaving-the-book
+name When they leave the book
+goal Answer moves you have never seen.
+pun If your opponent throws the book away, do not run after it.
+helps OPENING_CHOICE ALLOWED_TACTIC
+drills opening:scandinavian opening:english opening:vienna
+rating 700 1700
+show
+say Most games leave the known moves early. You need three questions: What does it threaten? What did it give up? Which piece of mine is not in play yet?
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+try
+after d4 d5 c4 Nf6
+say Black protects d5 with the knight instead of a pawn. What did that give up?
+hint If the knight takes back, a pawn can chase it.
+line cxd5
+other Good moves both of you know. But here you can have the centre for free.
+right After Nxd5, White plays e4 with a big centre.
+find
+after e4 e5 Nf3 Nc6 Bc4 h6
+say Black plays a move that does nothing for the centre. Use the time.
+line d4
+also O-O c3 Nc3 d3
+other That is all right too. But now is the time to do something in the centre, or to castle.
+right Two pawns in the middle, or a safe king: either way you are ahead.
+slip
+after e4 e5 Nf3 Qf6
+say A strange move is not always a bad one, but it is no reason to hurry.
+play Nxe5?: Greedy.
+play Qxe5: The queen was protecting the pawn.
+find
+after e4 e5 Nf3 Qf6
+say Develop, and prepare to attack that queen.
+line Nc3
+also Bc4 d4
+other Playable. But look at the square d5: from there a knight would attack the queen.
+right The knight wants to go to d5.
+ask
+say Your opponent leaves the known moves. What is most likely?
+yes The move is playable, but gives you a little something
+no You are lost, because you know no more moves
+no There must be a way to mate
+right Look for the little something: a tempo, a square, a pawn.
+
+lesson traps
+name Traps, and when to set them
+goal Avoid the common traps, and use only those that cost nothing.
+pun The best trap is a good move with a sense of humour.
+helps ALLOWED_TACTIC ALLOWED_MATE
+drills smotheredMate opening:scotch opening:philidor
+rating 700 1700
+show
+say A good trap is a move you would play anyway. A bad one only works if the other side falls into it.
+after d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7
+view black
+play a3 Ngxe5: Black gets the pawn back, and sets a trap on the way.
+slip
+after d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5
+say White can take a bishop now. Look at your king first.
+play axb4?: A piece for free.
+play Nd3#: The pawn on e2 cannot take, because the queen looks through it at the king.
+try
+after d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4
+say You are Black. Finish the game.
+hint The king has no square at all. A knight would do.
+line Nd3#
+right A pinned pawn cannot protect anything.
+ask
+say You see a trap, but the move it needs is weak if the other side sees it too. What do you do?
+yes Play the better move
+no Set the trap, they will not see it
+no Offer a draw
+right Hope is not a plan.
+
+lesson structures
+name From the opening to a plan
+goal Read the plan from the pawns.
+pun The pawns write the story. The pieces just make a scene.
+helps MIDDLEGAME_CHOICE OPENING_CHOICE
+openings queens-gambit-declined french-advance kings-indian
+drills opening:french opening:kings-indian opening:london
+rating 800 1800
+show
+after e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3
+say Here White’s pawns point to the king’s side. That is where he has room, and where he will attack.
+arrows d4e5 e5f6
+show
+view black
+say Black’s pawns point to the queen’s side. Black presses on d4 and b2.
+arrows d5c4 c5d4
+ask
+view black
+say Black wants to put more pressure on d4. Which piece helps most?
+yes The queen on b6
+no The bishop on a6
+no The rook on a8
+right From b6 she attacks d4 and b2 together.
+try
+say You are Black. Play that move.
+at r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 5
+hint The queen goes to b6.
+line Qb6
+also Bd7
+other That is played as well. But look at d4.
+right Everything Black does here aims at d4.
+slip
+after e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6
+say If the other side attacks the foot of your pawn chain, support it. Do not take.
+play dxc5?: Now the pawn on e5 stands alone.
+play Bxc5: And the bishop comes out with an attack on f2, helped by the queen.
+ask
+say Where should you attack, as a rule?
+yes Where your pawns point and you have more room
+no Always where the enemy king is
+no Where the most pieces stand
+right And hold the other side together meanwhile.

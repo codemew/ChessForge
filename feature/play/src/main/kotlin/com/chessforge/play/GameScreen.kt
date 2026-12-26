@@ -75,8 +75,18 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.TileButton
 import com.chessforge.game.GameMode
+import com.chessforge.study.ButtonRow
+import com.chessforge.study.CardContent
+import com.chessforge.study.CardSpace
+import com.chessforge.study.CoachCard
+import com.chessforge.study.GameLayout
+import com.chessforge.study.GameMetrics
+import com.chessforge.study.Hinge
+import com.chessforge.study.chooseGameLayout
+import com.chessforge.study.leastCardHeight
 import kotlinx.coroutines.delay
 import com.chessforge.design.R as DesignR
+import com.chessforge.study.R as StudyR
 
 /** Time for the last move to be seen before the board turns to the next player. */
 private const val TURN_DELAY_MILLIS = 550L
@@ -354,7 +364,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 onClick = { open = false; onClick() },
             )
             if (offerView && !ui.isFaceToFace) {
-                item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) R.string.play_view_flat else R.string.play_view_table, onClick = actions::changeView)
+                item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) StudyR.string.study_view_flat else StudyR.string.study_view_table, onClick = actions::changeView)
             }
             item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
             if (ui.canChooseCoaching) item(DesignR.drawable.ic_lightbulb, R.string.play_teacher) { onAsk(Question.COACHING) }

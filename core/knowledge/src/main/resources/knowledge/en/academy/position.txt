@@ -1,0 +1,279 @@
+course position
+name Positional play
+about What to do when there is nothing to win at once.
+
+lesson pawn-structure
+name Pawns and their weaknesses
+goal Tell strong pawns from weak ones.
+pun Pawns are the soul of chess. Mine have been through a lot.
+helps MIDDLEGAME_CHOICE ENDGAME_CHOICE
+drills pawnEndgame advancedPawn
+rating 700 1700
+show
+after d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O dxc5 Bxc5
+say Black’s pawn on d5 has no neighbour on the c-file or the e-file. It is isolated: only pieces can protect it.
+danger d5
+good d4
+touch
+at 4k3/p4pp1/8/3p4/8/8/PP3PPP/4K3 w - - 0 1
+say Touch Black’s two isolated pawns.
+squares a7 d5
+right They cannot be protected by another pawn.
+show
+after e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6
+say Two pawns on one file are doubled. They are slower, but here Black gets the pair of bishops for it.
+danger c6 c7
+show
+at 4k3/pp3ppp/8/3P4/8/8/PP3PPP/4K3 w - - 0 1
+say No black pawn can stop this one or take it: it is a passed pawn. The nearer it comes to the end, the more it is worth.
+good d5
+touch
+at 4k3/p4p2/8/1P1P4/6P1/8/8/4K3 w - - 0 1
+say Only one white pawn is passed. Touch it.
+squares d5
+right The others still have to get past a black pawn on a neighbouring file.
+try
+at 3r2k1/pp3ppp/8/3p4/8/5N2/PP3PPP/3R2K1 w - - 0 1
+say Stop the isolated pawn, and get a fine square for your knight.
+hint In front of an isolated pawn no other pawn can drive you away.
+line Nd4
+other Not wrong. But the square in front of the pawn is the point here.
+right A knight blocks best: it stands still and still sees everything.
+slip
+at 4k3/pp3ppp/8/8/3p4/4P3/PP3PPP/4K3 b - - 0 1
+view black
+say A passed pawn is strong as long as someone can protect it.
+play d3?: Closer to the goal, but all alone.
+play Kd2: The king simply collects it.
+ask
+say Where should a piece stand to stop an isolated pawn?
+yes On the square in front of it
+no Behind it
+no As far away as possible
+right First stop it, then attack it, then take it.
+
+lesson outposts
+name Weak squares and outposts
+goal Find squares that no pawn can guard any more.
+pun Location, location, location. Ask any knight.
+helps MIDDLEGAME_CHOICE
+drills quietMove
+rating 900 1900
+show
+at r1bq1rk1/pp3ppp/2np1n2/4p3/4P3/2N1B3/PPPQ1PPP/R3KB1R w KQ - 0 1
+say The black pawns on the c-file and the e-file have gone past d5 or are gone. No pawn can guard it now.
+good d5
+touch
+at r4rk1/pp3ppp/3p1n2/4p3/4P3/2N5/PPP2PPP/R4RK1 w - - 0 1
+say On which square would a white knight stand safe from every black pawn, deep in Black’s half?
+squares d5
+right That is an outpost.
+try
+at r3nrk1/pp3ppp/3p4/4p3/4P3/2N5/PPP2PPP/R4RK1 w - - 0 1
+say Take the outpost.
+hint It is protected by your pawn on e4.
+line Nd5
+other Playable. But a square like that does not wait forever.
+right From here it looks at c7, e7 and b6, and no pawn will ever chase it. Only another knight can.
+slip
+at r4rk1/pp3ppp/3p4/2nNp3/4P3/5P2/PPP3PP/R4RK1 b - - 0 1
+view black
+say If the enemy has an outpost, do not add another one.
+play f5?: It looks active.
+play exf5 Rxf5 Ne7+: Every pawn move gives the knight something new.
+ask
+say Which piece makes the most of an outpost?
+yes A knight
+no A rook
+no The king
+right Knights see only near things, so they have to be close.
+ask
+say How do weak squares come about?
+yes By pawn moves, because pawns cannot go back
+no By trading queens
+no By castling
+right That is why pawn moves deserve more thought than others.
+
+lesson open-files
+name Open files and the seventh rank
+goal Give your rooks something to do.
+pun Rooks love an open file. It is the paperwork they cannot stand.
+helps MIDDLEGAME_CHOICE ENDGAME_CHOICE
+drills rookEndgame queenRookEndgame
+rating 800 1700
+show
+at r4rk1/ppp1pppp/8/8/8/8/PPP1PPPP/R4RK1 w - - 0 1
+say There are no pawns on the d-file. For a rook that is a street into Black’s position.
+arrows d1d8
+try
+say Take the open file.
+hint Either rook will do.
+line Rfd1
+also Rad1
+other Not bad, but Black will take the file first.
+right Whoever comes first can put the second rook behind it.
+show
+at r5k1/ppp2ppp/8/8/8/8/PPP2PPP/3R2K1 w - - 0 1
+say The goal of the journey is the seventh rank. The pawns are still at home there, and the king is shut in.
+play Rd7: It attacks c7 and ties Black down.
+slip
+at r5k1/ppp2ppp/8/8/8/8/PPP2PPP/3R2K1 b - - 0 1
+view black
+say Fighting for an open file is right. But look at your back rank first.
+play Rd8?: One rook offers to be traded for the other.
+play Rxd8#: Nobody was left to protect it. A small step with a pawn first, and it would have been fine.
+find
+at 5rk1/pp3ppp/8/8/3R4/8/PP3PPP/3R2K1 w - - 0 1
+say Two rooks on the open file. Where to?
+line Rd7
+other Slow. The way is free now.
+right Doubled rooks on the d-file, one of them already inside.
+ask
+say When is a file half open for you?
+yes When only your own pawn is missing from it
+no When only the opponent’s pawn is missing
+no When it is half as long
+right Then your rook looks straight at an enemy pawn.
+
+lesson bishops
+name Good and bad bishops
+goal Know what your bishops are worth.
+pun There are no bad bishops. Only bishops in bad company.
+helps MIDDLEGAME_CHOICE
+drills bishopEndgame
+rating 800 1800
+show
+after e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7
+say Black’s pawns stand on light squares, and so does this bishop. They are in its way.
+danger d7
+look e6 d5 f7
+touch
+at 2b3k1/pp3ppp/3bp3/3p4/3P4/3B1N2/PP3PPP/6K1 w - - 0 1
+say Touch Black’s bad bishop.
+squares c8
+right The pawns on d5 and e6 shut it in. The other bishop is free.
+try
+after d4 d5 Nf3 Nf6
+say White wants to play e3 soon. Bring a piece out first that would be shut in by it.
+hint Which bishop would be behind the pawn on e3?
+line Bf4
+also Bg5
+other That works. But after e3 this bishop will have little to do.
+right First the bishop, then the pawn. That is the London System.
+slip
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4
+say Even a good bishop needs a way out.
+play Qxd4?: White takes back at once.
+play c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4: The bishop on b3 is caught by pawns. An old trick called Noah’s Ark.
+ask
+say When are two bishops especially strong?
+yes In open positions with pawns on both sides
+no In closed positions
+no When there are many pawns in the centre
+right They reach both sides at once, on both colours.
+
+lesson space
+name Space
+goal Use more room, or fight for it when you have less.
+pun Space: the final frontier. Then come the kingside pawns.
+helps OPENING_CHOICE MIDDLEGAME_CHOICE
+openings french-advance kings-indian
+drills opening:french-advance opening:kings-indian
+rating 800 1800
+show
+after e4 e6 d4 d5 e5
+say White’s pawns stand further forward, so his pieces have more squares behind them.
+good d4 e5
+try
+after e4 e6 d4 d5
+say Gain space, and shut in the bishop on c8.
+hint Push past the black pawn.
+line e5
+other That is a good move too. But this lesson is about space.
+right The pawn on e5 also takes f6 away from Black’s knight.
+find
+after e4 e6 d4 d5 e5
+say You are Black. Attack the pawn chain where it begins.
+line c5
+other Useful. But do not let White settle in peacefully.
+right Always at the foot: if d4 falls, e5 becomes weak too.
+slip
+after e4 e5 f4 exf4
+say Pawns that run ahead alone leave holes behind them.
+play g4?: Space, one could think.
+play Qh4+: The king has nobody in front of him any more.
+ask
+say You have less space. What helps?
+yes Trading a few pieces
+no Keeping everything on the board
+no Waiting
+right Fewer pieces need less room.
+
+lesson worst-piece
+name Improve your worst piece
+goal Find a plan when nothing is going on.
+pun Every orchestra has a triangle. Give it something to do.
+helps MIDDLEGAME_CHOICE
+drills quietMove clearance
+rating 1000 2000
+show
+at 3r2k1/pp3ppp/2p2n2/4p3/4P3/2N2P2/PPP3PP/N2R2K1 w - - 0 1
+say If you have no idea what to do, ask which of your pieces does the least, and help that one.
+touch
+say Which white piece is that here?
+squares a1
+right A knight in the corner sees two squares.
+try
+say Bring it back into the game.
+hint It has only two squares, and one of them leads further.
+line Nb3
+other Possible, but the knight stays out of the game.
+right From b3 it goes to c5 or a5, where it does something.
+slip
+at 3r2k1/5ppp/8/8/8/8/1p3PPP/1R4K1 w - - 0 1
+say But do not take away a piece that is needed where it is.
+play Rxb2?: The rook was guarding the first rank.
+play Rd1#: One job was more important than a pawn.
+ask
+say Nothing can be won, nothing is threatened. What do you do?
+yes Improve the piece that stands worst
+no Push a pawn near my king
+no Give a check
+right Do that four times, and an attack often comes by itself.
+
+lesson prophylaxis
+name What does the other side want?
+goal See the plan behind a move, and stop it in time.
+pun An apple a day keeps the doctor away. A pawn on h3 does the same for bishops.
+helps OVERLOOKED_THREAT ALLOWED_TACTIC
+drills defensiveMove
+rating 800 1900
+show
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O
+say Black would like to pin the knight with Bg4. White wants to play d4 without being disturbed.
+arrows c8g4
+play h3: A small move that takes the square away.
+touch
+at 4r1k1/5ppp/8/2n5/8/6P1/1P1R1PKP/R7 b - - 0 1
+say Think like Black: on which square would the knight attack both rooks?
+squares b3
+right Seen in time, it is easy to prevent.
+try
+at 4r1k1/5ppp/8/2n5/8/6P1/1P1R1PKP/R7 w - - 0 1
+say Now White is to move. Leave the fork and attack something at the same time.
+hint The rook on d2 can step up to the knight.
+line Rd5
+also Ra5
+other If it stops Nb3, fine. But one move stops it and attacks the knight as well.
+right Out of the fork, and now the knight has to run.
+slip
+at 4r1k1/5ppp/8/2n5/8/6P1/1P1R1PKP/R7 w - - 0 1
+say Making air for the king is good advice, but not when something is burning.
+play h3?: What did Black want again?
+play Nb3: Exactly that.
+ask
+say Which question do you ask after every move of the other side?
+yes What does it threaten, and what does it prepare?
+no Was that a good move?
+no How much time is left?
+right No other habit prevents as many mistakes.

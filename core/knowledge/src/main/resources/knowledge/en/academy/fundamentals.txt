@@ -1,0 +1,502 @@
+# The curriculum. A course holds lessons, a lesson holds steps:
+#   show   something to look at; "play" shows moves and what to say about the last of them
+#   slip   the same for a common mistake; the mistake itself is marked with ?
+#   touch  touch every square: those of the piece on "from", or those listed in "squares"
+#   try    find the move, with a hint at hand
+#   find   find the move alone
+#   ask    a question; "yes" is the right answer
+# A position is given with "at" (FEN) or "after" (moves from the start). Without either, the board stays as it was.
+# "other" is said about moves that are not wrong but not what the task is about.
+# AcademyTest plays through everything and lets Stockfish judge it.
+
+course fundamentals
+name First steps
+about How the pieces move, and how a game is won.
+
+lesson board
+name The board
+goal Find any square by its name.
+pun Every square has a file and a rank. It is the best-organised office I know.
+show
+say The board has 64 squares. White starts at the bottom, and each player has a light square at the right-hand corner.
+good h1 a8
+show
+say The columns are files, from a to h. This is the e-file.
+look e1 e2 e3 e4 e5 e6 e7 e8
+show
+say The rows are ranks, from 1 to 8. This is the fourth rank.
+look a4 b4 c4 d4 e4 f4 g4 h4
+show
+say A square is named after its file and its rank, letter first. This is e4.
+good e4
+touch
+say Touch f3.
+squares f3
+right Right. A knight likes to go there.
+touch
+say Touch the four squares in the middle: d4, d5, e4 and e5.
+squares d4 d5 e4 e5
+right That is the centre. Most plans start there.
+slip
+say Do not mix up the two: c6 is on the c-file, not on the sixth file.
+good c6
+danger f3
+touch
+say Now from memory: touch b7.
+squares b7
+right Exactly.
+ask
+say What is a line of squares from left to right called?
+yes A rank
+no A file
+no A diagonal
+right Files go up and down, ranks go across.
+
+lesson lines
+name Rook, bishop and queen
+goal Know where the far-reaching pieces can go.
+pun The rook goes straight, the bishop is devious, and the queen simply has it both ways.
+drills reach:rook reach:bishop reach:queen
+rating 400 700
+show
+at 4k3/8/8/8/3R4/8/8/4K3 w - - 0 1
+say The rook goes along files and ranks, as far as the way is free.
+arrows d4d8 d4h4 d4d1 d4a4
+touch
+at 4k3/8/3p4/8/1P1R4/8/8/4K3 w - - 0 1
+say Touch every square this rook can go to.
+from d4
+right It can take on d6, but not go past it. Its own pawn on b4 is in the way.
+show
+at 4k3/8/8/8/3B4/8/8/4K3 w - - 0 1
+say The bishop goes along diagonals, and so it never leaves its colour.
+arrows d4a7 d4h8 d4g1 d4a1
+touch
+at 4k3/8/5p2/8/3B4/8/1P6/4K3 w - - 0 1
+say Touch every square this bishop can go to.
+from d4
+right Dark squares only, up to the pawn on f6.
+show
+at 4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1
+say The queen does both, which makes her the strongest piece.
+arrows d4d8 d4h4 d4d1 d4a4 d4a7 d4h8 d4g1 d4a1
+slip
+at 4k3/8/5n2/8/8/8/8/3QK3 w - - 0 1
+say The queen can go almost anywhere. That does not make it a good idea.
+play Qd5?: Right in front of the knight.
+play Nxd5: Before you let go of a piece, look at who can take it.
+try
+at 4k3/1b3pp1/5n2/3p4/8/8/8/1R2K3 w - - 0 1
+say One of Black’s pieces can be taken for nothing. Take it.
+hint Look along the rook’s file.
+line Rxb7
+right Nobody was looking after that bishop.
+find
+at r3kb2/ppp2ppp/8/8/3n4/8/PPP2PPP/3QK3 w q - 0 1
+say Which piece can the queen take safely?
+line Qxd4
+right Straight up the d-file.
+ask
+say Which piece stays on squares of one colour for the whole game?
+yes The bishop
+no The rook
+no The queen
+right That is why you start with two of them.
+
+lesson knight
+name The knight
+goal See where a knight can jump.
+pun Knights never go straight home. They always have to make one more turn.
+drills reach:knight
+rating 400 700
+show
+at 4k3/8/8/8/4N3/8/8/4K3 w - - 0 1
+say The knight goes two squares straight and one to the side. In the middle it has eight squares.
+arrows e4f6 e4g5 e4g3 e4f2 e4d2 e4c3 e4c5 e4d6
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say It is the only piece that jumps over others. Every other piece here has to wait for the pawns.
+arrows b1a3 b1c3 g1f3 g1h3
+touch
+at 4k3/8/8/2p1p3/1P3P2/3N4/8/4K3 w - - 0 1
+say Touch every square this knight can go to.
+from d3
+right It takes on c5 and e5. Two of its squares are taken by its own pawns.
+show
+at 4k3/8/8/8/8/8/8/N3K3 w - - 0 1
+say In the corner only two squares are left. A knight belongs near the middle.
+arrows a1b3 a1c2
+slip
+at 4k3/pp3p2/8/8/3N4/8/PP3P2/4K3 w - - 0 1
+say Jumping forward feels brave. Look at what the pawns guard first.
+play Ne6?: The pawn on f7 takes sideways and forwards.
+play fxe6: A knight for nothing.
+try
+at q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1
+say A knight can attack two pieces at once. Win the queen.
+hint Which square touches both e8 and a8?
+line Nc7+ Kd7 Nxa8
+right The king had to move, and the queen was gone. That is a fork.
+find
+at 6k1/5ppp/8/3r4/8/1N6/5PPP/2q3K1 w - - 0 1
+say White is in check. Which move is the best way out?
+line Nxc1
+right It ends the check and wins a queen.
+ask
+say A knight stands on a light square. Where will it stand after its next move?
+yes On a dark square
+no On a light square
+no That depends
+right Every jump changes the colour.
+
+lesson king-and-pawn
+name King and pawn
+goal Move the slowest pieces, and know why they matter.
+pun A pawn never looks back. Even if it wanted to, it could not.
+drills reach:king reach:pawn
+rating 400 700
+show
+at 4k3/8/8/8/3K4/8/8/8 w - - 0 1
+say The king goes one step in any direction, but never to a square where it could be taken.
+arrows d4d5 d4e5 d4e4 d4e3 d4d3 d4c3 d4c4 d4c5
+touch
+at 4k3/8/8/8/8/2r5/8/3K4 w - - 0 1
+say Touch every square where this king is safe.
+from d1
+right The rook guards the c-file, so the king stays away from it.
+show
+at 4k3/3p1p2/8/8/8/8/4P3/4K3 w - - 0 1
+say A pawn goes straight ahead, one square at a time. From its first square it may go two.
+arrows e2e3 e2e4
+show
+at 4k3/8/8/3p1p2/4P3/8/8/4K3 w - - 0 1
+say But it takes diagonally, one square forward.
+arrows e4d5 e4f5
+touch
+at 4k3/8/8/3pp3/4P3/8/8/4K3 w - - 0 1
+say Where can the pawn on e4 go?
+from e4
+right Straight ahead it is blocked. It can only take on d5.
+slip
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say Pawns cannot go back. Be careful with those in front of your king.
+play f3 e5 g4?: These two have opened the way to the king.
+play Qh4#: The shortest game there is.
+try
+at 4k3/5ppp/8/2n1n3/8/8/3P1PPP/3R2K1 w - - 0 1
+say One pawn move attacks both knights. Find it.
+hint A pawn attacks two squares: left and right in front of it.
+line d4
+right Only one of them can run away.
+find
+at 6k1/5ppp/2r5/1p6/3P4/8/5PPP/3R2K1 w - - 0 1
+say Drive the rook away with a pawn that is safe where it lands.
+line d5
+other Look for a pawn move that attacks the rook.
+right Protected by the rook on d1, it takes space and gains time.
+ask
+say Which piece takes in a different way from how it moves?
+yes The pawn
+no The knight
+no The king
+right Straight to move, diagonally to take.
+
+lesson values
+name What the pieces are worth
+goal Know when a trade is good for you.
+pun Never pay a queen’s ransom for a pawn. Even the pawn would be embarrassed.
+drills hangingPiece
+rating 400 900
+helps LEFT_LOOSE
+show
+at rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+say A pawn counts 1, a knight or a bishop 3, a rook 5, the queen 9. The king has no price: without him it is over.
+look a1 b1 c1 d1
+ask
+say You can take a rook, but it costs you a bishop. Is that good?
+yes Yes, 5 for 3
+no No, 3 for 5
+no It makes no difference
+right Two points better, as good as two pawns.
+try
+at 3q2k1/pp3pp1/7p/3r4/8/1B6/PP2QPPP/6K1 w - - 0 1
+say Make a trade that is good for you.
+hint The rook is protected. Does that matter here?
+line Bxd5 Qxd5
+right A bishop for a rook. The protection did not help much.
+slip
+at 4k3/pp3ppp/2p5/3p4/8/8/PP1R1PPP/6K1 w - - 0 1
+say A piece that is protected costs what you take it with.
+play Rxd5?: One point for the pawn.
+play cxd5: And five for the rook.
+show
+at 4r1k1/pp3ppp/8/4n3/8/5N2/PP2RPPP/5K2 w - - 0 1
+say If several pieces can take, count. White attacks e5 twice, and Black protects it once.
+arrows f3e5 e2e5
+danger e5
+find
+say Attacked twice, protected once. What now?
+line Nxe5
+also Rxe5
+right If Black takes back, White takes again.
+ask
+say Black attacks your knight twice. How often must it be protected?
+yes Twice
+no Once
+no Three times
+right As many protectors as attackers is enough, if all of them are worth about the same.
+
+lesson check
+name Check
+goal Get out of check in three ways.
+pun Getting out of check is easy. Getting out of the bill is another matter.
+drills mateIn1
+rating 400 700
+show
+at 4k3/8/8/8/8/8/3B1PPP/4r1K1 w - - 0 1
+say The rook attacks the king. That is check, and nothing else may be done until it is over.
+arrows e1g1
+danger g1
+try
+say The first way out: take the piece that gives check.
+hint Who looks at e1?
+line Bxe1
+right Gone.
+try
+at 4r1k1/5ppp/8/8/8/8/3P1PPP/3QKBNR w K - 0 1
+say The second way out: put something between them. Which piece is best for that?
+hint Not the most expensive one.
+line Be2
+also Ne2
+other That ends the check too, but the rook would take her with pleasure.
+right A cheap piece, well protected.
+touch
+at 4k3/8/8/8/8/8/3P4/4K2r w - - 0 1
+say The third way out: move the king. Touch every square where he is safe.
+from e1
+right Off the first rank, away from the rook.
+slip
+at r5k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1
+say Giving check is not always good.
+play Re8+?: It looks active.
+play Rxe8: The rook on a8 was watching. Check is only worth something if it leads somewhere.
+find
+at 6k1/5ppp/8/8/8/7b/5PPP/3r1RK1 w - - 0 1
+say No check yet, but the king is in trouble. What is the safest way out?
+line Rxd1
+right First take what you can take.
+ask
+say The king is in check, and none of the three ways works. What is that?
+yes Checkmate
+no Stalemate
+no A draw
+right Then the game is over.
+
+lesson checkmate
+name Checkmate
+goal Recognise a finished game, and finish one.
+pun Check, mate! No, not you, mate. The king.
+drills mateIn1
+rating 400 1000
+helps MISSED_MATE ALLOWED_MATE
+show
+at 6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1
+say Black’s king is shut in by his own pawns.
+play Re8#: Check, no way out, nothing to take, nothing to put between: checkmate.
+try
+at 7k/8/5K2/8/8/8/8/6Q1 w - - 0 1
+say Give checkmate with the queen, helped by your king.
+hint Right in front of the black king, where your king protects her.
+line Qg7#
+right The king cannot take her, because the white king stands behind her.
+try
+at 6k1/R7/8/8/8/8/1R6/6K1 w - - 0 1
+say One rook already guards the seventh rank. Finish it.
+hint The other rook is free.
+line Rb8#
+right Two rooks need no help from the king.
+slip
+at 6k1/5ppp/8/8/8/3Q4/5PPP/6K1 w - - 0 1
+say Close to the king is not the same as checkmate.
+play Qxh7+?: Fierce, but alone.
+play Kxh7: Nobody protected her.
+find
+at 6k1/5ppp/8/8/8/3Q4/5PPP/6K1 w - - 0 1
+say There was a real checkmate here. Find it.
+line Qd8#
+right From far away, and no one can stop it.
+find
+after e4 e5 Bc4 Nc6 Qh5 Nf6
+say Black has overlooked something. Checkmate in one move.
+line Qxf7#
+right Protected by the bishop on c4. This one has a name: the scholar’s mate.
+ask
+say What makes a check a checkmate?
+yes There is no legal way out of it
+no The queen gives it
+no The king stands at the edge
+right Look at all three ways out before you call it.
+
+lesson stalemate
+name Stalemate
+goal Avoid the most annoying draw in chess, or find it when you are losing.
+pun A stale mate is like stale bread: all that work, and nobody gets to enjoy it.
+show
+at 7k/5Q2/8/8/8/8/8/6K1 b - - 0 1
+say Black is to move. The king is not in check, but every square around him is guarded.
+danger g8 g7 h7
+show
+say No legal move and no check: that is stalemate, and the game is a draw. A queen more is worth nothing then.
+slip
+at 7k/8/6K1/8/8/8/5Q2/8 w - - 0 1
+say It happens when you are winning easily.
+play Qf7?: Black cannot move. Draw.
+find
+at 7k/8/6K1/8/8/8/5Q2/8 w - - 0 1
+say The same position again. Win it.
+line Qf8#
+right Check is the difference.
+try
+at 7k/6p1/2p5/8/2Q5/r7/5q2/7K w - - 0 1
+say You are losing, and your king cannot move. Save yourself.
+hint If only your queen were gone.
+line Qg8+ Kxg8
+right Stalemate. Black has a queen and a rook more, and it is a draw.
+ask
+say Your opponent has only a king left. What do you check before every move?
+yes Whether he still has a legal move
+no Whether I can take something
+no Whether my king is safe
+right Give check, or leave him a square.
+
+lesson castling
+name Castling
+goal Bring the king to safety and the rook into play in one move.
+pun Every king deserves a castle. Yours comes with a free rook.
+show
+at 4k3/8/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0 1
+say Once in a game you may move two pieces at the same time.
+play O-O: The king goes two squares towards the rook, and the rook lands on his other side.
+show
+at 4k3/8/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0 1
+say It works on the long side too.
+play O-O-O: Again two squares for the king.
+try
+after e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7
+say Bring your king to safety.
+hint Move the king two squares towards the rook.
+line O-O
+other Playable. But castle first: it is the point of this lesson.
+right Safe behind three pawns, and the rook is awake.
+show
+at r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1
+say It is not allowed if the king or that rook has moved before, if something stands between them, or out of a check.
+ask
+at r3k2r/8/8/8/2b5/8/8/R3K2R w KQkq - 0 1
+say The king must not cross a square that is attacked either. Which way can White castle here?
+yes Only to the long side
+no Only to the short side
+no Both ways
+no Not at all
+right The bishop guards f1, which the king would have to cross.
+slip
+after e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2
+view black
+say A king that stays in the middle is easy to reach, once the e-file is open.
+play Nf6?: The knight runs from the queen.
+play Nc6+: Check from the queen, and the knight takes Black’s queen next.
+find
+after e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 d3 b5 Bb3 Bc5
+say What is still missing in White’s position?
+line O-O
+other That can be played. But what about the king?
+right Do it before anything opens.
+
+lesson special-pawns
+name En passant and promotion
+goal Use the two special moves of the pawn.
+pun En passant is French for “I saw that”.
+drills promotion enPassant
+rating 400 1600
+show
+at 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1
+say A pawn that reaches the other side turns into a queen, a rook, a bishop or a knight.
+arrows e2e8
+try
+at 8/4P1k1/8/8/8/8/8/4K3 w - - 0 1
+say Finish the journey.
+hint Which piece is the strongest?
+line e8=Q
+other Allowed, but there is something stronger to turn into.
+right Nearly always a queen. You can have several.
+show
+at 4k3/pppp2pp/8/4P3/8/8/PP4PP/4K3 b - - 0 1
+say The other special move: a pawn takes two steps and tries to slip past yours.
+play d5: It lands beside the white pawn.
+play exd6: White may take it as if it had gone only one step. That is called en passant, “in passing”.
+try
+at 4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2
+say Black has just played d7 to d5. Take in passing.
+hint Your pawn lands behind the black one.
+line exd6
+other You may, but then the chance is gone for good.
+right The black pawn is taken off the board, though you did not land on it.
+slip
+at 4k3/2p2ppp/8/3P4/8/8/5PPP/4K3 b - - 0 1
+view black
+say Two steps do not always get a pawn past the others.
+play c5?: It looks safely past.
+play dxc6: It was not.
+find
+at 8/2q1P1k1/8/8/8/8/5PPP/6K1 w - - 0 1
+say A queen is not always best. What should this pawn become?
+line e8=N+ Kf7 Nxc7
+right A knight, because it forks king and queen.
+ask
+say How long can you wait before taking en passant?
+yes Not at all, only on the very next move
+no Until the pawn moves again
+no As long as you like
+right Now or never.
+
+lesson first-mates
+name Three mates to know
+goal Win when the other side has only a king left.
+pun Two rooks walk up the board. The king knows how this joke ends.
+drills mateIn1 backRankMate mateIn2
+rating 400 1100
+helps MISSED_MATE
+show
+at 8/8/3k4/6R1/8/8/8/1K5R w - - 0 1
+say Two rooks mate like walking up stairs: one holds a rank, the other gives check on the next.
+play Rh6+ Kd7: The king has to step back.
+play Rg7+ Kd8: And again.
+play Rh8#: No stairs left.
+try
+at 8/3k4/7R/8/8/8/8/1K4R1 w - - 0 1
+say Your turn. Mate in two moves.
+hint One rook stays where it is and holds the sixth rank.
+line Rg7+ Kd8 Rh8#
+other That does not spoil anything, but there is a mate in two.
+right That works against any lonely king.
+try
+at 3k4/8/3K4/8/8/8/8/Q7 w - - 0 1
+say Queen and king drive the other king to the edge. Then one move is enough.
+hint A check from the side, along the last rank.
+line Qa8#
+right Your king guards the squares in front.
+slip
+at 3k4/8/3K4/8/8/8/8/2Q5 w - - 0 1
+say Near the end, watch out for stalemate.
+play Qc6?: No check, and no square for Black. Draw.
+find
+at 3r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1
+say Two rooks on one file, and a king behind his pawns. Finish it.
+line Rxd8#
+right The mate on the back rank. It decides more games than any other.
+ask
+say How can Black prevent a mate on the back rank in good time?
+yes Move one of the pawns in front of the king
+no Put the king in the corner
+no Trade a pair of knights
+right One small step makes an escape.

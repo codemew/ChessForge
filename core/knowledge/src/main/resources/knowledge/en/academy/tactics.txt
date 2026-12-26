@@ -1,0 +1,379 @@
+course tactics
+name Tactics
+about Forks, pins and other ways to win something by force.
+
+lesson loose-pieces
+name Loose pieces
+goal See at a glance which pieces nobody protects.
+pun Loose pieces drop off. Yours are supposed to be attached.
+helps LEFT_LOOSE OVERLOOKED_THREAT
+drills hangingPiece
+rating 500 1500
+show
+at 6k1/pp3ppp/2n5/3b4/8/2N5/PP3PPP/3R2K1 w - - 0 1
+say A piece that nobody protects is called loose. It need not be under attack: it only waits for trouble.
+danger d5
+show
+say Here trouble has arrived.
+play Nxd5: Attacked twice, protected by nobody.
+touch
+at 5rk1/pp3ppp/2n2b2/3b4/r7/8/PP3PPP/3R2K1 w - - 0 1
+say Touch the two black pieces that nobody protects. Pawns do not count.
+squares d5 a4
+right Whenever you see two loose pieces, look for a move that attacks both.
+try
+at 5rk1/p1p3pp/1p3p2/8/1b6/8/PP3PPP/3Q2K1 w - - 0 1
+say The bishop on b4 is loose, and the king stands on an open diagonal. Use both.
+hint A check that also looks at b4.
+line Qb3+ Kh8 Qxb4
+right A loose piece and a check: the most common way to win something.
+slip
+after e4 c5 d4 cxd4 Nf3 e5
+say A pawn that seems to be free may cost more than it is worth.
+play Nxe5?: Now the knight is loose in the middle of the board.
+play Qa5+: Check, along the diagonal and along the rank.
+play Bd2 Qxe5: Gone.
+find
+after e4 c5 d4 cxd4 Nf3 e5 Nxe5
+say Now you are Black. Do it yourself.
+line Qa5+ Bd2 Qxe5
+right Many pieces are lost this way, and always loose ones.
+ask
+say What do you check before you let go of a move?
+yes What becomes loose, and what can be attacked with check
+no Only whether it attacks something
+no Only whether it is my favourite
+right It takes a few seconds and saves more games than anything else.
+
+lesson forks
+name Forks
+goal Attack two things with one move.
+pun Chess is a game of good manners. You just have to know which fork to use.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills fork
+rating 500 1800
+show
+after e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7
+say One move, two targets: only one of them can be saved.
+play Qf3+: The queen attacks the king and the knight on d5.
+try
+at 2q3k1/5ppp/8/5N2/8/8/5PPP/6K1 w - - 0 1
+say Fork the king and the queen.
+hint Both stand on light squares. The fork comes from a dark one next to them.
+line Ne7+ Kf8 Nxc8
+right Check comes first, so the queen has no time to run.
+try
+at 6k1/5ppp/8/2n1n3/8/8/3P1PPP/3R2K1 w - - 0 1
+say Even the smallest piece can do it.
+hint Which square lies between the two knights, one rank lower?
+line d4
+right The pawn is worth less than either of them.
+slip
+at r3k2r/ppp2ppp/5n2/1N6/8/8/PPP2PPP/R3K2R b KQkq - 0 1
+view black
+say When a knight comes close, look at the squares it can jump to next.
+play h6?: A quiet move, at the wrong moment.
+play Nxc7+: King and rook at once.
+touch
+at r3k2r/ppp2ppp/8/8/4N3/8/PPP2PPP/R3K2R b KQkq - 0 1
+say The knight has not arrived yet. On which two squares in front of the black king would it give check?
+squares d6 f6
+right Once you see these squares, forks stop being a surprise.
+ask
+say What makes a fork work?
+yes Both targets matter, and one answer cannot save both
+no It has to be a knight
+no It has to be a check
+right Every piece can fork, even the king.
+
+lesson pins
+name Pins
+goal Hold a piece in place, and then win it.
+pun A pinned piece is stuck. You could say it has lost its point.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills pin
+rating 500 1800
+show
+after e4 e5 Nf3 d6 Bb5+ Nc6
+say The knight on c6 cannot move at all: the king is behind it. That is a pin.
+arrows b5e8
+danger c6
+show
+after d4 d5 c4 e6 Nc3 Nf6 Bg5
+say This knight may move, but then the queen behind it is lost. Such a pin is a matter of price.
+arrows g5d8
+danger f6
+try
+at 4k3/ppp2ppp/8/4q3/8/8/PPP2PPP/3R1RK1 w - - 0 1
+say Pin the queen.
+hint She stands in front of her king, on an open file.
+line Rfe1 Qxe1+ Rxe1+
+also Rde1
+right She cannot leave the file. A queen for a rook is the best Black can get.
+try
+at r3k2r/pppqpppp/2n5/1B6/3P4/8/PPP2PPP/R2Q1RK1 w kq - 0 1
+say The knight on c6 is pinned and cannot run away. Attack it.
+hint With the cheapest piece you have.
+line d5
+right Pin first, then attack with a pawn. The knight is lost.
+slip
+at 4k3/ppp2ppp/3q4/8/8/8/PPP2PPP/3R1RK1 b - - 0 1
+view black
+say Do not walk into a pin yourself.
+play Qe5?: Away from one rook, and in front of the king.
+play Rfe1: Straight into the other one.
+find
+at 6k1/5ppp/8/8/8/1b6/5PPP/1R1r1BK1 w - - 0 1
+say A rook pins your bishop, and only the bishop on b3 protects that rook. What can you take?
+line Rxb3
+right A whole piece. And the pin was nothing to be afraid of.
+ask
+say A pinned piece protects another one. How much is that protection worth?
+yes Often nothing, because it cannot take back
+no As much as always
+no Twice as much
+right Look for things a pinned piece only seems to guard.
+
+lesson skewers
+name Skewers
+goal Drive one piece away and take the one behind it.
+pun First the starter, then the main course: a proper skewer.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills skewer
+rating 700 1800
+show
+at 3q4/8/8/3k4/8/8/1K6/7R w - - 0 1
+say A skewer is a pin the other way round: the more important piece stands in front.
+play Rd1+: The king must leave the file.
+play Ke6 Rxd8: And the queen behind him is taken.
+try
+at 6q1/pp5p/8/3k4/8/8/5PPP/1B4K1 w - - 0 1
+say King and queen stand on one diagonal. Use it.
+hint Which square on that diagonal can your bishop reach?
+line Ba2+ Kd6 Bxg8
+right The king moves, the queen goes.
+find
+at R7/P4k2/8/8/8/8/6K1/r7 w - - 0 1
+say The pawn cannot move while the rook is in front of it. There is a trick.
+line Rh8 Rxa7 Rh7+ Kg6 Rxa7
+right If Black takes the pawn, a skewer follows. Remember this one: it happens in many rook endings.
+slip
+at 3q4/8/4k3/8/8/8/1K6/7R b - - 0 1
+view black
+say Keep king and queen off the same line, if a rook or a bishop is around.
+play Kd5?: Towards the middle, and in front of the queen.
+play Rd1+: All the winning chances are gone.
+ask
+say What is the difference between a pin and a skewer?
+yes In a skewer the more valuable piece stands in front
+no A skewer needs a knight
+no There is none
+right In a pin it stands behind.
+
+lesson discoveries
+name Discovered attacks
+goal Attack with the piece you do not move.
+pun I made a great discovery once. It was behind the bishop all along.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills discoveredAttack discoveredCheck doubleCheck
+rating 600 1900
+show
+after e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6
+say One piece steps aside, and the piece behind it attacks. The first may do whatever it likes meanwhile.
+play Nc6+: The queen gives check, and the knight attacks the other queen.
+try
+at 3q2k1/ppp2ppp/1n6/8/8/3B4/PPP2PPP/3R2K1 w - - 0 1
+say Your bishop stands between the rook and Black’s queen. Move it so that Black has no time.
+hint A check would be best.
+line Bxh7+ Kxh7 Rxd8
+right The bishop is lost, and the queen is won.
+find
+after e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4
+say Réti found this against Tartakower in Vienna in 1910. Three moves to mate, and it starts with a gift.
+line Qd8+ Kxd8 Bg5+ Kc7 Bd8#
+right Bishop and rook give check together. Against a double check only the king can move.
+slip
+after e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4
+view black
+say Before you take a pawn, look at what stands behind the pieces around it.
+play Nxd4?: The bishop on d3 seems to block the queen.
+play Nxd4 Qxd4 Bb5+: It steps aside with check, and the queen on d4 is lost.
+ask
+say What can you do against a double check?
+yes Only move the king
+no Take one of the attackers with any piece
+no Put something in between
+right Even a piece that could be taken is safe while it gives a double check with another.
+
+lesson defenders
+name Remove the defender
+goal Win a piece by taking its protector first.
+pun The defence rests. Permanently.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills capturingDefender
+rating 700 1800
+show
+at 6k1/pp3ppp/2n5/1B2b3/8/8/PP3PPP/4R1K1 w - - 0 1
+say The knight on c6 protects the bishop on e5. Nobody else does.
+play Bxc6: First the protector.
+play bxc6 Rxe5: Then the piece.
+try
+at 3r2k1/pp3ppp/5n2/3b2B1/8/2N5/PP3PPP/3R2K1 w - - 0 1
+say The bishop on d5 is attacked twice and protected twice. Change that.
+hint One of the protectors can be taken.
+line Bxf6 gxf6 Nxd5
+other That keeps the pressure, but gives Black time to help. You can win the piece now.
+right Two attackers, one protector left.
+slip
+at r5k1/ppb2ppp/2n5/1B6/8/8/PP3PPP/4R1K1 b - - 0 1
+view black
+say A piece is only as safe as its protector.
+play Be5?: Protected by the knight, but who protects that from being traded?
+play Bxc6 bxc6 Rxe5: Nobody asked.
+touch
+at 3r2k1/pp3ppp/5n2/3b4/8/8/PP3PPP/3R2K1 w - - 0 1
+say Touch the two pieces that protect the bishop on d5.
+squares d8 f6
+right If one of them disappears or is busy elsewhere, the bishop is in danger.
+ask
+say A single piece protects two others that are both attacked. What do you do?
+yes Take one of them: the protector cannot take back twice
+no Leave it, everything is protected
+no Protect my own pieces
+right Such a piece is overworked.
+
+lesson lures
+name Luring pieces away
+goal Force a piece off the square where it is needed, or onto one where it is not.
+pun Never take candy from strangers. Or queens.
+helps ALLOWED_TACTIC MISSED_TACTIC MISSED_MATE
+drills deflection attraction
+rating 800 1900
+show
+at 4r1k1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1
+say The rook on e8 is all that guards the back rank.
+play Qd8: She offers herself. If the rook stays, she takes it with mate.
+play Rxd8 Rxd8#: And if it takes, it is no longer on e8.
+try
+at 3q2k1/5pp1/8/4N3/8/8/5PP1/6KR w - - 0 1
+say A knight on f7 would attack the queen. If only the king stood in the corner.
+hint Invite him there.
+line Rh8+ Kxh8 Nxf7+ Kg8 Nxd8
+right The rook pulled the king onto the square where the knight could fork.
+find
+at r4r1k/6pp/7N/8/2Q5/8/5PPP/6K1 w - - 0 1
+say The king has hardly any room. Take the last of it.
+line Qg8+ Rxg8 Nf7#
+right His own pieces shut him in: the smothered mate.
+slip
+after e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6 Nxe5
+view black
+say When something big is offered for nothing, ask why.
+play Bxd1?: The queen was the bait.
+play Bxf7+ Ke7 Nd5#: Three small pieces, and it is over.
+ask
+say Your opponent leaves a piece where you can take it. What is the first question?
+yes What happens after I take it
+no How many points it is worth
+no Whether it was an accident
+right Then count, and then take it with a good conscience.
+
+lesson sacrifices
+name Sacrifices
+goal Give something up for more than it was worth.
+pun Sacrifices must be made. Preferably by the other pieces.
+helps MISSED_TACTIC MISSED_MATE
+drills sacrifice
+rating 900 1900
+show
+at r1bq1rk1/ppp2ppp/2n1p3/n2pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1
+say The most famous sacrifice of all: the bishop gives itself for the pawn on h7.
+play Bxh7+: It pulls the king out.
+play Kxh7 Ng5+: Knight and queen follow with threats.
+play Kg8 Qh5: Mate on h7 is threatened, and Black has no good answer.
+try
+at r1bq1rk1/ppp2ppp/2n1p3/n2pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1
+say Now you. Every move is a check or a threat.
+hint It starts on h7.
+line Bxh7+ Kxh7 Ng5+ Kg8 Qh5
+right It works because bishop, knight and queen are ready, and no black piece guards h7 or g5 in time.
+slip
+after e4 e5 Nf3 Nc6 Bc4 Bc5
+say A sacrifice without helpers is only a present.
+play Bxf7+?: It looks like the same idea.
+play Kxf7 Ng5+ Qxg5: The queen was guarding g5 all along.
+ask
+say What do you need before you sacrifice?
+yes A line you have seen to its end
+no A good feeling
+no An open file
+right Feelings find sacrifices. Calculation decides about them.
+
+lesson in-between
+name In-between moves
+goal Do not take back automatically.
+pun Patience! Good things come to those who check first.
+helps ALLOWED_TACTIC MISSED_TACTIC
+drills intermezzo
+rating 900 2000
+slip
+at 6k1/5ppp/8/8/1r1q4/8/1Q3PPP/1R4K1 w - - 0 1
+say Two pairs face each other. White takes the queen, sure that Black must take back.
+play Qxd4?: Is there really nothing better for Black?
+play Rxb1+: First a check.
+play Qd1 Rxd1#: The other capture was not needed any more.
+try
+at 6k1/5ppp/8/8/1r1Q4/8/5PPP/1R4K1 b - - 0 1
+say You are Black, and White has just taken your queen. Do not take back.
+hint Is there a check?
+line Rxb1+ Qd1 Rxd1#
+right A check, a capture or a big threat in between changes everything.
+find
+at 6k1/5ppp/8/8/1r1q4/8/1Q3PPP/1R4K1 w - - 0 1
+say And how should White have played?
+line Qxb4 Qxb4 Rxb4
+right The other way round it wins a rook.
+show
+say A queen can be taken now, or in a moment. If the check comes first, it still can.
+look b4 d4
+ask
+say Your opponent takes something, and you can take back. What do you do first?
+yes Look for a check or a threat that is even stronger
+no Take back at once
+no Offer a draw
+right Most of the time you will take back. The other times decide games.
+
+lesson calculation
+name Calculating
+goal Look ahead in the right order: checks, captures, threats.
+pun I calculated twelve moves deep. Unfortunately in the wrong position.
+helps MISSED_TACTIC ALLOWED_TACTIC MISSED_MATE
+drills mateIn3 veryLong mateIn2
+rating 700 1900
+show
+say Look at checks first, then at captures, then at threats. They leave the other side the fewest answers, so the line stays short enough to see.
+at 6k1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1
+arrows d3d8 d3h7
+try
+at r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1
+say Your rook and your bishop stand on one diagonal with the king. Mate in three.
+hint If the rook moves away, the bishop gives check. Where does the rook want to go?
+line Ra6+ f6 Bxf6+ Rg7 Rxa8#
+right Each move left Black one answer. Lines like that can be seen to the end.
+slip
+after e4 e5 Nf3 Nc6 Bc4 Nd4
+say The most common mistake is to stop one move too early.
+play Nxe5?: A pawn, and f7 is attacked too. Sounds good.
+play Qg5: One move further: the knight and g2 are attacked together.
+play Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#: Always look at the answer to your last move.
+touch
+at r2qk2r/ppp2ppp/2np1n2/2b1p1B1/2B1P1b1/2NP1N2/PPP2PPP/R2QK2R w KQkq - 0 1
+say A quick scan: touch the three squares on which White can take a piece or a pawn right now.
+squares f6 f7 e5
+right Seeing them all is the start. Whether they are good comes after.
+ask
+say When may you stop calculating a line?
+yes When there are no more checks, captures or big threats
+no After three moves
+no As soon as I have won something
+right Until things are quiet, nothing is decided.

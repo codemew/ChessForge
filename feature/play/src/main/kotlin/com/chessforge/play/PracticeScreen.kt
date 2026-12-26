@@ -2,35 +2,23 @@ package com.chessforge.play
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -44,7 +32,6 @@ import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Move
 import com.chessforge.coach.Puns
-import com.chessforge.coach.R as PunR
 import com.chessforge.coach.Remark
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Art
@@ -55,6 +42,13 @@ import com.chessforge.design.PrimaryButton
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.player.Outcome
+import com.chessforge.study.CardContent
+import com.chessforge.study.GameButton
+import com.chessforge.study.GameMetrics
+import com.chessforge.study.Hinge
+import com.chessforge.study.StudyPage
+import com.chessforge.study.ViewButton
+import com.chessforge.coach.R as PunR
 
 interface PracticeActions {
     fun play(move: Move)
@@ -73,84 +67,28 @@ interface PracticeActions {
 /** One of the player's own mistakes on the board, laid out like a game so that nothing has to be learned anew. */
 @Composable
 fun PracticeScreen(state: PracticeState, actions: PracticeActions, modifier: Modifier = Modifier, hinge: Hinge? = null) {
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
-    ForgeBackground(modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
-            when (state) {
-                PracticeState.Loading -> Unit
-                is PracticeState.Finished -> Finished(state.outcomes, actions)
-                is PracticeState.Ready -> {
-                    val left = insets.calculateLeftPadding(LocalLayoutDirection.current)
-                    val top = insets.calculateTopPadding()
-                    val shift = if (hinge?.isVertical == true) left else top
-                    // The same board as in the game the position comes from.
-                    val style = LocalBoardStyle.current.forGame(state.ui.exercise.gameId)
-                    val layout = chooseGameLayout(maxWidth, maxHeight, hinge?.copy(start = hinge.start - shift, end = hinge.end - shift), style.aspect)
-                    CompositionLocalProvider(LocalBoardStyle provides style) { Exercise(state.ui, actions, layout, Modifier.keepScreenOn()) }
+    when (state) {
+        PracticeState.Loading -> ForgeBackground(modifier.fillMaxSize()) {}
+        is PracticeState.Finished -> ForgeBackground(modifier.fillMaxSize()) { Finished(state.outcomes, actions) }
+        is PracticeState.Ready -> {
+            val ui = state.ui
+            val remark = remark(ui)
+            // The same board as in the game the position comes from.
+            StudyPage(ui.exercise.gameId, { PracticeHeader(ui, actions) }, cardContent(ui, remark, actions), buttons(ui, actions), modifier, hinge) { place ->
+                Box(place) {
+                    Chessboard(
+                        position = ui.position,
+                        orientation = ui.side,
+                        modifier = Modifier.fillMaxSize(),
+                        style = LocalBoardStyle.current,
+                        lastMove = ui.lastMove,
+                        marks = remark?.marks ?: BoardMarks.None,
+                        interactive = ui.isPlayable,
+                        onMove = actions::play,
+                    )
+                    if (ui.step is PracticeStep.Solved) key(ui.number) { Stars(Modifier.matchParentSize()) }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun Exercise(ui: PracticeUi, actions: PracticeActions, layout: GameLayout, modifier: Modifier) {
-    val remark = remark(ui)
-    val card = cardContent(ui, remark, actions)
-    val buttons = buttons(ui, actions)
-    val board: @Composable () -> Unit = {
-        val style = LocalBoardStyle.current
-        Box(Modifier.size(layout.board, layout.board * style.aspect)) {
-            Chessboard(
-                position = ui.position,
-                orientation = ui.side,
-                modifier = Modifier.fillMaxSize(),
-                style = style,
-                lastMove = ui.lastMove,
-                marks = remark?.marks ?: BoardMarks.None,
-                interactive = ui.isPlayable,
-                onMove = actions::play,
-            )
-            if (ui.step is PracticeStep.Solved) key(ui.number) { Stars(Modifier.matchParentSize()) }
-        }
-    }
-    val panel: @Composable (Modifier) -> Unit = { room ->
-        Column(room, horizontalAlignment = Alignment.CenterHorizontally) {
-            PracticeHeader(ui, actions)
-            CardSpace(card, Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp))
-            ButtonRow(buttons)
-        }
-    }
-    when (layout) {
-        is GameLayout.Stacked -> Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            PracticeHeader(ui, actions)
-            board()
-            CardSpace(card, Modifier.widthIn(max = 640.dp).fillMaxWidth().weight(1f).padding(12.dp))
-            ButtonRow(buttons)
-        }
-        is GameLayout.Tabletop -> Column(modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxWidth().height(layout.hinge.start), Alignment.Center) { board() }
-            Spacer(Modifier.height(layout.hinge.end - layout.hinge.start))
-            panel(Modifier.weight(1f).padding(horizontal = GameMetrics.Gutter))
-        }
-        is GameLayout.Book -> Row(modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(layout.hinge.start), Alignment.Center) { board() }
-            Spacer(Modifier.width(layout.hinge.end - layout.hinge.start))
-            panel(Modifier.weight(1f).fillMaxHeight().padding(horizontal = GameMetrics.Gutter))
-        }
-        is GameLayout.SideBySide -> Row(
-            modifier.fillMaxSize().padding(GameMetrics.Gutter),
-            Arrangement.spacedBy(GameMetrics.Gutter, Alignment.CenterHorizontally),
-            Alignment.CenterVertically,
-        ) {
-            board()
-            panel(Modifier.width(layout.panel).fillMaxHeight())
-        }
-        is GameLayout.Scrolling -> Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            PracticeHeader(ui, actions)
-            board()
-            CoachCard(card, Modifier.padding(8.dp).heightIn(max = 420.dp))
-            ButtonRow(buttons)
         }
     }
 }
@@ -233,7 +171,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
 private fun Finished(outcomes: List<Outcome>, actions: PracticeActions) {
     val alone = outcomes.count { it == Outcome.ALONE }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 ArtImage(if (alone > 0) Art.STAR else Art.OWL, 96.dp)
                 Text(
