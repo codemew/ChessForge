@@ -79,6 +79,7 @@ fun EndgameScreen(ui: EndgameUi, actions: EndgameActions, modifier: Modifier = M
                 lastMove = ui.game.plies.lastOrNull()?.move,
                 marks = marks,
                 interactive = ui.isPlayable,
+                showsLosses = true,
                 onMove = actions::play,
             )
             if (ui.stage is EndgameStage.Reached) Stars(Modifier.matchParentSize())

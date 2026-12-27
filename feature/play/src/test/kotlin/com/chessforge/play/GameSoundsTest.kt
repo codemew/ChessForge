@@ -3,11 +3,14 @@ package com.chessforge.play
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.chessforge.analysis.CoachState
+import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.Coaching
+import com.chessforge.game.GameMode
 import com.chessforge.sound.Call
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounds
@@ -169,6 +172,52 @@ class GameSoundsTest {
         next(TestGames.ui(moves.resign(Side.WHITE), mode))
         compose.mainClock.advanceTimeBy(4000)
         assertThat(said).containsAtLeast(Call.SAD, Call.COMFORTING).inOrder()
+    }
+
+    /** What has been heard and said [millis] after White's knight has been taken on e5. */
+    private fun afterTheLoss(mode: GameMode, millis: Long): Pair<List<Sound>, List<Call>> {
+        val game = TestGames.game("e4 e5 Nf3 Nc6 Nxe5 Nxe5")
+        next(TestGames.ui(game.run { upTo(plies.size - 1) }, mode))
+        heard.clear()
+        said.clear()
+        ui = TestGames.ui(game, mode)
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(millis)
+        return (heard.toList() to said.toList()).also { pass() }
+    }
+
+    @Test
+    fun `Hoot says ouch when the piece is gone and not before, and with a clock nothing takes longer`() {
+        val lively = TestGames.computer.copy(coaching = Coaching.LIVELY)
+        show(TestGames.ui(moves, lively))
+        compose.mainClock.autoAdvance = false
+        // A knight leaps, and lands after 0.85 seconds.
+        val (early, tooSoon) = afterTheLoss(lively, 780)
+        assertThat(early).doesNotContain(Sound.CAPTURE)
+        assertThat(tooSoon).isEmpty()
+        val (later, ouch) = afterTheLoss(lively, 1_500)
+        assertThat(later).contains(Sound.CAPTURE)
+        assertThat(ouch).isNotEmpty()
+        assertThat(afterTheLoss(TestGames.timed, 400).first).containsExactly(Sound.CAPTURE)
+    }
+
+    @Test
+    fun `the end of a game waits until the last piece has been taken`() {
+        // Black mates by taking on f2.
+        val before = TestGames.game("e4 e5 Nc3 Bc5 Nd5 Qf6 b3")
+        val mate = before.play(San.parse(before.position, "Qxf2#")!!)
+        assertThat(mate.isOver).isTrue()
+        show(TestGames.ui(before))
+        compose.mainClock.autoAdvance = false
+        fun isTold(millis: Long): Boolean {
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(millis)
+            compose.waitForIdle()
+            return compose.onAllNodes(hasTestTag("result")).fetchSemanticsNodes().isNotEmpty()
+        }
+        ui = TestGames.ui(mate)
+        assertThat(isTold(1_400)).isFalse()
+        assertThat(isTold(1_200)).isTrue()
     }
 
     @Test

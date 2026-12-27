@@ -20,4 +20,5 @@
     <string name="board_black_king">black king</string>
     <string name="board_promote">promote</string>
     <string name="board_promotion_cancel">cancel promotion</string>
+    <string name="board_capture_preview">Show on the board how a piece is taken</string>
 </resources>

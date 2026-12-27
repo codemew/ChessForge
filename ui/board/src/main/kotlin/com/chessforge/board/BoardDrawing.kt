@@ -27,6 +27,9 @@ import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.design.Figtree
 
+/** What is not lit in a scene. */
+internal val Dark = Color(0xFF141031)
+
 /** Draws squares and pieces for one geometry and style. Shared by the playable board and diagrams. */
 @Stable
 internal class BoardArtist(
@@ -145,6 +148,36 @@ internal class BoardArtist(
             translate(topLeft.x, topLeft.y) { with(painter) { draw(pieceSize, alpha) } }
         }
         if (upsideDown) rotate(180f, topLeft + Offset(pieceSize.width / 2, pieceSize.height / 2), draw) else draw()
+    }
+
+    /** What lies on the board in a scene: darkness, light and circles. */
+    fun DrawScope.ground(scene: Scene) {
+        if (scene.dim > 0f) for (square in Square.all) if (square !in scene.lights) tint(square, Dark.copy(alpha = scene.dim))
+        for ((square, color) in scene.lights) tint(square, color)
+        for (circle in scene.circles) drawCircle(circle.color, circle.radius, circle.center, style = Stroke(circle.width))
+    }
+
+    fun DrawScope.arrow(from: Offset, to: Offset) {
+        if ((to - from).getDistance() < cell.width * 0.7f) return
+        val path = com.chessforge.board.arrow(from, to, cell.width * 1.5f)
+        drawPath(path, Color.White.copy(alpha = 0.9f), style = Stroke(cell.width * 0.07f, join = StrokeJoin.Round))
+        drawPath(path, BoardMarks.Mark.DANGER.color.copy(alpha = 0.92f))
+    }
+
+    /** One picture of a [scene] on the flat board, where height only shows in size and shadow. */
+    fun DrawScope.play(scene: Scene, pieces: Map<Square, Piece>, taken: Set<Square>) = translate(scene.shake.x, scene.shake.y) {
+        ground(scene)
+        piecesAtRest(pieces, taken)
+        if (scene.dim > 0f) for (square in pieces.keys - taken - scene.lights.keys) tint(square, Dark.copy(alpha = scene.dim * 0.35f))
+        scene.arrow?.let { (from, to) -> arrow(from, to) }
+        for (actor in scene.actors) {
+            val scale = actor.scale * (1 + 0.18f * actor.lift)
+            val side = cell.width * scale
+            if (actor.lift > 0.05f) drawCircle(Color.Black.copy(alpha = 0.20f * actor.alpha), side * 0.36f, actor.at + Offset(cell.width * 0.10f, cell.width * 0.22f))
+            val center = actor.at - Offset(0f, actor.lift * cell.width * 0.55f)
+            rotate(actor.turn, center + Offset(0f, side * 0.30f)) { piece(actor.piece, center - Offset(side / 2, side / 2), actor.alpha, scale = scale) }
+        }
+        for (spark in scene.sparks) drawCircle(spark.color, spark.size, spark.at - Offset(0f, spark.lift * cell.width * 0.5f))
     }
 
     fun DrawScope.piecesAtRest(pieces: Map<Square, Piece>, except: Set<Square> = emptySet(), upsideDownSide: Side? = null) {

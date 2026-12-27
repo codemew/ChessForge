@@ -69,12 +69,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.lossMillis
 import com.chessforge.chess.Side
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.Heard
 import com.chessforge.design.TileButton
+import com.chessforge.design.isCalm
 import com.chessforge.design.rememberHeard
 import com.chessforge.game.GameMode
 import com.chessforge.sound.Sound
@@ -117,7 +119,10 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
         chosen.forGame(ui.session.record.id).copy(isTilted = chosen.isTilted && !ui.isFaceToFace)
     }
     var asking by rememberSaveable { mutableStateOf<Question?>(null) }
-    var resultShown by rememberResultShown(ui)
+    val isCalm = isCalm()
+    // How long it takes until what the computer has taken is gone. Nobody comments on it, or on the end of the game, before that.
+    val loss = remember(ui.lastReply, ui.showsLosses, style) { ui.lastReply?.takeIf { ui.showsLosses && !isCalm }?.let { style.lossMillis(it.before, it.move) } ?: 0 }
+    var resultShown by rememberResultShown(ui, loss)
     // Kept here, because every layout has its own card and unfolding the phone is nothing to talk about.
     val heard = rememberHeard()
     val isResultShown = resultShown && ui.game.isOver && ui.review == null
@@ -142,7 +147,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
                     it.copy(start = it.start - shift, end = it.end - shift)
                 }
                 val orientation = settledOrientation(ui)
-                val parts = GameParts(ui, actions, orientation, heard) { asking = it }
+                val parts = GameParts(ui, actions, orientation, heard, loss) { asking = it }
                 when (val layout = chooseGameLayout(maxWidth, maxHeight, localHinge, style.aspect)) {
                     is GameLayout.Stacked -> parts.Stacked(layout)
                     is GameLayout.SideBySide -> parts.SideBySide(layout)
@@ -161,13 +166,13 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
 
 /** Whether the result is being shown. A game that ends while someone is looking is celebrated once; one opened later shows its board at once. */
 @Composable
-private fun rememberResultShown(ui: GameUiState): MutableState<Boolean> {
+private fun rememberResultShown(ui: GameUiState, loss: Long): MutableState<Boolean> {
     var isTold by rememberSaveable { mutableStateOf(ui.game.isOver) }
     val shown = rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(ui.game.isOver) {
         if (!ui.game.isOver) isTold = false
         if (isTold || !ui.game.isOver) return@LaunchedEffect
-        delay(RESULT_DELAY_MILLIS)
+        delay(RESULT_DELAY_MILLIS + loss)
         isTold = true
         shown.value = true
     }
@@ -207,7 +212,7 @@ private fun settledOrientation(ui: GameUiState): Side {
 }
 
 /** The parts of the screen, put together differently by each layout. */
-private class GameParts(val ui: GameUiState, val actions: GameActions, val orientation: Side, val heard: Heard, val onAsk: (Question) -> Unit) {
+private class GameParts(val ui: GameUiState, val actions: GameActions, val orientation: Side, val heard: Heard, val loss: Long, val onAsk: (Question) -> Unit) {
 
     @Composable
     fun Board(width: Dp) = Chessboard(
@@ -220,6 +225,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
         interactive = ui.boardIsPlayable,
         upsideDownSide = orientation.opposite.takeIf { ui.isFaceToFace },
         seen = if (ui.isBlindfold) emptyMap() else null,
+        showsLosses = ui.showsLosses,
         onMove = actions::play,
     )
 
@@ -237,7 +243,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
     fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
 
     @Composable
-    fun card(): CardContent? = (notice(ui) ?: coachContent(ui, actions, onAsk)).also { SoundOfCard(it, heard) }
+    fun card(): CardContent? = (notice(ui) ?: coachContent(ui, actions, onAsk)).also { SoundOfCard(it, heard, after = loss) }
 
     @Composable
     fun Stacked(layout: GameLayout.Stacked) {

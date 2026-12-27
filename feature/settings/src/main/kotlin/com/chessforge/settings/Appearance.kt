@@ -3,11 +3,13 @@ package com.chessforge.settings
 import androidx.compose.ui.graphics.Color
 import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
+import com.chessforge.board.CaptureStyle
 import com.chessforge.board.MoveNotation
 import com.chessforge.board.PieceSet
 import com.chessforge.coach.Detail
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
@@ -25,7 +27,18 @@ fun Settings.toBoardStyle(): BoardStyle = BoardStyle(
     hapticFeedback = hapticFeedback,
     isTilted = tiltedBoard,
     varied = if (boardColors == BoardColors.VARIED) BoardPalette.Varied else emptyList(),
+    captures = captures.toCaptureStyle(),
 )
+
+private fun CaptureAnimation.toCaptureStyle(): CaptureStyle = when (this) {
+    CaptureAnimation.AUTOMATIC -> CaptureStyle.AUTOMATIC
+    CaptureAnimation.SPOTLIGHT -> CaptureStyle.SPOTLIGHT
+    CaptureAnimation.LEAP -> CaptureStyle.LEAP
+    CaptureAnimation.ARROW -> CaptureStyle.ARROW
+    CaptureAnimation.DUEL -> CaptureStyle.DUEL
+    CaptureAnimation.CARRIED_OFF -> CaptureStyle.CARRIED_OFF
+    CaptureAnimation.QUICK -> CaptureStyle.QUICK
+}
 
 fun Settings.toMoveNotation(): MoveNotation = when (notation) {
     Notation.LETTERS -> MoveNotation.LETTERS

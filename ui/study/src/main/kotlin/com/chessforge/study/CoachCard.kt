@@ -167,10 +167,12 @@ private const val WHEN_TAPPED = 150L
  * he has something to explain again. A word in passing he says only once for each move, even if he then finds a better one.
  *
  * To be called where the cards change and not where one is shown, or none would be new.
+ *
+ * @param after milliseconds that the board still needs to show what the card is about.
  */
 @Composable
-fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard()) {
-    SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE)
+fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard(), after: Long = 0) {
+    SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE + after)
     val said = card?.takeIf { it.isHeard && it.art == null }
     HootsVoice(
         occasion = said?.let { if (it.isAside) listOf(it.beat) else listOf(it.title, it.text, it.next, it.beat) },
@@ -178,7 +180,7 @@ fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard()) {
         letters = if (said?.isAside == true) said.title.length else said?.text?.length ?: 0,
         isBrief = said?.isAside == true,
         isSerious = said?.sound == Sound.WRONG || said?.sound == Sound.CAREFUL,
-        wait = if (said?.acts?.first() == Mood.LAUGHING) WHEN_TAPPED else if (said?.sound != null) AFTER_THE_SOUND else ON_HIS_OWN,
+        wait = if (said?.acts?.first() == Mood.LAUGHING) WHEN_TAPPED else after + if (said?.sound != null) AFTER_THE_SOUND else ON_HIS_OWN,
         heard = heard,
     )
 }

@@ -39,6 +39,9 @@ internal fun Mood.call(letters: Int): Call? = when (this) {
     Mood.ASLEEP -> Call.ASLEEP
 }
 
+/** Milliseconds from the beginning of one call to that of the next, at least. */
+private const val BETWEEN_CALLS = 1_000L
+
 /** What he has been heard about last, so that he does not say it again when the phone is turned or unfolded. */
 class Heard(internal var last: Int?)
 
@@ -75,7 +78,8 @@ fun HootsVoice(occasion: Any?, acts: List<Mood>, letters: Int = 0, isBrief: Bool
             if (!isKept) mood.call(letters)?.let(sounds::call)
             // Without animations his first expression is the only one.
             if (isCalm) break
-            delay((mood.lasting * 1000).toLong() - passed)
+            // Whoever begins late still finishes before going on.
+            delay(((mood.lasting * 1000).toLong() - passed).coerceAtLeast(BETWEEN_CALLS))
             passed = 0
             act++
         }

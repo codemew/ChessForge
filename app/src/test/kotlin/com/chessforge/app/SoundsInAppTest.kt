@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.Settings
 import com.chessforge.data.SoundMode
 import com.chessforge.sound.R
@@ -82,6 +83,13 @@ class SoundsInAppTest {
     private fun tab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
     private fun button(name: String) = compose.onNode(hasText(name) and hasClickAction()).performScrollTo()
 
+    private fun picture(name: String) {
+        compose.waitForIdle()
+        val file = File("build/screenshots/$name - phone.jpg")
+        file.parentFile!!.mkdirs()
+        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
+    }
+
     private fun openSettings() {
         tab("You")
         waitFor("the page") { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
@@ -112,9 +120,7 @@ class SoundsInAppTest {
         compose.onNodeWithText("The pieces, the clock, and how a game ends.").assertExists()
         compose.onNodeWithText("As loud as your phone plays music. While the phone is silent, so is the app.").assertExists()
         compose.onNodeWithText("As loud as your phone plays music. While the phone is silent, so is the app.").performScrollTo()
-        val file = File("build/screenshots/settings, sounds - phone.jpg")
-        file.parentFile!!.mkdirs()
-        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        picture("settings, sounds")
 
         button("Off").performClick()
         waitForText("You can still feel the moves, if the phone vibrates on them.")
@@ -134,6 +140,31 @@ class SoundsInAppTest {
         waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSound(R.raw.sound_back)
+    }
+
+    @Test
+    fun `how the opponent takes a piece is chosen in the settings, and seen and heard there at once`() {
+        openSettings()
+        val board = compose.onNodeWithContentDescription("Show on the board how a piece is taken")
+        board.performScrollTo()
+        picture("settings, captures")
+        assertThat(settings.captures).isEqualTo(CaptureAnimation.AUTOMATIC)
+        played { clearPlayed() }
+        button("Arrow").performClick()
+        // Chalk for the arrow, and then the piece is taken.
+        waitForSound(R.raw.sound_mark)
+        waitForSound(R.raw.sound_capture)
+        assertThat(settings.captures).isEqualTo(CaptureAnimation.ARROW)
+        compose.onNodeWithText("An arrow shows who takes whom. Then your piece bursts into sparks.").assertExists()
+        // Once more for whoever wants to see it again.
+        board.performScrollTo().performClick()
+        waitForSound(R.raw.sound_capture)
+        button("Quick").performClick()
+        waitForText("As fast as any other move.")
+        waitForSound(R.raw.sound_capture)
+        // Without moving pieces there is nothing to choose.
+        compose.onNode(hasText("Animate moves") and isToggleable()).performScrollTo().performClick()
+        waitFor("the choice to go") { compose.onAllNodes(hasText("When your opponent takes a piece")).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
