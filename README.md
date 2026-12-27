@@ -12,7 +12,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
   <img src="docs/screenshots/training.jpg" width="190" alt="Training: puzzles at your strength, questions to ask before a move, looking ahead">
-  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, and Stockfish's three best moves below it">
+  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, Professor Hoot looking on, and Stockfish's best moves">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">

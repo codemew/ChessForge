@@ -130,8 +130,8 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
         "warning 3" to TestGames.warning(3),
         "their turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O"), TestGames.computer.copy(coaching = Coaching.MISTAKES), ComputerStatus.THINKING),
         "your turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 Bxf2 Rxf2 Ng4 h3 Nxf2"), TestGames.computer.copy(coaching = Coaching.LIVELY)),
-        "famous variation" to TestGames.ui(TestGames.game("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"), TestGames.computer.copy(coaching = Coaching.LIVELY))
-            .copy(noticed = Noticed(10, NamedVariation("Stonewall Variation", "The Stonewall. Pawns like bricks, and a lonely bishop behind them."))),
+        "famous variation" to TestGames.ui(TestGames.game("d4 f5 c4 Nf6 g3 e6 Bg2 Be7 Nf3 O-O O-O d5"), TestGames.computer.copy(coaching = Coaching.LIVELY))
+            .copy(noticed = Noticed(12, NamedVariation("Stonewall Variation", "The Stonewall. Pawns like bricks, and a lonely bishop behind them."))),
         "aim" to TestGames.ui(mode = TestGames.computer.copy(coaching = Coaching.LIVELY, style = Style.TRAPPER)).copy(aim = Cause.LEFT_LOOSE),
         "asleep" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6")),
     )
