@@ -71,6 +71,7 @@ private suspend fun playGame(engine: UciEngine, library: Library, random: Random
         game = when (val decision = opponent.decide(game, mode)) {
             is ComputerDecision.Play -> game.play(decision.move)
             ComputerDecision.ClaimDraw -> game.claimDraw()
+            ComputerDecision.Resign -> game.resign(game.sideToMove)
         }
     }
     if (game.isOver) return Finished(game, game.result?.winner)

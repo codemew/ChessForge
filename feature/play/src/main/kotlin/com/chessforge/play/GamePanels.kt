@@ -74,6 +74,7 @@ import com.chessforge.design.forge
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.DrawClaim
+import com.chessforge.game.DrawOffer
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Style
@@ -136,9 +137,11 @@ internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifie
                 )
             }
         }
-        if (opponent != null && !compact && ui.game.plies.size < 2 && !ui.game.isOver) {
+        // Beside a clock there would be no room left for the name.
+        if (opponent != null && !compact && mode.timeControl == null && ui.game.plies.size < 2 && !ui.game.isOver) {
             SpeechBubble(stringResource(opponent.greeting), Modifier.widthIn(max = 220.dp))
         }
+        if (mode.timeControl != null) ClockFace(ui, side)
     }
 }
 
@@ -277,6 +280,7 @@ internal fun notice(ui: GameUiState): CardContent? {
         ui.session.computer == ComputerStatus.FAILED ->
             CardContent(statusText(ui), stringResource(R.string.play_notice_engine), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
         ui.saveFailed -> CardContent(stringResource(R.string.play_notice_save_title), stringResource(R.string.play_notice_save), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
+        ui.session.offer?.plies == game.plies.size && ui.mode is GameMode.VersusComputer -> drawOffer(ui.mode as GameMode.VersusComputer, ui.session.offer!!)
         ui.coachSpeaks -> null
         game.claimableDraw != null && ui.session.acceptsMoves -> CardContent(
             stringResource(R.string.play_claim_draw),
@@ -286,6 +290,17 @@ internal fun notice(ui: GameUiState): CardContent? {
             tag = "notice",
         )
         else -> null
+    }
+}
+
+/** What has become of the draw the player has offered. */
+@Composable
+private fun drawOffer(mode: GameMode.VersusComputer, offer: DrawOffer): CardContent {
+    val opponent = stringResource(mode.label)
+    return if (offer.isDeclined) {
+        CardContent(stringResource(R.string.play_offer_declined, opponent), stringResource(R.string.play_offer_declined_detail), art = mode.art, tag = "notice")
+    } else {
+        CardContent(stringResource(R.string.play_offer_asked, opponent), art = mode.art, tag = "notice", progress = 0 to 0)
     }
 }
 
@@ -327,7 +342,7 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
             button(R.string.play_draw, Art.HANDSHAKE) { onAsk(Question.DRAW) },
             if (ui.session.timeControl == null) undo else resign,
         )
-        !computer.takebacksAllowed -> listOf(resign)
+        !computer.takebacksAllowed -> listOf(button(R.string.play_offer_draw, Art.HANDSHAKE, isEnabled = ui.session.canOfferDraw) { onAsk(Question.DRAW) }, resign)
         computer.coaching == Coaching.OFF -> listOf(undo)
         else -> listOf(button(R.string.play_hint, Art.BULB, isEnabled = ui.canAskCoach, onClick = actions::askCoach), undo)
     }

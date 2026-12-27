@@ -1,6 +1,8 @@
 package com.chessforge.game
 
 import com.chessforge.chess.Move
+import com.chessforge.chess.PieceType
+import com.chessforge.chess.Position
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.EngineException
 import com.chessforge.engine.EngineLine
@@ -15,11 +17,19 @@ import kotlin.random.Random
 sealed interface ComputerDecision {
     data class Play(val move: Move) : ComputerDecision
     data object ClaimDraw : ComputerDecision
+    data object Resign : ComputerDecision
 }
 
 fun interface ComputerOpponent {
     /** @throws EngineException if the engine fails. */
     suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision
+
+    /**
+     * Whether to agree to the draw that the player, who is to move, has offered.
+     *
+     * @throws EngineException if the engine fails.
+     */
+    suspend fun acceptsDraw(game: Game, mode: GameMode.VersusComputer): Boolean = false
 }
 
 /** Stockfish, held back to a level. The level settles how good a move is, [character] which of the equally good ones it is. */
@@ -36,9 +46,35 @@ class StockfishOpponent(
             is ComputerLevel.Play.Engine -> strong(game, mode, play)
             is ComputerLevel.Play.Sampled -> weak(game, mode, play)
         }
+        if (best != null && isHopeless(game, mode, best)) return ComputerDecision.Resign
         // Take the draw unless the engine thinks it is winning.
         if (game.claimableDraw != null && best != null && best <= Score.Centipawns(0)) return ComputerDecision.ClaimDraw
         return ComputerDecision.Play(move)
+    }
+
+    /** Every level judges the offer equally well, as it is easier to see who stands better than to find the moves. */
+    override suspend fun acceptsDraw(game: Game, mode: GameMode.VersusComputer): Boolean {
+        val lines = engine.search(SearchRequest(game.start, game.moves, SearchLimits(depth = 12, moveTimeMillis = 1_500))).lines
+        // Seen from the player, who is to move.
+        val theirs = lines.firstOrNull()?.score ?: throw EngineException("The engine evaluated no moves")
+        return when {
+            theirs >= Score.Centipawns(BETTER) -> true
+            theirs < Score.Centipawns(-EVEN) -> false
+            // While there is still much to play for, it plays on.
+            else -> game.plies.size >= LATE || game.position.pieces.values.count { it.type != PieceType.PAWN && it.type != PieceType.KING } <= FEW
+        }
+    }
+
+    /**
+     * Whether a good player would have given up some time ago. Weaker levels never do: to win a won game has to be learned, and
+     * for that somebody has to play on.
+     */
+    private fun isHopeless(game: Game, mode: GameMode.VersusComputer, best: Score): Boolean {
+        if (mode.level < RESIGNS_FROM || game.start != Position.START || best > Score.Centipawns(-HOPELESS)) return false
+        val side = mode.humanSide.opposite
+        // It has been a queen or more behind for three moves, so nothing is about to be taken back.
+        val latest = (1..5 step 2).map { back -> game.plies.getOrNull(game.plies.size - back)?.after ?: return false }
+        return latest.all { position -> position.pieces.values.sumOf { if (it.side == side) it.type.worth else -it.type.worth } <= -QUEEN }
     }
 
     private suspend fun weak(game: Game, mode: GameMode.VersusComputer, play: ComputerLevel.Play.Sampled): Pair<Move, Score?> {
@@ -63,6 +99,26 @@ class StockfishOpponent(
 
     internal companion object {
         private const val MATE_VALUE = 3_000
+
+        /** In centipawns: from here on the player stands better, and up to here the game is even. */
+        private const val BETTER = 100
+        private const val EVEN = 40
+
+        /** After thirty moves, or with so few pieces left, an even game may well end as a draw. */
+        private const val LATE = 60
+        private const val FEW = 4
+        private const val HOPELESS = 1_000
+        private const val QUEEN = 9
+        private val RESIGNS_FROM = ComputerLevel.LEVEL_6
+
+        private val PieceType.worth: Int
+            get() = when (this) {
+                PieceType.PAWN -> 1
+                PieceType.KNIGHT, PieceType.BISHOP -> 3
+                PieceType.ROOK -> 5
+                PieceType.QUEEN -> 9
+                PieceType.KING -> 0
+            }
 
         /** Moves the character may choose from at the stronger levels. */
         private const val CHOICES = 10

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.chessforge.game.Coaching
+import com.chessforge.player.Experience
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -64,6 +65,8 @@ data class Settings(
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
     /** How much the coach says in a new game. */
     val coaching: Coaching = Coaching.LIVELY,
+    /** How well the player says they play; null until they have been asked. */
+    val experience: Experience? = null,
     /** How long the player wants to spend on a day, for the plan. */
     val dailyMinutes: Int = 20,
     /** Whether training asks how sure the player is before it says what was right. */
@@ -103,6 +106,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
+            updated.experience?.let { preferences[Keys.experience] = it.name }
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
             preferences[Keys.askConfidence] = updated.askConfidence
             preferences[Keys.updates] = updated.updates.name
@@ -160,6 +164,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             coaching = preferences.enum(Keys.coaching, defaults.coaching),
+            experience = preferences[Keys.experience]?.let { name -> Experience.entries.firstOrNull { it.name == name } },
             dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
             askConfidence = preferences[Keys.askConfidence] ?: defaults.askConfidence,
             updates = preferences.enum(Keys.updates, defaults.updates),
@@ -189,6 +194,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
         val coaching = stringPreferencesKey("coaching")
+        val experience = stringPreferencesKey("experience")
         val dailyMinutes = intPreferencesKey("daily_minutes")
         val askConfidence = booleanPreferencesKey("ask_confidence")
         val updates = stringPreferencesKey("updates")

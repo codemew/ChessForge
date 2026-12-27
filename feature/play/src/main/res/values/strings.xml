@@ -181,6 +181,13 @@
     <string name="play_draw_body">The game will end as a draw.</string>
     <string name="play_keep_playing">Keep playing</string>
     <string name="play_agree">Agree</string>
+    <string name="play_offer_draw">Offer a draw</string>
+    <string name="play_offer_title">Offer a draw?</string>
+    <string name="play_offer_body">%1$s will look at the position and decide.</string>
+    <string name="play_offer">Offer</string>
+    <string name="play_offer_asked">%1$s is thinking about a draw…</string>
+    <string name="play_offer_declined">%1$s would rather play on.</string>
+    <string name="play_offer_declined_detail">You can ask again in five moves.</string>
 
     <string name="play_unavailable">This game can’t be opened. It may have been deleted.</string>
 
@@ -270,6 +277,12 @@
     <string name="play_style_twin">Your Twin</string>
     <string name="play_style_twin_detail">Plays your openings, with your habits, and goes wrong where you do.</string>
     <string name="play_setup_style">Playing style</string>
+    <string name="play_experience">How well do you play?</string>
+    <string name="play_experience_new">I’m new to chess</string>
+    <string name="play_experience_rules">I know how the pieces move</string>
+    <string name="play_experience_sometimes">I play now and then</string>
+    <string name="play_experience_often">I play a lot, or in a club</string>
+    <string name="play_experience_detail">This only finds your first opponent. After that your results decide.</string>
     <!-- Said of a style the player has won against at this level. -->
     <string name="play_setup_beaten">Beaten</string>
     <string name="play_setup_style_value">Level %1$d · %2$s</string>
@@ -306,6 +319,7 @@
     <string name="play_setup_random">Random</string>
     <string name="play_setup_takebacks">Allow taking back moves</string>
     <string name="play_setup_takebacks_detail">Good for learning. Turn off for a serious game.</string>
+    <string name="play_setup_takebacks_clock">Not with a clock: time that is spent is spent. Hoot waits until the game is over.</string>
     <string name="play_setup_start">Start game</string>
     <string name="play_setup_white_name">White player</string>
     <string name="play_setup_black_name">Black player</string>

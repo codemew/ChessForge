@@ -132,17 +132,3 @@ private const val MIN_GAME_MINUTES = 10
 
 /** The score of a finished game against the computer: 1 for a win, 0.5 for a draw. */
 data class Played(val level: ComputerLevel, val score: Double, val style: Style = Style.UNIVERSAL, val atMillis: Long = 0)
-
-/** The level that makes for even games: one up after winning nearly everything at it, one down after losing it all. */
-fun suggestLevel(games: List<Played>): ComputerLevel {
-    val current = games.lastOrNull()?.level ?: return ComputerLevel.LEVEL_2
-    val latest = games.takeLastWhile { it.level == current }.takeLast(4)
-    val score = latest.sumOf { it.score } / latest.size
-    val step = when {
-        latest.size < 3 -> 0
-        score >= 0.8 -> 1
-        score <= 0.2 -> -1
-        else -> 0
-    }
-    return ComputerLevel.entries[(current.ordinal + step).coerceIn(ComputerLevel.entries.indices)]
-}

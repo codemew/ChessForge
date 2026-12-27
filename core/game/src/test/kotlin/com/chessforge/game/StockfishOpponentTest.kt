@@ -118,4 +118,41 @@ class StockfishOpponentTest {
         assertThat(decide(-500)).isEqualTo(ComputerDecision.ClaimDraw)
         assertThat(decide(500)).isEqualTo(ComputerDecision.Play(Move.parseUci("e8e7")))
     }
+
+    /** White has won the queen for nothing with the fourth move and then moves a rook to and fro. */
+    private val hopeless = "e2e4 e7e5 g1f3 d8g5 f3g5 a7a6 h1g1 a6a5 g1h1 a5a4 h1g1".split(' ')
+        .fold(Game.new()) { game, move -> game.play(Move.parseUci(move)) }
+
+    @Test
+    fun `strong levels resign what is lost, and weak ones let the player finish it`() = runBlocking<Unit> {
+        fun decide(level: ComputerLevel, score: Int, game: Game = hopeless) = runBlocking {
+            StockfishOpponent(FixedEngine(listOf(line("a4a3", score)))).decide(game, versus(level))
+        }
+        for (level in ComputerLevel.entries) {
+            val isStrong = level >= ComputerLevel.LEVEL_6
+            assertThat(decide(level, -1_200) == ComputerDecision.Resign).isEqualTo(isStrong)
+            // As long as there is something to hope for, it plays on.
+            assertThat(decide(level, -700)).isNotEqualTo(ComputerDecision.Resign)
+        }
+        // The queen has only just gone, and may be taken back.
+        val just = hopeless.moves.take(5).fold(Game.new()) { game, move -> game.play(move) }
+        assertThat(decide(ComputerLevel.LEVEL_10, -1_200, just)).isNotEqualTo(ComputerDecision.Resign)
+        // A position somebody has set up to win it is there to be won.
+        val exercise = listOf("a1a2", "e8e7", "a2a3", "e7e8", "a3a4", "e8e7", "a4a3").fold(Game.new(Fen.parse("4k3/8/8/8/8/8/8/QR2K3 w - - 0 1"))) { game, move -> game.play(Move.parseUci(move)) }
+        assertThat(decide(ComputerLevel.LEVEL_10, -2_000, exercise)).isNotEqualTo(ComputerDecision.Resign)
+    }
+
+    @Test
+    fun `a draw is agreed to by whoever stands worse, or when little is left to play for`() = runBlocking<Unit> {
+        fun accepts(score: Int, game: Game) = runBlocking { StockfishOpponent(FixedEngine(listOf(line("e2e4", score)))).acceptsDraw(game, versus(ComputerLevel.LEVEL_4)) }
+        val early = Game.new().play(Move.parseUci("e2e4")).play(Move.parseUci("e7e5"))
+        val bare = Game.new(Fen.parse("4k3/pp3r2/8/8/8/8/PP3R2/4K3 w - - 0 30"))
+        // The score is that of the player, who is to move.
+        assertThat(accepts(150, early)).isTrue()
+        assertThat(accepts(0, early)).isFalse()
+        assertThat(accepts(-150, early)).isFalse()
+        assertThat(accepts(150, bare)).isTrue()
+        assertThat(accepts(0, bare)).isTrue()
+        assertThat(accepts(-150, bare)).isFalse()
+    }
 }

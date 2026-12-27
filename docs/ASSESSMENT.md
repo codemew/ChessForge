@@ -239,6 +239,11 @@ the levels:
 | 8 | 75% | 28 |
 | 9 | 75% | 28 |
 
+**Clocks, draws and giving up.** With a clock nothing can be taken back, so such a game has no coach either. The computer's time is measured
+like the player's. Every level judges a draw offer at depth 12: it agrees when the player stands better by a pawn or more, or when the game
+is even and either thirty moves old or down to four pieces. From level 6 on it resigns once it is lost by ten pawns and has been a queen
+behind for three moves. Weaker levels and the Twin play on, because winning a won game has to be learned.
+
 **Styles.** A style never makes a move better or worse; the level has already decided that. Once the level has settled on a
 move, Stockfish is asked for the alternatives, and those that are about as good (within 140 centipawns for the weakest
 level, 15 for the strongest) are compared by what they are like. `Scene` reads that off the board: does it trade, offer
@@ -547,6 +552,11 @@ after every game. [PLAYER_MODEL.md](PLAYER_MODEL.md#the-twin-as-an-opponent) say
 
 An earlier version was a level of Stockfish with six habits and the player's openings, open after about two games. A check in
 December 2026 found that this was not what a Twin should be, and it was replaced.
+
+**The level** begins where the player's imported games or their own words put it, or at 2. As long as they have only won, or only lost,
+nobody knows where they belong, so every game counts: one level after the first, two after each that follows. After that it takes
+three games. In a simulation with the spacing of the ladder above, a player of 1,700 was within one level of an even opponent after 2.5 games
+instead of 9, and at once if they had said that they play a lot; one of 2,300 after 4 instead of 15. Real beginners have not tried it.
 
 **Challenges** lead through all styles, the plainest first, at the level that makes for even games. A style that punishes the
 player's current weakness is put forward; one that keeps winning is left for later. After all twelve the next level begins.

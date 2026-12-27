@@ -113,7 +113,7 @@ class StyledCharacterTest {
             while (!game.isOver && game.plies.size < 50) {
                 when (val decision = opponent.decide(game, mode(style, ComputerLevel.LEVEL_3))) {
                     is ComputerDecision.Play -> game = game.play(decision.move)
-                    ComputerDecision.ClaimDraw -> break
+                    ComputerDecision.ClaimDraw, ComputerDecision.Resign -> break
                 }
             }
             assertWithMessage("$style").that(game.plies.size).isAtLeast(10)

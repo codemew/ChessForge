@@ -1,0 +1,86 @@
+name: Checks
+
+# Runs on every pull request what has to pass before it may be merged: all tests, lint, and whether the map fits the code.
+# The tests are split into parts that run side by side. See CLAUDE.md.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the latest state of a branch matters.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # Unlike the default, this also stops when a command inside a pipe fails.
+
+jobs:
+  map:
+    name: Knowledge base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every module belongs to one of the parts below
+        run: |
+          found=$(grep -oP '^include\(":\K[a-z]+' settings.gradle.kts | sort -u | xargs)
+          if [ "$found" != "app benchmark core engine feature ui" ]; then
+            echo "::error::The modules are in: $found. Add what is new to the parts in checks.yml."
+            exit 1
+          fi
+
+      - name: The map fits the code
+        run: |
+          pipx install uv==0.11.32
+          tools/knowledge.sh check | tee -a "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: ${{ matrix.part }}
+    # Has JDK 21 and the platform, NDK and CMake versions that the build asks for.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      # Whoever repairs one thing wants to know about the others too.
+      fail-fast: false
+      matrix:
+        include:
+          - part: Rules, engine and knowledge
+            folders: core
+            task: test
+          - part: Screens
+            folders: ui feature
+            task: test
+          - part: The whole app
+            folders: app benchmark engine
+            task: test
+          - part: Lint
+            folders: .
+            task: lintDebug
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        env:
+          FOLDERS: ${{ matrix.folders }}
+          TASK: ${{ matrix.task }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          failed=0
+          for folder in $FOLDERS; do
+            ./gradlew --console=plain --continue -p "$folder" "$TASK" || failed=1
+          done
+          exit "$failed"
+
+      - name: Say which tests failed
+        if: failure()
+        run: python3 tools/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"

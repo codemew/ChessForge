@@ -7,6 +7,7 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerDecision
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.Game
+import com.chessforge.game.GameMode
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Trap
 import kotlinx.coroutines.CompletableDeferred
@@ -289,11 +290,13 @@ class Coach(
     }
 
     /** [opponent], made to wait when the player has just made a mistake worth a second look. */
-    fun beside(opponent: ComputerOpponent) = ComputerOpponent { game, mode ->
-        if (game.plies.isEmpty()) waitForAnswer(game)
-        val planned = lessonMove(game)
-        if (planned == null && !isInLesson(game) && coaching >= Coaching.MISTAKES) giveSecondThought(game)
-        planned?.let { ComputerDecision.Play(it) } ?: opponent.decide(game, mode)
+    fun beside(opponent: ComputerOpponent): ComputerOpponent = object : ComputerOpponent by opponent {
+        override suspend fun decide(game: Game, mode: GameMode.VersusComputer): ComputerDecision {
+            if (game.plies.isEmpty()) waitForAnswer(game)
+            val planned = lessonMove(game)
+            if (planned == null && !isInLesson(game) && coaching >= Coaching.MISTAKES) giveSecondThought(game)
+            return planned?.let { ComputerDecision.Play(it) } ?: opponent.decide(game, mode)
+        }
     }
 
     /** Whether to learn an opening has to be settled before the computer opens the game. */

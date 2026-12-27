@@ -17,6 +17,7 @@ import com.chessforge.data.SettingsRepository
 import com.chessforge.data.StudyRepository
 import com.chessforge.data.played
 import com.chessforge.engine.EngineException
+import com.chessforge.game.ComputerLevel
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Lesson
 import com.chessforge.player.Advice
@@ -47,6 +48,7 @@ import com.chessforge.player.planToday
 import com.chessforge.player.profile
 import com.chessforge.player.queue
 import com.chessforge.player.retention
+import com.chessforge.player.startLevel
 import com.chessforge.player.startOfDay
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -137,13 +139,13 @@ class ProgressViewModel(
 
     private val practised = combine(practice.exercises, practice.attempts, ::Pair)
     private val studied = combine(flow<Academy?> { emit(null); emit(load()) }, notebook.repertoire, ::Pair)
-    private val minutes = settings.settings.map { it.dailyMinutes }.distinctUntilChanged()
+    private val wishes = settings.settings.map { it.dailyMinutes to it.experience }.distinctUntilChanged()
     private val own = combine(journal.entries, journal.ratings) { entries, ratings -> entries.size to ratings.lastOrNull() }
 
     /** Null until the first look at the database. */
     val state: StateFlow<ProgressState?> =
-        combine(reviews.player, practised, diary(games, reviews, practice, study), studied, minutes) { player, (exercises, attempts), diary, (academy, lines), minutes ->
-            describe(player, exercises, attempts, diary, academy, lines, minutes)
+        combine(reviews.player, practised, diary(games, reviews, practice, study), studied, wishes) { player, (exercises, attempts), diary, (academy, lines), (minutes, experience) ->
+            describe(player, exercises, attempts, diary, academy, lines, minutes, startLevel(experience, player.strength))
         }.flowOn(Dispatchers.Default).combine(own) { state, (written, rating) -> state.copy(written = written, rating = rating) }
             .combine(reviews.unreviewed) { state, unreviewed -> state.copy(unreviewed = unreviewed.size) }
             .combine(reviews.heeded) { state, heeded -> state.copy(heeded = heeded) }
@@ -158,6 +160,7 @@ class ProgressViewModel(
         academy: Academy?,
         lines: List<RepertoireLine>,
         minutes: Int,
+        start: ComputerLevel,
     ): ProgressState {
         val now = clock()
         val dayStart = startOfDay(now)
@@ -202,7 +205,7 @@ class ProgressViewModel(
         return ProgressState(
             player,
             profile,
-            planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus), today, player.weakest?.measure, profile.behind),
+            planToday(minutes, old, next, player.focus, nextChallenge(diary.games, player.focus, start), today, player.weakest?.measure, profile.behind),
             minutes,
             PracticeRecord(waiting, exercises.filter { it.progress != null }.groupingBy { it.mastery }.eachCount(), retention(attempts)),
             due.firstOrNull(),

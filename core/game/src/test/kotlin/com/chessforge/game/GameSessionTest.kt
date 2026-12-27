@@ -307,4 +307,118 @@ class GameSessionTest {
         assertThat(session.state.value.game.isOver).isFalse()
         assertThat(session.state.value.timeLeft(Side.BLACK)).isNull()
     }
+
+    private val rapid = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_5, takebacksAllowed = false, timeControl = TimeControl(3, 2))
+
+    @Test
+    fun `the computer has a clock too`() = runTest {
+        val session = session(rapid, SlowOpponent())
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(1.seconds)
+        assertThat(session.state.value.runningClock).isEqualTo(Side.BLACK)
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(179.seconds)
+        advanceTimeBy(1.seconds)
+        testScheduler.runCurrent()
+        // Two seconds for the move, and two more to go on with.
+        assertThat(session.state.value.timeLeft(Side.BLACK)).isEqualTo(180.seconds)
+        advanceTimeBy(181.seconds)
+        assertThat(session.state.value.game.result).isEqualTo(GameResult(Side.BLACK, EndReason.TIME))
+        // Without a clock nobody measures the computer.
+        val slow = session(computerGame(), SlowOpponent())
+        slow.resume()
+        slow.play("e2e4")
+        advanceTimeBy(3.seconds)
+        assertThat(slow.state.value.game.plies.last().thinkTimeMillis).isNull()
+    }
+
+    @Test
+    fun `with a clock there are no take-backs`() {
+        assertThrows(IllegalArgumentException::class.java) { rapid.copy(takebacksAllowed = true) }
+    }
+
+    /** Thinks for two seconds about every offer. */
+    private class Negotiator(var agrees: Boolean, private val plays: ComputerOpponent = SlowOpponent()) : ComputerOpponent by plays {
+        var fails = false
+        var asked = 0
+        override suspend fun acceptsDraw(game: Game, mode: GameMode.VersusComputer): Boolean {
+            asked++
+            delay(2.seconds)
+            if (fails) throw EngineException("crashed")
+            return agrees
+        }
+    }
+
+    @Test
+    fun `the computer thinks about an offer and agrees`() = runTest {
+        val session = session(computerGame(), Negotiator(agrees = true))
+        session.resume()
+        assertThat(session.state.value.canOfferDraw).isFalse()
+        session.play("e2e4")
+        session.offerDraw()
+        assertThat(session.state.value.offer).isNull()
+        advanceTimeBy(3.seconds)
+        session.offerDraw()
+        assertThat(session.state.value.offer).isEqualTo(DrawOffer(2))
+        assertThat(session.state.value.game.isOver).isFalse()
+        advanceTimeBy(3.seconds)
+        assertThat(session.state.value.game.result).isEqualTo(GameResult(null, EndReason.AGREEMENT))
+    }
+
+    @Test
+    fun `after a no it is not asked again for five moves`() = runTest {
+        val opponent = Negotiator(agrees = false)
+        val session = session(computerGame(), opponent)
+        session.resume()
+        fun move() {
+            session.play(session.state.value.game.position.legalMoves.first())
+            advanceTimeBy(3.seconds)
+        }
+        move()
+        session.offerDraw()
+        advanceTimeBy(3.seconds)
+        assertThat(session.state.value.offer).isEqualTo(DrawOffer(2, isDeclined = true))
+        repeat(4) {
+            assertThat(session.state.value.canOfferDraw).isFalse()
+            session.offerDraw()
+            move()
+        }
+        assertThat(opponent.asked).isEqualTo(1)
+        move()
+        assertThat(session.state.value.canOfferDraw).isTrue()
+    }
+
+    @Test
+    fun `whoever moves on has taken the offer back`() = runTest {
+        val opponent = Negotiator(agrees = true)
+        val session = session(computerGame(), opponent)
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(3.seconds)
+        session.offerDraw()
+        session.play("d2d4")
+        advanceTimeBy(10.seconds)
+        assertThat(session.state.value.game.isOver).isFalse()
+        assertThat(session.state.value.offer).isNull()
+        // Nor does anybody answer while the player is away, or when the engine has stopped.
+        session.offerDraw()
+        session.pause()
+        advanceTimeBy(10.seconds)
+        assertThat(session.state.value.offer).isNull()
+        session.resume()
+        opponent.fails = true
+        session.offerDraw()
+        advanceTimeBy(3.seconds)
+        assertThat(session.state.value.offer).isNull()
+        assertThat(session.state.value.canOfferDraw).isTrue()
+    }
+
+    @Test
+    fun `the computer may give up`() = runTest {
+        val session = session(computerGame(), ComputerOpponent { _, _ -> ComputerDecision.Resign })
+        session.resume()
+        session.play("e2e4")
+        advanceTimeBy(1.seconds)
+        assertThat(session.state.value.game.result).isEqualTo(GameResult(Side.WHITE, EndReason.RESIGNATION))
+    }
 }

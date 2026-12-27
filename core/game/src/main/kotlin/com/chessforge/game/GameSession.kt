@@ -20,9 +20,14 @@ enum class ComputerStatus { IDLE, THINKING, FAILED }
 /** Since when the player to move has been thinking, after [spent] in earlier stretches of the same turn. */
 data class Turn(val since: ComparableTimeMark, val spent: Duration)
 
+/** The player has offered the computer a draw after so many [plies]. It thinks about it until it [isDeclined]; to agree ends the game. */
+data class DrawOffer(val plies: Int, val isDeclined: Boolean = false)
+
 data class SessionState(
     val record: GameRecord,
     val computer: ComputerStatus = ComputerStatus.IDLE,
+    /** The last one of this game. */
+    val offer: DrawOffer? = null,
     /** Null while nobody is looking at the board. */
     val turn: Turn? = null,
 ) {
@@ -44,7 +49,11 @@ data class SessionState(
 
     val canRedo: Boolean get() = game.canRedo
 
-    val timeControl: TimeControl? get() = (mode as? GameMode.TwoPlayers)?.timeControl
+    /** Whether the computer can be offered a draw. Whoever has just said no is not asked again at once. */
+    val canOfferDraw: Boolean
+        get() = humanSide != null && acceptsMoves && game.plies.isNotEmpty() && (offer == null || game.plies.size !in offer.plies until offer.plies + PATIENCE)
+
+    val timeControl: TimeControl? get() = mode.timeControl
 
     /** Whose clock is running. The first move starts the clocks. */
     val runningClock: Side? get() = game.sideToMove.takeIf { timeControl != null && turn != null && !game.isOver && game.plies.isNotEmpty() }
@@ -56,6 +65,11 @@ data class SessionState(
         if (side != game.sideToMove || game.isOver || game.plies.isEmpty()) return left
         val spent = turn?.let { it.spent + it.since.elapsedNow() } ?: record.turnMillis.milliseconds
         return (left - spent).coerceAtLeast(Duration.ZERO)
+    }
+
+    private companion object {
+        /** Five moves of each side. */
+        const val PATIENCE = 10
     }
 }
 
@@ -86,6 +100,7 @@ class GameSession(
     val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     private var search: Job? = null
+    private var answer: Job? = null
     private var flag: Job? = null
     private var active = false
     private var turnStarted: ComparableTimeMark = timeSource.markNow()
@@ -114,7 +129,7 @@ class GameSession(
         stopComputer()
         val current = state.value
         val record = current.record.copy(turnMillis = if (current.game.isOver) 0 else thinkTimeBeforePause.inWholeMilliseconds)
-        mutableState.value = current.copy(record = record, turn = null)
+        mutableState.value = current.copy(record = record, turn = null, offer = current.offer?.takeIf { it.isDeclined })
         // Leaving must not give a player their time back.
         if (current.runningClock != null) store.save(record)
     }
@@ -172,6 +187,30 @@ class GameSession(
         if (!game.isOver && computerSide == null) update(game.agreeDraw())
     }
 
+    /** Asks the computer for a draw. It takes its time to think about it, and the player may move on instead. */
+    fun offerDraw() {
+        val current = state.value
+        val mode = current.mode as? GameMode.VersusComputer ?: return
+        val opponent = opponent ?: return
+        if (!active || !current.canOfferDraw) return
+        val offer = DrawOffer(current.game.plies.size)
+        mutableState.value = current.copy(offer = offer)
+        answer = scope.launch {
+            val asked = timeSource.markNow()
+            val accepts = try {
+                opponent.acceptsDraw(current.game, mode)
+            } catch (_: EngineException) {
+                // Nobody has said no, so the player may ask again.
+                mutableState.value = state.value.copy(offer = null)
+                return@launch
+            }
+            delay(minimumReply - asked.elapsedNow())
+            // Any change to the game cancels this job.
+            answer = null
+            if (accepts) update(current.game.agreeDraw()) else mutableState.value = state.value.copy(offer = offer.copy(isDeclined = true))
+        }
+    }
+
     fun claimDraw() {
         val current = state.value
         if (current.acceptsMoves && current.game.claimableDraw != null) update(current.game.claimDraw())
@@ -194,9 +233,10 @@ class GameSession(
 
     private fun update(game: Game) {
         stopComputer()
+        val offer = state.value.offer?.takeIf { it.isDeclined }
         val record = state.value.record.copy(game = game, updatedAtMillis = wallClock(), turnMillis = 0)
         thinkTimeBeforePause = Duration.ZERO
-        mutableState.value = SessionState(record)
+        mutableState.value = SessionState(record, offer = offer)
         startTurn()
         store.save(record)
         askComputer()
@@ -205,6 +245,8 @@ class GameSession(
     private fun stopComputer() {
         search?.cancel()
         search = null
+        answer?.cancel()
+        answer = null
         mutableState.value = state.value.copy(computer = ComputerStatus.IDLE)
     }
 
@@ -227,10 +269,13 @@ class GameSession(
             delay(minimumReply - started.elapsedNow())
             // Any change to the game cancels this job, so the position is still the one that was searched.
             search = null
+            // Without clocks nobody wants to know how long it took.
+            val spent = if (state.value.timeControl == null) null else (thinkTimeBeforePause + turnStarted.elapsedNow()).inWholeMilliseconds
             update(
                 when (decision) {
-                    is ComputerDecision.Play -> game.play(decision.move)
+                    is ComputerDecision.Play -> game.play(decision.move, spent)
                     ComputerDecision.ClaimDraw -> game.claimDraw()
+                    ComputerDecision.Resign -> game.resign(mode.humanSide.opposite)
                 },
             )
         }

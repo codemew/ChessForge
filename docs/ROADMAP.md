@@ -9,7 +9,11 @@ Board, complete rules, Stockfish 19, ten computer levels, two-player games, move
 layouts for phones, tablets and foldables, themes, storage, PGN sharing and export.
 
 Added with the new look after phase 3: a board in perspective that can be laid flat, clocks for two players, and an animal
-for each level. Clocks against the computer are left out: its strength is measured without them.
+for each level.
+
+Added after phase 8, when the app was searched for gaps: clocks against the computer, draw offers, and strong levels that resign what is
+lost. The clock does not change how strong a level is, as none thinks for more than two seconds. A newcomer is asked how well they play, and
+whoever only wins, or only loses, changes level faster.
 
 Left out on purpose: PGN import, haptics beyond a light tick on each move.
 

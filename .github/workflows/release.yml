@@ -80,6 +80,10 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           ./gradlew --console=plain -PappVersion="$VERSION" test lintDebug :app:assembleRelease
 
+      - name: Say which tests failed
+        if: failure()
+        run: python3 tools/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Sign the APKs
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}

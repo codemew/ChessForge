@@ -16,6 +16,7 @@ import com.chessforge.chess.Side
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
+import com.chessforge.game.DrawOffer
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
@@ -39,7 +40,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
     override fun isLight(situation: String) = situation == "middlegame" || situation.startsWith("hint") || situation.startsWith("review")
 
     override fun isPictured(situation: String) =
-        situation in PICTURED || situation.startsWith("famous") || situation.startsWith("talk") && !situation.endsWith("text") && !situation.endsWith("board")
+        situation in PICTURED || situation.startsWith("famous") || situation.startsWith("against") || situation.startsWith("draw") || situation.startsWith("talk") && !situation.endsWith("text") && !situation.endsWith("board")
 
     protected fun visit(situations: Map<String, GameUiState>) {
         var ui by mutableStateOf(situations.values.first())
@@ -98,6 +99,10 @@ class WindowsGameTest(window: Window) : PlayWindowsTest(window) {
         "middlegame" to TestGames.ui(TestGames.opera.back(10), status = ComputerStatus.THINKING),
         "looking back" to TestGames.ui(TestGames.opera, viewedPly = 20),
         "finished" to TestGames.ui(TestGames.opera),
+        "against the clock" to TestGames.ui(TestGames.opera.back(9), TestGames.timed),
+        "against the clock, begun" to TestGames.ui(TestGames.game("e4"), TestGames.timed, ComputerStatus.THINKING),
+        "draw declined" to TestGames.ui(TestGames.opera.back(7), TestGames.timed).let { ui -> ui.copy(session = ui.session.copy(offer = DrawOffer(ui.game.plies.size, isDeclined = true))) },
+        "draw offered" to TestGames.ui(TestGames.opera.back(7), TestGames.computer).let { ui -> ui.copy(session = ui.session.copy(offer = DrawOffer(ui.game.plies.size))) },
         "engine failed" to TestGames.ui(TestGames.opera.back(2), status = ComputerStatus.FAILED),
         "face to face" to TestGames.ui(TestGames.opera.back(5), TestGames.local(Seating.FACE_TO_FACE)),
         "two players" to TestGames.ui(TestGames.opera.back(8), TestGames.local(time = TimeControl(10, 0))),

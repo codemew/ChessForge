@@ -1,6 +1,5 @@
 package com.chessforge.app
 
-import com.chessforge.knowledge.Ambush
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
@@ -74,9 +73,11 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Openings
 import com.chessforge.library.DRAGGED_GAME
 import com.chessforge.opponent.Twin
+import com.chessforge.player.Experience
 import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
@@ -888,6 +889,33 @@ class AppTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNode(hasText("Opponents") and isSelectable()).performClick()
         waitForText("At your level · Won 0, drawn 0, lost 1")
+    }
+
+    @Test
+    fun `a game against the computer can be played on the clock, and be offered as a draw`() {
+        waitForText("Play the computer").performClick()
+        // Nothing is known about the player yet, so they are asked, and get an opponent to match.
+        tap("I play now and then")
+        tap("5 minutes")
+        waitForText("Play Miso").performClick()
+        waitForText("Your move")
+        move("e2", "e4")
+        waitFor("the answer") { savedGames().single().game.plies.size == 2 }
+        val record = savedGames().single()
+        val mode = record.mode as GameMode.VersusComputer
+        assertThat(mode.timeControl).isEqualTo(TimeControl(5))
+        assertThat(mode.takebacksAllowed).isFalse()
+        assertThat(record.game.plies.last().thinkTimeMillis).isGreaterThan(0)
+        for (side in Side.entries) compose.onNodeWithTag("clock:$side").assertExists()
+
+        waitForText("Your move")
+        button("Offer a draw").performClick()
+        waitForText("Offer a draw?")
+        button("Offer").performClick()
+        waitForText("Miso would rather play on.")
+        move("d2", "d4")
+        waitFor("the next answer") { savedGames().single().game.plies.size == 4 }
+        assertThat(runBlocking { container.experience.first() }).isEqualTo(Experience.SOMETIMES)
     }
 
     @Test
