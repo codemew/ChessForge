@@ -81,6 +81,7 @@ import com.chessforge.player.Outcome
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -93,9 +94,14 @@ import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.util.ReflectionHelpers
 
-/** The app as shipped, except that Stockfish is the copy compiled for this machine. */
+/** The app as shipped, except that Stockfish is the copy compiled for this machine, and that nothing is left to luck. */
 class TestApplication : ChessForgeApplication() {
     override fun createEngine(): ChessEngine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+
+    /** Always lands in the middle, and there lies whatever happens more often than everything else together. */
+    override fun createRandom(): Random = object : Random() {
+        override fun nextBits(bitCount: Int): Int = if (bitCount == 0) 0 else 1 shl (bitCount - 1)
+    }
 }
 
 /** Uses the whole app the way a player does, with real storage and the real engine. */
@@ -854,7 +860,7 @@ class AppTest {
 
     @Test
     fun `the Twin learns from the player's games and then plays their opening`() {
-        val random = kotlin.random.Random(4)
+        val random = Random(4)
         val opening = listOf("b2b3" to 0, "c1b2" to 2, "e2e3" to 4)
         repeat(Twin.GAMES_NEEDED) { number ->
             var game = Game.new()
@@ -872,6 +878,7 @@ class AppTest {
         waitForText("Black").performScrollTo().performClick()
         waitForText("Play Your Twin").performClick()
         waitFor("the Twin's first move") { savedGames().any { (it.mode as? GameMode.VersusComputer)?.style == Style.TWIN && it.game.plies.size == 1 } }
+        // The Twin varies as people do. After so few games it plays their only opening about five times in six.
         assertThat(savedGames().single { it.mode is GameMode.VersusComputer }.game.moves.single().uci).isEqualTo("b2b3")
 
         fromMenu("Resign")

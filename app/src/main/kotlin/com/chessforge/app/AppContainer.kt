@@ -49,6 +49,7 @@ import com.chessforge.player.puzzleStrength
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.util.Locale
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The objects that live as long as the app. Small enough to wire by hand. */
-class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? = null) {
+class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? = null, private val random: Random = Random.Default) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock: () -> Long = System::currentTimeMillis
     private val storage = Storage(context, scope, clock)
@@ -138,7 +139,7 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {
         val twin = scope.async(start = CoroutineStart.LAZY) { storage.twin.current() }
-        return StockfishOpponent(engine, character = StyledCharacter(engine, library::await, twin::await))
+        return StockfishOpponent(engine, character = StyledCharacter(engine, library::await, twin::await, random))
     }
 
     /** What the Twin knows. Whoever collects this also has it look through the games that it does not know yet. */

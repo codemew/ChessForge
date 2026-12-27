@@ -10,6 +10,7 @@ import com.chessforge.stockfish.BundledStockfish
 import com.chessforge.update.UpdateJob
 import com.chessforge.update.Updater
 import com.chessforge.update.UpdaterOwner
+import kotlin.random.Random
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -23,7 +24,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this, createEngine(), createUpdates())
+        container = AppContainer(this, createEngine(), createUpdates(), createRandom())
         // After an update, stored games may have to be read anew.
         container.reviews.refresh()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -57,4 +58,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner {
     protected open fun createEngine(): ChessEngine = BundledStockfish.create(this)
 
     protected open fun createUpdates(): Updates? = Updates.fromGitHub(this)
+
+    /** What decides where an opponent has a choice. */
+    protected open fun createRandom(): Random = Random.Default
 }
