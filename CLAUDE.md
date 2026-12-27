@@ -23,6 +23,9 @@ the player model and the Twin were measured.
 
 ## Working here
 
+- **Every finished update goes into `main`**, without asking again, and nothing stays behind on another branch. Get `main`
+  first, let the full check and `tools/knowledge.sh check` pass, then push. If `main` has moved on, merge it and check
+  again; never force it. Work that is unfinished or fails a check stays on its branch, and the user is told.
 - Warnings and lint warnings are errors. The full check is `./gradlew test lintDebug`. Run it before merging.
 - Never show invented chess: evaluations come from Stockfish, moves are checked by `core:chess`, and what the app says
   about a player comes from their games. Say what was measured, and on what.
