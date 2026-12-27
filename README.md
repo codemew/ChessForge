@@ -132,7 +132,8 @@ the run says which and why. To build a version yourself, pass `-PappVersion=0.2.
 | `./gradlew :core:opponent:twinLab -Pstep=check -Pgames=… -Plooks=…` | Lets Twins learn from real people and tests them on later games; [how to](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
 
-The [Checks workflow](.github/workflows/checks.yml) runs all tests, lint and the check of the knowledge base on every pull request.
+The [Checks workflow](.github/workflows/checks.yml) runs all tests, lint and the check of the knowledge base on every pull request,
+and once more on `main`.
 `tools/failed-tests.py` lists what failed in the last run, with the reasons.
 
 The layout tests save screenshots in `build/screenshots` of `app`, `feature/play`, `feature/learn`, `feature/train` and

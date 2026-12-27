@@ -11,6 +11,6 @@ for path in sorted(glob.glob("**/build/test-results/*/*.xml", recursive=True)):
         for reason in case.findall("failure") + case.findall("error"):
             failed += 1
             words = (reason.get("message") or reason.text or "").strip().replace("```", "'''")
-            print(f"- **{case.get('classname').split('.')[-1]}**: {case.get('name')}\n\n  ```\n  " + "\n  ".join(words[:6000].splitlines()) + "\n  ```\n")
+            print(f"- **{case.get('classname').split('.')[-1]}**: {case.get('name')}\n\n  ```\n  " + "\n  ".join(words[:1500].splitlines()) + "\n  ```\n")
 print(f"{failed} of {count} tests failed.")
 sys.exit(0)

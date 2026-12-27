@@ -5,6 +5,8 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -60,9 +62,11 @@ class ChessboardTest(private val isTilted: Boolean) {
         position = start
         compose.setContent {
             ChessForgeTheme {
-                Chessboard(position, orientation, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = interactive) { move: Move ->
-                    played += move.uci
-                    position = position.play(move)
+                key(again) {
+                    Chessboard(position, orientation, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = interactive) { move: Move ->
+                        played += move.uci
+                        position = position.play(move)
+                    }
                 }
             }
         }
@@ -233,7 +237,7 @@ class ChessboardTest(private val isTilted: Boolean) {
     fun `what is pointed out is drawn and can be heard`() {
         var marks by mutableStateOf(BoardMarks.None)
         compose.setContent {
-            ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} }
+            ChessForgeTheme { key(again) { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} } }
         }
         val plain = look()
         marks = BoardMarks(
@@ -248,47 +252,22 @@ class ChessboardTest(private val isTilted: Boolean) {
         assertThat(marked("c3")).isEqualTo(plain("c3"))
     }
 
+    /** Changes to have the board composed anew. */
+    private var again by mutableIntStateOf(0)
+
     /** What the board looks like in the middle of a square, or a little beside it. */
     private fun look(): (String) -> Color {
-        repeat(20) {
+        repeat(5) {
             val image = board().captureToImage().toPixelMap()
             val colors = { name: String -> center(name).let { image[it.x.toInt(), it.y.toInt()] } }
-            // Once, on a slow machine, the picture showed nothing but the window behind the board. On a board a1 and h1 differ.
+            // On any board a1 and h1 differ.
             if (listOf("a1", "h1", "c3", "d3").map(colors).distinct().size > 1) return colors
-            Thread.sleep(100)
+            // In two of some fifty runs on GitHub, the first picture showed nothing but the window behind the board, for as long as nothing
+            // on it changed. Why is not known. It has not been seen anywhere else, nor when looking for it.
+            again++
+            compose.waitForIdle()
         }
-        error("The board is not drawn\n" + diagnose())
-    }
-
-    private fun diagnose(): String = buildString {
-        fun blank(): Boolean {
-            val image = board().captureToImage().toPixelMap()
-            return listOf("a1", "h1", "c3", "d3").map { name -> center(name).let { image[it.x.toInt(), it.y.toInt()] } }.distinct().size == 1
-        }
-        val view = (board().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest).view
-        fun chain() = generateSequence<android.view.View>(view) { it.parent as? android.view.View }.joinToString(" < ") {
-            "${it.javaClass.simpleName} ${it.width}x${it.height} a=${it.alpha} v=${it.visibility} dirty=${it.isDirty} hw=${it.isHardwareAccelerated} att=${it.isAttachedToWindow} lr=${it.isLayoutRequested}"
-        }
-        appendLine(chain())
-        appendLine("bounds ${board().fetchSemanticsNode().boundsInRoot} a1 ${center("a1")} sdk ${android.os.Build.VERSION.SDK_INT}")
-        val memory = Runtime.getRuntime()
-        appendLine("heap used ${(memory.totalMemory() - memory.freeMemory()) shr 20} of ${memory.maxMemory() shr 20} MB, cores ${memory.availableProcessors()}, java ${System.getProperty("java.vendor")} ${System.getProperty("java.version")}")
-        fun after(what: String, action: () -> Unit) { action(); appendLine("after $what: ${if (blank()) "blank" else "drawn"}") }
-        after("nothing") {}
-        after("a second of the clock") { compose.mainClock.advanceTimeBy(1_000) }
-        after("invalidate") { compose.runOnUiThread { view.invalidate() } }
-        after("a new layout") { compose.runOnUiThread { view.requestLayout() } }
-        after("invalidating all") { compose.runOnUiThread { generateSequence<android.view.View>(view) { it.parent as? android.view.View }.forEach { it.invalidate() } } }
-        after("gc") { System.gc(); Thread.sleep(300) }
-        val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
-        compose.runOnUiThread { view.draw(android.graphics.Canvas(bitmap)) }
-        val seen = mutableMapOf<Int, Int>()
-        for (x in 0 until bitmap.width step 7) for (y in 0 until bitmap.height step 7) seen.merge(bitmap.getPixel(x, y), 1, Int::plus)
-        appendLine("drawn by hand: ${seen.entries.sortedByDescending { it.value }.take(5).joinToString { Integer.toHexString(it.key) + " " + it.value }}")
-        val shot = board().captureToImage().toPixelMap()
-        val colors = mutableMapOf<Int, Int>()
-        for (x in 0 until shot.width step 7) for (y in 0 until shot.height step 7) colors.merge(shot.buffer[shot.bufferOffset + y * shot.stride + x], 1, Int::plus)
-        appendLine("picture ${shot.width}x${shot.height}: ${colors.entries.sortedByDescending { it.value }.take(5).joinToString { Integer.toHexString(it.key) + " " + it.value }}")
+        error("The board is not drawn")
     }
 
     @Test
@@ -345,7 +324,7 @@ class ChessboardTest(private val isTilted: Boolean) {
         position = Position.START
         compose.setContent {
             screen = LocalView.current
-            ChessForgeTheme { Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true) { move -> played += move.uci } }
+            ChessForgeTheme { key(again) { Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true) { move -> played += move.uci } } }
         }
         val plain = look()
         val corner = board().fetchSemanticsNode().boundsInRoot.topLeft
