@@ -1,0 +1,62 @@
+name: Knowledge base
+
+# Draws the map of the code again after everything that reaches main, and commits it if it has changed. See CLAUDE.md.
+# What this pushes starts no workflow, so it does not go round in circles.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only the latest state of main matters.
+concurrency:
+  group: knowledge
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # Unlike the default, this also stops when a command inside a pipe fails.
+
+jobs:
+  draw:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Graphify and what it needs come from elsewhere, so they do not get to see the token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Draw the map
+        run: |
+          pipx install uv==0.11.32
+          tools/knowledge.sh update | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit it if it has changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          map=(graphify-out/graph.json graphify-out/GRAPH_REPORT.md)
+          if [ -z "$(git status --porcelain -- "${map[@]}")" ]; then
+            echo "It already was up to date." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${map[@]}"
+          git commit --quiet --message "Draw the knowledge base again" --message "The code has changed up to ${GITHUB_SHA::7}."
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          if git push --quiet origin HEAD:refs/heads/main; then
+            echo "Committed to main as $(git rev-parse --short HEAD)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Whoever has pushed in the meantime has started this workflow again.
+          if [ "$(git ls-remote origin refs/heads/main | cut -f 1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::main has moved on. The map is drawn again for its latest state."
+            exit 0
+          fi
+          echo "::error::The map could not be pushed to main."
+          exit 1

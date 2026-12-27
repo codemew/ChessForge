@@ -157,8 +157,10 @@ tools/knowledge.sh update     # after changing the code; commit the map with it
 tools/knowledge.sh check      # before a pull request
 ```
 
-Claude Code updates it by itself with every commit and merge it makes, see [CLAUDE.md](CLAUDE.md). To look at the map, run
-`update` and open `graphify-out/graph.html`.
+Claude Code updates it by itself with every commit and merge it makes, see [CLAUDE.md](CLAUDE.md). For everything else that
+reaches `main`, such as a pull request merged on GitHub, the
+[Knowledge base workflow](.github/workflows/knowledge.yml) draws the map and commits it if it has changed. To look at the map,
+run `update` and open `graphify-out/graph.html`.
 
 ## Licences
 

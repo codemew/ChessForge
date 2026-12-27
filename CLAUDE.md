@@ -14,10 +14,11 @@ the player model and the Twin were measured.
   use Kotlin that its parser does not know; if something seems to be missing, search as usual.
 - **Draw it again after every change to the code**: `tools/knowledge.sh update`. The new map belongs in the same commit.
 - **Before every pull request**, and before merging into `main`: `tools/knowledge.sh check` must pass.
-- **After every merge into `main`**, also one made on GitHub: get `main`, run `tools/knowledge.sh check`, and commit
-  the new map if it had to be drawn again. After a conflict in `graphify-out`, take either side and draw it again.
-- Hooks in `.claude/settings.json` do this at every `git commit`, `merge`, `pull` and `rebase` that Claude runs. They
-  cannot see commits made elsewhere, so the rules above still count.
+- **After every merge into `main`** the workflow `.github/workflows/knowledge.yml` draws it again on GitHub and commits it
+  to `main` if it had to change. So get `main` before you go on. If that workflow fails, get `main`, run
+  `tools/knowledge.sh update` and commit the map. After a conflict in `graphify-out`, take either side and draw it again.
+- Hooks in `.claude/settings.json` draw it at every `git commit`, `merge`, `pull` and `rebase` that Claude runs. They
+  cannot see commits made elsewhere, and the workflow only looks after `main`, so the rules above still count.
 - When a change makes something in `README.md`, `docs/` or this file untrue, correct it in the same commit.
 
 ## Working here

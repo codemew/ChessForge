@@ -9,15 +9,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Both are fixed, so that everybody draws the same map with the same program.
+# All of these are fixed, so that everybody draws the same map. Python 3.11, for one, draws another.
 version=0.9.133
+python=3.13
 until=2026-12-26T18:00:00Z
 
 out=graphify-out
 map=("$out/graph.json" "$out/GRAPH_REPORT.md")
 
 graphify() {
-    uvx --quiet --from "graphifyy==$version" --exclude-newer "$until" graphify "$@"
+    uvx --quiet --python "$python" --from "graphifyy==$version" --exclude-newer "$until" graphify "$@"
 }
 
 # The map without the commit it was drawn at, which says nothing about the code.
