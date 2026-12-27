@@ -122,12 +122,12 @@ class SoundPlayerTest {
     private fun said(call: Call): List<Int> {
         moment()
         finishReading(call)
-        return call.files.flatMap { file -> shadowOf(player.pool).getResourcePlaybacks(file).map { file } }.also { shadowOf(player.pool).clearPlayed() }
+        return call.files.flatMap { file -> shadowOf(player.voices).getResourcePlaybacks(file).map { file } }.also { shadowOf(player.voices).clearPlayed() }
     }
 
     /** Robolectric does not say by itself that a file has been read, and complains about those that nobody has asked for. */
     private fun finishReading(call: Call) {
-        for (file in call.files) try { shadowOf(player.pool).notifyResourceLoaded(file, true) } catch (_: IllegalArgumentException) {}
+        for (file in call.files) try { shadowOf(player.voices).notifyResourceLoaded(file, true) } catch (_: IllegalArgumentException) {}
         moment()
     }
 

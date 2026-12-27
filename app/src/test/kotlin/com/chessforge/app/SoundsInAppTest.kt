@@ -54,10 +54,10 @@ class SoundsInAppTest {
     private val settings get() = runBlocking { app.container.settings.settings.first() }
 
     /** Looks at what has been played from where it is played, as the list grows there while the test runs. */
-    private fun <T> played(look: ShadowSoundPool.() -> T): T {
+    private fun <T> played(pool: String = "pool", look: ShadowSoundPool.() -> T): T {
         val sounds = app.container.sounds
-        val pool = ReflectionHelpers.getField<Lazy<SoundPool>>(sounds, "pool\$delegate")
-        return runBlocking(ReflectionHelpers.getField<CoroutineDispatcher>(sounds, "stage")) { shadowOf(pool.value).look() }
+        val player = ReflectionHelpers.getField<Lazy<SoundPool>>(sounds, "$pool\$delegate").value
+        return runBlocking(ReflectionHelpers.getField<CoroutineDispatcher>(sounds, "stage")) { shadowOf(player).look() }
     }
 
     @Before
@@ -131,7 +131,7 @@ class SoundsInAppTest {
         voice.assertIsOn().performClick()
         waitFor("him to be silent") { !settings.hootsVoice }
         voice.assertIsOff().performClick()
-        waitFor("him to say hello") { HELLO.any { file -> played { finishReading(file); wasResourcePlayed(file) } } }
+        waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSound(R.raw.sound_back)
     }

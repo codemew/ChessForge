@@ -10,7 +10,6 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityManager
-import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -51,16 +50,14 @@ class SoundPlayer(
     // Starting a sound can take longer than a frame, and two at a time would arrive in any order.
     private val stage = Dispatchers.Default.limitedParallelism(1)
 
-    internal val pool by lazy {
-        SoundPool.Builder()
-            .setMaxStreams(MOST_AT_ONCE)
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            .build()
-            .apply { setOnLoadCompleteListener { _, file, _ -> scope.launch(stage) { begin(file) } } }
-    }
+    internal val pool by lazy { poolOf(MOST_AT_ONCE) }
 
-    // By the number of the resource. Only to be used on the stage, like all that follows.
-    private val files = mutableMapOf<Int, Int>()
+    /** Hoot's own. A pool reads one file after the other, and he would have to wait for all the sounds before he can say hello. */
+    internal val voices by lazy { poolOf(1).apply { setOnLoadCompleteListener { _, file, _ -> scope.launch(stage) { begin(file) } } } }
+
+    // What has been read, by the number of the resource. Only to be used on the stage, like all that follows.
+    private val sounds = mutableMapOf<Int, Int>()
+    private val voiced = mutableMapOf<Int, Int>()
     private val ready = mutableSetOf<Int>()
 
     /** Whoever holds it decides what Hoot says. Fading out takes a moment, in which somebody else may want something else. */
@@ -79,7 +76,7 @@ class SoundPlayer(
 
     /** Reads the sounds, so that the first one does not come late. Hoot's calls are read when they are wanted, as nobody hears all of them. */
     fun prepare() {
-        scope.launch(stage) { Sound.entries.forEach { read(it.file) } }
+        scope.launch(stage) { Sound.entries.forEach(::read) }
     }
 
     override fun play(sound: Sound) {
@@ -96,7 +93,7 @@ class SoundPlayer(
         if (context.isHushed) return
         // Two pieces of wood never sound quite the same.
         val pitch = if (sound.isWood) PITCHES[played++ % PITCHES.size] else 1f
-        scope.launch(stage) { pool.play(read(sound.file), 1f, 1f, 1, 0, pitch) }
+        scope.launch(stage) { pool.play(read(sound), 1f, 1f, 1, 0, pitch) }
     }
 
     override fun call(call: Call) {
@@ -107,9 +104,9 @@ class SoundPlayer(
         scope.launch(stage) {
             beak.withLock {
                 fadeOut()
-                val sound = read(file)
-                next = sound to pitch
-                if (sound in ready) begin(sound)
+                val known = voiced.getOrPut(file) { voices.load(context, file, 1) }
+                next = known to pitch
+                if (known in ready) begin(known)
             }
         }
     }
@@ -133,7 +130,7 @@ class SoundPlayer(
         val (wanted, pitch) = next ?: return
         if (wanted != file) return
         next = null
-        voice = pool.play(file, 1f, 1f, 1, 0, pitch)
+        voice = voices.play(file, 1f, 1f, 1, 0, pitch)
     }
 
     /** Broken off at once it would crack. */
@@ -141,17 +138,22 @@ class SoundPlayer(
         next = null
         if (voice == 0) return
         for (volume in FADING) {
-            pool.setVolume(voice, volume, volume)
+            voices.setVolume(voice, volume, volume)
             delay(12)
         }
-        pool.stop(voice)
+        voices.stop(voice)
         voice = 0
     }
 
-    private fun read(@RawRes file: Int): Int = files.getOrPut(file) { pool.load(context, file, 1) }
+    private fun read(sound: Sound): Int = sounds.getOrPut(sound.file) { pool.load(context, sound.file, 1) }
+
+    private fun poolOf(streams: Int): SoundPool = SoundPool.Builder()
+        .setMaxStreams(streams)
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        .build()
 
     private companion object {
-        const val MOST_AT_ONCE = 6
+        const val MOST_AT_ONCE = 5
         val FADING = floatArrayOf(0.6f, 0.3f, 0.1f)
         val PITCHES = floatArrayOf(1f, 1.03f, 0.975f, 1.015f, 0.96f)
     }
