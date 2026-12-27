@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,7 +59,9 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.ForgeCard
+import com.chessforge.design.Heard
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Overline
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
@@ -200,6 +203,8 @@ internal fun CoachingChoice(coaching: Coaching, onChange: (Coaching) -> Unit) {
         Column(Modifier.weight(1f).selectableGroup(), Arrangement.spacedBy(8.dp)) {
             for (option in Coaching.entries) ChoiceTile(coachingText(option), option == coaching, { onChange(option) }, Modifier.fillMaxWidth())
         }
+        // Whoever turns the dial hears what it does.
+        HootsVoice(coaching.name, coaching.acts, letters = 40, isBrief = true, wait = 200, heard = remember { Heard(coaching.name.hashCode()) })
         Hoot(coaching.acts, 96.dp)
     }
 }

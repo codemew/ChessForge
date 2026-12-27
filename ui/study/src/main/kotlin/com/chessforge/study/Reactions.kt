@@ -144,9 +144,12 @@ private val Deed.temper: Temper?
 fun Phrasebook.say(resources: Resources, reaction: Reaction, turn: Int): String =
     reaction.exactly ?: pick(resources, reaction.words, turn).let { if (reaction.name == null) it else it.format(reaction.name) }
 
-/** What he does while he has nothing to teach. Whoever taps him gets a joke instead. The [turn] is the number of moves, or whatever else stands for the moment. */
+/**
+ * What he does while he has nothing to teach. Whoever taps him gets a joke instead. The [turn] is the number of moves, or whatever else
+ * stands for the moment. If it [isHeard], he does not only show it; at his own jokes he always laughs aloud.
+ */
 @Composable
-fun asideContent(reaction: Reaction, phrases: Phrasebook, turn: Int, beat: Any? = null): CardContent {
+fun asideContent(reaction: Reaction, phrases: Phrasebook, turn: Int, beat: Any? = null, isHeard: Boolean = true): CardContent {
     val resources = LocalResources.current
     var jokes by rememberSaveable(turn) { mutableIntStateOf(0) }
     return CardContent(
@@ -156,6 +159,7 @@ fun asideContent(reaction: Reaction, phrases: Phrasebook, turn: Int, beat: Any? 
         tag = "aside",
         beat = Triple(turn, jokes, beat),
         isAside = true,
+        isHeard = isHeard || jokes > 0,
         onPoke = stringResource(StudyR.string.study_joke) to { jokes++ },
     )
 }

@@ -16,6 +16,12 @@ import kotlinx.coroutines.delay
 /** Makes sounds, or not: that is up to the player's settings and to how the phone is set. Whoever asks does not need to care. */
 fun interface Sounds {
     fun play(sound: Sound)
+
+    /** Lets Professor Hoot say something. He never talks over himself: what he is saying ends there. */
+    fun call(call: Call) = Unit
+
+    /** He says no more. */
+    fun hush() = Unit
 }
 
 /** Silent, unless there is somebody to play. */

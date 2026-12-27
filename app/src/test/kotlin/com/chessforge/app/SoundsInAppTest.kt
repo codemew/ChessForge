@@ -6,11 +6,14 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Looper
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -27,6 +30,7 @@ import com.chessforge.sound.R
 import com.google.common.truth.Truth.assertThat
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -36,6 +40,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSoundPool
 import org.robolectric.util.ReflectionHelpers
 
 /** The sounds of the app as Android is asked to play them. */
@@ -47,7 +52,13 @@ class SoundsInAppTest {
 
     private val app get() = ApplicationProvider.getApplicationContext<TestApplication>()
     private val settings get() = runBlocking { app.container.settings.settings.first() }
-    private val played get() = shadowOf(ReflectionHelpers.getField<Lazy<SoundPool>>(app.container.sounds, "pool\$delegate").value)
+
+    /** Looks at what has been played from where it is played, as the list grows there while the test runs. */
+    private fun <T> played(pool: String = "pool", look: ShadowSoundPool.() -> T): T {
+        val sounds = app.container.sounds
+        val player = ReflectionHelpers.getField<Lazy<SoundPool>>(sounds, "$pool\$delegate").value
+        return runBlocking(ReflectionHelpers.getField<CoroutineDispatcher>(sounds, "stage")) { shadowOf(player).look() }
+    }
 
     @Before
     fun turnPhoneOn() {
@@ -67,7 +78,7 @@ class SoundsInAppTest {
     }
 
     private fun waitForText(text: String) = waitFor("“$text”") { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
-    private fun waitForSound(sound: Int) = waitFor(app.resources.getResourceEntryName(sound)) { played.wasResourcePlayed(sound) }.also { played.clearPlayed() }
+    private fun waitForSound(sound: Int) = waitFor(app.resources.getResourceEntryName(sound)) { played { wasResourcePlayed(sound) } }.also { played { clearPlayed() } }
     private fun tab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
     private fun button(name: String) = compose.onNode(hasText(name) and hasClickAction()).performScrollTo()
 
@@ -107,14 +118,20 @@ class SoundsInAppTest {
 
         button("Off").performClick()
         waitForText("You can still feel the moves, if the phone vibrates on them.")
-        played.clearPlayed()
+        played { clearPlayed() }
         compose.mainClock.advanceTimeBy(1000)
         button("Only the game").performClick()
         waitForSound(R.raw.sound_move)
-        assertThat(played.wasResourcePlayed(R.raw.sound_choose)).isFalse()
+        assertThat(played { wasResourcePlayed(R.raw.sound_choose) }).isFalse()
 
         button("All").performClick()
         waitForSound(R.raw.sound_start)
+        // He says hello as soon as he may.
+        val voice = compose.onNode(hasText("Professor Hoot’s voice") and isToggleable()).performScrollTo()
+        voice.assertIsOn().performClick()
+        waitFor("him to be silent") { !settings.hootsVoice }
+        voice.assertIsOff().performClick()
+        waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSound(R.raw.sound_back)
     }
@@ -125,5 +142,14 @@ class SoundsInAppTest {
         app.getSystemService(AudioManager::class.java).ringerMode = AudioManager.RINGER_MODE_VIBRATE
         app.sendBroadcast(Intent(AudioManager.RINGER_MODE_CHANGED_ACTION))
         waitForText("Your phone is silent or only vibrates, so the app is silent too.")
+    }
+
+    /** Robolectric does not say by itself that a file has been read, and complains about those that nobody has asked for. */
+    private fun ShadowSoundPool.finishReading(file: Int) {
+        try { notifyResourceLoaded(file, true) } catch (_: IllegalArgumentException) {}
+    }
+
+    private companion object {
+        val HELLO = listOf(R.raw.hoot_waving_1, R.raw.hoot_waving_2, R.raw.hoot_waving_3, R.raw.hoot_waving_4, R.raw.hoot_waving_5)
     }
 }

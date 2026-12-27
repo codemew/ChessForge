@@ -50,6 +50,9 @@ compare the battery for an hour with animations on and off.
 - [ ] Set the phone to vibrate, then to silent: nothing is heard, and the settings say why.
 - [ ] Play music while you play chess: it goes on, and is not turned down.
 - [ ] Let a clock run down to nothing: one warning, and ten ticks.
+- [ ] Play a whole game with the coach on "lively", and go through a lesson: Hoot is good company and not a nuisance, and his voice fits
+  his face. Then turn his voice off in the settings: everything else can still be heard.
+- [ ] With TalkBack on he is silent.
 
 **Reminders**
 

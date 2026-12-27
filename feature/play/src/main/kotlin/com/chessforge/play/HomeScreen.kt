@@ -45,6 +45,7 @@ import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Mood
 import com.chessforge.design.Overline
 import com.chessforge.design.PageTitle
@@ -155,8 +156,10 @@ private fun Welcome(state: HomeState.Ready) {
             SpeechBubble(words, maxLines = 3)
         }
         val joke = stringResource(StudyR.string.study_joke)
+        val acts = if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else listOf(Mood.WAVING, Mood.PLEASED, Mood.WATCHING)
+        HootsVoice("hello $jokes", acts, isBrief = true, wait = if (jokes > 0) 150 else 700)
         Hoot(
-            if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else listOf(Mood.WAVING, Mood.PLEASED, Mood.WATCHING),
+            acts,
             112.dp,
             Modifier.clip(MaterialTheme.shapes.large).clickable(onClickLabel = joke, role = Role.Button) { jokes++ }.semantics { contentDescription = joke },
             beat = jokes,

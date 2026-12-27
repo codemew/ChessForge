@@ -38,6 +38,7 @@ import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.ListRow
 import com.chessforge.design.Mood
 import com.chessforge.design.Overline
@@ -132,7 +133,9 @@ private fun Next(next: NextLesson?, actions: AcademyActions) {
                 return@Column
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Hoot(if (next is NextLesson.Revise) listOf(Mood.CURIOUS, Mood.WATCHING) else listOf(Mood.WAVING, Mood.SPEAKING, Mood.WATCHING), 84.dp)
+                val acts = if (next is NextLesson.Revise) listOf(Mood.CURIOUS, Mood.WATCHING) else listOf(Mood.WAVING, Mood.SPEAKING, Mood.WATCHING)
+                HootsVoice(next.lesson.id, acts, letters = next.lesson.goal.length)
+                Hoot(acts, 84.dp)
                 Column {
                     Overline(stringResource(next.title))
                     Text(next.lesson.name, style = MaterialTheme.typography.headlineSmall)

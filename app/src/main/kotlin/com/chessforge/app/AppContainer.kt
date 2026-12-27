@@ -209,10 +209,10 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     val reminders = Reminders(context, settings, ::onTheTable, { playedAt() }, clock)
 
     // Silent until it is known what the player wants.
-    private val soundMode = settings.settings.map { it.sounds }.stateIn(scope, SharingStarted.Eagerly, SoundMode.OFF)
+    private val heard = settings.settings.map { it.sounds to it.hootsVoice }.stateIn(scope, SharingStarted.Eagerly, SoundMode.OFF to false)
 
-    val sounds = SoundPlayer(context, scope) { sound ->
-        when (soundMode.value) {
+    val sounds = SoundPlayer(context, scope, random, speaks = { heard.value == SoundMode.ALL to true }) { sound ->
+        when (heard.value.first) {
             SoundMode.ALL -> true
             SoundMode.GAME -> sound.isOfTheGame
             SoundMode.OFF -> false

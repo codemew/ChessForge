@@ -103,6 +103,21 @@ private fun opening(ui: GameUiState, isOwn: Boolean): Reaction? {
     }
 }
 
+/**
+ * Whether he is heard with a word in passing, and not only seen. At the usual level he has a call for every move of the player's own; about
+ * the other side's he only makes himself heard when he cannot help it, or the game would be all owl.
+ */
+internal fun isHeard(ui: GameUiState, reaction: Reaction, isAboutMove: Boolean): Boolean {
+    val mode = ui.mode as? GameMode.VersusComputer ?: return false
+    val isOwn = isAboutMove && !ui.isLookingBack && ui.game.plies.lastOrNull()?.before?.sideToMove == mode.humanSide
+    return when (mode.coaching) {
+        Coaching.OFF, Coaching.HINTS -> false
+        Coaching.MISTAKES -> reaction.acts.first().isStrong
+        Coaching.LIVELY -> isOwn || reaction.acts.first().isStrong
+        Coaching.EVERYTHING -> true
+    }
+}
+
 /** What he does while the player thinks, [steps] being how long already. Null as long as it is no time to speak of. */
 internal fun whileWaiting(ui: GameUiState, steps: Int): Reaction? = when {
     steps == 0 || !ui.boardIsPlayable || !ui.hasCoach || (ui.mode as? GameMode.VersusComputer)?.coaching == Coaching.HINTS -> null

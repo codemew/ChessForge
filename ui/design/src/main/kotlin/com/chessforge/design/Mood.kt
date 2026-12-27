@@ -63,6 +63,12 @@ enum class Mood {
     /** Not much moves, so that it need not be drawn as often. */
     internal val isQuiet: Boolean get() = this == WATCHING || this == ASLEEP || this == PROUD || this == SAD || this == SKEPTICAL
 
+    /** Nobody could keep that to himself. */
+    val isStrong: Boolean get() = when (this) {
+        DELIGHTED, PROUD, LAUGHING, ALERT, WINCING, SHOCKED, CELEBRATING, BREATHLESS, RELIEVED, GLEEFUL, YAWNING -> true
+        else -> false
+    }
+
     /** How long it lasts if another one follows, in seconds. */
     internal val lasting: Float get() = when (this) {
         SHOCKED, WINCING -> 1.7f

@@ -139,7 +139,7 @@ It has a channel of its own: a sound, but no vibration, no badge, and nothing th
 1.9 seconds, composed by `tools/sounds.py`; it follows the volume for notifications and is silent when they are. Under the pun stands only what is
 true: a game that is waiting, positions and lessons that are due, days played in a row. All of it is worked out on the device.
 
-**Sounds** (`:ui:sound`) are composed by `tools/sounds.py` as well: 35 short files of 1.2 MB together, computed and not recorded, so there is
+**Sounds** (`:ui:sound`) are composed by `tools/sounds.py` as well: 34 short files of 1.2 MB together, computed and not recorded, so there is
 nothing to license. Touching something was made about 9 dB softer than moving a piece, the main button 6 dB, measured the way an ear hears it
 through a phone's small loudspeaker. Compose asks one place for a click whenever anything is pressed; that place plays ours, so no button can
 be forgotten, and `Sounding(...)` gives a part of a page another one. What a card means decides how it sounds, and on the board the kind of
@@ -149,9 +149,26 @@ move does.
 |---|---|
 | Two at once | only the one that says more, by its place in `Sound`: a button that leads back is one sound and not two |
 | When | a piece is heard when it lands, and what Hoot thinks of it a moment later |
-| What it must not tell | an examination has the same sound for every answer, a board that is not seen only wood on wood, and the coach's first words do not say how bad a mistake was |
+| What it must not tell | an examination has the same sound for every answer, and a board that is not seen only wood on wood |
 | How loud | as loud as games and music, beside whatever is playing. Nothing while the phone is silent or only vibrates; the settings say so |
 | Turning the phone | plays nothing again |
+
+**Hoot's voice** goes with his face: `HootsVoice` in `:ui:design` follows the same moods at the same times. 22 moods have a call, in two to six
+versions each, and talking has three lengths, as long as his beak moves: 115 calls of 3.5 MB, which the phone reads when they are wanted
+for the first time. All versions have their turn before one comes again, never twice in a row, and each at a slightly different pitch.
+
+| Where | When he is heard |
+|---|---|
+| A word in passing, coach on "lively" | at every move of the player's own; at the other side's only when it moves him, such as a check, a capture or a surprise |
+| Coach on "everything", "mistakes", "hints", off | at every move; only strong feelings; only when asked; never |
+| Hints, warnings, lessons, exercises, reviews | whenever he has something new to say, after the sound of the card |
+| Serious games and games between two people | never, as he is not there |
+| After a mistake | he does not laugh aloud, even if there is a joke on the card |
+| An examination | never, as his face says nothing either |
+| With a screen reader | never: two voices at once are one too many |
+
+What the player hears says no more than what the player sees. He never talks over himself, fades out when somebody leaves the page, and has
+a switch of his own in the settings.
 
 ## 4. Screens and navigation
 

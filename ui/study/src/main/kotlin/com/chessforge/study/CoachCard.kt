@@ -58,7 +58,9 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.ForgeIconButton
+import com.chessforge.design.Heard
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.design.PillButton
@@ -68,6 +70,7 @@ import com.chessforge.design.Speech
 import com.chessforge.design.SpokenText
 import com.chessforge.design.forge
 import com.chessforge.design.isCalm
+import com.chessforge.design.rememberHeard
 import com.chessforge.design.rememberSpeech
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOf
@@ -110,6 +113,8 @@ class CardContent(
     val beat: Any? = null,
     /** Only a word in passing, which nobody has to read. [title] is all there is to it. */
     val isAside: Boolean = false,
+    /** Whether the professor is heard as well as seen. */
+    val isHeard: Boolean = true,
     /** What happens when somebody taps the professor, and what that is called. */
     val onPoke: Pair<String, () -> Unit>? = null,
 ) {
@@ -152,13 +157,31 @@ private val Meaning.sound: Sound?
 /** By then the piece that was moved is on the board and has been heard. */
 private const val AFTER_THE_MOVE = 350L
 
+/** When the professor begins: after the sound of the card, or at once if somebody has tapped him. */
+private const val AFTER_THE_SOUND = 950L
+private const val ON_HIS_OWN = 500L
+private const val WHEN_TAPPED = 150L
+
 /**
- * Lets a new [card] be heard. Telling more about the same thing is nothing new.
+ * Lets a new [card] be heard, first its sound and then the professor. Telling more about the same thing is nothing new for the sound, but
+ * he has something to explain again. A word in passing he says only once for each move, even if he then finds a better one.
  *
  * To be called where the cards change and not where one is shown, or none would be new.
  */
 @Composable
-fun SoundOfCard(card: CardContent?) = SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE)
+fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard()) {
+    SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE)
+    val said = card?.takeIf { it.isHeard && it.art == null }
+    HootsVoice(
+        occasion = said?.let { if (it.isAside) listOf(it.beat) else listOf(it.title, it.text, it.next, it.beat) },
+        acts = said?.acts.orEmpty(),
+        letters = if (said?.isAside == true) said.title.length else said?.text?.length ?: 0,
+        isBrief = said?.isAside == true,
+        isSerious = said?.sound == Sound.WRONG || said?.sound == Sound.CAREFUL,
+        wait = if (said?.acts?.first() == Mood.LAUGHING) WHEN_TAPPED else if (said?.sound != null) AFTER_THE_SOUND else ON_HIS_OWN,
+        heard = heard,
+    )
+}
 
 /** How many things there are to press at the bottom of the card. */
 private val CardContent.buttons: Int get() = actions.size + if (more.isEmpty()) 0 else 1
@@ -207,17 +230,15 @@ fun CoachCard(content: CardContent, modifier: Modifier = Modifier) = BoxWithCons
 @Composable
 private fun Professor(content: CardContent, size: Dp, speech: Speech) {
     val poke = content.onPoke
-    Sounding(if (poke == null) null else Sound.LAUGH) {
-        Hoot(
-            content.acts,
-            size,
-            Modifier
-                .padding(top = 6.dp, bottom = 2.dp)
-                .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
-            beat = listOf(content.title, content.text, content.beat),
-            isTalking = { !speech.isOver },
-        )
-    }
+    Hoot(
+        content.acts,
+        size,
+        Modifier
+            .padding(top = 6.dp, bottom = 2.dp)
+            .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
+        beat = listOf(content.title, content.text, content.beat),
+        isTalking = { !speech.isOver },
+    )
 }
 
 @Composable

@@ -125,9 +125,9 @@ private fun aside(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
     }
     val reaction = remember(ui, steps) { whileWaiting(ui, steps) ?: reactionTo(ui) } ?: return null
     if (Mood.ASLEEP in reaction.acts) {
-        return CardContent(stringResource(R.string.play_asleep), acts = reaction.acts, tag = "aside", isAside = true, onPoke = stringResource(R.string.play_wake) to { onAsk(Question.COACHING) })
+        return CardContent(stringResource(R.string.play_asleep), acts = reaction.acts, tag = "aside", isAside = true, isHeard = false, onPoke = stringResource(R.string.play_wake) to { onAsk(Question.COACHING) })
     }
-    return asideContent(reaction, ui.phrases, ui.shownPly, beat = game.plies.size to steps)
+    return asideContent(reaction, ui.phrases, ui.shownPly, beat = game.plies.size to steps, isHeard = isHeard(ui, reaction, isAboutMove = steps == 0))
 }
 
 /** What can be answered to something the teacher said without being asked. */
