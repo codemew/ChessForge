@@ -9,8 +9,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -41,7 +43,18 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     private val unit = view.flat.squareSize.toFloat()
 
     /** A piece somewhere on the board: [at] is where its foot stands, in flat pixels. */
-    class Standing(val piece: Piece, val at: Offset, val lift: Float = 0f, val fall: Float = 0f, val scale: Float = 1f)
+    class Standing(
+        val piece: Piece,
+        val at: Offset,
+        val lift: Float = 0f,
+        val fall: Float = 0f,
+        val scale: Float = 1f,
+        /** In degrees about its foot. */
+        val turn: Float = 0f,
+        val alpha: Float = 1f,
+        /** How far it stands in the dark. */
+        val shade: Float = 0f,
+    )
 
     /** Draws on the board's surface as if it were seen from above. */
     fun DrawScope.onSurface(draw: BoardArtist.() -> Unit) = withTransform({ transform(view.matrix) }) { surface.draw() }
@@ -129,8 +142,19 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         for (piece in standing.sortedBy { it.at.y }) piece(piece)
     }
 
+    /** Plays one picture of a [scene] among the [pieces] that have nothing to do with it. Those on [taken] do. */
+    fun DrawScope.play(scene: Scene, pieces: Map<Square, Piece>, taken: Set<Square>) {
+        translate(scene.shake.x, scene.shake.y) {
+            onSurface { ground(scene) }
+            val others = atRest(pieces, taken).map { Standing(it.piece, it.at, shade = scene.dim) }
+            stand(others + scene.actors.map { Standing(it.piece, it.at, it.lift, scale = it.scale, turn = it.turn, alpha = it.alpha) })
+            scene.arrow?.let { (from, to) -> onSurface { arrow(from, to) } }
+            for (spark in scene.sparks) drawCircle(spark.color, spark.size * view.scaleAt(spark.at.y), view.toScreen(spark.at) - Offset(0f, spark.lift * unit))
+        }
+    }
+
     private fun DrawScope.shadow(standing: Standing) {
-        val strength = 0.42f * (1 - standing.fall) * (1 - standing.lift)
+        val strength = 0.42f * (1 - standing.fall) * (1 - standing.lift).coerceIn(0.35f, 1f) * standing.alpha
         val radius = unit * 0.44f * (1 + standing.lift * 0.5f)
         val center = standing.at + Offset(unit * (0.17f + standing.lift * 0.5f), unit * (0.02f + standing.lift * 0.2f))
         val brush = Brush.radialGradient(0f to Color.Black.copy(alpha = strength), 0.45f to Color.Black.copy(alpha = strength * 0.7f), 1f to Color.Transparent, center = center, radius = radius)
@@ -143,12 +167,13 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         val width = unit * view.scaleAt(standing.at.y) * standing.scale * PIECE_SIZE
         val size = Size(width, width * image.height / image.width)
         val corner = foot - Offset(size.width * CarvedPieces.foot.x, size.height * CarvedPieces.foot.y + standing.lift * unit)
-        rotate(78f * standing.fall * standing.fall, foot) {
+        rotate(78f * standing.fall * standing.fall + standing.turn, foot - Offset(0f, standing.lift * unit)) {
             drawImage(
                 image,
                 dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
                 dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-                alpha = 1 - ((standing.fall - 0.5f) * 2).coerceIn(0f, 1f),
+                alpha = (1 - ((standing.fall - 0.5f) * 2).coerceIn(0f, 1f)) * standing.alpha,
+                colorFilter = if (standing.shade == 0f) null else ColorFilter.tint(Dark.copy(alpha = standing.shade), BlendMode.SrcAtop),
                 filterQuality = FilterQuality.Medium,
             )
         }

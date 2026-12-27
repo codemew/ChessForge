@@ -2,6 +2,7 @@ package com.chessforge.board
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -171,9 +172,17 @@ fun Chessboard(
         // Lambdas and not references: two references to `use` count as equal, whatever position they were made for.
         val currentUse = rememberUpdatedState { square: Square -> use(square) }
 
-        val motion = rememberMotion(position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS) { before ->
-            soundOf(before, position, lastMove, orientation, isSeen = seen == null)
-        }
+        val show = LocalCaptureShow.current
+        val motion = rememberMotion(
+            position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS,
+            // What the other side takes is easily missed by somebody who has just looked elsewhere.
+            captureFrom = { before, change ->
+                val travel = change.travels.singleOrNull()
+                val (at, victim) = change.vanished.entries.singleOrNull() ?: return@rememberMotion null
+                if (show == null || travel == null || travel.piece.side == orientation || victim.side != orientation || !before.sideToMove.let { it == travel.piece.side }) null
+                else show to Capture(travel.piece, travel.from, travel.to, victim, at, geometry)
+            },
+        ) { before -> soundOf(before, position, lastMove, orientation, isSeen = seen == null) }
         val artist = rememberBoardArtist(geometry, style)
         val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
@@ -322,6 +331,10 @@ fun Chessboard(
                     val absent = change.travels.mapTo(mutableSetOf()) { it.to }
                     lifted?.let(absent::add)
                     promotion?.let { absent += listOf(it.from, it.to) }
+                    motion.value.scene?.let { scene ->
+                        with(table) { play(scene, pieces, change.travels.map { it.to }.toSet()) }
+                        return@Canvas
+                    }
                     val standing = table.atRest(pieces, absent) + table.travelling(change, progress) +
                         listOfNotNull(promotion?.let { TableArtist.Standing(Piece.of(position.sideToMove, PieceType.PAWN), geometry.center(it.to)) })
                     with(table) {
@@ -352,6 +365,10 @@ fun Chessboard(
                     val shown = marks + own.shown
                     val meant = hovered?.takeIf { lifted == null && promotion == null && progress == 1f }
 
+                    motion.value.scene?.let { scene ->
+                        play(scene, pieces, change.travels.map { it.to }.toSet())
+                        return@Canvas
+                    }
                     for ((square, piece) in change.vanished) {
                         piece(piece, geometry.topLeft(square), 1f - progress, piece.side == upsideDownSide)
                     }
@@ -414,7 +431,10 @@ fun Chessboard(
     }
 }
 
-private class Motion(val change: BoardChange, val progress: Animatable<Float, *>, val sound: Sound?)
+private class Motion(val change: BoardChange, val progress: Animatable<Float, *>, val sound: Sound?, val capture: Pair<CaptureShow, Capture>? = null) {
+    /** The scene that is being played, if the other side is taking a piece. */
+    val scene: Scene? get() = if (progress.value < 1f) capture?.let { (show, capture) -> capture.at(progress.value * CAPTURE_SECONDS, show) } else null
+}
 
 private val FlatShape = RoundedCornerShape(10.dp)
 
@@ -427,13 +447,20 @@ private fun boardView(constraints: Constraints, orientation: Side, tilted: Boole
 
 /** Animates from whatever position was shown before to [position], and lets it be heard when the pieces arrive. */
 @Composable
-private fun rememberMotion(position: Position, animate: Boolean, landed: Array<Square?>, millis: Int, soundFrom: (Position) -> Sound?): State<Motion> {
+private fun rememberMotion(
+    position: Position,
+    animate: Boolean,
+    landed: Array<Square?>,
+    millis: Int,
+    captureFrom: (Position, BoardChange) -> Pair<CaptureShow, Capture>?,
+    soundFrom: (Position) -> Sound?,
+): State<Motion> {
     val sounds = LocalSounds.current
     val shown = remember { arrayOf(position) }
     val motion = remember(position) {
         val change = if (animate) BoardChange.between(shown[0], position) else BoardChange.None
         val travels = change.travels.filter { it.to != landed[0] }
-        Motion(change.copy(travels = travels), Animatable(if (travels.isEmpty()) 1f else 0f), soundFrom(shown[0]))
+        Motion(change.copy(travels = travels), Animatable(if (travels.isEmpty()) 1f else 0f), soundFrom(shown[0]), captureFrom(shown[0], change))
     }
     SideEffect {
         shown[0] = position
@@ -447,7 +474,12 @@ private fun rememberMotion(position: Position, animate: Boolean, landed: Array<S
         }
         if (motion.progress.value == 1f) land()
         // At the end pieces hardly move any more: they are down before the animation is over.
-        motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) { if (value > 0.97f) land() }
+        val show = motion.capture?.first
+        if (show == null) {
+            motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) { if (value > 0.97f) land() }
+        } else {
+            motion.progress.animateTo(1f, tween((CAPTURE_SECONDS * 1000).toInt(), easing = LinearEasing)) { if (value * CAPTURE_SECONDS >= show.landsAt) land() }
+        }
         land()
     }
     return rememberUpdatedState(motion)
