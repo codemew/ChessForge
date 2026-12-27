@@ -56,6 +56,7 @@ import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
+import com.chessforge.data.SoundMode
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
@@ -67,6 +68,11 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.game.Coaching
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOf
+import com.chessforge.sound.Sounding
+import com.chessforge.sound.Switching
+import com.chessforge.sound.isPhoneHushed
 
 private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFD9E8EE, 0xFFE9E3EE, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
 private val DarkSwatches = listOf(
@@ -123,6 +129,7 @@ private fun Choices(
             ) {
                 Look(settings, onChange)
                 BoardSection(settings, onChange)
+                SoundSection(settings, onChange)
                 CoachSection(settings, onChange)
                 reminders()
                 Reading(settings, onChange)
@@ -246,6 +253,32 @@ private fun BoardSection(settings: Settings, onChange: ((Settings) -> Settings) 
     }
 }
 
+/** What is chosen is heard at once. */
+@Composable
+private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_sounds, Art.TRUMPET) {
+    val mode = settings.sounds
+    FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+        for (each in SoundMode.entries) ChoiceTile(
+            stringResource(
+                when (each) {
+                    SoundMode.ALL -> R.string.settings_sounds_all
+                    SoundMode.GAME -> R.string.settings_sounds_game
+                    SoundMode.OFF -> R.string.settings_sounds_off
+                },
+            ),
+            each == mode, { onChange { it.copy(sounds = each) } },
+        )
+    }
+    val detail = when (mode) {
+        SoundMode.ALL -> R.string.settings_sounds_all_detail
+        SoundMode.GAME -> R.string.settings_sounds_game_detail
+        SoundMode.OFF -> R.string.settings_sounds_off_detail
+    }
+    Quiet(stringResource(detail))
+    if (mode != SoundMode.OFF) Quiet(stringResource(if (isPhoneHushed()) R.string.settings_sounds_hushed else R.string.settings_sounds_volume))
+    SoundOf(mode, if (mode == SoundMode.ALL) Sound.START else Sound.MOVE, wait = 300)
+}
+
 @Composable
 private fun Reading(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_reading, Art.BOOKS) {
     val labels = listOf(
@@ -325,20 +358,22 @@ private fun ForgetPlayer(onForget: () -> Unit) {
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.settings_forget_title)) },
         text = { Text(stringResource(R.string.settings_forget_detail)) },
-        confirmButton = { TextButton({ asking = false; onForget() }) { Text(stringResource(R.string.settings_forget_confirm)) } },
+        confirmButton = { Sounding(Sound.REMOVE) { TextButton({ asking = false; onForget() }) { Text(stringResource(R.string.settings_forget_confirm)) } } },
         dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.settings_forget_keep)) } },
     )
 }
 
 @Composable
 private fun Toggle(label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
-        Arrangement.spacedBy(16.dp),
-        Alignment.CenterVertically,
-    ) {
-        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked, onCheckedChange = null)
+    Switching(checked) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+            Arrangement.spacedBy(16.dp),
+            Alignment.CenterVertically,
+        ) {
+            Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(checked, onCheckedChange = null)
+        }
     }
 }
 
@@ -362,17 +397,19 @@ private fun Swatches(label: Int, colors: List<Int>, selected: Int, onSelect: (In
         colors.forEachIndexed { index, color ->
             val description = stringResource(R.string.settings_swatch, name, index + 1)
             val isSelected = Color(color).toArgb() == Color(selected).toArgb()
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .selectable(isSelected, role = Role.RadioButton) { onSelect(color) }
-                    .semantics { contentDescription = description }
-                    .padding(6.dp)
-                    .border(3.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
-                    .padding(5.dp)
-                    .background(Color(color), CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-            )
+            Sounding(Sound.CHOOSE) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .selectable(isSelected, role = Role.RadioButton) { onSelect(color) }
+                        .semantics { contentDescription = description }
+                        .padding(6.dp)
+                        .border(3.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                        .padding(5.dp)
+                        .background(Color(color), CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                )
+            }
         }
     }
 }

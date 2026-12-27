@@ -28,23 +28,7 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
     @Test
     fun `every page of a lesson fits`() {
         var ui by mutableStateOf(pages.values.first())
-        visit(pages, { ui = it }) { StudyScreen(StudyState.Ready(ui), NoActions, hinge = window.hinge) }
-    }
-
-    private object NoActions : StudyActions {
-        override fun play(move: Move) = Unit
-        override fun touch(square: Square) = Unit
-        override fun answer(index: Int) = Unit
-        override fun help() = Unit
-        override fun tryAgain() = Unit
-        override fun next() = Unit
-        override fun back() = Unit
-        override fun open(lesson: Lesson) = Unit
-        override fun again() = Unit
-        override fun none() = Unit
-        override fun sure(confidence: Confidence) = Unit
-        override fun changeView() = Unit
-        override fun leave() = Unit
+        visit(pages, { ui = it }) { StudyScreen(StudyState.Ready(ui), NoStudyActions, hinge = window.hinge) }
     }
 
     companion object {
@@ -82,4 +66,20 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun windows() = Windows
     }
+}
+
+internal object NoStudyActions : StudyActions {
+    override fun play(move: Move) = Unit
+    override fun touch(square: Square) = Unit
+    override fun answer(index: Int) = Unit
+    override fun help() = Unit
+    override fun tryAgain() = Unit
+    override fun next() = Unit
+    override fun back() = Unit
+    override fun open(lesson: Lesson) = Unit
+    override fun again() = Unit
+    override fun none() = Unit
+    override fun sure(confidence: Confidence) = Unit
+    override fun changeView() = Unit
+    override fun leave() = Unit
 }

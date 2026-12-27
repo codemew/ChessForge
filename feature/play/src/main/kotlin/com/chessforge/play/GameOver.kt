@@ -45,6 +45,8 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
 import com.chessforge.knowledge.Trap
 import com.chessforge.learn.THEMES
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOnce
 import com.chessforge.coach.R as PunR
 
 /** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
@@ -54,6 +56,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
     val mode = ui.mode
     // Between two people somebody always wins or shares.
     val isWon = result.winner != null && (mode !is GameMode.VersusComputer || result.winner == mode.humanSide)
+    SoundOnce("${ui.session.record.id} is over", if (isWon) Sound.WON else if (result.winner == null) Sound.DRAWN else Sound.LOST)
     ForgeBackground(
         // Keeps touches from reaching the board behind.
         Modifier.fillMaxSize().testTag("result").pointerInput(Unit) {},

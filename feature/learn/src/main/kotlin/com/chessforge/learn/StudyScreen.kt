@@ -59,6 +59,8 @@ import com.chessforge.knowledge.Sight
 import com.chessforge.knowledge.Step
 import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOnce
 import com.chessforge.study.CardChoice
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
@@ -347,10 +349,11 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             title,
             if (ui.played > 0 && !ui.isUnseen) stringResource(R.string.learn_find_more) else words(ui),
             next = if (stage.help > 0 && ui.played == 0) resources.hint(step) else null,
+            sound = if (stage.help > 0) Sound.HINT else if (ui.played > 0 && ui.kind != StudyKind.EXAMINATION) Sound.RIGHT else null,
             acts = waiting(ui, stage),
             beat = ui.number to ui.played,
         )
-        is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN, acts = listOf(Mood.SNEAKY), beat = ui.number)
+        is Step.Avoid -> CardContent(title, words(ui), next = if (stage.help > 0) stringResource(R.string.learn_trap_hint) else null, meaning = if (stage.help > 0) Meaning.CAREFUL else Meaning.PLAIN, sound = Sound.HINT.takeIf { stage.help > 0 }, acts = listOf(Mood.SNEAKY), beat = ui.number)
         is Step.Touch -> {
             val left = step.squares.size - ui.touched.size
             CardContent(
@@ -364,6 +367,7 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
                     else -> pluralStringResource(R.plurals.learn_touch_left, left, left)
                 },
                 progress = if (step.look?.isOpen == true) null else ui.touched.size to step.squares.size,
+                sound = if (ui.missed != null || ui.missedAll) Sound.WRONG else if (ui.touched.isNotEmpty()) Sound.RIGHT else null,
                 acts = when {
                     ui.missed != null || ui.missedAll -> listOf(Mood.WINCING, Mood.CURIOUS)
                     ui.touched.isNotEmpty() -> listOf(Mood.PLEASED, Mood.WATCHING)
@@ -377,6 +381,7 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             resources.placeWords(step, ui.touched.size, hearsAgain = stage.help > 0),
             next = if (ui.missed != null) stringResource(R.string.learn_place_wrong, "${ui.missed}") else null,
             progress = ui.touched.size to step.pieces.size,
+            sound = if (ui.missed != null) Sound.WRONG else if (ui.touched.isNotEmpty()) Sound.RIGHT else null,
             acts = when {
                 ui.missed != null -> listOf(Mood.WINCING, Mood.CURIOUS)
                 ui.touched.isNotEmpty() -> listOf(Mood.PLEASED, Mood.WATCHING)
@@ -388,6 +393,7 @@ private fun thinking(ui: StudyUi, stage: Stage.Thinking, actions: StudyActions):
             title,
             step.words,
             next = if (ui.ruledOut.isEmpty()) null else stringResource(R.string.learn_answer_wrong),
+            sound = if (ui.ruledOut.isEmpty()) null else Sound.WRONG,
             acts = if (ui.ruledOut.isEmpty()) listOf(Mood.CURIOUS) else listOf(Mood.WINCING, Mood.CURIOUS),
             beat = ui.number to ui.ruledOut.size,
             choices = ui.answers.map { index ->
@@ -407,7 +413,7 @@ private fun waiting(ui: StudyUi, stage: Stage.Thinking): List<Mood> = when {
 
 @Composable
 private fun done(ui: StudyUi, step: Step.Task, stage: Stage.Done): CardContent {
-    if (ui.kind == StudyKind.EXAMINATION) return CardContent(stringResource(R.string.learn_noted), stringResource(R.string.learn_noted_detail), acts = listOf(Mood.WATCHING))
+    if (ui.kind == StudyKind.EXAMINATION) return CardContent(stringResource(R.string.learn_noted), stringResource(R.string.learn_noted_detail), sound = Sound.MARK, acts = listOf(Mood.WATCHING))
     val seed = step.id.hashCode()
     val right = stringArrayResource(R.array.learn_right)
     return CardContent(
@@ -440,12 +446,14 @@ private fun done(ui: StudyUi, step: Step.Task, stage: Stage.Done): CardContent {
 private fun Finished(state: StudyState.Finished, actions: StudyActions) {
     val alone = state.outcomes.count { it == Outcome.ALONE }
     val isGood = !state.isForgotten
+    val hasPassed = isGood && (state.kind != StudyKind.EXAMINATION || state.isPassed)
+    SoundOnce("finished", if (hasPassed) Sound.FINISHED else Sound.WRONG)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 Hoot(
                     when {
-                        !isGood || state.kind == StudyKind.EXAMINATION && !state.isPassed -> listOf(Mood.COMFORTING)
+                        !hasPassed -> listOf(Mood.COMFORTING)
                         state.outcomes.isEmpty() || alone * 2 >= state.outcomes.size -> listOf(Mood.CELEBRATING)
                         else -> listOf(Mood.PLEASED, Mood.PROUD)
                     },

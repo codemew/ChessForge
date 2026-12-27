@@ -1,6 +1,7 @@
 package com.chessforge.analysis
 
 import com.chessforge.chess.Side
+import com.chessforge.engine.EngineSettings
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
 import com.chessforge.game.Coaching
@@ -115,7 +116,7 @@ class TeacherTest {
         // Every game gets an engine of its own, so that they can be played side by side.
         val talks = (1..4).map { seed ->
             async(Dispatchers.Default) {
-                val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+                val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!), EngineSettings(ignoresTime = true))
                 try {
                     val game = weakGame(engine, seed)
                     listOf(Coaching.LIVELY, Coaching.EVERYTHING).associateWith { talk(game, Analyst(engine), it) } to (game.plies.size + 1) / 2
@@ -158,7 +159,7 @@ class TeacherTest {
     }
 
     companion object {
-        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!), EngineSettings(ignoresTime = true))
         private val analyst = Analyst(engine)
         private val openings = Openings.load()
         private val traps = Traps.load()

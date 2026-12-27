@@ -49,7 +49,10 @@ fun StudyPage(
     hinge: Hinge? = null,
     below: (@Composable () -> Unit)? = null,
     board: @Composable (Modifier) -> Unit,
-) = StudyPage(boardId, header, buttons, { room -> CardSpace(card, room) }, modifier, hinge, below, board)
+) {
+    SoundOfCard(card)
+    StudyPage(boardId, header, buttons, { room -> CardSpace(card, room) }, modifier, hinge, below, board)
+}
 
 /**
  * The same with something else than a card between the board and the buttons.

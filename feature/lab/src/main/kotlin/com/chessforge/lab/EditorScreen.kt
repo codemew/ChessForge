@@ -55,6 +55,8 @@ import com.chessforge.design.PillButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.forge
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
@@ -144,15 +146,17 @@ private fun Palette(chosen: Piece?, onChoose: (Piece?) -> Unit) = FlowRow(
 @Composable
 private fun PaletteTile(isChosen: Boolean, name: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     val shape = MaterialTheme.shapes.small
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(shape)
-            // On the board's own colour, the one background both sides' pieces are drawn to stand out from.
-            .background(LocalBoardStyle.current.palette.dark)
-            .border(if (isChosen) 3.dp else 1.dp, if (isChosen) MaterialTheme.colorScheme.primary else MaterialTheme.forge.cardEdge, shape)
-            .selectable(isChosen, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = name },
-        Alignment.Center,
-    ) { content() }
+    Sounding(Sound.CHOOSE) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(shape)
+                // On the board's own colour, the one background both sides' pieces are drawn to stand out from.
+                .background(LocalBoardStyle.current.palette.dark)
+                .border(if (isChosen) 3.dp else 1.dp, if (isChosen) MaterialTheme.colorScheme.primary else MaterialTheme.forge.cardEdge, shape)
+                .selectable(isChosen, role = Role.RadioButton, onClick = onClick)
+                .semantics { contentDescription = name },
+            Alignment.Center,
+        ) { content() }
+    }
 }

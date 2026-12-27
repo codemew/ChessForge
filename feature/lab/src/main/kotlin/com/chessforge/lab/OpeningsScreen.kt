@@ -44,6 +44,8 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
 import com.chessforge.player.Mastery
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import com.chessforge.design.R as DesignR
 
 interface OpeningsActions {
@@ -117,7 +119,7 @@ private fun Repertoire(state: OpeningsUi, actions: OpeningsActions) = SectionCar
                 Modifier.weight(1f),
                 onClick = { actions.open(kept.line.moves) },
             )
-            ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, kept.line.name), { actions.drop(kept.line) })
+            Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, kept.line.name), { actions.drop(kept.line) }) }
         }
     }
 }
@@ -145,7 +147,7 @@ fun NotesScreen(notes: List<Note>?, actions: NotesActions, modifier: Modifier = 
                     ListRow(
                         Art.SCROLL, note.name, remember(note, notation) { notation.line(note.tree.start, note.tree.mainLine().take(12)) }, null, Modifier.weight(1f), onClick = { actions.open(note) },
                     )
-                    ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, note.name), { actions.delete(note) })
+                    Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, note.name), { actions.delete(note) }) }
                 }
             }
         }

@@ -53,6 +53,8 @@ import com.chessforge.player.LookBack
 import com.chessforge.player.Span
 import com.chessforge.player.Stretch
 import com.chessforge.player.change
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import com.chessforge.design.R as DesignR
@@ -285,7 +287,7 @@ private fun Ratings(ratings: List<Rating>, actions: RecordActions) {
                 Text(stringResource(R.string.progress_rating, rating.source, rating.value), style = MaterialTheme.typography.titleSmall)
                 Quiet(DateUtils.formatDateTime(LocalContext.current, rating.atMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_YEAR))
             }
-            ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.progress_rating_delete, rating.source, rating.value), { actions.delete(rating) })
+            Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.progress_rating_delete, rating.source, rating.value), { actions.delete(rating) }) }
         }
         SecondaryButton(stringResource(R.string.progress_rating_add), { asking = true })
     }

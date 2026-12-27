@@ -74,6 +74,9 @@ import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.player.Challenge
 import com.chessforge.player.Experience
 import com.chessforge.player.startLevel
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
+import com.chessforge.sound.Switching
 
 /** Null [side] lets chance decide when the game starts. */
 private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null), BLACK(Side.BLACK) }
@@ -159,18 +162,20 @@ fun NewComputerGameScreen(
         if (openings.isNotEmpty()) Section(stringResource(R.string.play_setup_opening)) { OpeningChoice(openings, opening, line?.second?.takeIf { opening == line.first }) { opening = it } }
         Section(stringResource(R.string.play_setup_clock)) { ClockChoice(time) { time = it } }
         ForgeCard(Modifier.fillMaxWidth()) {
-            Row(
-                // With a clock there is nothing to choose: time that has been spent cannot be given back.
-                Modifier.fillMaxWidth().toggleable(isTraining, enabled = clock == null, role = Role.Switch) { takebacks = it }.padding(14.dp),
-                Arrangement.spacedBy(14.dp),
-                Alignment.CenterVertically,
-            ) {
-                ArtImage(Art.BACK, 34.dp)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.play_setup_takebacks), style = MaterialTheme.typography.titleSmall)
-                    Quiet(stringResource(if (clock == null) R.string.play_setup_takebacks_detail else R.string.play_setup_takebacks_clock))
+            Switching(isTraining) {
+                Row(
+                    // With a clock there is nothing to choose: time that has been spent cannot be given back.
+                    Modifier.fillMaxWidth().toggleable(isTraining, enabled = clock == null, role = Role.Switch) { takebacks = it }.padding(14.dp),
+                    Arrangement.spacedBy(14.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    ArtImage(Art.BACK, 34.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.play_setup_takebacks), style = MaterialTheme.typography.titleSmall)
+                        Quiet(stringResource(if (clock == null) R.string.play_setup_takebacks_detail else R.string.play_setup_takebacks_clock))
+                    }
+                    Switch(isTraining, onCheckedChange = null, enabled = clock == null)
                 }
-                Switch(isTraining, onCheckedChange = null, enabled = clock == null)
             }
         }
         // A serious game has no coach, so there is nothing to choose.
@@ -232,17 +237,19 @@ private fun OpponentPicker(mode: GameMode.VersusComputer, suggested: Challenge?,
             val selected = each == opponent
             val shape = MaterialTheme.shapes.medium
             val description = stringResource(R.string.play_title_computer, stringResource(each.label), each.level.number)
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(shape)
-                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.forge.card)
-                    .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.forge.cardEdge, shape)
-                    .selectable(selected, role = Role.RadioButton) { onChange(each) }
-                    .semantics { contentDescription = description }
-                    .padding(vertical = 9.dp),
-                Alignment.Center,
-            ) { ArtImage(each.art, 38.dp) }
+            Sounding(Sound.CHOOSE) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .clip(shape)
+                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.forge.card)
+                        .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.forge.cardEdge, shape)
+                        .selectable(selected, role = Role.RadioButton) { onChange(each) }
+                        .semantics { contentDescription = description }
+                        .padding(vertical = 9.dp),
+                    Alignment.Center,
+                ) { ArtImage(each.art, 38.dp) }
+            }
         }
     }
 }

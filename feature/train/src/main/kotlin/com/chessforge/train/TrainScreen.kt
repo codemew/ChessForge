@@ -40,6 +40,7 @@ import com.chessforge.learn.StudyKind
 import com.chessforge.learn.THEMES
 import com.chessforge.learn.label
 import com.chessforge.player.Judgement
+import com.chessforge.sound.Switching
 import kotlin.math.roundToInt
 
 interface TrainActions {
@@ -139,26 +140,28 @@ private fun Thinking(state: TrainUi, actions: TrainActions) = SectionCard(string
             state.foreseen?.let { stringResource(R.string.train_foreseen, percent(it.share)) },
             onClick = { actions.train(StudyKind.CALCULATION) },
         )
-        Row(
-            Modifier.fillMaxWidth().toggleable(state.asksConfidence, role = Role.Switch, onValueChange = actions::askConfidence).padding(vertical = 8.dp),
-            Arrangement.spacedBy(14.dp),
-            Alignment.CenterVertically,
-        ) {
-            ArtImage(Art.DIE, 32.dp)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.train_confidence), style = MaterialTheme.typography.titleSmall)
-                Quiet(
-                    stringResource(
-                        when (state.judgement) {
-                            Judgement.OVERCONFIDENT -> R.string.train_overconfident
-                            Judgement.HESITANT -> R.string.train_hesitant
-                            Judgement.SOUND -> R.string.train_sound
-                            null -> R.string.train_confidence_detail
-                        },
-                    ),
-                )
+        Switching(state.asksConfidence) {
+            Row(
+                Modifier.fillMaxWidth().toggleable(state.asksConfidence, role = Role.Switch, onValueChange = actions::askConfidence).padding(vertical = 8.dp),
+                Arrangement.spacedBy(14.dp),
+                Alignment.CenterVertically,
+            ) {
+                ArtImage(Art.DIE, 32.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.train_confidence), style = MaterialTheme.typography.titleSmall)
+                    Quiet(
+                        stringResource(
+                            when (state.judgement) {
+                                Judgement.OVERCONFIDENT -> R.string.train_overconfident
+                                Judgement.HESITANT -> R.string.train_hesitant
+                                Judgement.SOUND -> R.string.train_sound
+                                null -> R.string.train_confidence_detail
+                            },
+                        ),
+                    )
+                }
+                Switch(state.asksConfidence, onCheckedChange = null)
             }
-            Switch(state.asksConfidence, onCheckedChange = null)
         }
     }
 }

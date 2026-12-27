@@ -60,6 +60,8 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
 import com.chessforge.knowledge.JournalTheme
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import com.chessforge.design.R as DesignR
 
 interface JournalActions {
@@ -169,7 +171,7 @@ fun EntryScreen(entry: JournalEntry?, actions: EntryActions, modifier: Modifier 
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.progress_delete_title)) },
         text = { Text(stringResource(R.string.progress_delete_detail)) },
-        confirmButton = { TextButton({ asking = false; actions.delete() }) { Text(stringResource(R.string.progress_delete)) } },
+        confirmButton = { Sounding(Sound.REMOVE) { TextButton({ asking = false; actions.delete() }) { Text(stringResource(R.string.progress_delete)) } } },
         dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.progress_keep)) } },
     )
 }

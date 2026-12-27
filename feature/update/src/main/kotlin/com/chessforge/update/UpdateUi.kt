@@ -43,6 +43,7 @@ import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
+import com.chessforge.sound.Switching
 
 interface UpdateActions {
     fun check()
@@ -98,15 +99,17 @@ fun UpdateSettings(
             },
         ),
     )
-    if (settings.updates == UpdateMode.AUTOMATIC) Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(settings.updatesOnMobileData, role = Role.Switch) { on ->
-            onChange { it.copy(updatesOnMobileData = on) }
-        },
-        Arrangement.spacedBy(16.dp),
-        Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.update_mobile_data), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(settings.updatesOnMobileData, onCheckedChange = null)
+    if (settings.updates == UpdateMode.AUTOMATIC) Switching(settings.updatesOnMobileData) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(settings.updatesOnMobileData, role = Role.Switch) { on ->
+                onChange { it.copy(updatesOnMobileData = on) }
+            },
+            Arrangement.spacedBy(16.dp),
+            Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.update_mobile_data), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(settings.updatesOnMobileData, onCheckedChange = null)
+        }
     }
     if (arrival == Arrival.AFTER_PERMISSION && state !is UpdateState.Ready) {
         Quiet(stringResource(R.string.update_permission))

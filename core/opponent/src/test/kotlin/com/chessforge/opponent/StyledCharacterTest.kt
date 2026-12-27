@@ -1,11 +1,10 @@
 package com.chessforge.opponent
 
-import com.chessforge.knowledge.Ambushes
-import com.chessforge.knowledge.Ambush
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
+import com.chessforge.engine.EngineSettings
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
 import com.chessforge.game.ComputerDecision
@@ -14,6 +13,8 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.StockfishOpponent
 import com.chessforge.game.Style
+import com.chessforge.knowledge.Ambush
+import com.chessforge.knowledge.Ambushes
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
@@ -121,7 +122,7 @@ class StyledCharacterTest {
     }
 
     companion object {
-        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!), EngineSettings(ignoresTime = true))
         private val library by lazy { Library(Repertoire.load(), Openings.load(), Traps.load()) }
 
         @AfterClass @JvmStatic

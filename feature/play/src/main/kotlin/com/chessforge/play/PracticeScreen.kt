@@ -44,6 +44,8 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.player.Outcome
 import com.chessforge.player.theme
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOnce
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
@@ -159,6 +161,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
             else -> emptyList()
         },
         acts = hintActs(step.step),
+        sound = Sound.HINT,
     )
     is PracticeStep.NotYet -> CardContent(stringResource(R.string.play_practice_not_yet), checkNotNull(remark).short, remark.more, remark.meaning, acts = listOf(Mood.WINCING, Mood.COMFORTING), beat = step)
     is PracticeStep.Solved -> {
@@ -181,6 +184,7 @@ private fun cardContent(ui: PracticeUi, remark: Remark?, actions: PracticeAction
 private fun Finished(state: PracticeState.Finished, actions: PracticeActions) {
     val outcomes = state.outcomes
     val alone = outcomes.count { it == Outcome.ALONE }
+    if (outcomes.isNotEmpty()) SoundOnce("finished", if (alone > 0) Sound.FINISHED else Sound.WRONG)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {

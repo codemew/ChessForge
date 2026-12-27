@@ -14,7 +14,8 @@ for each level.
 Added after phase 8, when the app was searched for gaps: clocks against the computer, draw offers, and strong levels that resign what is
 lost. The clock does not change how strong a level is, as none thinks for more than two seconds. A newcomer is asked how well they play, and
 whoever only wins, or only loses, changes level faster. Then came reminders to play, with puns and a tune of their own, and a
-sliding switch between the flat board and the one on a table.
+sliding switch between the flat board and the one on a table. And as the app was too quiet: sounds for the pieces, for everything that
+can be pressed, for right and wrong, and for Hoot's jokes.
 
 Left out on purpose: PGN import, haptics beyond a light tick on each move.
 

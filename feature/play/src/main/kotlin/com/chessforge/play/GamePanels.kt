@@ -78,6 +78,8 @@ import com.chessforge.game.DrawOffer
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.Style
+import com.chessforge.sound.LocalSounds
+import com.chessforge.sound.Sound
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
@@ -196,16 +198,22 @@ private fun FriendCard(ui: GameUiState, mode: GameMode, side: Side, toMove: Bool
 
 /** The last seconds are shown in tenths and in the colour for a mistake. */
 private val Hurry: Duration = 20.seconds
+private val LastSeconds: Duration = 10.seconds
 
 @Composable
 private fun ClockFace(ui: GameUiState, side: Side) {
     val session = ui.session
     var left by remember(session) { mutableStateOf(session.timeLeft(side) ?: Duration.ZERO) }
+    val sounds = LocalSounds.current
+    val isOwn = (ui.mode as? GameMode.VersusComputer)?.let { it.humanSide == side } ?: true
     if (session.runningClock == side) {
         LaunchedEffect(session) {
             while (left > Duration.ZERO) {
                 delay(100)
+                val before = left
                 left = session.timeLeft(side) ?: Duration.ZERO
+                // Nobody has to hurry because of the computer's clock.
+                if (isOwn) clockSound(before, left)?.let(sounds::play)
             }
         }
     }
@@ -218,6 +226,13 @@ private fun ClockFace(ui: GameUiState, side: Side) {
         style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
         maxLines = 1,
     )
+}
+
+/** What a clock says while it runs from [before] to [now]: a warning when time gets short, and every one of the last seconds. */
+internal fun clockSound(before: Duration, now: Duration): Sound? = when {
+    before >= Hurry && now < Hurry -> Sound.HURRY
+    now < LastSeconds && before.inWholeSeconds != now.inWholeSeconds -> Sound.TICK
+    else -> null
 }
 
 internal fun clockText(left: Duration): String {

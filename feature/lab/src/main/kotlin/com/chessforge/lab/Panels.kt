@@ -67,6 +67,7 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.forge
 import com.chessforge.engine.EngineLine
 import com.chessforge.player.Tally
+import com.chessforge.sound.Switching
 import kotlin.math.roundToInt
 
 @Composable
@@ -192,14 +193,16 @@ private fun MoveToken(token: Token, isCurrent: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun EnginePanel(ui: LabUi, actions: LabActions, modifier: Modifier) = Panel(modifier, "engine") {
     val engine = ui.engine
-    Row(
-        Modifier.fillMaxWidth().toggleable(engine.isOn, role = Role.Switch, onValueChange = actions::ask).defaultMinSize(minHeight = 48.dp),
-        Arrangement.spacedBy(12.dp),
-        Alignment.CenterVertically,
-    ) {
-        ArtImage(Art.FISH, 32.dp)
-        Text(stringResource(R.string.lab_ask), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Switch(engine.isOn, onCheckedChange = null)
+    Switching(engine.isOn) {
+        Row(
+            Modifier.fillMaxWidth().toggleable(engine.isOn, role = Role.Switch, onValueChange = actions::ask).defaultMinSize(minHeight = 48.dp),
+            Arrangement.spacedBy(12.dp),
+            Alignment.CenterVertically,
+        ) {
+            ArtImage(Art.FISH, 32.dp)
+            Text(stringResource(R.string.lab_ask), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Switch(engine.isOn, onCheckedChange = null)
+        }
     }
     if (!engine.isOn) {
         Quiet(stringResource(R.string.lab_ask_detail))

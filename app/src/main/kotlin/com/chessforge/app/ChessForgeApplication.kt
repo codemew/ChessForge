@@ -32,6 +32,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
         container.reviews.refresh()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                container.sounds.prepare()
                 reminders.onOpen()
                 updater?.onReturn()
             }

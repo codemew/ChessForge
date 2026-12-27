@@ -194,7 +194,7 @@ class Reminders(
         /** Follows the volume for notifications, and is silent whenever they are. */
         internal val SOUND: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
-        /** ChessForge's own tune; `tools/tune.py` composes it. By name, as numbers change from one version to the next. */
+        /** ChessForge's own tune; `tools/sounds.py` composes it. By name, as numbers change from one version to the next. */
         internal fun tune(context: Context): Uri = Uri.Builder().scheme(ContentResolver.SCHEME_ANDROID_RESOURCE).authority(context.packageName)
             .appendPath("raw").appendPath(context.resources.getResourceEntryName(R.raw.hoot_tune)).build()
     }

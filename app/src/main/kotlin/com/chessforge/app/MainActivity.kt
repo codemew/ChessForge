@@ -2,6 +2,7 @@ package com.chessforge.app
 
 import android.content.Intent
 import android.graphics.Color
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -32,6 +33,7 @@ import com.chessforge.settings.toBoardStyle
 import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toDetail
 import com.chessforge.settings.toMoveNotation
+import com.chessforge.sound.WithSounds
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -42,6 +44,8 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // What the keys at the side change, also while nothing can be heard.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         val container = (application as ChessForgeApplication).container
         // After a rotation or a restart the intent is still there, but it has been dealt with.
         if (savedInstanceState == null) receive(intent)
@@ -104,7 +108,7 @@ class MainActivity : ComponentActivity() {
             LocalCoachDetail provides settings.coachDetail.toDetail(strength),
             LocalGaze provides remember { Gaze() },
         ) {
-            ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { ChessForgeApp(container, this) }
+            ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { WithSounds(container.sounds) { ChessForgeApp(container, this) } }
         }
     }
 }

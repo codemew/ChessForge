@@ -32,6 +32,9 @@ and every evaluation comes from Stockfish.
   very move. How well that works is [measured](docs/PLAYER_MODEL.md#the-twin-as-an-opponent).
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat: a switch marked 2D and 3D slides between them.
+- **Sounds of its own**, 35 of them: wood on wood for the pieces, bells for what you got right, a calm "not yet", a ticking clock, and
+  a different click for a choice, a switch, a new page and the way back. All, only those of the game, or none; and none while
+  the phone is silent.
 - **Reminders, if you like**: now and then, or on every day on which you have not been here yet, Hoot hoots a tune of his own and
   makes a pun. He never does so twice a day, goes by when you usually play, and stops if you don't feel like it.
 - **Professor Hoot**, an owl who is alive: he follows the pieces with his eyes and has a look for every move, yours and
@@ -147,8 +150,8 @@ The layout tests save screenshots in `build/screenshots` of `app`, `feature/play
 app/              navigation, folds, sharing
 feature/          play, learn, train, lab (what if, openings), library, progress, settings, update and
                   remind (what happens while the app is closed)
-ui/               design (theme), board (chessboard), coach (its words), study (pages with a board and a card),
-                  testing (windows for layout tests)
+ui/               sound (what is heard), design (theme), board (chessboard), coach (its words),
+                  study (pages with a board and a card), testing (windows for layout tests)
 core/             chess (rules), engine (UCI), game (session, levels), knowledge (openings, traps, academy),
                   opponent (playing styles, the Twin),
                   analysis (coach, review), player (Chess Twin, practice), data (storage)
