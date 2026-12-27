@@ -39,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w1400dp-h1480dp-port-mdpi")
+@Config(qualifiers = "w1400dp-h1900dp-port-mdpi")
 class HootTest {
 
     @get:Rule val compose = createComposeRule()
@@ -134,6 +134,23 @@ class HootTest {
         val seen = (1..600).map { rig.advance(1 / 60f, Offset.Zero, isTalking = false); rig.mood }
         assertThat(seen.distinct()).containsExactly(Mood.SHOCKED, Mood.LAUGHING, Mood.COMFORTING).inOrder()
         assertThat(seen.last()).isEqualTo(Mood.COMFORTING)
+    }
+
+    @Test
+    fun `a second thought changes how he ends, and not how he began`() {
+        fun Rig.moods(seconds: Int) = (1..seconds * 60).map { advance(1 / 60f, Offset.Zero, isTalking = false); mood }.distinct()
+        val early = Rig(Mood.WATCHING).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(1) }
+        val time = early.time
+        early.goOnWith(listOf(Mood.RELIEVED, Mood.PROUD))
+        assertThat(early.time).isEqualTo(time)
+        assertThat(early.moods(5)).containsExactly(Mood.RELIEVED, Mood.PROUD).inOrder()
+        // Even when the beginning is long over.
+        val late = Rig(Mood.WATCHING).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(8) }
+        late.goOnWith(listOf(Mood.RELIEVED, Mood.PROUD))
+        assertThat(late.moods(5)).containsExactly(Mood.PROUD)
+        // Something altogether different begins at once.
+        late.goOnWith(listOf(Mood.WINCING, Mood.WATCHING))
+        assertThat(late.mood).isEqualTo(Mood.WINCING)
     }
 
     @Test

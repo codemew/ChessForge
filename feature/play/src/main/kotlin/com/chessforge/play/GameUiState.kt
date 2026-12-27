@@ -7,12 +7,14 @@ import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.Ground
 import com.chessforge.analysis.Line
 import com.chessforge.analysis.MoveReview
+import com.chessforge.analysis.Quality
 import com.chessforge.analysis.points
 import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
+import com.chessforge.coach.Phrasebook
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
@@ -45,8 +47,17 @@ data class GameUiState(
     val trap: Trap? = null,
     /** What the player wrote in the journal during this game: after how many moves, and what. */
     val written: List<Pair<Int, String>> = emptyList(),
+    /** Everything the coach has thought about moves of this game, by their number. Some may have been taken back since. */
+    val judgements: Map<Int, MoveReview> = emptyMap(),
+    val noticed: Noticed = Noticed.NOTHING,
+    /** Keeps the professor from repeating himself. */
+    val phrases: Phrasebook = Phrasebook(session.record.id.hashCode()),
 ) {
     val game: Game get() = session.game
+
+    /** How good the player's moves were, by their number, as far as somebody has watched. */
+    val verdicts: Map<Int, Quality>
+        get() = judgements.filter { (ply, review) -> game.plies.getOrNull(ply - 1)?.let { it.move == review.move && it.before == review.position } == true }.mapValues { it.value.quality }
     val mode: GameMode get() = session.mode
 
     /** What the player was sent into, in a training game that began with something lurking. */

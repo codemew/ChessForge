@@ -32,7 +32,9 @@ and every evaluation comes from Stockfish.
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat with one tap.
 - **Professor Hoot**, an owl who is alive: he follows the pieces with his eyes and has a look for every move, yours and
-  theirs, from a proud nod to his cap flying off. His face never gives away that there is something to find. Tap him for a joke.
+  theirs. He rubs his wings at a fork, holds his breath when you offer a piece, wipes his brow when one gets away, and greets
+  41 famous variations by name. He notices when you leave your usual opening, when you are on a run, and when you have come back
+  from behind. His face never gives away that there is something to find. Tap him for a joke.
 - **A coach with a dial** from asleep to chatty. A hint starts with a question, then shows where to look, and explains the
   move last. After a mistake you can take the move back, ask why, or play on. He knows when you have been in the same
   position before.
@@ -58,7 +60,7 @@ and every evaluation comes from Stockfish.
   other side will answer; and playing in your head, from setting up a position from words to solving one you are only told about.
   If you like, Hoot asks how sure you are before he tells you whether you were right.
 - **Endgames** to win or hold against Stockfish at full strength, and **famous games** that stop before their great moves.
-- **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask. Set up any
+- **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask and Hoot looking on. Set up any
   position, save your ideas, play on from there.
 - **Openings**: find any of 3,900 by name, code or moves, see why its moves are played, and learn your own repertoire by heart.
 - **Your games from elsewhere**: import PGN from a file, the clipboard or another app, review it, and make its decisions again.

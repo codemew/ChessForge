@@ -10,6 +10,7 @@ import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.Teacher
 import com.chessforge.chess.Move
+import com.chessforge.coach.Phrasebook
 import com.chessforge.data.GameRepository
 import com.chessforge.data.JournalRepository
 import com.chessforge.data.ReviewRepository
@@ -25,14 +26,20 @@ import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.OpeningNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +72,8 @@ class GameViewModel(
     /** The player has fallen for an ambush, or walked past it, after thinking for some time. */
     private val onAmbush: (Ambush, hasFallen: Boolean, millis: Long) -> Unit = { _, _, _ -> },
     private val reviewAt: Int? = null,
+    /** What there is to notice about the opening of this game, if anything. */
+    private val loreFor: suspend (GameRecord) -> Lore? = { null },
 ) : ViewModel() {
 
     private data class Viewing(val ply: Int? = null, val flipped: Boolean = false, val blindfold: Boolean = false)
@@ -136,11 +145,13 @@ class GameViewModel(
         }
         // Only a coach that speaks during the game needs to know what went wrong before.
         val known = if (coach == null) flowOf(emptyMap<Cause, Int>() to null) else reviews.player.map { player -> player.weaknesses.associate { it.cause to it.games } to player.focus }
+        val phrases = Phrasebook(record.id.hashCode())
         combine(session.state, viewing, games.saveFailed, coachState, reviewing) { state, viewing, saveFailed, advice, review ->
             val ply = viewing.ply?.takeIf { it < state.game.plies.size }
             GameUiState(state, ply, viewing.flipped, saveFailed, viewing.blindfold, advice, review)
         }.combine(known) { ui, (mistakes, aim) -> ui.copy(knownMistakes = mistakes, aim = aim) }
-            .combine(coach?.judged ?: MutableStateFlow(null)) { ui, judged -> ui.copy(judged = judged) }
+            .combine((coach?.judged ?: MutableStateFlow(null)).withThoseBefore()) { ui, (judged, before) -> ui.copy(judged = judged, judgements = before, phrases = phrases) }
+            .combine(notices(record, session.state.map { it.game })) { ui, noticed -> ui.copy(noticed = noticed) }
             .combine(session.state.map { it.game }.distinctUntilChanged().map { game -> teacher?.takeIf { game.isOver }?.fallenFor(game) }) { ui, trap ->
                 ui.copy(trap = trap)
             }
@@ -148,6 +159,19 @@ class GameViewModel(
                 GameScreenState.Ready(ui.copy(written = written))
             }
             .collect { mutableState.value = it }
+    }
+
+    /** What was judged last, and everything before it. */
+    private fun Flow<MoveReview?>.withThoseBefore(): Flow<Pair<MoveReview?, Map<Int, MoveReview>>> =
+        runningFold<MoveReview?, Pair<MoveReview?, Map<Int, MoveReview>>>(null to emptyMap()) { (_, known), review -> review to if (review == null) known else known + (review.ply to review) }
+
+    /** What is remarkable about the opening after every move. Found out aside, as nobody should wait for it. */
+    private fun notices(record: GameRecord, games: Flow<Game>): Flow<Noticed> {
+        val side = (record.mode as? GameMode.VersusComputer)?.humanSide ?: return flowOf(Noticed.NOTHING)
+        return flow {
+            val lore = loreFor(record)
+            if (lore != null) emitAll(games.distinctUntilChanged().map { lore.about(it, side) })
+        }.flowOn(Dispatchers.Default).onStart { emit(Noticed.NOTHING) }
     }
 
     private inner class CoachLog(private val gameId: String) : Coach.Log {

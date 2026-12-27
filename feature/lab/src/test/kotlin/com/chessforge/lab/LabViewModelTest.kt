@@ -20,6 +20,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Traps
+import com.chessforge.knowledge.Variations
 import com.google.common.truth.Truth.assertThat
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -76,7 +77,7 @@ class LabViewModelTest {
 
     private fun moves(vararg uci: String) = uci.map(Move::parseUci)
     private fun move(uci: String) = Move.parseUci(uci)
-    private fun open(source: LabSource) = LabViewModel(source, storage.games, storage.notebook, Analyst(engine), { books }).also { it.setVisible(true) }
+    private fun open(source: LabSource) = LabViewModel(source, storage.games, storage.notebook, Analyst(engine), { books }, variations = { famous }).also { it.setVisible(true) }
 
     private suspend fun LabViewModel.await(what: String, isThere: (LabUi) -> Boolean): LabUi = withTimeoutOrNull(5.seconds) {
         while (state.value?.let(isThere) != true) delay(5)
@@ -138,6 +139,14 @@ class LabViewModelTest {
         lab.follow(judged.engine.lines.first())
         val followed = lab.await("its move") { it.path.size == 1 }
         assertThat(followed.branch!!.marks).containsExactly(ENGINE_MARK)
+        // Its own move needs no judge, but the player's do, once they are on the board.
+        assertThat(lab.await("the end of thinking") { !it.engine.isWorking }.engine.last).isNull()
+        lab.back()
+        lab.goTo(moves("h2h3"))
+        assertThat(lab.await("the verdict") { it.engine.last != null }.engine.last!!.move).isEqualTo(move("h2h3"))
+        lab.back()
+        assertThat(lab.state.value!!.engine.last).isNull()
+        lab.forward()
         lab.await("the end of thinking") { !it.engine.isWorking }
         lab.ask(false)
         val before = engine.searches
@@ -170,6 +179,11 @@ class LabViewModelTest {
         lab.play(move("b8c6"))
         lab.play(move("f1c4"))
         assertThat(lab.await("the Italian Game") { it.opening?.guide != null }.opening!!.guide!!.id).isEqualTo("italian")
+        assertThat(lab.state.value!!.opening!!.entered).isNull()
+        for (move in moves("g8f6", "f3g5", "d7d5", "e4d5", "f6d5", "g5f7")) lab.play(move)
+        assertThat(lab.await("the Fried Liver") { it.opening?.entered?.remark != null }.opening!!.entered!!.remark).startsWith("The Fried Liver!")
+        lab.goTo(lab.state.value!!.path.take(5))
+        lab.await("the Italian Game again") { it.opening?.guide != null }
         lab.keep(Side.WHITE)
         assertThat(lab.await("the kept line") { it.opening?.kept?.isNotEmpty() == true }.opening!!.kept.single().side).isEqualTo(Side.WHITE)
         lab.keep(Side.WHITE)
@@ -216,5 +230,6 @@ class LabViewModelTest {
 
     private companion object {
         val books by lazy { Openings.load() to Traps.load() }
+        val famous by lazy { Variations.load() }
     }
 }

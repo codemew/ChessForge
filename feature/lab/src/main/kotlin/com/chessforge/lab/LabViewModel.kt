@@ -14,6 +14,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.MoveTree
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
+import com.chessforge.coach.Phrasebook
 import com.chessforge.data.GameRepository
 import com.chessforge.data.NotebookRepository
 import com.chessforge.data.RepertoireLine
@@ -23,15 +24,18 @@ import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.knowledge.Continuation
 import com.chessforge.knowledge.NamedOpening
+import com.chessforge.knowledge.NamedVariation
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.OpeningNames
 import com.chessforge.knowledge.OpeningTree
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Trap
 import com.chessforge.knowledge.Traps
+import com.chessforge.knowledge.Variations
 import com.chessforge.player.OwnOpenings
 import com.chessforge.player.Tally
 import java.util.UUID
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +66,8 @@ data class EngineUi(
     val lines: List<EngineLine> = emptyList(),
     /** The player's own ideas here, judged. */
     val ideas: List<MoveReview> = emptyList(),
+    /** The move that led here, judged, if it was the player's own idea. */
+    val last: MoveReview? = null,
 )
 
 /** What is known about the opening on the board. */
@@ -79,6 +85,8 @@ data class OpeningUi(
     val own: Map<Move, Tally>,
     /** The sides for which this very line is kept. */
     val kept: List<RepertoireLine>,
+    /** The variation that begins with the last move. */
+    val entered: NamedVariation? = null,
 )
 
 @Immutable
@@ -98,6 +106,8 @@ data class LabUi(
     val opening: OpeningUi? = null,
     val noteId: String? = null,
     val isSaved: Boolean = true,
+    /** Keeps Professor Hoot from repeating himself. */
+    val phrases: Phrasebook = Phrasebook(0),
 ) {
     val position: Position by lazy(LazyThreadSafetyMode.PUBLICATION) { tree.position(path) }
     val lastMove: Move? get() = path.lastOrNull()
@@ -107,6 +117,9 @@ data class LabUi(
     /** How many moves have been made since the real game was left; 0 while still in it. */
     val departure: Int get() = path.size - path.zip(game).takeWhile { (a, b) -> a == b }.size
     val isInGame: Boolean get() = game.isNotEmpty() && departure == 0
+
+    /** Whether the last move was put there by Stockfish. */
+    val isEngineMove: Boolean get() = !isInGame && ENGINE_MARK in branch?.marks.orEmpty()
 }
 
 /**
@@ -120,6 +133,8 @@ class LabViewModel(
     private val analyst: Analyst,
     private val openings: suspend () -> Pair<Openings, Traps>,
     startPanel: LabPanel = LabPanel.MOVES,
+    /** Knows the famous variations. */
+    private val variations: () -> Variations? = { null },
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow<LabUi?>(null)
@@ -137,13 +152,13 @@ class LabViewModel(
 
     init {
         viewModelScope.launch {
-            mutableState.value = open().copy(panel = startPanel)
+            mutableState.value = open().copy(panel = startPanel, phrases = Phrasebook(Random.nextInt()))
             moved()
         }
         viewModelScope.launch {
             val (openings, traps) = openings()
             known = withContext(Dispatchers.Default) { Triple(openings, traps, OpeningTree(OpeningNames.instance)) }
-            own = withContext(Dispatchers.Default) { OwnOpenings(games.loadAll().mapNotNull { record -> record.mode.ownSide?.let { it to record.game } }) }
+            own = withContext(Dispatchers.Default) { OwnOpenings(Side.entries.flatMap { side -> games.beginnings(side, OwnOpenings.PLIES).map { side to it } }) }
             lookUp()
         }
         viewModelScope.launch {
@@ -215,7 +230,7 @@ class LabViewModel(
     fun returnToGame() = state.value?.let { goTo(it.path.take(it.path.size - it.departure)) } ?: Unit
 
     private fun change(ui: LabUi) {
-        mutableState.value = ui.copy(opening = null, engine = ui.engine.copy(lines = emptyList(), ideas = emptyList(), isWorking = false))
+        mutableState.value = ui.copy(opening = null, engine = ui.engine.copy(lines = emptyList(), ideas = emptyList(), last = null, isWorking = false))
         moved()
     }
 
@@ -280,7 +295,10 @@ class LabViewModel(
                 analyst.ponder(ui.tree.start, ui.path) { lines ->
                     update { it.copy(lines = lines) }
                     // The player's own ideas come before a deeper look at the engine's.
-                    if (isFirst) judge(ui) { ideas -> update { it.copy(ideas = ideas) } }
+                    if (isFirst) {
+                        judgeLast(ui)?.let { last -> update { it.copy(last = last) } }
+                        judge(ui) { ideas -> update { it.copy(ideas = ideas) } }
+                    }
                     isFirst = false
                 }
             } catch (_: EngineException) {
@@ -290,15 +308,22 @@ class LabViewModel(
         }
     }
 
+    /** The game as far as the board shows it. Null if it is over, or would have ended before by the rules. */
+    private fun gameAt(ui: LabUi): Game? = try {
+        ui.path.fold(Game.new(ui.tree.start)) { game, move -> game.play(move) }.takeIf { !it.isOver }
+    } catch (_: IllegalMoveException) {
+        null
+    }
+
+    /** The move that led here. What was played in the game, or suggested by Stockfish itself, needs no judge. */
+    private suspend fun judgeLast(ui: LabUi): MoveReview? {
+        if (ui.path.isEmpty() || ui.isInGame || ui.isEngineMove) return null
+        return analyst.review(gameAt(ui) ?: return null, ui.path.size, Effort.LIVE)
+    }
+
     private suspend fun judge(ui: LabUi, onFound: (List<MoveReview>) -> Unit) {
         val ideas = ui.next.filter { ENGINE_MARK !in it.marks }.take(IDEAS)
-        val game = try {
-            ui.path.fold(Game.new(ui.tree.start)) { game, move -> game.play(move) }
-        } catch (_: IllegalMoveException) {
-            // By the rules the game would have ended before.
-            return
-        }
-        if (game.isOver) return
+        val game = gameAt(ui) ?: return
         val judged = mutableListOf<MoveReview>()
         for (idea in ideas) {
             judged += analyst.review(game.play(idea.move), ui.path.size + 1, Effort.LIVE)
@@ -320,7 +345,8 @@ class LabViewModel(
     }
 
     private fun describe(ui: LabUi, openings: Openings, traps: Traps, tree: OpeningTree): OpeningUi {
-        val named = (ui.path.size downTo 1).firstNotNullOfOrNull { count -> openings.nameOf(ui.tree.position(ui.path.take(count)))?.let { it to count } }
+        val names = ui.path.indices.map { openings.nameOf(ui.tree.position(ui.path.take(it + 1))) }
+        val named = names.indices.reversed().firstNotNullOfOrNull { index -> names[index]?.let { it to index + 1 } }
         val name = named?.first
         return OpeningUi(
             name,
@@ -331,6 +357,7 @@ class LabViewModel(
             continuations = tree.next(ui.path),
             own = own?.at(ui.position).orEmpty(),
             kept = kept.filter { it.moves == ui.path },
+            entered = variations()?.enteredWith(names),
         )
     }
 

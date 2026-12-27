@@ -21,6 +21,7 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
+import com.chessforge.knowledge.NamedVariation
 import com.chessforge.knowledge.Trap
 import com.chessforge.knowledge.Traps
 import com.chessforge.play.TestGames.back
@@ -38,7 +39,7 @@ abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
     override fun isLight(situation: String) = situation == "middlegame" || situation.startsWith("hint") || situation.startsWith("review")
 
     override fun isPictured(situation: String) =
-        situation in PICTURED || situation.startsWith("talk") && !situation.endsWith("text") && !situation.endsWith("board")
+        situation in PICTURED || situation.startsWith("famous") || situation.startsWith("talk") && !situation.endsWith("text") && !situation.endsWith("board")
 
     protected fun visit(situations: Map<String, GameUiState>) {
         var ui by mutableStateOf(situations.values.first())
@@ -124,6 +125,8 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
         "warning 3" to TestGames.warning(3),
         "their turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O"), TestGames.computer.copy(coaching = Coaching.MISTAKES), ComputerStatus.THINKING),
         "your turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 Bxf2 Rxf2 Ng4 h3 Nxf2"), TestGames.computer.copy(coaching = Coaching.LIVELY)),
+        "famous variation" to TestGames.ui(TestGames.game("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"), TestGames.computer.copy(coaching = Coaching.LIVELY))
+            .copy(noticed = Noticed(10, NamedVariation("Stonewall Variation", "The Stonewall. Pawns like bricks, and a lonely bishop behind them."))),
         "aim" to TestGames.ui(mode = TestGames.computer.copy(coaching = Coaching.LIVELY, style = Style.TRAPPER)).copy(aim = Cause.LEFT_LOOSE),
         "asleep" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6")),
     )

@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
@@ -62,6 +63,17 @@ internal data class GameEntity(
     @ColumnInfo(name = "ply_count") val plyCount: Int,
     @ColumnInfo(name = "is_over") val isOver: Boolean,
 )
+
+/** What it takes to know how a finished game began and ended. */
+internal data class PlayedMoves(val moves: String, val winner: Side?, @ColumnInfo(name = "end_reason") val endReason: EndReason)
+
+/** The game after its first [plies] moves, with the result it had in the end. Null if it is damaged. */
+internal fun PlayedMoves.beginning(plies: Int): Game? = try {
+    val first = words(moves).take(plies).map(Move::parseUci)
+    Game.restore(Position.START, first, List(first.size) { null }, emptyList(), GameResult(winner, endReason))
+} catch (_: IllegalArgumentException) {
+    null
+}
 
 internal fun GameRecord.toEntity(): GameEntity {
     val computer = mode as? GameMode.VersusComputer

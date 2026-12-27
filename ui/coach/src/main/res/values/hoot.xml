@@ -1,0 +1,663 @@
+<resources>
+    <!-- What Professor Hoot says in passing while he watches. Before a move has been judged, his words must not tell whether it was good,
+         and never that there is something to find. -->
+
+    <!-- The player’s own moves, by what kind of move it is; see Deed. -->
+    <string-array name="hoot_own_underpromotion">
+        <item>A crown? No, thank you. How original.</item>
+        <item>Everybody asks for a queen. Not you.</item>
+        <item>Now that is a rare bird.</item>
+    </string-array>
+    <string-array name="hoot_own_promotion">
+        <item>From tiny steps to a crown!</item>
+        <item>A pawn with a career!</item>
+        <item>They grow up so fast.</item>
+        <item>All hail the new queen!</item>
+        <item>That pawn has earned its crown.</item>
+    </string-array>
+    <string-array name="hoot_own_double_check">
+        <item>Two checks at once! Run, king, run.</item>
+        <item>Check, and check again!</item>
+        <item>One from the front, one from behind.</item>
+    </string-array>
+    <string-array name="hoot_own_en_passant">
+        <item>En passant! My favourite party trick.</item>
+        <item>Caught in passing.</item>
+        <item>Yes, that is allowed. I looked it up.</item>
+        <item>Blink, and the pawn is gone.</item>
+    </string-array>
+    <string-array name="hoot_own_castling">
+        <item>Home, sweet home.</item>
+        <item>Snug as an owl in an oak.</item>
+        <item>King in, door shut.</item>
+        <item>The rook gets some fresh air.</item>
+        <item>Two pieces, one move. Good value.</item>
+        <item>Hoo locks the door? The rook does.</item>
+    </string-array>
+    <string-array name="hoot_own_offer">
+        <item>Take it if you dare!</item>
+        <item>I held my breath. It works!</item>
+        <item>A gift with strings attached.</item>
+        <item>Generous today, aren’t we?</item>
+        <item>Brave, and right.</item>
+        <item>Somebody will regret unwrapping that.</item>
+    </string-array>
+    <string-array name="hoot_own_fork">
+        <item>Two at once! Which one will they save?</item>
+        <item>Pass the cutlery.</item>
+        <item>One move, two worries.</item>
+        <item>Dinner for two.</item>
+        <item>They have both wings full now.</item>
+        <item>Oh, this is my favourite part.</item>
+    </string-array>
+    <string-array name="hoot_own_check">
+        <item>Check! How bold.</item>
+        <item>Knock, knock, your majesty.</item>
+        <item>Check! Nobody move. Except the king.</item>
+        <item>A royal wake-up call.</item>
+        <item>Excuse me, your majesty.</item>
+        <item>That got the king’s attention.</item>
+        <item>Check! Always polite to say so.</item>
+        <item>Check! Anybody home?</item>
+        <item>Another knock at the door.</item>
+        <item>The throne wobbles a little.</item>
+        <item>Check! Mind the crown.</item>
+    </string-array>
+    <string-array name="hoot_own_queens_off">
+        <item>The queens have left the building.</item>
+        <item>Quieter already, isn’t it?</item>
+        <item>Goodbye, ladies.</item>
+        <item>Now the small pieces do the talking.</item>
+        <item>No more queens. Breathe out.</item>
+    </string-array>
+    <string-array name="hoot_own_recapture">
+        <item>And taken back.</item>
+        <item>That settles the bill.</item>
+        <item>Fair’s fair.</item>
+        <item>One for one.</item>
+        <item>The books are balanced.</item>
+        <item>Where were we?</item>
+        <item>Back and forth it goes.</item>
+    </string-array>
+    <string-array name="hoot_own_snatch">
+        <item>Finders keepers.</item>
+        <item>Thank you very much.</item>
+        <item>Somebody left that lying around.</item>
+        <item>Snap!</item>
+        <item>Swooped in like an owl.</item>
+        <item>Into the box with it.</item>
+        <item>Don’t mind if I do.</item>
+    </string-array>
+    <string-array name="hoot_own_trade">
+        <item>A swap! Who is happier now?</item>
+        <item>One of ours, one of theirs.</item>
+        <item>Count the pieces again.</item>
+        <item>More room on the board.</item>
+        <item>Like for like.</item>
+    </string-array>
+    <string-array name="hoot_own_capture">
+        <item>Off the board it goes.</item>
+        <item>One for the collection.</item>
+        <item>Contact!</item>
+        <item>Feathers are flying.</item>
+        <item>Now it gets lively.</item>
+    </string-array>
+    <string-array name="hoot_own_almost_a_queen">
+        <item>One more step, little one!</item>
+        <item>I can’t look. Yes, I can.</item>
+        <item>Somebody polish the crown.</item>
+        <item>Keep going. Don’t look down.</item>
+        <item>So close I can hear the trumpets.</item>
+    </string-array>
+    <string-array name="hoot_own_out_of_check">
+        <item>The king can breathe again.</item>
+        <item>Out of the draught.</item>
+        <item>Crisis over. Tea?</item>
+        <item>And breathe.</item>
+        <item>Nobody frightens our king.</item>
+        <item>There. Now, where were we?</item>
+        <item>Dry again.</item>
+        <item>Royal nerves of steel.</item>
+        <item>That door is shut now.</item>
+    </string-array>
+    <string-array name="hoot_own_escape">
+        <item>Off it goes, just in time.</item>
+        <item>Not today!</item>
+        <item>Nothing to catch here.</item>
+        <item>A wise piece knows when to leave.</item>
+        <item>Out of reach.</item>
+        <item>Missed me!</item>
+    </string-array>
+    <string-array name="hoot_own_attack">
+        <item>Somebody has to move now.</item>
+        <item>That piece looks nervous.</item>
+        <item>You have asked them a question.</item>
+        <item>A staring contest!</item>
+        <item>I would feel watched.</item>
+        <item>Boo!</item>
+    </string-array>
+    <string-array name="hoot_own_seventh_rank">
+        <item>A rook in the pantry!</item>
+        <item>The seventh rank. Best seat in the house.</item>
+        <item>Mind the pawns, it’s hungry.</item>
+        <item>Rooks love it in there.</item>
+    </string-array>
+    <string-array name="hoot_own_outpost">
+        <item>That knight has found its tree.</item>
+        <item>Comfy up there?</item>
+        <item>No pawn can chase that one away.</item>
+        <item>A knight with a view.</item>
+    </string-array>
+    <string-array name="hoot_own_king_joins_in">
+        <item>Good morning, your majesty.</item>
+        <item>The king rolls up his sleeves.</item>
+        <item>Off the throne, into the fields.</item>
+        <item>Even kings have to work.</item>
+        <item>Step by step, like a gentleman.</item>
+        <item>His majesty goes for a walk.</item>
+    </string-array>
+    <string-array name="hoot_own_king_walk">
+        <item>A walk? In this weather?</item>
+        <item>The king stretches his legs.</item>
+        <item>Somebody has left the castle.</item>
+        <item>Bold king, this one.</item>
+    </string-array>
+    <string-array name="hoot_own_early_queen">
+        <item>The queen is up early.</item>
+        <item>First on the dance floor, as usual.</item>
+        <item>She couldn’t wait.</item>
+        <item>No breakfast first, your majesty?</item>
+    </string-array>
+    <string-array name="hoot_own_fianchetto">
+        <item>A bishop on the long road.</item>
+        <item>Fianchetto. I just like saying it.</item>
+        <item>From there it sees all the way across.</item>
+        <item>A window seat for the bishop.</item>
+    </string-array>
+    <string-array name="hoot_own_development">
+        <item>Another one out of bed.</item>
+        <item>Good morning, little piece.</item>
+        <item>Everybody out to play.</item>
+        <item>Hello, nice to see you.</item>
+        <item>The team is gathering.</item>
+        <item>One more for the orchestra.</item>
+        <item>Off the bench.</item>
+        <item>That one has slept long enough.</item>
+    </string-array>
+    <string-array name="hoot_own_knight_on_the_rim">
+        <item>A knight by the seaside.</item>
+        <item>It likes the edge, that one.</item>
+        <item>Lovely view, fewer squares.</item>
+        <item>A knight on the balcony.</item>
+    </string-array>
+    <string-array name="hoot_own_pawn_march">
+        <item>Left, right, left, right.</item>
+        <item>That pawn has plans.</item>
+        <item>Small steps, big dreams.</item>
+        <item>There is no way back for a pawn.</item>
+        <item>Further from home every day.</item>
+        <item>Look at it go.</item>
+    </string-array>
+    <string-array name="hoot_own_centre">
+        <item>A foot in the door.</item>
+        <item>The middle, please.</item>
+        <item>Right in the heart of things.</item>
+        <item>Planting the flag.</item>
+        <item>The best trees are in the middle.</item>
+        <item>Room for everybody behind it.</item>
+    </string-array>
+    <string-array name="hoot_own_open_file">
+        <item>The rook has found a road.</item>
+        <item>No pawns, no traffic lights.</item>
+        <item>A rook with a clear view.</item>
+        <item>Straight ahead, all the way.</item>
+    </string-array>
+    <string-array name="hoot_own_same_piece">
+        <item>That one again?</item>
+        <item>It has wandering feet.</item>
+        <item>Busy little piece.</item>
+        <item>The others are getting jealous.</item>
+        <item>Somebody can’t sit still.</item>
+        <item>Back on the move already.</item>
+    </string-array>
+    <string-array name="hoot_own_retreat">
+        <item>One step back, and have a look.</item>
+        <item>Back home for a moment.</item>
+        <item>Regrouping. Very grown-up.</item>
+        <item>Backwards is a direction, too.</item>
+        <item>A long run-up, I see.</item>
+    </string-array>
+
+    <!-- The other side’s moves. -->
+    <string-array name="hoot_their_underpromotion">
+        <item>Not a queen? How curious.</item>
+        <item>They chose something smaller. Hm.</item>
+    </string-array>
+    <string-array name="hoot_their_promotion">
+        <item>Oh dear. They have a new piece.</item>
+        <item>Their pawn made it all the way.</item>
+        <item>Deep breath. It isn’t over yet.</item>
+        <item>Another queen. The crown shop is busy.</item>
+    </string-array>
+    <string-array name="hoot_their_double_check">
+        <item>Two at once! Only the king can help.</item>
+        <item>Double check. Run, your majesty!</item>
+    </string-array>
+    <string-array name="hoot_their_en_passant">
+        <item>En passant. Yes, they may.</item>
+        <item>Caught in passing. It happens to owls, too.</item>
+        <item>That one is in the rules. I looked.</item>
+    </string-array>
+    <string-array name="hoot_their_castling">
+        <item>Their king has moved house.</item>
+        <item>They have locked the door.</item>
+        <item>New address for the other king.</item>
+        <item>Somebody feels safer now.</item>
+        <item>Click, goes the lock.</item>
+    </string-array>
+    <string-array name="hoot_their_check">
+        <item>Check! Mind your king.</item>
+        <item>Check! First things first.</item>
+        <item>Hoo dares wake the king?</item>
+        <item>Careful, that was a check.</item>
+        <item>Knock, knock. It’s for your king.</item>
+        <item>Check! Deep breath.</item>
+        <item>A knock at the palace door.</item>
+        <item>Your king has a visitor.</item>
+        <item>Check! Cover, capture or run.</item>
+        <item>Oh! Your king is wanted.</item>
+    </string-array>
+    <string-array name="hoot_their_queens_off">
+        <item>The queens are gone. Almost a new game.</item>
+        <item>It got quiet in here.</item>
+        <item>Both queens have retired.</item>
+    </string-array>
+    <string-array name="hoot_their_recapture">
+        <item>Fair’s fair.</item>
+        <item>Tit for tat.</item>
+        <item>A swap! Who is happier now?</item>
+        <item>One of ours, one of theirs.</item>
+        <item>Count the pieces again.</item>
+        <item>And taken back.</item>
+        <item>Back and forth.</item>
+    </string-array>
+    <string-array name="hoot_their_capture">
+        <item>Ouch. I felt that.</item>
+        <item>Hey! That was ours.</item>
+        <item>There goes one of us.</item>
+        <item>They have sharp claws, too.</item>
+        <item>Feathers everywhere.</item>
+        <item>They took one. Look closely.</item>
+        <item>One piece fewer for us.</item>
+        <item>That one will be missed.</item>
+        <item>Mind the gap.</item>
+    </string-array>
+    <string-array name="hoot_their_almost_a_queen">
+        <item>That pawn is one step away. I’m watching it.</item>
+        <item>Somebody’s crown is nearly ready.</item>
+        <item>One more step, and it’s a queen.</item>
+    </string-array>
+    <string-array name="hoot_their_out_of_check">
+        <item>Check answered.</item>
+        <item>They had an umbrella.</item>
+        <item>He got away. For now.</item>
+        <item>Their king can breathe again.</item>
+        <item>That was a narrow escape.</item>
+        <item>Back under the roof he goes.</item>
+        <item>They found the way out.</item>
+        <item>And he is safe again. Where next?</item>
+    </string-array>
+    <string-array name="hoot_their_king_joins_in">
+        <item>Their king is coming along, too.</item>
+        <item>The other king has put his boots on.</item>
+        <item>He has left his throne.</item>
+    </string-array>
+    <string-array name="hoot_their_king_walk">
+        <item>Their king went out for a walk.</item>
+        <item>He left the castle? Interesting.</item>
+        <item>A king without a roof.</item>
+    </string-array>
+    <string-array name="hoot_their_fianchetto">
+        <item>Their bishop takes the long road.</item>
+        <item>A bishop in the corner window.</item>
+    </string-array>
+    <string-array name="hoot_their_development">
+        <item>Another one joins in.</item>
+        <item>They are getting dressed, too.</item>
+        <item>Their team is growing.</item>
+        <item>Somebody new has come out.</item>
+        <item>They are unpacking.</item>
+        <item>Fresh air for that one.</item>
+        <item>Somebody has found the door.</item>
+        <item>Good morning over there.</item>
+    </string-array>
+    <string-array name="hoot_their_pawn_march">
+        <item>That pawn is on its way somewhere.</item>
+        <item>It is coming closer.</item>
+        <item>Tiny steps towards us.</item>
+        <item>Step by step, that one.</item>
+        <item>It has set its heart on something.</item>
+        <item>Little boots, long road.</item>
+    </string-array>
+    <string-array name="hoot_their_centre">
+        <item>They want the middle, too.</item>
+        <item>A pawn says hello.</item>
+        <item>Everybody loves the centre.</item>
+        <item>It’s getting crowded in the middle.</item>
+        <item>They have planted a flag, too.</item>
+    </string-array>
+    <string-array name="hoot_their_same_piece">
+        <item>That one again.</item>
+        <item>It can’t decide, can it?</item>
+        <item>Moving twice, that one.</item>
+        <item>Back on its feet already.</item>
+        <item>That piece has no weekend.</item>
+        <item>I know that face. It moved just now.</item>
+        <item>Somebody is restless over there.</item>
+    </string-array>
+    <string-array name="hoot_their_retreat">
+        <item>It went back. Why?</item>
+        <item>A step back for them.</item>
+        <item>Did it forget something?</item>
+        <item>Second thoughts, perhaps.</item>
+        <item>Homesick already?</item>
+        <item>A step back can hide a plan.</item>
+    </string-array>
+
+    <!-- How a move turned out, what happens over the whole game, and what fits any move. -->
+    <string-array name="hoot_unsure_bold">
+        <item>Bold. Not quite the best, though.</item>
+        <item>I like the courage. The move a little less.</item>
+        <item>Loud, but not the loudest.</item>
+        <item>Full marks for courage.</item>
+    </string-array>
+    <string-array name="hoot_unsure_greedy">
+        <item>Tasty, but not the tastiest.</item>
+        <item>It was there, so you took it.</item>
+        <item>Not everything has to be eaten.</item>
+        <item>A small price for a snack.</item>
+    </string-array>
+    <string-array name="hoot_unsure_careful">
+        <item>Safe. There was a better way, though.</item>
+        <item>Careful is good. Better is better.</item>
+        <item>Almost the right door.</item>
+        <item>Good instinct, small detour.</item>
+    </string-array>
+    <string-array name="hoot_unsure_building">
+        <item>Nice plan. There was a sharper one.</item>
+        <item>A brick, slightly crooked.</item>
+        <item>It helps. Something else helped more.</item>
+        <item>Close. Look a little longer next time.</item>
+    </string-array>
+    <string-array name="hoot_unsure">
+        <item>Hm. Not my favourite.</item>
+        <item>There was a sharper one.</item>
+        <item>Close. Look a little longer next time.</item>
+        <item>A small feather lost.</item>
+        <item>It went the long way round.</item>
+        <item>Nearly. So very nearly.</item>
+    </string-array>
+    <string-array name="hoot_stand_bold">
+        <item>Brave! Let’s see.</item>
+        <item>No risk, no story.</item>
+        <item>Then we fly straight through the storm.</item>
+        <item>Hold on to your feathers.</item>
+    </string-array>
+    <string-array name="hoot_stand_greedy">
+        <item>Let’s hope it agrees with you.</item>
+        <item>Your plate, your dinner.</item>
+        <item>That may give us a tummy ache.</item>
+        <item>Swallowed it? Then eyes open.</item>
+    </string-array>
+    <string-array name="hoot_stand_careful">
+        <item>Careful can hurt, too. Chin up.</item>
+        <item>Then we make the best of it.</item>
+        <item>We have seen worse weather.</item>
+        <item>Eyes open, we will manage.</item>
+    </string-array>
+    <string-array name="hoot_stand">
+        <item>Your game, your rules.</item>
+        <item>Then we make the best of it.</item>
+        <item>Chin up, eyes open.</item>
+        <item>Very well. Onwards, with care.</item>
+    </string-array>
+    <string-array name="hoot_streak">
+        <item>You are on a run!</item>
+        <item>One good move after another.</item>
+        <item>Don’t tell anyone, but I’m impressed.</item>
+        <item>My notebook is full of ticks.</item>
+        <item>Keep going, I’ll keep counting.</item>
+        <item>Somebody is wide awake today.</item>
+        <item>You are making my job easy.</item>
+    </string-array>
+    <string-array name="hoot_recovered">
+        <item>And right back on your feet.</item>
+        <item>That is how you answer a slip.</item>
+        <item>Shaken, but standing.</item>
+        <item>Already forgotten.</item>
+        <item>The best cure for a bad move is a good one.</item>
+    </string-array>
+    <string-array name="hoot_all_out">
+        <item>Everybody is out of bed!</item>
+        <item>All knights and bishops present.</item>
+        <item>Roll call complete.</item>
+        <item>The whole team is on the field.</item>
+    </string-array>
+    <string-array name="hoot_endgame">
+        <item>Few pieces left. This is the endgame.</item>
+        <item>Kings, put your boots on.</item>
+        <item>The endgame. Every step counts now.</item>
+        <item>The board has grown. Use the space.</item>
+        <item>Now the pawns start to dream.</item>
+    </string-array>
+    <string-array name="hoot_comeback">
+        <item>Even again. What a climb!</item>
+        <item>Level once more. Never give up!</item>
+        <item>All square. I never doubted it.</item>
+        <item>Look hoo is back.</item>
+    </string-array>
+    <string-array name="hoot_flyer">
+        <item>Third time. That piece needs a holiday.</item>
+        <item>That one is collecting air miles.</item>
+        <item>The others have started a card game.</item>
+    </string-array>
+    <string-array name="hoot_new_from_you">
+        <item>Something new today!</item>
+        <item>You usually go another way here.</item>
+        <item>Off the beaten track.</item>
+        <item>A change of scenery. I like it.</item>
+    </string-array>
+    <string-array name="hoot_new_from_them">
+        <item>You have never met that move before.</item>
+        <item>That is new. Take your time.</item>
+        <item>A fresh one. Now think for yourself.</item>
+        <item>Nobody has played that against you yet.</item>
+    </string-array>
+    <string-array name="hoot_variation">
+        <item>This is the %s.</item>
+        <item>Ah, the %s.</item>
+        <item>The books call this the %s.</item>
+        <item>Hello, %s!</item>
+    </string-array>
+    <string-array name="hoot_waiting">
+        <item>Take all the time you need.</item>
+        <item>I’m in no hurry. I live in a tree.</item>
+        <item>Checks, captures, threats. Then decide.</item>
+        <item>A good think is half the move.</item>
+        <item>Stuck? You can always ask me.</item>
+    </string-array>
+    <string-array name="hoot_waiting_long">
+        <item>Oh, excuse me. Long night.</item>
+        <item>I’m awake. I’m awake!</item>
+        <item>Don’t mind me. Owls yawn, too.</item>
+        <item>Shall I put the kettle on?</item>
+    </string-array>
+    <string-array name="hoot_their_move">
+        <item>Your turn.</item>
+        <item>Over to you.</item>
+        <item>Now, why did they do that?</item>
+        <item>What does that move want?</item>
+        <item>Take your time. I’m nocturnal.</item>
+        <item>Hoo’s next? You are.</item>
+        <item>Look at the whole board.</item>
+        <item>And what would you like to do?</item>
+        <item>One look at every piece, then go.</item>
+        <item>I’m all eyes.</item>
+        <item>Hm. What has changed?</item>
+        <item>Something is different now.</item>
+        <item>Have a look around first.</item>
+        <item>Checks and captures first, then the rest.</item>
+    </string-array>
+    <string-array name="hoot_your_move">
+        <item>Noted.</item>
+        <item>I see, I see.</item>
+        <item>Let’s hear their answer.</item>
+        <item>Onwards.</item>
+        <item>Feathers crossed.</item>
+        <item>Now we wait.</item>
+        <item>Hm-hoo.</item>
+        <item>Your move is on its way.</item>
+        <item>Still waters.</item>
+        <item>A move like a whisper.</item>
+        <item>Interesting. Go on.</item>
+        <item>Softly, softly.</item>
+    </string-array>
+    <string-array name="hoot_well_done">
+        <item>Nice one.</item>
+        <item>I like that.</item>
+        <item>Yes!</item>
+        <item>Hoo-ray!</item>
+        <item>Solid as an oak.</item>
+        <item>That’s the spirit.</item>
+        <item>My feathers approve.</item>
+        <item>You looked first. I saw it.</item>
+        <item>Very wise. I should know.</item>
+        <item>Steady as she goes.</item>
+        <item>Sensible. I approve.</item>
+        <item>Neat.</item>
+        <item>One more brick in the wall.</item>
+        <item>Calm and correct.</item>
+        <item>Nothing wrong with that.</item>
+    </string-array>
+    <string-array name="hoot_fast">
+        <item>Whoa, that was quick.</item>
+        <item>Blink, and I missed it.</item>
+        <item>Swift! I’m an owl, though.</item>
+        <item>Did your hand move first?</item>
+        <item>Somebody is in a hurry.</item>
+    </string-array>
+    <string-array name="hoot_slow">
+        <item>Good things take time.</item>
+        <item>That was proper thinking.</item>
+        <item>Worth the wait.</item>
+        <item>I could hear you think.</item>
+        <item>Patience. An owl’s best friend.</item>
+    </string-array>
+    <string-array name="hoot_again">
+        <item>Let’s try that again.</item>
+        <item>Rewind!</item>
+        <item>A second chance. Use it well.</item>
+        <item>It never happened.</item>
+        <item>What move? I saw nothing.</item>
+    </string-array>
+    <string-array name="hoot_looking_back">
+        <item>Ah, yes. I remember this one.</item>
+        <item>A walk down memory lane.</item>
+        <item>What were they thinking here?</item>
+        <item>Turning back the pages.</item>
+        <item>I never forget a position.</item>
+    </string-array>
+    <string-array name="hoot_on_call">
+        <item>Here if you need me.</item>
+        <item>Just watching.</item>
+        <item>My beak is sealed.</item>
+        <item>Not a peep from me.</item>
+        <item>All eyes, no advice.</item>
+        <item>Quiet as a feather.</item>
+        <item>You’re the boss.</item>
+    </string-array>
+
+    <!-- In the laboratory. -->
+    <string-array name="hoot_lab_start">
+        <item>Try anything. Nothing can break here.</item>
+        <item>A board just for ideas.</item>
+        <item>What would you have liked to play?</item>
+        <item>Go on, be curious.</item>
+    </string-array>
+    <string-array name="hoot_lab_in_game">
+        <item>This is how it went.</item>
+        <item>The real moves, one by one.</item>
+        <item>Stop me where you want to try something.</item>
+    </string-array>
+    <string-array name="hoot_lab_first">
+        <item>Now we are writing our own story.</item>
+        <item>And what if? I love that question.</item>
+        <item>Here the paths part.</item>
+        <item>A new branch. My favourite place to sit.</item>
+    </string-array>
+    <string-array name="hoot_lab_more_ideas">
+        <item>Now you have a choice. Which would you rather meet?</item>
+        <item>Another idea. Compare them.</item>
+        <item>One more branch on the tree.</item>
+        <item>Good. Never marry the first idea.</item>
+    </string-array>
+    <string-array name="hoot_lab_deep">
+        <item>Still with me? That is a long line.</item>
+        <item>Far out on the branch now.</item>
+        <item>Can you still see the real board?</item>
+        <item>Long lines need sharp eyes.</item>
+    </string-array>
+    <string-array name="hoot_lab_over">
+        <item>And that would be the end of it.</item>
+        <item>A full stop. Only in here, though.</item>
+        <item>Here the story ends.</item>
+    </string-array>
+    <string-array name="hoot_lab_asking">
+        <item>Shh. The fish is thinking.</item>
+        <item>Stockfish is counting. I’m listening.</item>
+        <item>Let it swim for a moment.</item>
+    </string-array>
+    <string-array name="hoot_lab_engine_move">
+        <item>Stockfish’s idea. What does it want?</item>
+        <item>Why does it like this one? Look around.</item>
+        <item>Follow it a little. Where does it lead?</item>
+        <item>A fish’s move. Would you have found it?</item>
+    </string-array>
+    <string-array name="hoot_lab_holds">
+        <item>Your idea holds. Stockfish nods.</item>
+        <item>That one passes the test.</item>
+        <item>Good idea. Even the fish says so.</item>
+        <item>Well thought. It stands.</item>
+    </string-array>
+    <string-array name="hoot_lab_close">
+        <item>Not the best, but it can be played.</item>
+        <item>Playable. There is something sharper.</item>
+        <item>Not bad at all. Look what it prefers.</item>
+    </string-array>
+    <string-array name="hoot_lab_fails">
+        <item>There is a hole in it. Can you find it?</item>
+        <item>Stockfish has an answer. Look closely.</item>
+        <item>A lovely idea, on another board.</item>
+        <item>Better here than in a real game.</item>
+    </string-array>
+
+    <!-- Whoever taps him gets a joke. -->
+    <string-array name="hoot_joke">
+        <item>Why do owls love chess? We like the knight shift.</item>
+        <item>I once played a pigeon. It knocked over the pieces and cooed.</item>
+        <item>Hoo invented castling? A king with a mortgage.</item>
+        <item>My favourite opening? The tin of mice.</item>
+        <item>Bishops never argue. They only see one side.</item>
+        <item>That tickles! Eyes on the board, please.</item>
+        <item>A pawn walks into a bar. It couldn’t go back.</item>
+        <item>I can turn my head to look at every file.</item>
+        <item>What do you call a knight with no plan? Jumpy.</item>
+        <item>I sleep all day so that I can play every knight.</item>
+        <item>The rook told me a secret. It was very straight.</item>
+        <item>Never play chess in the savannah. Too many cheetahs.</item>
+        <item>My chess clock ran away. It had too much time on its hands.</item>
+        <item>My favourite piece? The owl. It was never carved, sadly.</item>
+        <item>I asked the queen for directions. She said: all of them.</item>
+        <item>Why did the bishop slip? A freshly polished square.</item>
+    </string-array>
+</resources>

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
@@ -140,9 +141,16 @@ abstract class WindowsTest(protected val window: Window) {
             assertWithMessage("$where: ${one.label()} and ${other.label()} overlap")
                 .that(one.unclippedBounds().overlapsBy(other.unclippedBounds())).isFalse()
         }
-        for (card in compose.onAllNodes(hasTestTag("coach") or hasTestTag("notice")).fetchSemanticsNodes()) {
+        for (card in compose.onAllNodes(hasTestTag("coach") or hasTestTag("notice") or hasTestTag("aside")).fetchSemanticsNodes()) {
             if (!scrolls) assertWithMessage("$where: the coach is inside the window").that(root.contains(card.unclippedBounds())).isTrue()
             assertWithMessage("$where: the coach is clear of the board").that(card.unclippedBounds().overlapsBy(boardBounds)).isFalse()
+        }
+        for (words in compose.onAllNodesWithTag("aside words", useUnmergedTree = true).fetchSemanticsNodes()) {
+            val card = compose.onNodeWithTag("aside", useUnmergedTree = true).fetchSemanticsNode().unclippedBounds()
+            assertWithMessage("$where: what is said in passing, ${words.unclippedBounds()}, fits its card, $card").that(card.contains(words.unclippedBounds())).isTrue()
+            val layouts = mutableListOf<TextLayoutResult>()
+            words.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            assertWithMessage("$where: all that is said in passing can be read").that(layouts.none { it.hasVisualOverflow }).isTrue()
         }
         for (sheet in compose.onAllNodesWithTag("score sheet").fetchSemanticsNodes()) {
             assertWithMessage("$where: score sheet is usable").that(sheet.size.height).isAtLeast((72 * density).toInt())

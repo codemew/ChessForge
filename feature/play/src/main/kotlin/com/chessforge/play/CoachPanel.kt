@@ -2,10 +2,8 @@ package com.chessforge.play
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +34,9 @@ import com.chessforge.learn.THEMES
 import com.chessforge.player.theme
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
+import com.chessforge.study.asideContent
+import com.chessforge.study.say
+import kotlinx.coroutines.delay
 import com.chessforge.coach.R as PunR
 
 /** What the coach says about the position on the board, or null when it says nothing about it. */
@@ -110,21 +111,19 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
 /** He is there at every turn, with a word in passing or just a look. Whoever taps him gets a joke. */
 @Composable
 private fun aside(ui: GameUiState, onAsk: (Question) -> Unit): CardContent? {
-    val reaction = reactionTo(ui) ?: return null
-    val puns = Puns(LocalResources.current)
-    var jokes by rememberSaveable(ui.shownPly) { mutableIntStateOf(0) }
+    val game = ui.game
+    val steps by produceState(0, game.plies.size, ui.isLookingBack) {
+        value = 0
+        for ((index, seconds) in PATIENCE_SECONDS.withIndex()) {
+            delay((seconds - (PATIENCE_SECONDS.getOrNull(index - 1) ?: 0)) * 1_000L)
+            value = index + 1
+        }
+    }
+    val reaction = remember(ui, steps) { whileWaiting(ui, steps) ?: reactionTo(ui) } ?: return null
     if (Mood.ASLEEP in reaction.acts) {
         return CardContent(stringResource(R.string.play_asleep), acts = reaction.acts, tag = "aside", isAside = true, onPoke = stringResource(R.string.play_wake) to { onAsk(Question.COACHING) })
     }
-    val words = if (jokes > 0) puns.pick(PunR.array.coach_quip_joke, ui.punSeed + ui.shownPly + jokes) else reaction.words?.let { puns.pick(it, ui.punSeed + ui.shownPly / 2) }.orEmpty()
-    return CardContent(
-        words,
-        acts = if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else reaction.acts,
-        tag = "aside",
-        beat = ui.game.plies.size to jokes,
-        isAside = true,
-        onPoke = stringResource(R.string.play_joke) to { jokes++ },
-    )
+    return asideContent(reaction, ui.phrases, ui.shownPly, beat = game.plies.size to steps)
 }
 
 /** What can be answered to something the teacher said without being asked. */
@@ -222,7 +221,8 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
             remark?.paragraphs.orEmpty(),
             Meaning.GOOD,
             onClose = actions::dismissCoach,
-            acts = listOf(Mood.POINTING, Mood.SPEAKING),
+            acts = variationActs(variation),
+            beat = variation.shown,
         )
         review.overview -> {
             CardContent(

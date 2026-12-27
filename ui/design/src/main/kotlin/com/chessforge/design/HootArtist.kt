@@ -293,6 +293,15 @@ internal class HootArtist {
                 val life = (time * 0.8f + index * 0.5f) % 1f
                 word("ha", Offset(if (index == 0) 106f else 14f, 34f - 20f * life), 14f, sin(life * PI).toFloat(), if (index == 0) 14f else -14f)
             }
+            Mood.RELIEVED -> {
+                val life = (time / 2f).coerceAtMost(1f)
+                word("phew", Offset(101f + 5f * life, 16f - 9f * life), 13f, sin(life * PI).toFloat(), 8f)
+            }
+            Mood.SKEPTICAL -> word("hm", Offset(107f, 12f), 13f * pop, pop * 0.85f, 8f)
+            Mood.GLEEFUL -> for (index in 0..1) {
+                val life = (time * 0.7f + index * 0.5f) % 1f
+                star(Offset(if (index == 0) 103f else 17f, 66f - 26f * life), 5f * sin(life * PI).toFloat(), if (index == 0) GOLD else ink)
+            }
             Mood.COMFORTING -> {
                 val life = (time / 2.4f) % 1f
                 heart(Offset(104f, 40f - 20f * life), 7f * sin(life * PI).toFloat())

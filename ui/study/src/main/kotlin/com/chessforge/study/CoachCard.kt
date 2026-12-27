@@ -143,8 +143,8 @@ class CardChoice(val words: String, val verdict: Boolean? = null, val onClick: (
 /** How large he is on a card of [width]: large enough to read his face, and no larger than the words allow. */
 private fun hootSize(width: Dp, height: Dp = 0.dp): Dp = (width * if (height > 250.dp) 0.31f else 0.25f).coerceIn(58.dp, 128.dp)
 
-/** Without much to say he takes what room there is. */
-private fun asideSize(width: Dp, height: Dp): Dp = minOf(width * 0.36f, height - 14.dp, 136.dp)
+/** Without much to say he takes what room there is. Who needs large letters needs the room for them more than for him. */
+private fun asideSize(width: Dp, height: Dp, fontScale: Float): Dp = minOf(width * 0.36f / fontScale.coerceIn(1f, 2f), height - 14.dp, 136.dp)
 
 /** A little jump at every new thing he says, so that nobody misses it. */
 @Composable
@@ -162,7 +162,7 @@ private fun Modifier.popping(occasion: Any): Modifier {
 
 @Composable
 fun CoachCard(content: CardContent, modifier: Modifier = Modifier) = BoxWithConstraints(modifier) {
-    val hoot by animateDpAsState(if (content.isAside) asideSize(maxWidth, maxHeight) else minOf(hootSize(maxWidth, maxHeight), maxHeight - 10.dp), label = "hoot")
+    val hoot by animateDpAsState(if (content.isAside) asideSize(maxWidth, maxHeight, LocalDensity.current.fontScale) else minOf(hootSize(maxWidth, maxHeight), maxHeight - 10.dp), label = "hoot")
     val speech = rememberSpeech(if (content.isAside) content.title else content.text)
     ForgeCard(Modifier.fillMaxWidth().then(if (content.isAside) Modifier else Modifier.popping(content.title)).testTag(content.tag), meaning = content.meaning) {
         // He stays the same on every card, so that one mood can flow into the next.
@@ -192,7 +192,7 @@ private fun Professor(content: CardContent, size: Dp, speech: Speech) {
 
 @Composable
 private fun RowScope.Aside(content: CardContent, speech: Speech) =
-    SpokenText(content.title, speech, MaterialTheme.typography.titleMedium, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp).testTag("aside words"))
+    SpokenText(content.title, speech, MaterialTheme.typography.titleMedium, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp).testTag("aside words"), smallest = 11.sp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

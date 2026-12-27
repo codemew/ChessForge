@@ -43,15 +43,31 @@ enum class Mood {
     COMFORTING,
     CELEBRATING,
     WAVING,
+
+    /** One brow goes up. He would like to hear the reason. */
+    SKEPTICAL,
+
+    /** Holds his breath, because something is at stake. */
+    BREATHLESS,
+
+    /** That was close: he wipes his forehead. */
+    RELIEVED,
+
+    /** Rubs his wings, because somebody is about to have a problem. */
+    GLEEFUL,
+
+    /** It has been a long time since anybody moved. */
+    YAWNING,
     ASLEEP;
 
     /** Not much moves, so that it need not be drawn as often. */
-    internal val isQuiet: Boolean get() = this == WATCHING || this == ASLEEP || this == PROUD || this == SAD
+    internal val isQuiet: Boolean get() = this == WATCHING || this == ASLEEP || this == PROUD || this == SAD || this == SKEPTICAL
 
     /** How long it lasts if another one follows, in seconds. */
     internal val lasting: Float get() = when (this) {
         SHOCKED, WINCING -> 1.7f
-        LAUGHING -> 2.3f
+        LAUGHING, RELIEVED -> 2.3f
+        YAWNING -> 3.6f
         else -> 2.8f
     }
 }
@@ -257,6 +273,37 @@ internal fun Mood.aim(t: Float, gaze: Offset, pose: Pose) = with(pose) {
             wingRight = 118f + 22f * wave(t, 0.55f) * if (t < 2.8f) 1f else 0.2f
             smile = 0.6f; blush = 0.4f; tilt = 8f * wave(t, 1.1f) * fading(t, 3f) + 3f; tufts = 0.5f; browLeft = 3f; browRight = 3f
             lookX = 0f; lookY = 0f; turn = 0f; lift = 4f * hop(t, 0.4f)
+        }
+        Mood.SKEPTICAL -> {
+            browLeft = 7f; browRight = -2.5f; frown = -7f
+            openLeft = 1.12f; openRight = 0.6f; pupil = 0.9f
+            tilt = -11f + 2f * wave(t, 5f); lean = 3f; turn = gaze.x * 0.5f + 0.25f; nod = 1f; tufts = 0.2f
+            // Folds his wings.
+            wingLeft = -62f; wingRight = -62f
+        }
+        Mood.BREATHLESS -> {
+            openLeft = 1.24f; openRight = 1.24f; pupil = 0.72f; browLeft = 6f; browRight = 6f; frown = 5f
+            stretch = 0.09f; tufts = 0.9f; blush = 0.35f + 0.5f * (t / 2.5f).coerceAtMost(1f); lean = 0.9f * wave(t, 0.17f)
+            // Both wings at the beak, so that no sound gets out.
+            wingLeft = -92f; wingRight = -92f; nod = 1f
+        }
+        Mood.RELIEVED -> {
+            val wipe = hop(t, 1.2f)
+            wingRight = 14f + 128f * wipe; wingLeft = 10f
+            tilt = 9f * wipe; openLeft = if (t < 1.1f) 0.05f else 0.85f; openRight = openLeft; smile = 0.55f
+            frown = 9f * (1f - (t / 1.6f).coerceAtMost(1f)); beak = 0.55f * hop(t, 0.9f, 0.9f)
+            // And breathes out.
+            stretch = 0.05f * wipe - 0.07f * hop(t, 1f, 1f); tufts = -0.3f + 0.6f * (t / 1.6f).coerceAtMost(1f); blush = 0.3f
+        }
+        Mood.GLEEFUL -> {
+            wingLeft = -74f + 13f * wave(t, 0.3f); wingRight = -74f - 13f * wave(t, 0.3f)
+            openLeft = 0.72f; openRight = 0.72f; frown = -9f; smile = 0.75f; blush = 0.7f; tufts = 0.7f; browLeft = 3f; browRight = 3f
+            lift = 2.5f * abs(wave(t, 0.6f)); tilt = 5f * wave(t, 1.2f); nod = 3f; beak = 0.2f
+        }
+        Mood.YAWNING -> {
+            val yawn = hop(t, 2.4f, 0.4f)
+            beak = 1.2f * yawn; openLeft = if (yawn > 0.3f) 0.05f else 0.62f; openRight = openLeft; nod = 2f - 6f * yawn; stretch = 0.09f * yawn - 0.03f
+            wingRight = 8f - 96f * yawn; wingLeft = 8f + 60f * yawn; tufts = -0.6f; tilt = 7f + 3f * wave(t, 4f); browLeft = 4f * yawn; browRight = 4f * yawn
         }
         Mood.ASLEEP -> {
             openLeft = 0f; openRight = 0f; nod = 6f + 1.6f * wave(t, 4.4f); stretch = -0.04f + 0.03f * wave(t, 4.4f)

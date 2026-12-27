@@ -118,6 +118,25 @@ class PersistenceTest {
     }
 
     @Test
+    fun `how the player's games began is read without the rest of them`() = runTest {
+        val repository = repository()
+        val mate = played("f2f3", "e7e5", "g2g4", "d8h4")
+        listOf(
+            GameRecord("lost", computer, played("e2e4", "e7e5", "g1f3", "b8c6").resign(Side.BLACK), 1, 1),
+            GameRecord("won", computer, mate, 2, 2),
+            GameRecord("other side", computer.copy(humanSide = Side.WHITE), mate, 3, 3),
+            GameRecord("going on", computer, played("d2d4"), 4, 4),
+            GameRecord("two people", local, mate, 5, 5),
+            GameRecord("other start", computer, played("e1g1", start = "4k3/8/8/8/8/8/8/4K2R w K - 0 1").resign(Side.BLACK), 6, 6),
+        ).forEach(repository::save)
+        val begun = repository.beginnings(Side.BLACK, plies = 3)
+        assertThat(begun.map { it.moves.joinToString(" ") }).containsExactly("e2e4 e7e5 g1f3", "f2f3 e7e5 g2g4")
+        // The result is that of the whole game, even if the mate is no longer in it.
+        assertThat(begun.map { it.result?.winner }).containsExactly(Side.WHITE, Side.BLACK)
+        assertThat(repository.beginnings(Side.BLACK, plies = 30).map { it.moves.size }).containsExactly(4, 4)
+    }
+
+    @Test
     fun `results count from the player's side, oldest first`() {
         val computer = GameMode.VersusComputer(Side.BLACK, ComputerLevel.LEVEL_4, takebacksAllowed = false)
         fun summary(at: Long, mode: GameMode, result: GameResult?) = GameSummary("$at", mode, Game.new().start, 9, result, at)

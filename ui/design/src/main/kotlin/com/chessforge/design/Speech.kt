@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +17,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
 /** How much of something has been said, from 0 to 1. */
 class Speech internal constructor(internal val said: Animatable<Float, AnimationVector1D>) {
@@ -35,9 +40,13 @@ fun rememberSpeech(words: String): Speech {
     return speech
 }
 
-/** Words that appear as they are spoken. They take their whole place from the start, and a screen reader knows them at once. */
+/**
+ * Words that appear as they are spoken. They take their whole place from the start, and a screen reader knows them at once.
+ *
+ * @param smallest how small the letters may become where there is not enough room for the words.
+ */
 @Composable
-fun SpokenText(words: String, speech: Speech, style: TextStyle, modifier: Modifier = Modifier) {
+fun SpokenText(words: String, speech: Speech, style: TextStyle, modifier: Modifier = Modifier, smallest: TextUnit = TextUnit.Unspecified) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         words,
@@ -46,7 +55,9 @@ fun SpokenText(words: String, speech: Speech, style: TextStyle, modifier: Modifi
             val said = speech.said.value
             if (said >= 1f) drawContent() else if (lines != null) clipPath(lines.getPathForRange(0, (words.length * said).toInt().coerceAtMost(lines.layoutInput.text.length))) { this@drawWithContent.drawContent() }
         },
-        style = style,
+        // The lines have to come closer when the letters get smaller.
+        style = if (smallest.isSpecified) style.copy(lineHeight = 1.3.em) else style,
+        autoSize = if (smallest.isSpecified) TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) else null,
         onTextLayout = { layout = it },
     )
 }

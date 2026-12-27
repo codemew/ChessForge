@@ -1,0 +1,42 @@
+# What Professor Hoot says when a game enters a famous variation: its name in the books, and one sentence.
+Sicilian Defence: Najdorf Variation | The Najdorf! That little pawn on a6 looks modest and never is.
+Sicilian Defence: Dragon Variation | The Dragon! Mind the bishop breathing down the long diagonal.
+Sicilian Defence: Dragon Variation, Yugoslav Attack | The Yugoslav Attack. Both sides run at a king now.
+Sicilian Defence: Accelerated Dragon | A Dragon in a hurry.
+Sicilian Defence: Scheveningen Variation | The Scheveningen. Two small pawns, one big wall.
+Sicilian Defence: Lasker-Pelikan Variation | The Sveshnikov family. A hole on d5, and plenty in return.
+Sicilian Defence: Smith-Morra Gambit | The Smith–Morra. One pawn for a lot of fresh air.
+Sicilian Defence: Alapin Variation | The Alapin. That pawn on c3 wants to build a centre.
+Sicilian Defence: Closed | The Closed Sicilian. Nobody opens the door just yet.
+Sicilian Defence: Najdorf Variation, English Attack | The English Attack. f3, g4, and off they go.
+Sicilian Defence: Najdorf Variation, Poisoned Pawn Variation | The Poisoned Pawn. Some meals have a price.
+Ruy Lopez: Berlin Defence | The Berlin. They call it a wall for a reason.
+Ruy Lopez: Marshall Attack | The Marshall! A pawn for a storm around the white king.
+Ruy Lopez: Exchange Variation | The Exchange. Fewer pieces, clearer plans.
+Ruy Lopez: Morphy Defence | Morphy’s move. The bishop has to make up its mind.
+Italian Game: Two Knights Defence | Two knights out already. Keep an eye on f7.
+Italian Game: Two Knights Defence, Fried Liver Attack | The Fried Liver! Nobody stays calm after this one.
+Italian Game: Two Knights Defence, Traxler Counterattack | The Traxler! Black lets f7 burn and goes for f2.
+Italian Game: Evans Gambit | The Evans Gambit. A sea captain came up with it.
+Italian Game: Giuoco Piano | Giuoco Piano: the quiet game. We shall see.
+Scotch Game: Scotch Gambit | The Scotch Gambit. Pieces first, the pawn can wait.
+Four Knights Game: Halloween Gambit | The Halloween Gambit. Boo! There goes a whole knight.
+King's Gambit Accepted | The King’s Gambit, accepted. Fasten your cap.
+King's Gambit Declined: Falkbeer Countergambit | The Falkbeer. A gambit is answered with a gambit.
+Danish Gambit | The Danish. Pawns for two bishops with a view.
+Petrov's Defence: Stafford Gambit | The Stafford. It is full of tricks, so look twice.
+French Defence: Winawer Variation | The Winawer. A pin first, questions later.
+French Defence: Advance Variation | The Advance. From now on the pawns point the way.
+French Defence: Exchange Variation | The Exchange. Straight lines and open air.
+French Defence: Tarrasch Variation | The Tarrasch. Named after a doctor with strict opinions.
+Caro-Kann Defence: Advance Variation | The Advance. White takes space, Black takes aim at it.
+Caro-Kann Defence: Panov Attack | The Panov. Now it plays more like a Queen’s Gambit.
+Queen's Gambit Accepted | They took it. That pawn is hard to keep, though.
+Queen's Gambit Declined | Declined, politely. Black builds on solid ground.
+Queen's Gambit Declined: Tarrasch Defence | The Tarrasch. Named after a doctor with strict opinions.
+Semi-Slav Defence: Meran Variation | The Meran. Named after a town, and livelier than one.
+King's Indian Defence: Four Pawns Attack | Four pawns abreast! They will want to go further.
+King's Indian Defence: Sämisch Variation | The Sämisch. That pawn on f3 is a roof for the centre.
+Benko Gambit | The Benko. One pawn for two open files.
+Dutch Defence: Leningrad Variation | The Leningrad. A Dutch with a bishop on the long road.
+Dutch Defence: Stonewall Variation | The Stonewall. Pawns like bricks, and a lonely bishop behind them.
