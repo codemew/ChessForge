@@ -2,8 +2,11 @@ name: Checks
 
 # Runs on every pull request what has to pass before it may be merged: all tests, lint, and whether the map fits the code.
 # The tests are split into parts that run side by side. See CLAUDE.md.
+# On main it runs once more, which also keeps the libraries that every pull request would have to download otherwise.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -53,21 +56,37 @@ jobs:
       matrix:
         include:
           - part: Rules, engine and knowledge
+            key: core
             folders: core
             task: test
           - part: Screens
+            key: screens
             folders: ui feature
             task: test
           - part: The whole app
+            key: app
             folders: app benchmark engine
             task: test
           - part: Lint
+            key: lint
             folders: .
             task: lintDebug
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Only what was downloaded, not what was built or tested: that is to be done anew.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+            ~/.m2/repository
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: downloads-${{ matrix.key }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: downloads-${{ matrix.key }}-
 
       - name: Check
         env:
@@ -84,3 +103,25 @@ jobs:
       - name: Say which tests failed
         if: failure()
         run: python3 tools/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Temporary: until it is known why the board is empty now and then.
+  board:
+    name: Empty board ${{ matrix.machine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Again and again
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          grep -m 1 "model name" /proc/cpuinfo; free -m | head -2
+          for round in 1 2 3 4 5 6; do
+            echo "round $round"
+            ./gradlew --quiet --console=plain --continue :ui:board:testDebugUnitTest --rerun :ui:design:testDebugUnitTest --rerun :ui:coach:testDebugUnitTest --rerun :ui:study:testDebugUnitTest --rerun > round.log 2>&1 || python3 tools/failed-tests.py
+          done
