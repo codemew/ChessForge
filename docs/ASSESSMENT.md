@@ -113,11 +113,12 @@ values, and legal moves with Stockfish's in thousands of random positions.
 
 Analytics, ads, accounts and crash reporting are absent on purpose. The app goes online for one thing: updates.
 
-**Updates** (`:feature:update`) come from the releases page of this repository. Once a day, and when the app is opened after
-a few hours, the app reads the public list of releases. The request is the same from every copy: nothing about the
-player, their games or the device is sent. A newer version is downloaded over Wi-Fi, compared with the SHA-256 that
-GitHub announces and the key the installed app is signed with, and installed once the app has been put away for ten
-minutes. Android checks the key again, so a file from anyone else cannot replace the app.
+**Updates** (`:feature:update`) come from the releases page of this repository. Whenever the app is opened, but not twice in five
+minutes, and otherwise once a day, it reads the public list of releases. The request is the same from every copy: nothing about the
+player, their games or the device is sent. A newer version is downloaded over Wi-Fi and compared with the SHA-256 that
+GitHub announces and the key the installed app is signed with. Then the first page asks whether to install it. Whoever says later is not
+asked about this version again until the next day, and it is installed once the app has been put away for ten minutes.
+Android checks the key again, so a file from anyone else cannot replace the app. Nobody is asked during a game.
 
 | | |
 | --- | --- |

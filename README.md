@@ -81,7 +81,8 @@ and every evaluation comes from Stockfish.
 - **Everything in one file**, to be kept or to go on with on another device.
 - **Pen, mouse and keyboard**: hold a pen over a piece and see where it can go; draw arrows with its button or the right mouse
   button; play a whole game from the keyboard. Drag games in from other windows, and out to them.
-- **Updates by itself** from the releases page of this repository, while the app is put away. Or only when you say so.
+- **Updates** from the releases page of this repository: when it is opened the app looks for a new version and asks whether to install
+  it. Say later, and it does so by itself while it is put away, or only when you say so.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the

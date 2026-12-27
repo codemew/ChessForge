@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -180,6 +181,81 @@ class UpdaterTest {
         withTimeout(5_000) { while (installer.installed == null) Thread.sleep(10) }
     }
 
+    private suspend fun Updater.asks(): String? = question.first()?.let { "${it.version}" }
+
+    @Test
+    fun `every time the app is opened it looks for updates, but not twice in five minutes`() = runBlocking<Unit> {
+        offered = "0.2.5"
+        val updater = updater()
+        updater.start()
+        updater.await<UpdateState.None>()
+        withTimeout(5_000) { while (requests.size < 1) Thread.sleep(10) }
+        suspend fun open(minutesLater: Int): Int {
+            now += minutesLater * 60_000L
+            requests.clear()
+            updater.onReturn()
+            Thread.sleep(300)
+            return requests.size
+        }
+        assertThat(open(minutesLater = 1)).isEqualTo(0)
+        assertThat(open(minutesLater = 6)).isEqualTo(1)
+        settings.value = Settings(updates = UpdateMode.OFF)
+        assertThat(open(minutesLater = 60)).isEqualTo(0)
+    }
+
+    @Test
+    fun `what has been fetched is asked about, and after an answer not again until the next day or the next version`() = runBlocking<Unit> {
+        device.isInUse = true
+        val updater = updater()
+        assertThat(updater.asks()).isNull()
+        updater.checkQuietly()
+        assertThat(updater.asks()).isEqualTo("0.4.0")
+        updater.noteAnswer()
+        assertThat(updater.asks()).isNull()
+
+        // The answer counts after a restart as well.
+        withTimeout(5_000) { while (File(folder.root, "asked").lastModified() != now) Thread.sleep(10) }
+        now += 60 * 60_000L
+        val again = updater()
+        again.start()
+        again.await<UpdateState.Ready>()
+        assertThat(again.asks()).isNull()
+        now += 24 * 60 * 60_000L
+        val tomorrow = updater()
+        tomorrow.start()
+        tomorrow.await<UpdateState.Ready>()
+        assertThat(tomorrow.asks()).isEqualTo("0.4.0")
+        tomorrow.noteAnswer()
+        // It is still looking around after the start, and does one thing at a time.
+        offered = "0.5.0"
+        withTimeout(20_000) {
+            while (tomorrow.asks() == null) {
+                tomorrow.checkQuietly()
+                delay(20)
+            }
+        }
+        assertThat(tomorrow.asks()).isEqualTo("0.5.0")
+    }
+
+    @Test
+    fun `nobody is asked about something that is on its way anyway, or who does not want to hear of updates`() = runBlocking<Unit> {
+        device.isInUse = true
+        breaksOffAt = 100_000
+        val updater = updater()
+        updater.checkQuietly()
+        // Broken off, and it will be tried again without a word.
+        assertThat(updater.state.value).isInstanceOf(UpdateState.Available::class.java)
+        assertThat(updater.asks()).isNull()
+        // Over mobile data it would stay where it is, so there the player decides, and also if they want to be told first.
+        device.isMetered = true
+        assertThat(updater.asks()).isEqualTo("0.4.0")
+        device.isMetered = false
+        settings.value = Settings(updates = UpdateMode.TELL)
+        assertThat(updater.asks()).isEqualTo("0.4.0")
+        settings.value = Settings(updates = UpdateMode.OFF)
+        assertThat(updater.asks()).isNull()
+    }
+
     @Test
     fun `mobile data is only used with permission`() = runBlocking<Unit> {
         device.isMetered = true
@@ -198,20 +274,6 @@ class UpdaterTest {
         updater.start()
         updater.checkQuietly()
         assertThat(requests).isEmpty()
-    }
-
-    @Test
-    fun `it does not look again on every start`() = runBlocking<Unit> {
-        offered = "0.3.0"
-        updater().checkQuietly()
-        assertThat(requests).hasSize(1)
-        now += 60 * 60 * 1000
-        updater().start()
-        Thread.sleep(300)
-        assertThat(requests).hasSize(1)
-        now += 24 * 60 * 60 * 1000
-        updater().run { start(); await<UpdateState.None>() }
-        withTimeout(5_000) { while (requests.size < 2) Thread.sleep(10) }
     }
 
     @Test
