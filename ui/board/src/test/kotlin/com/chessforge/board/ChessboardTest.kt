@@ -235,22 +235,30 @@ class ChessboardTest(private val isTilted: Boolean) {
         compose.setContent {
             ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} }
         }
-        fun pixels() = board().captureToImage().toPixelMap().let { image -> { square: String -> center(square).let { image[it.x.toInt(), it.y.toInt()] } } }
-        val plain = pixels()
+        val plain = look()
         marks = BoardMarks(
             rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS),
             arrows = mapOf(Move.parseUci("d2d4") to BoardMarks.Mark.GOOD),
         )
         compose.waitForIdle()
         square("e2").assert(hasStateDescription("pointed out"))
-        val marked = pixels()
+        val marked = look()
         // The arrow crosses d3 but not c3.
         assertThat(marked("d3")).isNotEqualTo(plain("d3"))
         assertThat(marked("c3")).isEqualTo(plain("c3"))
     }
 
     /** What the board looks like in the middle of a square, or a little beside it. */
-    private fun look(): (String) -> Color = board().captureToImage().toPixelMap().let { image -> { name -> center(name).let { image[it.x.toInt(), it.y.toInt()] } } }
+    private fun look(): (String) -> Color {
+        repeat(20) {
+            val image = board().captureToImage().toPixelMap()
+            val colors = { name: String -> center(name).let { image[it.x.toInt(), it.y.toInt()] } }
+            // Once, on a slow machine, the picture showed nothing but the window behind the board. On a board a1 and h1 differ.
+            if (listOf("a1", "h1", "c3", "d3").map(colors).distinct().size > 1) return colors
+            Thread.sleep(100)
+        }
+        error("The board is not drawn")
+    }
 
     @Test
     fun `a mouse held over a piece shows where it can go`() {
