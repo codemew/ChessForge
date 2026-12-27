@@ -19,6 +19,7 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
 import com.chessforge.game.GameMode
+import com.chessforge.game.Ply
 import com.chessforge.game.Seating
 import com.chessforge.game.SessionState
 import com.chessforge.knowledge.Ambush
@@ -101,6 +102,12 @@ data class GameUiState(
     val isComputerThinking: Boolean get() = session.computer == ComputerStatus.THINKING && coach !is CoachState.Warning
 
     val hasCoach: Boolean get() = (mode as? GameMode.VersusComputer)?.let { it.coaching != Coaching.OFF } ?: false
+
+    /** Whether the board takes its time to show what the computer takes. Not with a clock, which would go on running, and not while somebody leafs through the game. */
+    val showsLosses: Boolean get() = mode is GameMode.VersusComputer && session.timeControl == null && viewedPly == null && review == null && game.undone.isEmpty()
+
+    /** The computer's move, if that was the last one. */
+    val lastReply: Ply? get() = game.plies.lastOrNull()?.takeIf { (mode as? GameMode.VersusComputer)?.humanSide == it.after.sideToMove }
 
     /** Whether there is a coach whose talk can be turned up and down. */
     val canChooseCoaching: Boolean get() = (mode as? GameMode.VersusComputer)?.takebacksAllowed == true && !game.isOver

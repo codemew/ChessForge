@@ -54,6 +54,12 @@ compare the battery for an hour with animations on and off.
   his face. Then turn his voice off in the settings: everything else can still be heard.
 - [ ] With TalkBack on he is silent.
 
+**Captures**
+
+- [ ] Make a mistake, choose "Play on" and look up from the button: there is time to see which piece is being taken.
+- [ ] Try all five ways in the settings, on both boards: they run smoothly, and the sounds fit.
+- [ ] Touch the board in the middle of one: it is your move at once.
+
 **Reminders**
 
 - [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.

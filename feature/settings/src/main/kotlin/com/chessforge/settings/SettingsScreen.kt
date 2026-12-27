@@ -47,12 +47,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardPalette
+import com.chessforge.board.CapturePreview
 import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
@@ -254,6 +256,36 @@ private fun BoardSection(settings: Settings, onChange: ((Settings) -> Settings) 
         Toggle(R.string.settings_animate, settings.animateMoves) { on -> onChange { it.copy(animateMoves = on) } }
         Toggle(R.string.settings_haptics, settings.hapticFeedback) { on -> onChange { it.copy(hapticFeedback = on) } }
     }
+    if (settings.animateMoves) Captures(settings, onChange)
+}
+
+/** What it looks like when the opponent takes a piece. The board shows it as soon as it is chosen. */
+@Composable
+private fun ColumnScope.Captures(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    Part(R.string.settings_captures)
+    Options(CaptureAnimation.entries, settings.captures, { captures -> onChange { it.copy(captures = captures) } }, {
+        when (it) {
+            CaptureAnimation.AUTOMATIC -> R.string.settings_captures_automatic
+            CaptureAnimation.SPOTLIGHT -> R.string.settings_captures_spotlight
+            CaptureAnimation.LEAP -> R.string.settings_captures_leap
+            CaptureAnimation.ARROW -> R.string.settings_captures_arrow
+            CaptureAnimation.DUEL -> R.string.settings_captures_duel
+            CaptureAnimation.CARRIED_OFF -> R.string.settings_captures_carried_off
+            CaptureAnimation.QUICK -> R.string.settings_captures_quick
+        }
+    })
+    val detail = when (settings.captures) {
+        CaptureAnimation.AUTOMATIC -> R.string.settings_captures_automatic_detail
+        CaptureAnimation.SPOTLIGHT -> R.string.settings_captures_spotlight_detail
+        CaptureAnimation.LEAP -> R.string.settings_captures_leap_detail
+        CaptureAnimation.ARROW -> R.string.settings_captures_arrow_detail
+        CaptureAnimation.DUEL -> R.string.settings_captures_duel_detail
+        CaptureAnimation.CARRIED_OFF -> R.string.settings_captures_carried_off_detail
+        CaptureAnimation.QUICK -> R.string.settings_captures_quick_detail
+    }
+    Quiet(stringResource(detail))
+    CapturePreview(settings.toBoardStyle().forGame("captures"), Modifier.widthIn(max = 280.dp).align(Alignment.CenterHorizontally))
+    if (settings.captures != CaptureAnimation.QUICK) Quiet(stringResource(R.string.settings_captures_clock))
 }
 
 /** What is chosen is heard at once. */

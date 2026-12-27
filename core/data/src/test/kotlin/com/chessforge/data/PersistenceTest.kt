@@ -173,6 +173,7 @@ class PersistenceTest {
             showCoordinates = false,
             showLegalMoves = false,
             animateMoves = false,
+            captures = CaptureAnimation.DUEL,
             hapticFeedback = false,
             sounds = SoundMode.GAME,
             hootsVoice = false,

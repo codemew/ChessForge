@@ -158,6 +158,8 @@ data class BoardStyle(
     /** Whether the board lies on a table with carved pieces standing on it, or is seen flat from above. */
     val isTilted: Boolean = false,
     val varied: List<BoardPalette> = emptyList(),
+    /** How a board shows what the other side takes, where it takes its time for that. */
+    val captures: CaptureStyle = CaptureStyle.AUTOMATIC,
 ) {
     /** Height of the board for its width. */
     val aspect: Float get() = if (isTilted) TiltedView.ASPECT else 1f

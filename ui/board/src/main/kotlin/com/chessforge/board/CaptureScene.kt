@@ -1,23 +1,77 @@
 package com.chessforge.board
 
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
+import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
+import com.chessforge.chess.PieceType
+import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
+import com.chessforge.sound.Sound
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 /** Ways to show that the other side takes a piece, slowly enough to look up from a button and still see which one. */
-internal enum class CaptureShow(val landsAt: Float) { SPOTLIGHT(0.97f), LEAP(0.85f), ARROW(0.98f), DUEL(0.98f), CARRIED_OFF(0.74f) }
+enum class CaptureStyle {
+    /** Whichever of the others fits best. */
+    AUTOMATIC, SPOTLIGHT, LEAP, ARROW, DUEL, CARRIED_OFF,
 
-internal val LocalCaptureShow = staticCompositionLocalOf<CaptureShow?> { null }
+    /** Like any other move. */
+    QUICK,
+}
+
+/**
+ * A scene in which a piece is taken.
+ *
+ * @property landsAt seconds after which it is taken, and heard to be.
+ * @property cues what else is heard, and when.
+ */
+internal enum class CaptureShow(val landsAt: Float, val cues: List<Pair<Float, Sound>>) {
+    /** The light goes out, and on again. */
+    SPOTLIGHT(0.97f, listOf(0f to Sound.OFF, 1.30f to Sound.ON)),
+    LEAP(0.85f, listOf(0.15f to Sound.LIFT, 0.31f to Sound.LIFT)),
+    ARROW(0.98f, listOf(0.04f to Sound.MARK)),
+    DUEL(1.05f, listOf(0.60f to Sound.LIFT, 0.88f to Sound.LIFT)),
+    CARRIED_OFF(0.74f, listOf(0.04f to Sound.LIFT, 1.14f to Sound.UNDO)),
+}
 
 internal const val CAPTURE_SECONDS = 1.5f
+
+/** The scene for this capture, or null if it is to be quick. */
+internal fun CaptureStyle.showFor(attacker: PieceType, from: Square, to: Square, victim: PieceType): CaptureShow? = when (this) {
+    CaptureStyle.QUICK -> null
+    CaptureStyle.SPOTLIGHT -> CaptureShow.SPOTLIGHT
+    CaptureStyle.LEAP -> CaptureShow.LEAP
+    CaptureStyle.ARROW -> CaptureShow.ARROW
+    CaptureStyle.DUEL -> CaptureShow.DUEL
+    CaptureStyle.CARRIED_OFF -> CaptureShow.CARRIED_OFF
+    CaptureStyle.AUTOMATIC -> {
+        val distance = maxOf(abs(from.file - to.file), abs(from.rank - to.rank))
+        when {
+            // What hurts most is shown largest.
+            victim == PieceType.QUEEN || victim == PieceType.ROOK -> CaptureShow.CARRIED_OFF
+            attacker == PieceType.KNIGHT -> CaptureShow.LEAP
+            distance == 1 -> CaptureShow.DUEL
+            // Whoever comes from afar has often been overlooked.
+            distance >= FAR -> CaptureShow.ARROW
+            else -> CaptureShow.SPOTLIGHT
+        }
+    }
+}
+
+private const val FAR = 4
+
+/** Milliseconds until [move], made by the other side in [before], has taken a piece on a board that shows losses. 0 if it takes none, or quickly. */
+fun BoardStyle.lossMillis(before: Position, move: Move): Long {
+    if (!animateMoves || !before.isLegal(move) || !before.isCapture(move) || move.promotion != null) return 0
+    val attacker = before.pieceAt(move.from)?.type ?: return 0
+    val show = captures.showFor(attacker, move.from, move.to, before.pieceAt(move.to)?.type ?: PieceType.PAWN) ?: return 0
+    return (show.landsAt * 1000).toLong()
+}
 
 /** A piece in a scene. [at] is where its foot stands, in flat pixels; it is turned by [turn] degrees about its foot. */
 internal class Actor(val piece: Piece, val at: Offset, val lift: Float = 0f, val turn: Float = 0f, val scale: Float = 1f, val alpha: Float = 1f)

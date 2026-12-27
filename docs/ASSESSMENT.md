@@ -171,6 +171,22 @@ for the first time. All versions have their turn before one comes again, never t
 What the player hears says no more than what the player sees. He never talks over himself, fades out when somebody leaves the page, and has
 a switch of his own in the settings.
 
+**What the opponent takes** used to be gone in a third of a second, often before the player had looked up from the button for playing on. `CaptureScene`
+in `:ui:board` now plays it out in a second and a half, on both boards, and nothing disappears in the first 0.7 seconds of it. There are five
+scenes. Which one is up to the player, or to the board:
+
+| Automatically | When |
+|---|---|
+| Carried off | a queen or a rook is lost |
+| Leap | a knight takes something else |
+| Duel | the two stand next to each other |
+| Arrow | the attacker comes from four squares away or more |
+| Spotlight | otherwise |
+
+Only the computer's captures are played out, in games and endgames. Not with a clock, which would go on running, not in lessons, where the
+moves have their own pace, and not without animations. A touch on the board ends the scene. The sounds are in time with it, and Hoot's
+comment and the end of a game wait until the piece is gone.
+
 ## 4. Screens and navigation
 
 **Built**

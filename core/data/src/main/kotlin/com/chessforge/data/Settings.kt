@@ -51,6 +51,15 @@ enum class BoardColors {
 
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
+/** How the board shows what the opponent takes. */
+enum class CaptureAnimation {
+    /** Whichever of the others fits best. */
+    AUTOMATIC, SPOTLIGHT, LEAP, ARROW, DUEL, CARRIED_OFF,
+
+    /** Like any other move. */
+    QUICK,
+}
+
 enum class Notation { LETTERS, FIGURINES }
 
 /** How much the coach's explanations take for granted. [AUTOMATIC] goes by how strong the player's games are. */
@@ -70,6 +79,8 @@ data class Settings(
     val showCoordinates: Boolean = true,
     val showLegalMoves: Boolean = true,
     val animateMoves: Boolean = true,
+    /** Only if [animateMoves] is on. */
+    val captures: CaptureAnimation = CaptureAnimation.AUTOMATIC,
     val hapticFeedback: Boolean = true,
     val sounds: SoundMode = SoundMode.ALL,
     /** Whether Professor Hoot is heard, if [sounds] are. */
@@ -121,6 +132,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.coordinates] = updated.showCoordinates
             preferences[Keys.legalMoves] = updated.showLegalMoves
             preferences[Keys.animate] = updated.animateMoves
+            preferences[Keys.captures] = updated.captures.name
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.sounds] = updated.sounds.name
             preferences[Keys.hootsVoice] = updated.hootsVoice
@@ -184,6 +196,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             showCoordinates = preferences[Keys.coordinates] ?: defaults.showCoordinates,
             showLegalMoves = preferences[Keys.legalMoves] ?: defaults.showLegalMoves,
             animateMoves = preferences[Keys.animate] ?: defaults.animateMoves,
+            captures = preferences.enum(Keys.captures, defaults.captures),
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             sounds = preferences.enum(Keys.sounds, defaults.sounds),
             hootsVoice = preferences[Keys.hootsVoice] ?: defaults.hootsVoice,
@@ -219,6 +232,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val coordinates = booleanPreferencesKey("show_coordinates")
         val legalMoves = booleanPreferencesKey("show_legal_moves")
         val animate = booleanPreferencesKey("animate_moves")
+        val captures = stringPreferencesKey("captures")
         val haptics = booleanPreferencesKey("haptic_feedback")
         val sounds = stringPreferencesKey("sounds")
         val hootsVoice = booleanPreferencesKey("hoots_voice")

@@ -1,6 +1,7 @@
 package com.chessforge.board
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -87,6 +89,10 @@ import com.chessforge.chess.Square
 import com.chessforge.design.LocalGaze
 import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 private const val MOVE_MILLIS = 190
 
@@ -114,6 +120,8 @@ class BoardTouch(val meant: Set<Square>, val onTouch: (Square) -> Unit)
  * @param touch takes the place of moves, whether or not the board is [interactive].
  * @param seen the pieces to show, if they are not those of [position]. For playing without seeing the board: moves are
  *   made as usual, but nothing gives away where the pieces are.
+ * @param showsLosses takes its time when the side at the far edge takes a piece, in the way of [BoardStyle.captures], so that it is seen by
+ *   somebody who has just looked elsewhere.
  */
 @Composable
 fun Chessboard(
@@ -127,6 +135,7 @@ fun Chessboard(
     upsideDownSide: Side? = null,
     touch: BoardTouch? = null,
     seen: Map<Square, Piece>? = null,
+    showsLosses: Boolean = false,
     onMove: (Move) -> Unit = {},
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -143,6 +152,17 @@ fun Chessboard(
         val sounds = LocalSounds.current
         // A piece the player has just dropped is already where it belongs and must not slide there again.
         val landed = remember { arrayOf<Square?>(null) }
+        val motion = rememberMotion(
+            position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS,
+            captureFrom = { before, change -> if (showsLosses) lossIn(change, before, lastMove, orientation, style.captures, geometry) else null },
+        ) { before -> soundOf(before, position, lastMove, orientation, isSeen = seen == null) }
+        val scope = rememberCoroutineScope()
+        // Whoever touches the board has seen enough.
+        fun endScene() {
+            val playing = motion.value
+            if (playing.scene != null) scope.launch { playing.progress.snapTo(1f) }
+        }
+        val currentEndScene = rememberUpdatedState(::endScene)
         fun play(move: Move) {
             if (style.hapticFeedback) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             onMove(move)
@@ -151,6 +171,7 @@ fun Chessboard(
             if (style.hapticFeedback) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         }
         fun use(square: Square) {
+            currentEndScene.value()
             if (touch == null) {
                 val from = input.selected
                 val move = input.tap(square)
@@ -172,17 +193,6 @@ fun Chessboard(
         // Lambdas and not references: two references to `use` count as equal, whatever position they were made for.
         val currentUse = rememberUpdatedState { square: Square -> use(square) }
 
-        val show = LocalCaptureShow.current
-        val motion = rememberMotion(
-            position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS,
-            // What the other side takes is easily missed by somebody who has just looked elsewhere.
-            captureFrom = { before, change ->
-                val travel = change.travels.singleOrNull()
-                val (at, victim) = change.vanished.entries.singleOrNull() ?: return@rememberMotion null
-                if (show == null || travel == null || travel.piece.side == orientation || victim.side != orientation || !before.sideToMove.let { it == travel.piece.side }) null
-                else show to Capture(travel.piece, travel.from, travel.to, victim, at, geometry)
-            },
-        ) { before -> soundOf(before, position, lastMove, orientation, isSeen = seen == null) }
         val artist = rememberBoardArtist(geometry, style)
         val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
@@ -244,6 +254,7 @@ fun Chessboard(
                 .pointerInput(view) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
+                        currentEndScene.value()
                         currentTouch.value?.let { pointing ->
                             val square = view.pick(down.position, currentPieces.value) { it in pointing.meant }
                             if (waitForUpOrCancellation() != null && square != null) currentUse.value(square)
@@ -431,7 +442,16 @@ fun Chessboard(
     }
 }
 
-private class Motion(val change: BoardChange, val progress: Animatable<Float, *>, val sound: Sound?, val capture: Pair<CaptureShow, Capture>? = null) {
+/** The scene to play if the side at the far edge has taken a piece with [move]. Null for everything else, such as the way back. */
+private fun lossIn(change: BoardChange, before: Position, move: Move?, near: Side, style: CaptureStyle, geometry: BoardGeometry): Pair<CaptureShow, Capture>? {
+    val travel = change.travels.singleOrNull() ?: return null
+    val (at, victim) = change.vanished.entries.singleOrNull() ?: return null
+    if (travel.piece.side == near || victim.side != near || move != Move(travel.from, travel.to) || !before.isLegal(move)) return null
+    val show = style.showFor(travel.piece.type, travel.from, travel.to, victim.type) ?: return null
+    return show to Capture(travel.piece, travel.from, travel.to, victim, at, geometry)
+}
+
+private class Motion(val change: BoardChange, val progress: Animatable<Float, AnimationVector1D>, val sound: Sound?, val capture: Pair<CaptureShow, Capture>?) {
     /** The scene that is being played, if the other side is taking a piece. */
     val scene: Scene? get() = if (progress.value < 1f) capture?.let { (show, capture) -> capture.at(progress.value * CAPTURE_SECONDS, show) } else null
 }
@@ -478,7 +498,17 @@ private fun rememberMotion(
         if (show == null) {
             motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) { if (value > 0.97f) land() }
         } else {
-            motion.progress.animateTo(1f, tween((CAPTURE_SECONDS * 1000).toInt(), easing = LinearEasing)) { if (value * CAPTURE_SECONDS >= show.landsAt) land() }
+            val cues = show.cues.toMutableList()
+            try {
+                motion.progress.animateTo(1f, tween((CAPTURE_SECONDS * 1000).toInt(), easing = LinearEasing)) {
+                    val seconds = value * CAPTURE_SECONDS
+                    if (cues.isNotEmpty() && seconds >= cues.first().first) sounds.play(cues.removeAt(0).second)
+                    if (seconds >= show.landsAt) land()
+                }
+            } catch (_: CancellationException) {
+                // The scene has been ended, or everything has.
+                currentCoroutineContext().ensureActive()
+            }
         }
         land()
     }
