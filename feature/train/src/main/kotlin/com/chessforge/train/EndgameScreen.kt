@@ -26,7 +26,7 @@ import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 import com.chessforge.coach.R as CoachR
 
 interface EndgameActions {
@@ -62,7 +62,7 @@ fun EndgameScreen(ui: EndgameUi, actions: EndgameActions, modifier: Modifier = M
                 onBack = actions::leave,
                 backLabel = stringResource(R.string.train_leave),
                 titleModifier = Modifier.testTag("status"),
-            ) { ViewButton(actions::changeView) }
+            ) { ViewSwitch(actions::changeView) }
         },
         cardContent(ui),
         buttons(ui, actions),

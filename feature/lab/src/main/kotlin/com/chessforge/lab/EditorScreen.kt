@@ -59,7 +59,7 @@ import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 
 private val PiecesSaver = listSaver<Map<Square, Piece>, Int>(
     { pieces -> pieces.flatMap { (square, piece) -> listOf(square.index, piece.ordinal) } },
@@ -85,7 +85,7 @@ fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -
             ScreenHeader(
                 stringResource(R.string.lab_kind), stringResource(R.string.lab_set_up), Modifier.height(GameMetrics.Header),
                 onBack = onLeave, backLabel = stringResource(R.string.lab_leave), titleModifier = Modifier.testTag("status"),
-            ) { ViewButton(onChangeView) }
+            ) { ViewSwitch(onChangeView) }
         },
         listOf(
             GameButton(stringResource(R.string.lab_clear), Art.BOX) { pieces = emptyMap() },

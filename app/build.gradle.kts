@@ -60,6 +60,7 @@ dependencies {
     implementation(projects.feature.lab)
     implementation(projects.feature.library)
     implementation(projects.feature.progress)
+    implementation(projects.feature.remind)
     implementation(projects.feature.settings)
     implementation(projects.feature.update)
 

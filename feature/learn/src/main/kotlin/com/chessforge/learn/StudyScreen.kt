@@ -65,7 +65,7 @@ import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 import com.chessforge.coach.R as CoachR
 
 interface StudyActions {
@@ -148,7 +148,7 @@ private fun StudyHeader(ui: StudyUi, actions: StudyActions) = ScreenHeader(
     onBack = actions::leave,
     backLabel = stringResource(R.string.learn_leave),
     titleModifier = Modifier.testTag("status"),
-) { ViewButton(actions::changeView) }
+) { ViewSwitch(actions::changeView) }
 
 /** The lesson, or what the puzzles are about, or the kind of training. */
 @Composable

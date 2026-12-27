@@ -22,8 +22,8 @@
     <string name="settings_text_large">Large</string>
     <string name="settings_text_largest">Largest</string>
     <string name="settings_board">Board</string>
-    <string name="settings_board_table">3D, on a table</string>
-    <string name="settings_board_flat">Flat</string>
+    <string name="settings_board_table">On a table (3D)</string>
+    <string name="settings_board_flat">Flat (2D)</string>
     <string name="settings_board_colors">Colours</string>
     <string name="settings_board_varied">A new one each game</string>
     <string name="settings_board_boxwood">Boxwood</string>

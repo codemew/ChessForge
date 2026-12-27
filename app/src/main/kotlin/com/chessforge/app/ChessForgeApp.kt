@@ -112,6 +112,7 @@ import com.chessforge.play.GameScreenState
 import com.chessforge.play.GameViewModel
 import com.chessforge.play.HomeActions
 import com.chessforge.play.HomeScreen
+import com.chessforge.play.HomeState
 import com.chessforge.play.HomeViewModel
 import com.chessforge.play.NewComputerGameScreen
 import com.chessforge.play.NewGameViewModel
@@ -127,6 +128,7 @@ import com.chessforge.player.Drill
 import com.chessforge.player.Mastery
 import com.chessforge.player.Measure
 import com.chessforge.player.NextLesson
+import com.chessforge.player.ReminderMode
 import com.chessforge.player.Span
 import com.chessforge.progress.Claim
 import com.chessforge.progress.EntryActions
@@ -146,6 +148,8 @@ import com.chessforge.progress.ProgressViewModel
 import com.chessforge.progress.RecordActions
 import com.chessforge.progress.RecordScreen
 import com.chessforge.progress.RecordViewModel
+import com.chessforge.remind.ReminderQuestion
+import com.chessforge.remind.ReminderSettings
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
@@ -352,6 +356,10 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 }
             }
             HomeScreen(state, actions, tabPage) {
+                val wishes by container.settings.settings.collectAsStateWithLifecycle(null)
+                // Not before the player knows whether they like it here.
+                val knowsUs = ((state as? HomeState.Ready)?.games ?: 0) >= GAMES_BEFORE_ASKING
+                if (knowsUs && wishes?.hasAnsweredReminders == false && wishes?.reminders == ReminderMode.OFF) ReminderQuestion(container.reminders, container::change)
                 val updater = container.updater ?: return@HomeScreen
                 val update by updater.state.collectAsStateWithLifecycle()
                 val settings by container.settings.settings.collectAsStateWithLifecycle(null)
@@ -645,6 +653,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
                     modifier = Modifier.safeDrawingPadding(),
+                    reminders = { ReminderSettings(container.reminders, it, model::change) },
                 ) {
                     val updater = container.updater ?: return@SettingsScreen
                     val update by updater.state.collectAsStateWithLifecycle()
@@ -656,6 +665,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<LicencesRoute> { LicencesScreen(onLeave = dropUnlessResumed { navigator.popBackStack() }) }
     }
 }
+
+/** So many finished games. */
+private const val GAMES_BEFORE_ASKING = 3
 
 @Composable
 private fun Updater.actions() = remember(this) {

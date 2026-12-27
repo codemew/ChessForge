@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remind_title">Reminders</string>
+    <string name="remind_off">None</string>
+    <string name="remind_now_and_then">Now and then</string>
+    <string name="remind_daily">Every day</string>
+    <string name="remind_off_detail">Professor Hoot keeps quiet when the app is closed.</string>
+    <string name="remind_now_and_then_detail">A pun when you have not been here for two days.</string>
+    <string name="remind_daily_detail">A pun on every day on which you have not been here yet.</string>
+    <string name="remind_manners">Never more than one a day, with a short tune and no buzzing. If you don’t feel like it, he hoots less and less, and then stops.</string>
+    <string name="remind_when">When</string>
+    <string name="remind_usual">Before I usually play</string>
+    <string name="remind_morning">Morning</string>
+    <string name="remind_noon">Midday</string>
+    <string name="remind_afternoon">Afternoon</string>
+    <string name="remind_evening">Evening</string>
+    <!-- A time of day, for example "At about 17:45." -->
+    <string name="remind_at">At about %1$s.</string>
+    <string name="remind_listen">Hear the tune</string>
+    <string name="remind_blocked">Android does not let ChessForge show notifications yet.</string>
+    <string name="remind_allow">Allow notifications</string>
+
+    <!-- Asked once, on the first page. -->
+    <string name="remind_ask">Shall I hoot now and then?</string>
+    <string name="remind_ask_detail">A pun and a little tune when you have not been here for two days. If you don’t feel like it, I hush. You can change it in Settings.</string>
+    <string name="remind_ask_yes">Yes, please</string>
+    <string name="remind_ask_daily">Every day</string>
+    <string name="remind_ask_no">No, thanks</string>
+
+    <!-- What Android calls this kind of notification in its own settings. -->
+    <string name="remind_channel">Reminders to play</string>
+    <string name="remind_channel_detail">A pun from Professor Hoot when you have not played for a while</string>
+
+    <!-- Under the pun: something that is true for this player. The name is an opponent’s, such as Clover. -->
+    <string name="remind_unfinished">Your game against %1$s is still on the table.</string>
+    <plurals name="remind_exercises">
+        <item quantity="one">%1$d position from your games wants another look.</item>
+        <item quantity="other">%1$d positions from your games want another look.</item>
+    </plurals>
+    <plurals name="remind_lessons">
+        <item quantity="one">%1$d lesson is about to slip your mind.</item>
+        <item quantity="other">%1$d lessons are about to slip your mind.</item>
+    </plurals>
+    <plurals name="remind_days">
+        <item quantity="one">%1$d day in a row so far. Keep it going?</item>
+        <item quantity="other">%1$d days in a row so far. Keep it going?</item>
+    </plurals>
+    <string name="remind_plain">Ten minutes are plenty.</string>
+    <string name="remind_last_detail">No more reminders until you come back.</string>
+
+    <!-- The puns come in an order of their own, and none twice before all the others. -->
+    <string-array name="remind_puns">
+        <item>Hoo’s up for a quick game?</item>
+        <item>Your pawns are getting board.</item>
+        <item>Check, mate? It’s been a while.</item>
+        <item>The rook asked where you are. Straight out.</item>
+        <item>I’ve kept your square warm.</item>
+        <item>A move a day keeps the blunders away.</item>
+        <item>Rook who’s missing!</item>
+        <item>The bishops are looking for you. Diagonally.</item>
+        <item>Long time no check.</item>
+        <item>I was pawn-dering where you are.</item>
+        <item>The knights are getting restless. Hop in?</item>
+        <item>Your queen isn’t angry. Just bored.</item>
+        <item>Let’s not call it a stalemate.</item>
+        <item>One small step for a pawn…</item>
+        <item>Owl be here if you fancy a game.</item>
+        <item>Your king is castled and lonely.</item>
+        <item>Fancy a fork? No washing-up.</item>
+        <item>I’ve got a hoot of an idea: chess.</item>
+        <item>En passant: shall we play?</item>
+        <item>The board is set. I even dusted the rooks.</item>
+        <item>No pressure. Just a gentle hoot.</item>
+        <item>Psst. It’s your move.</item>
+        <item>My feathers are itching for a gambit.</item>
+        <item>Wing it with me for ten minutes?</item>
+        <item>Hoo misses you? Hoo-hoo does.</item>
+        <item>Sixteen pieces, no player. Can you help?</item>
+        <item>The clock is ticking. Only for fun.</item>
+        <item>Guess hoo’s got a puzzle for you.</item>
+    </string-array>
+    <!-- Mixed in before noon. -->
+    <string-array name="remind_puns_morning">
+        <item>Rise and shine, the pawns are up.</item>
+        <item>Coffee first. Then knight to f3.</item>
+        <item>The early bird gets the pawn.</item>
+    </string-array>
+    <!-- Mixed in from six o’clock on. -->
+    <string-array name="remind_puns_evening">
+        <item>Good knight! One game before bed?</item>
+        <item>Knight is falling. Fancy a game?</item>
+        <item>It’s getting dark. My best time.</item>
+        <item>Night owls play better. I should know.</item>
+    </string-array>
+    <!-- The last one before he stops. -->
+    <string-array name="remind_puns_last">
+        <item>I’ll hush now. You know my tree.</item>
+        <item>My beak is sealed from now on.</item>
+    </string-array>
+</resources>

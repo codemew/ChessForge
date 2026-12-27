@@ -129,6 +129,16 @@ minutes. Android checks the key again, so a file from anyone else cannot replace
 
 Google Play does not allow apps to update themselves this way. A version for Play has to leave this module out.
 
+**Reminders** (`:feature:remind`) are off until the player says yes. After three finished games Professor Hoot asks once, and only a yes
+leads to Android's own question. `nextReminder` in `core:player` decides when: never on a day on which the app has been open, never two
+on one day, and with longer and longer pauses while nobody comes. "Every day" gives up after seven reminders in thirty days, "now and
+then" after four in twenty-seven. The time of day is a quarter of an hour before the player usually plays, between 8:00 and 20:30, or
+one they choose. A reminder that Android could not deliver within two hours, because the phone slept, waits for the next day.
+
+It has a channel of its own: a sound, but no vibration, no badge, and nothing that covers the screen. The sound is ChessForge's own tune of
+1.9 seconds, composed by `tools/tune.py`; it follows the volume for notifications and is silent when they are. Under the pun stands only what is
+true: a game that is waiting, positions and lessons that are due, days played in a row. All of it is worked out on the device.
+
 ## 4. Screens and navigation
 
 **Built**
@@ -187,7 +197,7 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
 
 **Visual direction.** A friendly chess school: playful, but tidy.
 
-- **Board.** It leans back like one on a table, with carved pieces standing on it, and one tap lays it flat. The perspective
+- **Board.** It leans back like one on a table, with carved pieces standing on it, and a sliding switch lays it flat. The perspective
   is real: touches, drags, arrows and marks all go through the same projection (`TiltedView`), and the flat board is the
   same code without it. Each game gets one of five boards, always the same one for the same game. Face to face the board
   is always flat, because one of the two would see a leaning one from behind.

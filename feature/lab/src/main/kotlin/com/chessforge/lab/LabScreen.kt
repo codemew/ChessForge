@@ -55,7 +55,7 @@ import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 import com.chessforge.design.R as DesignR
 import com.chessforge.study.R as StudyR
 
@@ -145,8 +145,8 @@ private fun LabHeader(ui: LabUi, actions: LabActions) {
             titleModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
         ) {
             // On a narrow panel the words need the room, and the menu has the same switch.
-            val showView = this@BoxWithConstraints.maxWidth >= 300.dp
-            if (showView) ViewButton(actions::changeView)
+            val showView = this@BoxWithConstraints.maxWidth >= 330.dp
+            if (showView) ViewSwitch(actions::changeView)
             LabMenu(ui, actions, offerView = !showView) { dialog = it }
         }
     }

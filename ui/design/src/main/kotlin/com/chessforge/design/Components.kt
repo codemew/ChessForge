@@ -2,10 +2,15 @@ package com.chessforge.design
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -18,11 +23,17 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -34,8 +45,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,12 +64,15 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -63,8 +80,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 /** The room everything stands in: a soft gradient behind the whole window. */
 @Composable
@@ -207,6 +227,61 @@ fun TileButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
 fun TileButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
     TileButton(label, onClick, modifier, enabled) { Icon(painterResource(icon), contentDescription = null) }
 
+/**
+ * Two choices side by side, with a thumb on the one that is on. A tap anywhere slides it over, and so does a finger that pulls it.
+ *
+ * @param label what is chosen here, and [state] what is on now, for a screen reader.
+ */
+@Composable
+fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boolean) -> Unit, label: String, state: String, modifier: Modifier = Modifier) {
+    val forge = MaterialTheme.forge
+    val shape = RoundedCornerShape(50)
+    val rest = if (isSecond) 1f else 0f
+    var pulled by remember(isSecond) { mutableStateOf<Float?>(null) }
+    val slide = if (isCalm() || pulled != null) snap() else spring<Float>(dampingRatio = 0.75f, stiffness = 600f)
+    val place = animateFloatAsState(pulled ?: rest, slide, label = "thumb")
+    val showsSecond by remember { derivedStateOf { place.value > 0.5f } }
+    val way = with(LocalDensity.current) { SLIDE_HALF.toPx() }
+    // The first one is on the left in every language, or the thumb would run away from the finger.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier
+                .size(SLIDE_HALF * 2 + 6.dp, 48.dp)
+                .draggable(
+                    rememberDraggableState { by -> pulled = ((pulled ?: rest) + by / way).coerceIn(0f, 1f) },
+                    Orientation.Horizontal,
+                    onDragStopped = {
+                        val isThere = (pulled ?: rest) > 0.5f
+                        pulled = null
+                        if (isThere != isSecond) onChange(isThere)
+                    },
+                )
+                .toggleable(isSecond, remember { MutableInteractionSource() }, indication = null, role = Role.Switch, onValueChange = onChange)
+                .semantics { contentDescription = label; stateDescription = state },
+            Alignment.Center,
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(38.dp).softShadow(shape, height = 2.dp).background(forge.card, shape).border(1.dp, forge.cardEdge, shape).padding(3.dp),
+                Alignment.CenterStart,
+            ) {
+                Box(Modifier.offset { IntOffset((way * place.value).roundToInt(), 0) }.width(SLIDE_HALF).fillMaxHeight().background(forge.action, shape))
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    for (isIt in listOf(false, true)) {
+                        val color = if (isIt == showsSecond) forge.onAction else MaterialTheme.colorScheme.onSurfaceVariant
+                        val style = MaterialTheme.typography.titleSmall
+                        Text(
+                            if (isIt) second else first, Modifier.weight(1f).padding(horizontal = 5.dp).clearAndSetSemantics {}, color,
+                            style = style, textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, 0.5.sp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val SLIDE_HALF = 36.dp
+
 /** A sheet of paper on the background. [meaning] colours its left edge. */
 @Composable
 fun ForgeCard(
@@ -293,6 +368,7 @@ fun Overline(words: String, modifier: Modifier = Modifier, color: Color = Materi
     textAlign = textAlign,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
+    autoSize = TextAutoSize.StepBased(MaterialTheme.typography.labelSmall.fontSize * 0.85f, MaterialTheme.typography.labelSmall.fontSize, 0.25.sp),
 )
 
 /** What a page is, with the way back on the left and its few tools on the right. */
@@ -321,6 +397,8 @@ fun ScreenHeader(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                // Rather a little smaller than cut off.
+                autoSize = TextAutoSize.StepBased(MaterialTheme.typography.titleLarge.fontSize * 0.7f, MaterialTheme.typography.titleLarge.fontSize, 0.5.sp),
             )
         }
         tools()
