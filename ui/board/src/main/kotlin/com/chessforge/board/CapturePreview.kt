@@ -40,39 +40,44 @@ internal val LOSSES: List<Pair<Position, Move>> = listOf(
 fun CapturePreview(style: BoardStyle, modifier: Modifier = Modifier) {
     val captures = style.captures
     val examples = if (captures == CaptureStyle.AUTOMATIC) LOSSES else LOSSES.take(1)
-    var shows by remember { mutableIntStateOf(0) }
-    val known = remember { arrayOf(captures) }
-    var example by remember { mutableIntStateOf(0) }
-    var isTaken by remember { mutableStateOf(false) }
-    LaunchedEffect(captures, shows) {
-        example = 0
-        isTaken = false
-        // Nothing moves before the player wants to see something.
-        if (known[0] == captures && shows == 0) return@LaunchedEffect
-        for (index in examples.indices) {
-            example = index
-            isTaken = false
+    var taps by remember { mutableIntStateOf(0) }
+    val wanted = captures to taps
+    // Nothing moves before the player wants to see something.
+    val isNew = remember { arrayOf(true) }
+    var shown by remember { mutableStateOf(Shown(wanted)) }
+    LaunchedEffect(wanted) {
+        if (isNew[0]) {
+            isNew[0] = false
+            return@LaunchedEffect
+        }
+        for (example in examples.indices) {
+            shown = Shown(wanted, example)
             delay(LOOK_MILLIS)
-            isTaken = true
+            shown = Shown(wanted, example, isTaken = true)
             delay(SHOW_MILLIS)
         }
     }
+    // What was last shown does not count any more as soon as something else is wanted.
+    val now = shown.takeIf { it.wanted == wanted } ?: Shown(wanted)
     val label = stringResource(R.string.board_capture_preview)
     Box(
         modifier.aspectRatio(1 / style.aspect).clearAndSetSemantics {
             contentDescription = label
             role = Role.Button
-            onClick { shows++; true }
+            onClick { taps++; true }
         },
     ) {
-        val (before, move) = examples[example.coerceAtMost(examples.lastIndex)]
+        val (before, move) = examples[now.example]
         // A new board for each example: the pieces need not find their way back.
-        key(captures, example, shows, examples.size) {
-            Chessboard(if (isTaken) before.play(move) else before, Side.WHITE, Modifier.fillMaxSize(), style, move.takeIf { isTaken }, showsLosses = true)
+        key(wanted, now.example) {
+            Chessboard(if (now.isTaken) before.play(move) else before, Side.WHITE, Modifier.fillMaxSize(), style, move.takeIf { now.isTaken }, showsLosses = true)
         }
-        Box(Modifier.matchParentSize().clickable(onClickLabel = label) { shows++ })
+        Box(Modifier.matchParentSize().clickable(onClickLabel = label) { taps++ })
     }
 }
+
+/** @property wanted the way to take pieces, and how often the board has been tapped. */
+private data class Shown(val wanted: Pair<CaptureStyle, Int>, val example: Int = 0, val isTaken: Boolean = false)
 
 /** Time to look at the board before something happens, and to watch it. */
 private const val LOOK_MILLIS = 500L

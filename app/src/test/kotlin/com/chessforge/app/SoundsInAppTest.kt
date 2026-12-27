@@ -80,6 +80,10 @@ class SoundsInAppTest {
 
     private fun waitForText(text: String) = waitFor("“$text”") { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
     private fun waitForSound(sound: Int) = waitFor(app.resources.getResourceEntryName(sound)) { played { wasResourcePlayed(sound) } }.also { played { clearPlayed() } }
+
+    /** Lets the app's own time pass. To wait for it picture by picture would take a slow machine too long. */
+    private fun pass(millis: Long) = compose.mainClock.advanceTimeBy(millis)
+
     private fun tab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
     private fun button(name: String) = compose.onNode(hasText(name) and hasClickAction()).performScrollTo()
 
@@ -151,16 +155,20 @@ class SoundsInAppTest {
         assertThat(settings.captures).isEqualTo(CaptureAnimation.AUTOMATIC)
         played { clearPlayed() }
         button("Arrow").performClick()
-        // Chalk for the arrow, and then the piece is taken.
-        waitForSound(R.raw.sound_mark)
-        waitForSound(R.raw.sound_capture)
+        waitForText("An arrow shows who takes whom. Then your piece bursts into sparks.")
         assertThat(settings.captures).isEqualTo(CaptureAnimation.ARROW)
-        compose.onNodeWithText("An arrow shows who takes whom. Then your piece bursts into sparks.").assertExists()
+        // Chalk for the arrow after half a second, and a second later the piece is taken.
+        pass(800)
+        waitForSound(R.raw.sound_mark)
+        pass(1_000)
+        waitForSound(R.raw.sound_capture)
         // Once more for whoever wants to see it again.
         board.performScrollTo().performClick()
+        pass(1_800)
         waitForSound(R.raw.sound_capture)
         button("Quick").performClick()
         waitForText("As fast as any other move.")
+        pass(1_200)
         waitForSound(R.raw.sound_capture)
         // Without moving pieces there is nothing to choose.
         compose.onNode(hasText("Animate moves") and isToggleable()).performScrollTo().performClick()
