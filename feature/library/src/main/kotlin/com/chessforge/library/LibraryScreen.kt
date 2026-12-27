@@ -65,6 +65,8 @@ import com.chessforge.game.GameMode
 import com.chessforge.play.art
 import com.chessforge.play.gameTitle
 import com.chessforge.play.resultText
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import kotlinx.coroutines.launch
 import com.chessforge.design.R as DesignR
 
@@ -187,11 +189,13 @@ private fun CardMenu(onShare: () -> Unit, onDelete: () -> Unit) {
                 leadingIcon = { Icon(painterResource(DesignR.drawable.ic_share), contentDescription = null) },
                 onClick = { open = false; onShare() },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.library_delete)) },
-                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_delete), contentDescription = null) },
-                onClick = { open = false; onDelete() },
-            )
+            Sounding(Sound.REMOVE) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.library_delete)) },
+                    leadingIcon = { Icon(painterResource(DesignR.drawable.ic_delete), contentDescription = null) },
+                    onClick = { open = false; onDelete() },
+                )
+            }
         }
     }
 }

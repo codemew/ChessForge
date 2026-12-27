@@ -43,6 +43,14 @@ compare the battery for an hour with animations on and off.
 - [ ] Half-open it like a book: board on one side only.
 - [ ] Close it while the computer is thinking, and open it a minute later.
 
+**Sounds**
+
+- [ ] Play a game at your usual volume: the pieces lead, the buttons are quiet, and nothing is shrill or late.
+- [ ] Capture, castle, give check: each can be told from the others with closed eyes.
+- [ ] Set the phone to vibrate, then to silent: nothing is heard, and the settings say why.
+- [ ] Play music while you play chess: it goes on, and is not turned down.
+- [ ] Let a clock run down to nothing: one warning, and ten ticks.
+
 **Reminders**
 
 - [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.

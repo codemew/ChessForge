@@ -54,6 +54,7 @@ enum class Art(@DrawableRes internal val picture: Int?) {
     BOX(R.drawable.art_box),
     SHIELD(R.drawable.art_shield),
     TABLET(R.drawable.art_tablet),
+    TRUMPET(R.drawable.art_trumpet),
 }
 
 /** Decoration beside words that say the same, so it is silent for a screen reader. */

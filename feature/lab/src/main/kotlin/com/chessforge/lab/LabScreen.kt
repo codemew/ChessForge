@@ -51,6 +51,8 @@ import com.chessforge.design.TileButton
 import com.chessforge.engine.EngineLine
 import com.chessforge.knowledge.Trap
 import com.chessforge.play.gameTitle
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
@@ -182,7 +184,7 @@ private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog
             item(DesignR.drawable.ic_lightbulb, R.string.lab_comment) { onDialog(LabDialog.COMMENT) }
             item(DesignR.drawable.ic_history, R.string.lab_write, onClick = actions::write)
             item(DesignR.drawable.ic_first_page, R.string.lab_promote, !ui.isInGame && ui.path.isNotEmpty(), actions::promote)
-            item(DesignR.drawable.ic_delete, R.string.lab_remove, !ui.isInGame && ui.path.isNotEmpty(), actions::remove)
+            Sounding(Sound.REMOVE) { item(DesignR.drawable.ic_delete, R.string.lab_remove, !ui.isInGame && ui.path.isNotEmpty(), actions::remove) }
             item(DesignR.drawable.ic_swap_vert, R.string.lab_flip, onClick = actions::flip)
             item(DesignR.drawable.ic_board, R.string.lab_set_up, onClick = actions::setUp)
             item(DesignR.drawable.ic_play_arrow, R.string.lab_play_on, ui.position.terminalState == null, actions::playOn)

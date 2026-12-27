@@ -32,6 +32,15 @@ enum class UpdateMode {
     OFF,
 }
 
+/** What is to be heard. */
+enum class SoundMode {
+    ALL,
+
+    /** Only the pieces, the clock and how a game ends. */
+    GAME,
+    OFF,
+}
+
 enum class AppColors { VIOLET, VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
 
 enum class BoardColors {
@@ -62,6 +71,7 @@ data class Settings(
     val showLegalMoves: Boolean = true,
     val animateMoves: Boolean = true,
     val hapticFeedback: Boolean = true,
+    val sounds: SoundMode = SoundMode.ALL,
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
@@ -110,6 +120,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.legalMoves] = updated.showLegalMoves
             preferences[Keys.animate] = updated.animateMoves
             preferences[Keys.haptics] = updated.hapticFeedback
+            preferences[Keys.sounds] = updated.sounds.name
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
@@ -171,6 +182,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             showLegalMoves = preferences[Keys.legalMoves] ?: defaults.showLegalMoves,
             animateMoves = preferences[Keys.animate] ?: defaults.animateMoves,
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
+            sounds = preferences.enum(Keys.sounds, defaults.sounds),
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             coaching = preferences.enum(Keys.coaching, defaults.coaching),
@@ -204,6 +216,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val legalMoves = booleanPreferencesKey("show_legal_moves")
         val animate = booleanPreferencesKey("animate_moves")
         val haptics = booleanPreferencesKey("haptic_feedback")
+        val sounds = stringPreferencesKey("sounds")
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
         val coaching = stringPreferencesKey("coaching")

@@ -136,8 +136,22 @@ then" after four in twenty-seven. The time of day is a quarter of an hour before
 one they choose. A reminder that Android could not deliver within two hours, because the phone slept, waits for the next day.
 
 It has a channel of its own: a sound, but no vibration, no badge, and nothing that covers the screen. The sound is ChessForge's own tune of
-1.9 seconds, composed by `tools/tune.py`; it follows the volume for notifications and is silent when they are. Under the pun stands only what is
+1.9 seconds, composed by `tools/sounds.py`; it follows the volume for notifications and is silent when they are. Under the pun stands only what is
 true: a game that is waiting, positions and lessons that are due, days played in a row. All of it is worked out on the device.
+
+**Sounds** (`:ui:sound`) are composed by `tools/sounds.py` as well: 35 short files of 1.2 MB together, computed and not recorded, so there is
+nothing to license. Touching something was made about 9 dB softer than moving a piece, the main button 6 dB, measured the way an ear hears it
+through a phone's small loudspeaker. Compose asks one place for a click whenever anything is pressed; that place plays ours, so no button can
+be forgotten, and `Sounding(...)` gives a part of a page another one. What a card means decides how it sounds, and on the board the kind of
+move does.
+
+| Question | Answer |
+|---|---|
+| Two at once | only the one that says more, by its place in `Sound`: a button that leads back is one sound and not two |
+| When | a piece is heard when it lands, and what Hoot thinks of it a moment later |
+| What it must not tell | an examination has the same sound for every answer, a board that is not seen only wood on wood, and the coach's first words do not say how bad a mistake was |
+| How loud | as loud as games and music, beside whatever is playing. Nothing while the phone is silent or only vibrates; the settings say so |
+| Turning the phone | plays nothing again |
 
 ## 4. Screens and navigation
 
@@ -646,6 +660,7 @@ scope and exit criteria.
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable, with Android's own events for the pen | Touch, drag, mouse, pen, arrows of one's own, keyboard, screen reader |
+| Sounds | Android's own player, imitated; the files themselves | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks |
 | Every page | Six windows from a folded phone to a large tablet | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
 | Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |

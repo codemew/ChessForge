@@ -32,6 +32,7 @@ import com.chessforge.game.Style
 import com.chessforge.knowledge.Ambush
 import com.chessforge.learn.THEMES
 import com.chessforge.player.theme
+import com.chessforge.sound.Sound
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.study.asideContent
@@ -84,6 +85,7 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
             },
             onClose = actions::dismissCoach,
             acts = coach.acts,
+            sound = Sound.HINT,
         )
         is CoachState.Warning -> CardContent(
             checkNotNull(remark),
@@ -94,6 +96,8 @@ internal fun coachContent(ui: GameUiState, actions: GameActions, onAsk: (Questio
                 else -> emptyList()
             },
             acts = coach.acts,
+            // Like his first words, which do not say yet how bad it is.
+            sound = Sound.CAREFUL,
         )
         CoachState.Failed -> CardContent(
             stringResource(R.string.play_coach_failed),
@@ -220,6 +224,7 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
             stringResource(R.string.play_review_variation_detail),
             remark?.paragraphs.orEmpty(),
             Meaning.GOOD,
+            sound = null,
             onClose = actions::dismissCoach,
             acts = variationActs(variation),
             beat = variation.shown,
@@ -254,6 +259,9 @@ private fun reviewContent(ui: GameUiState, review: ReviewUi, remark: Remark?, ac
                 onClose = actions::dismissCoach,
                 progress = progress,
                 acts = reviewActs(judged, ui.mode.ownSide),
+                // Whoever leafs through a game hears the pieces, and where something went wrong.
+                sound = Sound.WRONG.takeIf { remark.meaning == Meaning.MISTAKE },
+                beat = ui.shownPly,
             )
         }
         else -> CardContent(

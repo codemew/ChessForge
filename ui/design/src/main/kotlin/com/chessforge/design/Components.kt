@@ -84,6 +84,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chessforge.sound.LocalSounds
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
+import com.chessforge.sound.Switching
 import kotlin.math.roundToInt
 
 /** The room everything stands in: a soft gradient behind the whole window. */
@@ -125,20 +129,22 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val forge = MaterialTheme.forge
     val shape = MaterialTheme.shapes.medium
     val source = remember { MutableInteractionSource() }
-    Row(
-        modifier
-            .yielding(source, shape)
-            .then(if (enabled) Modifier.softShadow(shape, forge.actionEnd, 7.dp, 0.32f) else Modifier.alpha(0.5f))
-            .clip(shape)
-            .background(forge.action)
-            .clickable(source, indication = null, enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        Alignment.CenterVertically,
-    ) {
-        if (art != null) ArtImage(art, 24.dp)
-        ButtonText(text, forge.onAction)
+    Sounding(Sound.GO) {
+        Row(
+            modifier
+                .yielding(source, shape)
+                .then(if (enabled) Modifier.softShadow(shape, forge.actionEnd, 7.dp, 0.32f) else Modifier.alpha(0.5f))
+                .clip(shape)
+                .background(forge.action)
+                .clickable(source, indication = null, enabled, role = Role.Button, onClick = onClick)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            Alignment.CenterVertically,
+        ) {
+            if (art != null) ArtImage(art, 24.dp)
+            ButtonText(text, forge.onAction)
+        }
     }
 }
 
@@ -242,37 +248,43 @@ fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boo
     val place = animateFloatAsState(pulled ?: rest, slide, label = "thumb")
     val showsSecond by remember { derivedStateOf { place.value > 0.5f } }
     val way = with(LocalDensity.current) { SLIDE_HALF.toPx() }
+    val sounds = LocalSounds.current
     // The first one is on the left in every language, or the thumb would run away from the finger.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
-            modifier
-                .size(SLIDE_HALF * 2 + 6.dp, 48.dp)
-                .draggable(
-                    rememberDraggableState { by -> pulled = ((pulled ?: rest) + by / way).coerceIn(0f, 1f) },
-                    Orientation.Horizontal,
-                    onDragStopped = {
-                        val isThere = (pulled ?: rest) > 0.5f
-                        pulled = null
-                        if (isThere != isSecond) onChange(isThere)
-                    },
-                )
-                .toggleable(isSecond, remember { MutableInteractionSource() }, indication = null, role = Role.Switch, onValueChange = onChange)
-                .semantics { contentDescription = label; stateDescription = state },
-            Alignment.Center,
-        ) {
+    Switching(isSecond) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
-                Modifier.fillMaxWidth().height(38.dp).softShadow(shape, height = 2.dp).background(forge.card, shape).border(1.dp, forge.cardEdge, shape).padding(3.dp),
-                Alignment.CenterStart,
+                modifier
+                    .size(SLIDE_HALF * 2 + 6.dp, 48.dp)
+                    .draggable(
+                        rememberDraggableState { by -> pulled = ((pulled ?: rest) + by / way).coerceIn(0f, 1f) },
+                        Orientation.Horizontal,
+                        onDragStopped = {
+                            val isThere = (pulled ?: rest) > 0.5f
+                            pulled = null
+                            if (isThere != isSecond) {
+                                sounds.play(if (isThere) Sound.ON else Sound.OFF)
+                                onChange(isThere)
+                            }
+                        },
+                    )
+                    .toggleable(isSecond, remember { MutableInteractionSource() }, indication = null, role = Role.Switch, onValueChange = onChange)
+                    .semantics { contentDescription = label; stateDescription = state },
+                Alignment.Center,
             ) {
-                Box(Modifier.offset { IntOffset((way * place.value).roundToInt(), 0) }.width(SLIDE_HALF).fillMaxHeight().background(forge.action, shape))
-                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    for (isIt in listOf(false, true)) {
-                        val color = if (isIt == showsSecond) forge.onAction else MaterialTheme.colorScheme.onSurfaceVariant
-                        val style = MaterialTheme.typography.titleSmall
-                        Text(
-                            if (isIt) second else first, Modifier.weight(1f).padding(horizontal = 5.dp).clearAndSetSemantics {}, color,
-                            style = style, textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, 0.5.sp),
-                        )
+                Box(
+                    Modifier.fillMaxWidth().height(38.dp).softShadow(shape, height = 2.dp).background(forge.card, shape).border(1.dp, forge.cardEdge, shape).padding(3.dp),
+                    Alignment.CenterStart,
+                ) {
+                    Box(Modifier.offset { IntOffset((way * place.value).roundToInt(), 0) }.width(SLIDE_HALF).fillMaxHeight().background(forge.action, shape))
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        for (isIt in listOf(false, true)) {
+                            val color = if (isIt == showsSecond) forge.onAction else MaterialTheme.colorScheme.onSurfaceVariant
+                            val style = MaterialTheme.typography.titleSmall
+                            Text(
+                                if (isIt) second else first, Modifier.weight(1f).padding(horizontal = 5.dp).clearAndSetSemantics {}, color,
+                                style = style, textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, 0.5.sp),
+                            )
+                        }
                     }
                 }
             }
@@ -298,19 +310,21 @@ fun ForgeCard(
     val source = remember { MutableInteractionSource() }
     val touch = if (onClick == null) Modifier else Modifier.clickable(source, indication = null, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
     val paper = background ?: SolidColor(forge.card)
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Box(
-            modifier
-                .then(if (onClick == null) Modifier else Modifier.yielding(source, shape))
-                .softShadow(shape, height = 3.dp, strength = 0.07f)
-                .clip(shape)
-                .then(touch)
-                .background(edge ?: forge.cardEdge)
-                .padding(start = if (edge == null) 1.dp else 4.dp, top = 1.dp, end = 1.dp, bottom = 1.dp)
-                .clip(shape)
-                .background(paper),
-            content = content,
-        )
+    Sounding(if (onClick == null) null else Sound.PAGE) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            Box(
+                modifier
+                    .then(if (onClick == null) Modifier else Modifier.yielding(source, shape))
+                    .softShadow(shape, height = 3.dp, strength = 0.07f)
+                    .clip(shape)
+                    .then(touch)
+                    .background(edge ?: forge.cardEdge)
+                    .padding(start = if (edge == null) 1.dp else 4.dp, top = 1.dp, end = 1.dp, bottom = 1.dp)
+                    .clip(shape)
+                    .background(paper),
+                content = content,
+            )
+        }
     }
 }
 
@@ -387,7 +401,7 @@ fun ScreenHeader(
         Arrangement.spacedBy(2.dp),
         Alignment.CenterVertically,
     ) {
-        if (onBack != null) TileButton(R.drawable.ic_chevron_left, backLabel, onBack)
+        if (onBack != null) Sounding(Sound.BACK) { TileButton(R.drawable.ic_chevron_left, backLabel, onBack) }
         Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (overline != null) Overline(overline, textAlign = TextAlign.Center)
             Text(
@@ -420,28 +434,30 @@ fun Pill(text: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifi
     val forge = MaterialTheme.forge
     val shape = RoundedCornerShape(50)
     val source = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            .selectable(selected, source, indication = null, role = Role.Tab, onClick = onSelect)
-            .minimumInteractiveComponentSize()
-            .yielding(source, shape),
-        propagateMinConstraints = true,
-    ) {
-        Row(
-            Modifier
-                .softShadow(shape, height = 2.dp)
-                .clip(shape)
-                .background(if (selected) forge.action else SolidColor(forge.card))
-                .border(1.dp, if (selected) Color.Transparent else forge.cardEdge, shape)
-                .heightIn(min = 42.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
-            Alignment.CenterVertically,
+    Sounding(Sound.CHOOSE) {
+        Box(
+            modifier
+                .selectable(selected, source, indication = null, role = Role.Tab, onClick = onSelect)
+                .minimumInteractiveComponentSize()
+                .yielding(source, shape),
+            propagateMinConstraints = true,
         ) {
-            if (art != null) ArtImage(art, 20.dp)
-            val style = MaterialTheme.typography.titleSmall
-            val color = if (selected) forge.onAction else MaterialTheme.colorScheme.onSurface
-            Text(text, color = color, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, 0.5.sp))
+            Row(
+                Modifier
+                    .softShadow(shape, height = 2.dp)
+                    .clip(shape)
+                    .background(if (selected) forge.action else SolidColor(forge.card))
+                    .border(1.dp, if (selected) Color.Transparent else forge.cardEdge, shape)
+                    .heightIn(min = 42.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+                Alignment.CenterVertically,
+            ) {
+                if (art != null) ArtImage(art, 20.dp)
+                val style = MaterialTheme.typography.titleSmall
+                val color = if (selected) forge.onAction else MaterialTheme.colorScheme.onSurface
+                Text(text, color = color, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, style.fontSize, 0.5.sp))
+            }
         }
     }
 }
@@ -457,20 +473,22 @@ fun ChoiceTile(
 ) {
     val colors = MaterialTheme.colorScheme
     val forge = MaterialTheme.forge
-    Surface(
-        modifier = modifier.selectable(selected, role = Role.RadioButton, onClick = onSelect),
-        shape = MaterialTheme.shapes.small,
-        color = if (selected) colors.primaryContainer else forge.card,
-        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else forge.cardEdge),
-    ) {
-        Row(
-            Modifier.defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-            Arrangement.spacedBy(10.dp),
-            Alignment.CenterVertically,
+    Sounding(Sound.CHOOSE) {
+        Surface(
+            modifier = modifier.selectable(selected, role = Role.RadioButton, onClick = onSelect),
+            shape = MaterialTheme.shapes.small,
+            color = if (selected) colors.primaryContainer else forge.card,
+            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+            border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else forge.cardEdge),
         ) {
-            leading?.invoke()
-            Text(text, style = MaterialTheme.typography.titleSmall)
+            Row(
+                Modifier.defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                Arrangement.spacedBy(10.dp),
+                Alignment.CenterVertically,
+            ) {
+                leading?.invoke()
+                Text(text, style = MaterialTheme.typography.titleSmall)
+            }
         }
     }
 }
@@ -497,16 +515,20 @@ fun SpeechBubble(words: String, modifier: Modifier = Modifier, textModifier: Mod
 
 /** One of several things to choose from inside a card. [status] says how it stands with it. */
 @Composable
-fun ListRow(art: Art?, title: String, detail: String, status: String?, modifier: Modifier = Modifier, isFaded: Boolean = false, onClick: () -> Unit) = Row(
-    modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(vertical = 8.dp),
-    Arrangement.spacedBy(14.dp),
-    Alignment.CenterVertically,
-) {
-    if (art != null) ArtImage(art, 32.dp, alpha = if (isFaded) 0.55f else 1f)
-    Column(Modifier.weight(1f)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Quiet(detail)
-        if (status != null) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+fun ListRow(art: Art?, title: String, detail: String, status: String?, modifier: Modifier = Modifier, isFaded: Boolean = false, onClick: () -> Unit) {
+    Sounding(Sound.PAGE) {
+        Row(
+            modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(vertical = 8.dp),
+            Arrangement.spacedBy(14.dp),
+            Alignment.CenterVertically,
+        ) {
+            if (art != null) ArtImage(art, 32.dp, alpha = if (isFaded) 0.55f else 1f)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Quiet(detail)
+                if (status != null) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
+        }
     }
 }
 

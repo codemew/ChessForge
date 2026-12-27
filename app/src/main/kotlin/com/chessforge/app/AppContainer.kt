@@ -13,6 +13,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.data.Settings
 import com.chessforge.data.SettingsRepository
+import com.chessforge.data.SoundMode
 import com.chessforge.data.Storage
 import com.chessforge.data.TwinState
 import com.chessforge.data.played
@@ -59,6 +60,7 @@ import com.chessforge.player.startLevel
 import com.chessforge.player.startOfDay
 import com.chessforge.remind.OnTheTable
 import com.chessforge.remind.Reminders
+import com.chessforge.sound.SoundPlayer
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.time.Instant
@@ -80,6 +82,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -204,6 +207,17 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     suspend fun academy(): Academy = lessons.await()
 
     val reminders = Reminders(context, settings, ::onTheTable, { playedAt() }, clock)
+
+    // Silent until it is known what the player wants.
+    private val soundMode = settings.settings.map { it.sounds }.stateIn(scope, SharingStarted.Eagerly, SoundMode.OFF)
+
+    val sounds = SoundPlayer(context, scope) { sound ->
+        when (soundMode.value) {
+            SoundMode.ALL -> true
+            SoundMode.GAME -> sound.isOfTheGame
+            SoundMode.OFF -> false
+        }
+    }
 
     /** What is waiting for the player, for a reminder to mention. */
     private suspend fun onTheTable(): OnTheTable = withContext(Dispatchers.Default) {

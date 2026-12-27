@@ -1,7 +1,7 @@
 package com.chessforge.study
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,6 +69,9 @@ import com.chessforge.design.SpokenText
 import com.chessforge.design.forge
 import com.chessforge.design.isCalm
 import com.chessforge.design.rememberSpeech
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOf
+import com.chessforge.sound.Sounding
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardRow
 import com.chessforge.study.CardSpace
@@ -86,6 +89,8 @@ class CardContent(
     val meaning: Meaning = Meaning.PLAIN,
     /** Somebody or something else than Professor Hoot, who says everything that has no other sender. */
     val art: Art? = null,
+    /** What is heard when it appears. */
+    val sound: Sound? = if (art == null) meaning.sound else null,
     /** Answers that would give too much away at once. The main buttons are at the bottom of the screen instead. */
     val actions: List<Pair<String, () -> Unit>> = emptyList(),
     val onClose: (() -> Unit)? = null,
@@ -118,7 +123,9 @@ class CardContent(
         onClose: (() -> Unit)? = null,
         progress: Pair<Int, Int>? = null,
         acts: List<Mood>? = null,
-    ) : this(remark.title, remark.short, remark.more + extra, remark.meaning, actions = actions, onClose = onClose, progress = progress, next = remark.next, pun = remark.pun, acts = acts)
+        sound: Sound? = remark.meaning.sound,
+        beat: Any? = null,
+    ) : this(remark.title, remark.short, remark.more + extra, remark.meaning, sound = sound, beat = beat, actions = actions, onClose = onClose, progress = progress, next = remark.next, pun = remark.pun, acts = acts)
 }
 
 /** How he feels about what he says, unless there is something more fitting. */
@@ -131,6 +138,27 @@ val Meaning.acts: List<Mood>
         Meaning.TRAP -> listOf(Mood.SNEAKY, Mood.CURIOUS)
         Meaning.LEARNED -> listOf(Mood.DELIGHTED, Mood.PROUD)
     }
+
+private val Meaning.sound: Sound?
+    get() = when (this) {
+        Meaning.PLAIN -> null
+        Meaning.GOOD -> Sound.RIGHT
+        Meaning.CAREFUL -> Sound.CAREFUL
+        Meaning.MISTAKE -> Sound.WRONG
+        Meaning.TRAP -> Sound.TRAP
+        Meaning.LEARNED -> Sound.LEARNED
+    }
+
+/** By then the piece that was moved is on the board and has been heard. */
+private const val AFTER_THE_MOVE = 350L
+
+/**
+ * Lets a new [card] be heard. Telling more about the same thing is nothing new.
+ *
+ * To be called where the cards change and not where one is shown, or none would be new.
+ */
+@Composable
+fun SoundOfCard(card: CardContent?) = SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE)
 
 /** How many things there are to press at the bottom of the card. */
 private val CardContent.buttons: Int get() = actions.size + if (more.isEmpty()) 0 else 1
@@ -179,15 +207,17 @@ fun CoachCard(content: CardContent, modifier: Modifier = Modifier) = BoxWithCons
 @Composable
 private fun Professor(content: CardContent, size: Dp, speech: Speech) {
     val poke = content.onPoke
-    Hoot(
-        content.acts,
-        size,
-        Modifier
-            .padding(top = 6.dp, bottom = 2.dp)
-            .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
-        beat = listOf(content.title, content.text, content.beat),
-        isTalking = { !speech.isOver },
-    )
+    Sounding(if (poke == null) null else Sound.LAUGH) {
+        Hoot(
+            content.acts,
+            size,
+            Modifier
+                .padding(top = 6.dp, bottom = 2.dp)
+                .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
+            beat = listOf(content.title, content.text, content.beat),
+            isTalking = { !speech.isOver },
+        )
+    }
 }
 
 @Composable
@@ -250,21 +280,23 @@ private fun ChoiceLine(choice: CardChoice) {
     val tone = choice.verdict?.let { forge.tone(if (it) Meaning.GOOD else Meaning.MISTAKE) }
     val shape = MaterialTheme.shapes.small
     val verdict = choice.verdict?.let { stringResource(if (it) R.string.study_right else R.string.study_wrong) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp)
-            .clip(shape)
-            .border(if (tone == null) 1.dp else 2.dp, tone?.strong ?: MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(enabled = choice.onClick != null, role = Role.Button) { choice.onClick?.invoke() }
-            .semantics { if (verdict != null) stateDescription = verdict }
-            .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        Arrangement.spacedBy(10.dp),
-        Alignment.CenterVertically,
-    ) {
-        Text(choice.words, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        if (choice.verdict == true) ArtImage(Art.CHECK, 20.dp)
+    Sounding(Sound.CHOOSE) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp)
+                .clip(shape)
+                .border(if (tone == null) 1.dp else 2.dp, tone?.strong ?: MaterialTheme.colorScheme.outlineVariant, shape)
+                .clickable(enabled = choice.onClick != null, role = Role.Button) { choice.onClick?.invoke() }
+                .semantics { if (verdict != null) stateDescription = verdict }
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            Arrangement.spacedBy(10.dp),
+            Alignment.CenterVertically,
+        ) {
+            Text(choice.words, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            if (choice.verdict == true) ArtImage(Art.CHECK, 20.dp)
+        }
     }
 }
 

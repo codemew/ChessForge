@@ -31,11 +31,13 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +49,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -153,6 +156,9 @@ import com.chessforge.remind.ReminderSettings
 import com.chessforge.settings.LicencesScreen
 import com.chessforge.settings.SettingsScreen
 import com.chessforge.settings.SettingsViewModel
+import com.chessforge.sound.LocalSounds
+import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounding
 import com.chessforge.train.AmbushesScreen
 import com.chessforge.train.EndgameActions
 import com.chessforge.train.EndgameScreen
@@ -265,6 +271,7 @@ private enum class Tab(val route: Any, val type: KClass<*>, val art: Art, @Strin
 @Composable
 fun ChessForgeApp(container: AppContainer, activity: Activity) {
     val navigator = rememberNavController()
+    SoundOfGoingBack(navigator)
     val entry by navigator.currentBackStackEntryAsState()
     val tab = Tab.entries.firstOrNull { entry?.destination?.hasRoute(it.type) == true }
     // Another app has sent something. The page for it takes it from the container.
@@ -292,12 +299,14 @@ private fun SideTabs(selected: Tab, navigator: NavHostController) {
         // Keeps the tabs near the middle of the edge, where the thumb rests on a tablet.
         Box(Modifier.weight(1f))
         for (tab in Tab.entries) {
-            NavigationRailItem(
-                selected = tab == selected,
-                onClick = { navigator.open(tab) },
-                icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
-                label = { Text(stringResource(tab.label)) },
-            )
+            Sounding(Sound.TAB) {
+                NavigationRailItem(
+                    selected = tab == selected,
+                    onClick = { navigator.open(tab) },
+                    icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
+                    label = { Text(stringResource(tab.label)) },
+                )
+            }
         }
         Box(Modifier.weight(1f))
     }
@@ -307,13 +316,36 @@ private fun SideTabs(selected: Tab, navigator: NavHostController) {
 private fun BottomTabs(selected: Tab, navigator: NavHostController) {
     NavigationBar(containerColor = MaterialTheme.forge.card) {
         for (tab in Tab.entries) {
-            NavigationBarItem(
-                selected = tab == selected,
-                onClick = { navigator.open(tab) },
-                icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
-                label = { Text(stringResource(tab.label)) },
-            )
+            Sounding(Sound.TAB) {
+                NavigationBarItem(
+                    selected = tab == selected,
+                    onClick = { navigator.open(tab) },
+                    icon = { ArtImage(tab.art, 26.dp, alpha = if (tab == selected) 1f else 0.6f) },
+                    label = { Text(stringResource(tab.label)) },
+                )
+            }
         }
+    }
+}
+
+/** A page that is left by swiping or with a key is heard like one that is left with its button. */
+@Composable
+private fun SoundOfGoingBack(navigator: NavHostController) {
+    val sounds = LocalSounds.current
+    val way = rememberSaveable { arrayListOf<String>() }
+    DisposableEffect(navigator, sounds) {
+        val listener = NavController.OnDestinationChangedListener { controller, _, _ ->
+            val page = controller.currentBackStackEntry?.id ?: return@OnDestinationChangedListener
+            val place = way.indexOf(page)
+            if (place < 0) {
+                way += page
+            } else if (place < way.lastIndex) {
+                way.subList(place + 1, way.size).clear()
+                sounds.play(Sound.BACK)
+            }
+        }
+        navigator.addOnDestinationChangedListener(listener)
+        onDispose { navigator.removeOnDestinationChangedListener(listener) }
     }
 }
 

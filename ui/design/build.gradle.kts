@@ -9,3 +9,7 @@ android {
         it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     }
 }
+
+dependencies {
+    api(projects.ui.sound)
+}

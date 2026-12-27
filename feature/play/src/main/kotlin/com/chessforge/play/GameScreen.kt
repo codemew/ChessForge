@@ -75,6 +75,8 @@ import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.TileButton
 import com.chessforge.game.GameMode
+import com.chessforge.sound.Sound
+import com.chessforge.sound.SoundOnce
 import com.chessforge.study.ButtonRow
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardSpace
@@ -82,6 +84,7 @@ import com.chessforge.study.CoachCard
 import com.chessforge.study.GameLayout
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
+import com.chessforge.study.SoundOfCard
 import com.chessforge.study.chooseGameLayout
 import com.chessforge.study.leastCardHeight
 import kotlinx.coroutines.delay
@@ -114,6 +117,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
     var asking by rememberSaveable { mutableStateOf<Question?>(null) }
     var resultShown by rememberResultShown(ui)
     val isResultShown = resultShown && ui.game.isOver && ui.review == null
+    if (ui.game.plies.isEmpty() && !ui.game.isOver) SoundOnce("${ui.session.record.id} begins", Sound.START)
     CompositionLocalProvider(LocalBoardStyle provides style) {
         ForgeBackground(
             modifier
@@ -229,7 +233,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
     fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
 
     @Composable
-    fun card(): CardContent? = notice(ui) ?: coachContent(ui, actions, onAsk)
+    fun card(): CardContent? = (notice(ui) ?: coachContent(ui, actions, onAsk)).also { SoundOfCard(it) }
 
     @Composable
     fun Stacked(layout: GameLayout.Stacked) {

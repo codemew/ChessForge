@@ -43,8 +43,8 @@ internal class OwnMarks {
         to = square
     }
 
-    /** Drawing the same thing once more takes it away. */
-    fun end() {
+    /** Drawing the same thing once more takes it away. Returns whether there was anything to draw. */
+    fun end(): Boolean {
         val from = from
         val to = to
         if (from != null && to != null) {
@@ -55,6 +55,7 @@ internal class OwnMarks {
             }
         }
         begin(null)
+        return from != null && to != null
     }
 
     fun clear() {
@@ -75,7 +76,7 @@ private val PointerEvent.isDrawing: Boolean
  * Sees every event before the board does and keeps those that are for drawing. Also tells where a mouse or a pen is held
  * over the board.
  */
-internal suspend fun PointerInputScope.drawMarks(marks: OwnMarks, squareAt: (Offset) -> Square?, onHover: (Offset?) -> Unit) {
+internal suspend fun PointerInputScope.drawMarks(marks: OwnMarks, squareAt: (Offset) -> Square?, onDrawn: () -> Unit, onHover: (Offset?) -> Unit) {
     awaitPointerEventScope {
         var isDrawing = false
         while (true) {
@@ -93,7 +94,7 @@ internal suspend fun PointerInputScope.drawMarks(marks: OwnMarks, squareAt: (Off
                 !isDrawing && event.type == PointerEventType.Press -> marks.clear()
                 isDrawing && event.type == PointerEventType.Release -> {
                     isDrawing = false
-                    marks.end()
+                    if (marks.end()) onDrawn()
                     event.changes.forEach { it.consume() }
                 }
                 isDrawing && event.type == PointerEventType.Move -> marks.lead(squareAt(change.position))

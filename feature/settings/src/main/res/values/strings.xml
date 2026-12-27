@@ -57,6 +57,15 @@
     <string name="settings_legal_moves">Show where a piece can go</string>
     <string name="settings_animate">Animate moves</string>
     <string name="settings_haptics">Vibrate on moves</string>
+    <string name="settings_sounds">Sounds</string>
+    <string name="settings_sounds_all">All</string>
+    <string name="settings_sounds_game">Only the game</string>
+    <string name="settings_sounds_off">Off</string>
+    <string name="settings_sounds_all_detail">The pieces, the buttons, what you got right and what not yet, and a laugh from Professor Hoot.</string>
+    <string name="settings_sounds_game_detail">The pieces, the clock, and how a game ends.</string>
+    <string name="settings_sounds_off_detail">You can still feel the moves, if the phone vibrates on them.</string>
+    <string name="settings_sounds_volume">As loud as your phone plays music. While the phone is silent, so is the app.</string>
+    <string name="settings_sounds_hushed">Your phone is silent or only vibrates, so the app is silent too.</string>
     <string name="settings_coach">Professor Hoot</string>
     <string name="settings_coach_talk">How much he says in a new game</string>
     <string name="settings_coach_talk_off">Asleep</string>

@@ -84,6 +84,8 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.design.LocalGaze
+import com.chessforge.sound.LocalSounds
+import com.chessforge.sound.Sound
 
 private const val MOVE_MILLIS = 190
 
@@ -137,6 +139,7 @@ fun Chessboard(
         val isPlayable = interactive && touch == null
         val input = remember(position, isPlayable) { BoardInput(position, isPlayable) }
         val haptics = LocalHapticFeedback.current
+        val sounds = LocalSounds.current
         // A piece the player has just dropped is already where it belongs and must not slide there again.
         val landed = remember { arrayOf<Square?>(null) }
         fun play(move: Move) {
@@ -148,9 +151,16 @@ fun Chessboard(
         }
         fun use(square: Square) {
             if (touch == null) {
-                input.tap(square)?.let(::play)
+                val from = input.selected
+                val move = input.tap(square)
+                when {
+                    move != null -> play(move)
+                    input.selected != null && input.selected != from -> sounds.play(Sound.LIFT)
+                    from != null && from != square && input.promotion == null -> sounds.play(Sound.IMPOSSIBLE)
+                }
             } else {
                 touched()
+                sounds.play(Sound.CHOOSE)
                 touch.onTouch(square)
             }
         }
@@ -161,7 +171,9 @@ fun Chessboard(
         // Lambdas and not references: two references to `use` count as equal, whatever position they were made for.
         val currentUse = rememberUpdatedState { square: Square -> use(square) }
 
-        val motion = rememberMotion(position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS)
+        val motion = rememberMotion(position, style.animateMoves && seen == null, landed, if (view is TiltedView) LIFT_MILLIS else MOVE_MILLIS) { before ->
+            soundOf(before, position, lastMove, orientation, isSeen = seen == null)
+        }
         val artist = rememberBoardArtist(geometry, style)
         val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
@@ -219,7 +231,7 @@ fun Chessboard(
                 }
                 .focusable()
                 .pointerHoverIcon(if (hovered?.let(input::minds) == true) PointerIcon.Hand else PointerIcon.Default)
-                .pointerInput(view, own) { drawMarks(own, view::squareAt) { hover = it } }
+                .pointerInput(view, own) { drawMarks(own, view::squareAt, onDrawn = { sounds.play(Sound.MARK) }) { hover = it } }
                 .pointerInput(view) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
@@ -236,7 +248,10 @@ fun Chessboard(
                         if (picksUp) {
                             // Claimed at once so that a scrolling parent cannot steal the drag.
                             down.consume()
-                            if (!wasSelected) touched()
+                            if (!wasSelected) {
+                                touched()
+                                sounds.play(Sound.LIFT)
+                            }
                             active.pickUp(square)
                             liftScale = if (down.type == PointerType.Touch) 1.7f else 1.1f
                         }
@@ -248,9 +263,12 @@ fun Chessboard(
                                     change.consume()
                                     if (active.dragPoint != null) {
                                         val target = view.squareAt(change.position)
-                                        active.drop(target)?.let {
+                                        val move = active.drop(target)
+                                        if (move != null) {
                                             landed[0] = target
-                                            currentPlay.value(it)
+                                            currentPlay.value(move)
+                                        } else if (target != square && active.promotion == null) {
+                                            sounds.play(Sound.IMPOSSIBLE)
                                         }
                                     } else if (!picksUp || wasSelected) {
                                         active.tap(square)?.let { currentPlay.value(it) }
@@ -396,7 +414,7 @@ fun Chessboard(
     }
 }
 
-private class Motion(val change: BoardChange, val progress: Animatable<Float, *>)
+private class Motion(val change: BoardChange, val progress: Animatable<Float, *>, val sound: Sound?)
 
 private val FlatShape = RoundedCornerShape(10.dp)
 
@@ -407,20 +425,31 @@ private fun boardView(constraints: Constraints, orientation: Side, tilted: Boole
         FlatView(BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation))
     }
 
-/** Animates from whatever position was shown before to [position]. */
+/** Animates from whatever position was shown before to [position], and lets it be heard when the pieces arrive. */
 @Composable
-private fun rememberMotion(position: Position, animate: Boolean, landed: Array<Square?>, millis: Int): State<Motion> {
+private fun rememberMotion(position: Position, animate: Boolean, landed: Array<Square?>, millis: Int, soundFrom: (Position) -> Sound?): State<Motion> {
+    val sounds = LocalSounds.current
     val shown = remember { arrayOf(position) }
     val motion = remember(position) {
         val change = if (animate) BoardChange.between(shown[0], position) else BoardChange.None
         val travels = change.travels.filter { it.to != landed[0] }
-        Motion(change.copy(travels = travels), Animatable(if (travels.isEmpty()) 1f else 0f))
+        Motion(change.copy(travels = travels), Animatable(if (travels.isEmpty()) 1f else 0f), soundFrom(shown[0]))
     }
     SideEffect {
         shown[0] = position
         landed[0] = null
     }
-    LaunchedEffect(motion) { motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(motion) {
+        var due = motion.sound
+        fun land() {
+            due?.let(sounds::play)
+            due = null
+        }
+        if (motion.progress.value == 1f) land()
+        // At the end pieces hardly move any more: they are down before the animation is over.
+        motion.progress.animateTo(1f, tween(millis, easing = FastOutSlowInEasing)) { if (value > 0.97f) land() }
+        land()
+    }
     return rememberUpdatedState(motion)
 }
 

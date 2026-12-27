@@ -21,6 +21,7 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.knowledge.Endgame
 import com.chessforge.player.Outcome
+import com.chessforge.sound.Sound
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
@@ -119,6 +120,7 @@ private fun cardContent(ui: EndgameUi): CardContent {
             if (ui.moves == 0) stringResource(R.string.train_your_turn) else pluralStringResource(R.plurals.train_moves, ui.moves, ui.moves),
             goal,
             next = if (stage.help > 0) ui.endgame.how else null,
+            sound = Sound.HINT.takeIf { stage.help > 0 },
             acts = if (stage.help > 0) listOf(Mood.POINTING) else listOf(Mood.CURIOUS, Mood.WATCHING),
             beat = ui.moves,
         )
