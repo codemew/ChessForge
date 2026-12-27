@@ -5,6 +5,8 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -60,9 +62,11 @@ class ChessboardTest(private val isTilted: Boolean) {
         position = start
         compose.setContent {
             ChessForgeTheme {
-                Chessboard(position, orientation, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = interactive) { move: Move ->
-                    played += move.uci
-                    position = position.play(move)
+                key(again) {
+                    Chessboard(position, orientation, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = interactive) { move: Move ->
+                        played += move.uci
+                        position = position.play(move)
+                    }
                 }
             }
         }
@@ -233,24 +237,38 @@ class ChessboardTest(private val isTilted: Boolean) {
     fun `what is pointed out is drawn and can be heard`() {
         var marks by mutableStateOf(BoardMarks.None)
         compose.setContent {
-            ChessForgeTheme { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} }
+            ChessForgeTheme { key(again) { Chessboard(Position.START, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), marks = marks) {} } }
         }
-        fun pixels() = board().captureToImage().toPixelMap().let { image -> { square: String -> center(square).let { image[it.x.toInt(), it.y.toInt()] } } }
-        val plain = pixels()
+        val plain = look()
         marks = BoardMarks(
             rings = mapOf(Square.parse("e2") to BoardMarks.Mark.FOCUS),
             arrows = mapOf(Move.parseUci("d2d4") to BoardMarks.Mark.GOOD),
         )
         compose.waitForIdle()
         square("e2").assert(hasStateDescription("pointed out"))
-        val marked = pixels()
+        val marked = look()
         // The arrow crosses d3 but not c3.
         assertThat(marked("d3")).isNotEqualTo(plain("d3"))
         assertThat(marked("c3")).isEqualTo(plain("c3"))
     }
 
+    /** Changes to have the board composed anew. */
+    private var again by mutableIntStateOf(0)
+
     /** What the board looks like in the middle of a square, or a little beside it. */
-    private fun look(): (String) -> Color = board().captureToImage().toPixelMap().let { image -> { name -> center(name).let { image[it.x.toInt(), it.y.toInt()] } } }
+    private fun look(): (String) -> Color {
+        repeat(5) {
+            val image = board().captureToImage().toPixelMap()
+            val colors = { name: String -> center(name).let { image[it.x.toInt(), it.y.toInt()] } }
+            // On any board a1 and h1 differ.
+            if (listOf("a1", "h1", "c3", "d3").map(colors).distinct().size > 1) return colors
+            // In two of some fifty runs on GitHub, the first picture showed nothing but the window behind the board, for as long as nothing
+            // on it changed. Why is not known. It has not been seen anywhere else, nor when looking for it.
+            again++
+            compose.waitForIdle()
+        }
+        error("The board is not drawn")
+    }
 
     @Test
     fun `a mouse held over a piece shows where it can go`() {
@@ -306,7 +324,7 @@ class ChessboardTest(private val isTilted: Boolean) {
         position = Position.START
         compose.setContent {
             screen = LocalView.current
-            ChessForgeTheme { Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true) { move -> played += move.uci } }
+            ChessForgeTheme { key(again) { Chessboard(position, Side.WHITE, Modifier.size(320.dp), BoardStyle(isTilted = isTilted), interactive = true) { move -> played += move.uci } } }
         }
         val plain = look()
         val corner = board().fetchSemanticsNode().boundsInRoot.topLeft

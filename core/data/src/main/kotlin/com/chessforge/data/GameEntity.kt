@@ -91,8 +91,8 @@ internal fun GameRecord.toEntity(): GameEntity {
         whiteName = local?.whiteName ?: imported?.whiteName,
         blackName = local?.blackName ?: imported?.blackName,
         seating = local?.seating,
-        clockMinutes = local?.timeControl?.minutes,
-        clockIncrement = local?.timeControl?.increment,
+        clockMinutes = mode.timeControl?.minutes,
+        clockIncrement = mode.timeControl?.increment,
         turnMillis = turnMillis,
         startFen = game.start.fen,
         moves = game.moves.joinToString(" "),
@@ -128,11 +128,13 @@ internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentF
 
 private fun GameEntity.mode(): GameMode = when {
     level != null -> GameMode.VersusComputer(
-        requireNotNull(humanSide), level, requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening,
+        requireNotNull(humanSide), level, requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening, timeControl(),
     )
-    seating != null -> GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), seating, clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) })
+    seating != null -> GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), seating, timeControl())
     else -> GameMode.Imported(requireNotNull(whiteName), requireNotNull(blackName), humanSide)
 }
+
+private fun GameEntity.timeControl(): TimeControl? = clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) }
 
 private fun GameEntity.result(): GameResult? = endReason?.let { GameResult(winner, it) }
 

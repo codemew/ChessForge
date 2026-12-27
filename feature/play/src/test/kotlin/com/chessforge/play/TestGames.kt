@@ -47,6 +47,7 @@ internal object TestGames {
     )
 
     val computer = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_3, takebacksAllowed = true)
+    val timed = GameMode.VersusComputer(Side.WHITE, ComputerLevel.LEVEL_5, takebacksAllowed = false, timeControl = TimeControl(15, 10))
     fun local(seating: Seating = Seating.FIXED, time: TimeControl? = null) = GameMode.TwoPlayers("Ann", "Ben", seating, time)
 
     fun ui(
@@ -222,6 +223,7 @@ internal open class NoActions : GameActions {
     override fun showVariation(show: Boolean) = Unit
     override fun resign() = Unit
     override fun agreeDraw() = Unit
+    override fun offerDraw() = Unit
     override fun claimDraw() = Unit
     override fun retryComputer() = Unit
     override fun playAgain() = Unit

@@ -18,6 +18,7 @@ import com.chessforge.player.Attempt
 import com.chessforge.player.Challenge
 import com.chessforge.player.Curriculum
 import com.chessforge.player.Exercise
+import com.chessforge.player.Experience
 import com.chessforge.player.Mastery
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
@@ -27,6 +28,7 @@ import com.chessforge.player.nextChallenge
 import com.chessforge.player.nextLesson
 import com.chessforge.player.profile
 import com.chessforge.player.queue
+import com.chessforge.player.startLevel
 import com.chessforge.player.startOfDay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -83,12 +85,14 @@ class HomeViewModel(
     /** Goes on learning for as long as somebody watches. */
     twin: Flow<TwinState>,
     load: suspend () -> Academy,
+    /** How well the player says they play. */
+    experience: Flow<Experience?>,
     private val clock: () -> Long,
 ) : ViewModel() {
 
     val state: StateFlow<HomeState> =
-        combine(games.summaries, practice.exercises, practice.attempts, reviews.player, reviews.unreviewed) { summaries, exercises, attempts, player, unreviewed ->
-            describe(summaries, exercises, attempts, player, unreviewed.size)
+        combine(combine(games.summaries, experience, ::Pair), practice.exercises, practice.attempts, reviews.player, reviews.unreviewed) { (summaries, said), exercises, attempts, player, unreviewed ->
+            describe(summaries, exercises, attempts, player, unreviewed.size, startLevel(said, player.strength))
         }.combine(
             // Nobody has to wait for the academy to start a game.
             combine(flow { emit(null); emit(load().let { it to Curriculum(it) }) }, study.lessons, study.tries, ::Triple),
@@ -98,10 +102,10 @@ class HomeViewModel(
         }.combine(twin.onStart { emit(TwinState.NONE) }) { state, twin -> state.copy(twin = twin) }
             .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState.Loading)
 
-    private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int): HomeState.Ready {
+    private fun describe(summaries: List<GameSummary>, exercises: List<Exercise>, attempts: List<Attempt>, player: PlayerModel, unreviewed: Int, start: ComputerLevel): HomeState.Ready {
         val now = clock()
         val played = summaries.played()
-        val next = nextChallenge(played, player.focus)
+        val next = nextChallenge(played, player.focus, start)
         return HomeState.Ready(
             unfinished = summaries.firstOrNull { it.result == null && it.plyCount > 0 },
             exercises = queue(exercises, attempts, player.focus, now, startOfDay(now)).size,

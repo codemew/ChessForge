@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Side
+import com.chessforge.data.TwinState
 import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
@@ -63,7 +64,6 @@ import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.forge
-import com.chessforge.data.TwinState
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
@@ -72,6 +72,8 @@ import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.player.Challenge
+import com.chessforge.player.Experience
+import com.chessforge.player.startLevel
 
 /** Null [side] lets chance decide when the game starts. */
 private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null), BLACK(Side.BLACK) }
@@ -84,6 +86,9 @@ private enum class SideChoice(val side: Side?) { WHITE(Side.WHITE), RANDOM(null)
  * @param line another line to play along, chosen before coming here, and its name.
  * @param beaten the styles the player has won against, by level.
  * @param twin what is known about the way the player plays. Only once that is enough can the Twin be chosen.
+ * @param start whom to begin with while nobody is [suggested].
+ * @param experience how well the player has said they play.
+ * @param onExperience what to do with the answer to that; null where the question is not worth asking.
  */
 @Composable
 fun NewComputerGameScreen(
@@ -98,17 +103,23 @@ fun NewComputerGameScreen(
     line: Pair<String, String>? = null,
     twin: TwinState = TwinState.NONE,
     beaten: Map<ComputerLevel, Set<Style>> = emptyMap(),
+    start: ComputerLevel = ComputerLevel.LEVEL_2,
+    experience: Experience? = null,
+    onExperience: ((Experience) -> Unit)? = null,
 ) {
-    var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: ComputerLevel.LEVEL_2) }
+    var level by rememberSaveable { mutableStateOf(chosen ?: suggested?.level ?: start) }
     // Null for whatever is the opponent's own nature.
     var wanted by rememberSaveable { mutableStateOf(chosenStyle ?: suggested?.style?.takeIf { chosen == null }) }
     var opening by rememberSaveable { mutableStateOf(line?.first) }
     var side by rememberSaveable { mutableStateOf(SideChoice.WHITE) }
     var takebacks by rememberSaveable { mutableStateOf(true) }
+    var time by rememberSaveable { mutableIntStateOf(0) }
+    val clock = TIMES[time]
+    val isTraining = takebacks && clock == null
     var coaching by rememberSaveable { mutableStateOf(usual) }
     val opponent = level.opponent
     val style = wanted ?: opponent.nature
-    val mode = GameMode.VersusComputer(side.side ?: Side.WHITE, level, takebacks, if (takebacks) coaching else Coaching.OFF, style = style, opening = opening)
+    val mode = GameMode.VersusComputer(side.side ?: Side.WHITE, level, isTraining, if (isTraining) coaching else Coaching.OFF, style = style, opening = opening, timeControl = clock)
 
     SetupPage(
         stringResource(R.string.play_setup_opponent),
@@ -118,6 +129,12 @@ fun NewComputerGameScreen(
         modifier,
         onStart = { onStart(mode.copy(humanSide = side.side ?: Side.entries.random())) },
     ) {
+        if (onExperience != null && suggested == null && chosen == null) Section(stringResource(R.string.play_experience)) {
+            Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+                for (option in Experience.entries) ChoiceTile(stringResource(option.label), option == experience, { onExperience(option); level = startLevel(option, strength = null) }, Modifier.fillMaxWidth())
+                Quiet(stringResource(R.string.play_experience_detail), Modifier.padding(horizontal = 4.dp))
+            }
+        }
         OpponentPicker(mode, suggested, twin) {
             level = it.level
             // The Twin is as strong as the player, whatever level is chosen for others.
@@ -140,26 +157,36 @@ fun NewComputerGameScreen(
             }
         }
         if (openings.isNotEmpty()) Section(stringResource(R.string.play_setup_opening)) { OpeningChoice(openings, opening, line?.second?.takeIf { opening == line.first }) { opening = it } }
+        Section(stringResource(R.string.play_setup_clock)) { ClockChoice(time) { time = it } }
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().toggleable(takebacks, role = Role.Switch) { takebacks = it }.padding(14.dp),
+                // With a clock there is nothing to choose: time that has been spent cannot be given back.
+                Modifier.fillMaxWidth().toggleable(isTraining, enabled = clock == null, role = Role.Switch) { takebacks = it }.padding(14.dp),
                 Arrangement.spacedBy(14.dp),
                 Alignment.CenterVertically,
             ) {
                 ArtImage(Art.BACK, 34.dp)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.play_setup_takebacks), style = MaterialTheme.typography.titleSmall)
-                    Quiet(stringResource(R.string.play_setup_takebacks_detail))
+                    Quiet(stringResource(if (clock == null) R.string.play_setup_takebacks_detail else R.string.play_setup_takebacks_clock))
                 }
-                Switch(takebacks, onCheckedChange = null)
+                Switch(isTraining, onCheckedChange = null, enabled = clock == null)
             }
         }
         // A serious game has no coach, so there is nothing to choose.
-        if (takebacks) Section(stringResource(R.string.play_teacher)) {
+        if (isTraining) Section(stringResource(R.string.play_teacher)) {
             CoachingChoice(coaching) { coaching = it }
         }
     }
 }
+
+private val Experience.label: Int
+    get() = when (this) {
+        Experience.NEW -> R.string.play_experience_new
+        Experience.RULES -> R.string.play_experience_rules
+        Experience.SOMETIMES -> R.string.play_experience_sometimes
+        Experience.OFTEN -> R.string.play_experience_often
+    }
 
 /** How much the teacher says, from nothing to something for every move. */
 @Composable
@@ -261,20 +288,16 @@ fun NewTwoPlayerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, mod
     var white by rememberSaveable { mutableStateOf("") }
     var black by rememberSaveable { mutableStateOf("") }
     var seating by rememberSaveable { mutableStateOf(Seating.FIXED) }
-    // The place in the list, as that can be kept while the screen is away; the first is a game without clocks.
-    val times = listOf(null) + TimeControl.CHOICES
-    var time by rememberSaveable { mutableIntStateOf(times.indexOf(chosen).coerceAtLeast(0)) }
+    var time by rememberSaveable { mutableIntStateOf(TIMES.indexOf(chosen).coerceAtLeast(0)) }
 
     SetupPage(stringResource(R.string.play_home_two), stringResource(R.string.play_setup_start), Art.SWORDS, onLeave, modifier, onStart = {
-        onStart(GameMode.TwoPlayers(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack }, seating, times[time]))
+        onStart(GameMode.TwoPlayers(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack }, seating, TIMES[time]))
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NameField(white, stringResource(R.string.play_setup_white_name), defaultWhite, ImeAction.Next) { white = it }
             NameField(black, stringResource(R.string.play_setup_black_name), defaultBlack, ImeAction.Done) { black = it }
         }
-        Section(stringResource(R.string.play_setup_clock)) {
-            Choices(times.indices.toList(), time, { time = it }) { index -> times[index]?.let { timeText(it) } ?: stringResource(R.string.play_setup_no_clock) }
-        }
+        Section(stringResource(R.string.play_setup_clock)) { ClockChoice(time) { time = it } }
         Section(stringResource(R.string.play_setup_seating)) {
             Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
                 for (option in Seating.entries) {
@@ -291,6 +314,13 @@ fun NewTwoPlayerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, mod
         }
     }
 }
+
+/** The first is a game without clocks. Choices are kept by their place here, as that survives while the screen is away. */
+private val TIMES: List<TimeControl?> = listOf(null) + TimeControl.CHOICES
+
+@Composable
+private fun ClockChoice(time: Int, onChange: (Int) -> Unit) =
+    Choices(TIMES.indices.toList(), time, onChange) { index -> TIMES[index]?.let { timeText(it) } ?: stringResource(R.string.play_setup_no_clock) }
 
 @Composable
 private fun NameField(value: String, label: String, placeholder: String, imeAction: ImeAction, onChange: (String) -> Unit) {

@@ -337,7 +337,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         exitTransition = { fadeOut(tween(FADE_MILLIS)) },
     ) {
         composable<HomeRoute> {
-            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.study, container.twin, container::academy, container.clock) }
+            val model = viewModel { HomeViewModel(container.games, container.practice, container.reviews, container.study, container.twin, container::academy, container.experience, container.clock) }
             val state by model.state.collectAsStateWithLifecycle()
             val actions = remember(navigator) {
                 object : HomeActions {
@@ -362,12 +362,12 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<NewComputerGameRoute> { entry ->
             val route = entry.toRoute<NewComputerGameRoute>()
             // The results are read first, so that the level does not jump while the page is open.
-            val model = viewModel { NewGameViewModel(container.games, container.reviews, container.twin) }
+            val model = viewModel { NewGameViewModel(container.games, container.reviews, container.twin, container.experience) }
             val known by model.state.collectAsStateWithLifecycle()
             val openings by produceState(emptyList()) { value = container.openings() }
             val settings by container.settings.settings.collectAsStateWithLifecycle(null)
             val usual = settings?.coaching ?: return@composable
-            known?.let { (challenge, twin, beaten) ->
+            known?.let { (challenge, twin, beaten, start, isStranger, experience) ->
                 NewComputerGameScreen(
                     suggested = challenge,
                     onStart = { mode ->
@@ -385,6 +385,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     line = route.opening?.let { it to route.openingName.orEmpty() },
                     twin = twin,
                     beaten = beaten,
+                    start = start,
+                    experience = experience,
+                    onExperience = if (isStranger) container::setExperience else null,
                 )
             }
         }
@@ -715,6 +718,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                     override fun showVariation(show: Boolean) = model.showVariation(show)
                     override fun resign() = model.resign()
                     override fun agreeDraw() = model.agreeDraw()
+                    override fun offerDraw() = model.offerDraw()
                     override fun claimDraw() = model.claimDraw()
                     override fun retryComputer() = model.retryComputer()
                     override fun leave() = leave()

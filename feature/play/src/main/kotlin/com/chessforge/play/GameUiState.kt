@@ -240,6 +240,9 @@ interface GameActions {
     fun showVariation(show: Boolean)
     fun resign()
     fun agreeDraw()
+
+    /** Asks the computer for a draw. */
+    fun offerDraw()
     fun claimDraw()
     fun retryComputer()
     fun playAgain()

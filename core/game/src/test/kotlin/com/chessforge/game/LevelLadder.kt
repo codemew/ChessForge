@@ -68,6 +68,7 @@ private suspend fun playGame(engine: UciEngine, random: Random, levelOf: (Side) 
         game = when (val decision = opponent.decide(game, GameMode.VersusComputer(Side.WHITE, level, takebacksAllowed = false))) {
             is ComputerDecision.Play -> game.play(decision.move)
             ComputerDecision.ClaimDraw -> game.claimDraw()
+            ComputerDecision.Resign -> game.resign(game.sideToMove)
         }
     }
     if (game.isOver) return game.result?.winner

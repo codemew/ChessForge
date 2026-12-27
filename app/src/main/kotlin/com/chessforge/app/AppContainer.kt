@@ -40,6 +40,7 @@ import com.chessforge.play.Lore
 import com.chessforge.player.Ability
 import com.chessforge.player.Count
 import com.chessforge.player.Curriculum
+import com.chessforge.player.Experience
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
 import com.chessforge.player.OwnOpenings
@@ -49,6 +50,7 @@ import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
 import com.chessforge.player.profile
 import com.chessforge.player.puzzleStrength
+import com.chessforge.player.startLevel
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.util.Locale
@@ -62,6 +64,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -82,6 +85,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     val notebook = storage.notebook
     val journal = storage.journal
     val settings = SettingsRepository(context)
+
+    /** How well the player says they play. */
+    val experience: Flow<Experience?> = settings.settings.map { it.experience }.distinctUntilChanged()
     val backups = storage.backups(context, settings)
     val starter = GameStarter(games, clock)
     private val power = context.getSystemService(PowerManager::class.java)
@@ -121,8 +127,10 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     /** Starts a game with something lurking that the player has not met, or not for the longest time. Returns its id. */
     suspend fun startAmbush(theme: String): String = withContext(Dispatchers.Default) {
         val seen = study.seenAt()
-        val level = nextChallenge(games.summaries.first().played(), reviews.player.first().focus).level
-        val coaching = settings.settings.first().coaching
+        val player = reviews.player.first()
+        val known = settings.settings.first()
+        val level = nextChallenge(games.summaries.first().played(), player.focus, startLevel(known.experience, player.strength)).level
+        val coaching = known.coaching
         if (theme == Ambush.OPENING) {
             val trap = traps.all.shuffled().minBy { seen[Ambushes.taskOf(it.id)] ?: 0L }
             return@withContext starter.start(GameMode.VersusComputer(trap.by.opposite, level, takebacksAllowed = true, coaching, style = Style.TRAPPER, opening = Ambush.of(trap).asOpening()))
@@ -210,6 +218,10 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
             val last = same.maxByOrNull { it.playedAtMillis } ?: return null
             return reviews.example(last.gameId, last.ply)?.let { it.review.move to same.distinctBy { mistake -> mistake.gameId }.size }
         }
+    }
+
+    fun setExperience(experience: Experience) {
+        scope.launch { settings.update { it.copy(experience = experience) } }
     }
 
     fun setCoaching(coaching: Coaching) {

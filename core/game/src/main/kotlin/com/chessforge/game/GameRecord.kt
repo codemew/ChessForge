@@ -42,6 +42,9 @@ sealed interface GameMode {
             is TwoPlayers -> null
         }
 
+    /** Null for a game without clocks. */
+    val timeControl: TimeControl? get() = null
+
     /** Whether the engine may look at the game once it is over. Two people keep theirs to themselves. */
     val isReviewable: Boolean get() = this !is TwoPlayers
 
@@ -60,9 +63,11 @@ sealed interface GameMode {
         val style: Style = Style.UNIVERSAL,
         /** The opening the computer heads for, whoever plays it; see `OpeningGuide.id`. The player is free to avoid it. */
         val opening: String? = null,
+        override val timeControl: TimeControl? = null,
     ) : GameMode {
         init {
             require(takebacksAllowed || coaching == Coaching.OFF && lesson == null) { "A serious game has no coach" }
+            require(timeControl == null || !takebacksAllowed) { "Time that has been spent cannot be given back" }
         }
     }
 
@@ -79,8 +84,7 @@ sealed interface GameMode {
         val whiteName: String,
         val blackName: String,
         val seating: Seating,
-        /** Null for a game without clocks. */
-        val timeControl: TimeControl? = null,
+        override val timeControl: TimeControl? = null,
     ) : GameMode
 }
 
@@ -123,7 +127,7 @@ data class GameRecord(
             add("White" to nameOf(Side.WHITE, you, computerName))
             add("Black" to nameOf(Side.BLACK, you, computerName))
             add("Result" to (result?.score ?: "*"))
-            (mode as? GameMode.TwoPlayers)?.timeControl?.let { add("TimeControl" to "${it.minutes * 60}+${it.increment}") }
+            mode.timeControl?.let { add("TimeControl" to "${it.minutes * 60}+${it.increment}") }
             result?.takeIf { it.isTold }?.let { add("Termination" to it.reason.name.lowercase().replace('_', ' ')) }
         }
         return Pgn.write(tags, game.start, game.moves, result?.score ?: "*")

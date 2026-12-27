@@ -12,7 +12,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
   <img src="docs/screenshots/training.jpg" width="190" alt="Training: puzzles at your strength, questions to ask before a move, looking ahead">
-  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, and Stockfish's three best moves below it">
+  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, Professor Hoot looking on, and Stockfish's best moves">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
@@ -23,7 +23,8 @@ and every evaluation comes from Stockfish.
 [On real devices](docs/DEVICES.md).
 
 - **Play** ten opponents, from Pip the chick to Stockfish at full strength. All of them are Stockfish, held back to a
-  level. Take moves back, replay them, look back through a game, keep and share games as PGN.
+  level. Say how well you play and meet somebody to match; after that your results decide. Take moves back, or play for real with
+  a clock, offer a draw, and see strong opponents resign. Keep and share games as PGN.
 - **Twelve playing styles** at every level: Attacker, Trickster, Gambler, Squeezer and so on, each with its own openings.
   Ask for a certain opening, or follow the challenges through all styles.
 - **Your Twin** learns from your latest games to play like you: your openings, your plans, your mistakes, at your level. It is
@@ -116,8 +117,8 @@ Add two repository secrets under Settings, Secrets and variables, Actions:
 | `ANDROID_KEYSTORE_BASE64` | The keystore file as text: `base64 -w0 chessforge-release.keystore` (macOS: `base64 -i`) |
 | `ANDROID_KEYSTORE_PASSWORD` | The password you chose |
 
-Then run Actions, Release, Run workflow on `main` with a version higher than the last, such as `0.2.0`. To build a version
-yourself, pass `-PappVersion=0.2.0` to Gradle.
+Then run Actions, Release, Run workflow on `main` with a version higher than the last, such as `0.2.0`. If a test fails, the page of
+the run says which and why. To build a version yourself, pass `-PappVersion=0.2.0` to Gradle.
 
 ## Test
 
@@ -130,6 +131,10 @@ yourself, pass `-PappVersion=0.2.0` to Gradle.
 | `./gradlew :core:player:baseline -Pstep=check -Previews=/path/games.rev` | Tests the player model on rated games; [how to make the file](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:opponent:twinLab -Pstep=check -Pgames=… -Plooks=…` | Lets Twins learn from real people and tests them on later games; [how to](docs/PLAYER_MODEL.md#repeating-the-measurement) |
 | `./gradlew :core:game:levelLadder --args="60 3-4 4-5"` | Plays levels against each other for 60 seconds |
+
+The [Checks workflow](.github/workflows/checks.yml) runs all tests, lint and the check of the knowledge base on every pull request,
+and once more on `main`.
+`tools/failed-tests.py` lists what failed in the last run, with the reasons.
 
 The layout tests save screenshots in `build/screenshots` of `app`, `feature/play`, `feature/learn`, `feature/train` and
 `feature/lab`.

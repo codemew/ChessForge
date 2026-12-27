@@ -21,6 +21,7 @@ import com.chessforge.game.Seating
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.game.runOut
+import com.chessforge.player.Experience
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -60,6 +61,7 @@ class PersistenceTest {
             GameRecord("j", GameMode.Imported("Ann", "Ben", side = null), played("e2e4").resign(Side.WHITE), 93, 93),
             GameRecord("s", computer.copy(style = Style.TRAPPER, opening = "evans"), Game.new(), 95, 95),
             GameRecord("f", local.copy(timeControl = TimeControl(15, 10)), played("e2e4", "e7e5"), 100, 110, turnMillis = 4_200),
+            GameRecord("h", computer.copy(takebacksAllowed = false, coaching = Coaching.OFF, timeControl = TimeControl(3, 2)), played("e2e4", "e7e5"), 115, 116, turnMillis = 900),
             GameRecord("g", local.copy(timeControl = TimeControl(5)), played("e2e4").runOut(Side.BLACK), 120, 130),
         )
         records.forEach(repository::save)
@@ -173,6 +175,7 @@ class PersistenceTest {
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
             coaching = Coaching.HINTS,
+            experience = Experience.SOMETIMES,
             dailyMinutes = 45,
             updates = UpdateMode.TELL,
             updatesOnMobileData = true,

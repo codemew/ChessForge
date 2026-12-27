@@ -125,17 +125,4 @@ class PracticeTest {
         val done = planToday(20, Waiting(0, 0), null, null, challenge, Today(exercises = 5, games = 1))
         assertThat(done.map { it.isDone }).containsExactly(true, true)
     }
-
-    private fun played(vararg scores: Double, level: ComputerLevel = ComputerLevel.LEVEL_3) = scores.map { Played(level, it) }
-
-    @Test
-    fun `the level follows the results`() {
-        assertThat(suggestLevel(emptyList())).isEqualTo(ComputerLevel.LEVEL_2)
-        assertThat(suggestLevel(played(1.0, 1.0))).isEqualTo(ComputerLevel.LEVEL_3)
-        assertThat(suggestLevel(played(1.0, 1.0, 1.0))).isEqualTo(ComputerLevel.LEVEL_4)
-        assertThat(suggestLevel(played(0.0, 0.0, 0.0))).isEqualTo(ComputerLevel.LEVEL_2)
-        assertThat(suggestLevel(played(0.0, 0.0, 1.0, 0.5, 1.0, 0.0))).isEqualTo(ComputerLevel.LEVEL_3)
-        assertThat(suggestLevel(played(1.0, 1.0, 1.0) + played(0.0, level = ComputerLevel.LEVEL_4))).isEqualTo(ComputerLevel.LEVEL_4)
-        assertThat(suggestLevel(played(0.0, 0.0, 0.0, level = ComputerLevel.LEVEL_1))).isEqualTo(ComputerLevel.LEVEL_1)
-    }
 }

@@ -203,6 +203,7 @@ class GameViewModel(
     fun undo() = act { undo() }
     fun redo() = act { redo() }
     fun agreeDraw() = act { agreeDraw() }
+    fun offerDraw() = act { offerDraw() }
     fun claimDraw() = act { claimDraw() }
     fun retryComputer() = act { retryComputer() }
 

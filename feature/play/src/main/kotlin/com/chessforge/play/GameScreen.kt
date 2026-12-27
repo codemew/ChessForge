@@ -377,6 +377,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                     item(DesignR.drawable.ic_redo, R.string.play_redo, ui.canRedo, actions::redo)
                 }
                 if (ui.mode is GameMode.TwoPlayers) item(DesignR.drawable.ic_handshake, R.string.play_agree_draw) { onAsk(Question.DRAW) }
+                if (ui.mode is GameMode.VersusComputer) item(DesignR.drawable.ic_handshake, R.string.play_offer_draw, ui.session.canOfferDraw) { onAsk(Question.DRAW) }
                 item(DesignR.drawable.ic_flag, R.string.play_resign) { onAsk(Question.RESIGN) }
             } else {
                 if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, onClick = actions::review)
@@ -417,10 +418,10 @@ private fun Questions(ui: GameUiState, actions: GameActions, question: Question?
         )
         Question.DRAW -> Confirmation(
             Art.HANDSHAKE,
-            title = stringResource(R.string.play_draw_title),
-            body = stringResource(R.string.play_draw_body),
-            confirm = stringResource(R.string.play_agree),
-            onConfirm = actions::agreeDraw,
+            title = stringResource(if (mode is GameMode.VersusComputer) R.string.play_offer_title else R.string.play_draw_title),
+            body = if (mode is GameMode.VersusComputer) stringResource(R.string.play_offer_body, stringResource(mode.label)) else stringResource(R.string.play_draw_body),
+            confirm = stringResource(if (mode is GameMode.VersusComputer) R.string.play_offer else R.string.play_agree),
+            onConfirm = if (mode is GameMode.VersusComputer) actions::offerDraw else actions::agreeDraw,
             onDismiss = onDone,
         )
         Question.COACHING -> ModalBottomSheet(onDone) {
