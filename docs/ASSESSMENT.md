@@ -372,11 +372,22 @@ other quiet moves of rated games. Those kept fit mistakes 1.5 to 2.7 times as of
 good moves as often as bad ones ("castling was better" among them) and were dropped. About a third of quiet mistakes get a
 reason; for the rest the coach says what changed, and does not pretend to know why.
 
-**Expressions.** Professor Hoot is drawn in code: 22 joints, each on a spring, and 19 moods that say where they should be. One mood
+**Expressions.** Professor Hoot is drawn in code: 22 joints, each on a spring, and 24 moods that say where they should be. One mood
 flows into the next, which pictures could not do. He breathes, blinks, and looks at the last move or the piece in the
 player's hand. `reactionTo` decides what he feels at each turn from two things only: what everybody can see on the board, and what he
 thinks of a move of the player that is over. A test makes sure that a mistake of the other side changes nothing in his
 face, because that would be a hint. With animations switched off he changes his expression and keeps still.
+
+`Deed` names what a move does from the board alone, in 30 kinds from a double check to a knight on the rim. Three of them (a fork, an
+attack, a piece offered) are telling: the player may have overlooked them, so he shows them only when the coach has judged the move, and
+never for the other side. How good the move was colours the reaction: a brave move that fails looks different from a greedy or a
+careful one. `Milestone` looks at the whole game instead of the last move, and `Lore` knows the names of variations and the player's own earlier
+games. `Phrasebook` lets him say nothing twice before he has said everything else there is for the occasion.
+
+Measured on 96 real games with 6,602 turns, at the fourth step of the dial: 77% of the player's own moves get a reaction of their own before
+they are judged and 83% after, against 32% before there were kinds of moves. The sentence he says most often in a game comes 1.5 to
+1.6 times on average and at most 4 times; it used to be 3.9 and 8. Only the opening of a game and the player's own games can
+surprise him; that a move is new is said from those games, and never of chess as a whole.
 
 **An aim.** The coach greets the player with what to pay attention to in this game: the remedy for the kind of mistake that costs them
 most. How the opponent likes to play waits behind "Tell me more".

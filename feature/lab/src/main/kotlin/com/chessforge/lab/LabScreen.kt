@@ -93,7 +93,7 @@ interface LabActions {
 
 /** A board to try things on: what if? The real game, one's own ideas and Stockfish's are kept apart by their colours. */
 @Composable
-fun LabScreen(state: LabUi?, actions: LabActions, modifier: Modifier = Modifier, hinge: Hinge? = null) {
+fun LabScreen(state: LabUi?, actions: LabActions, modifier: Modifier = Modifier, hinge: Hinge? = null, hasTeacher: Boolean = true) {
     if (state == null) return ForgeBackground(modifier.fillMaxSize()) {}
     val keys = Modifier.onPreviewKeyEvent { event ->
         val isDown = event.type == KeyEventType.KeyDown
@@ -110,7 +110,7 @@ fun LabScreen(state: LabUi?, actions: LabActions, modifier: Modifier = Modifier,
             GameButton(stringResource(R.string.lab_back), Art.BACK, isEnabled = state.path.isNotEmpty(), onClick = actions::back),
             GameButton(stringResource(R.string.lab_forward), Art.PAWN, isMain = true, isEnabled = state.next.isNotEmpty(), onClick = actions::forward),
         ),
-        { room -> Panels(state, actions, room) },
+        { room -> Panels(state, actions, hasTeacher, room) },
         modifier.then(keys),
         hinge,
     ) { place ->
@@ -207,15 +207,20 @@ private fun WordsDialog(title: String, before: String, label: String, onDone: ()
 private const val MOST_WORDS = 500
 
 @Composable
-private fun Panels(ui: LabUi, actions: LabActions, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(8.dp)) {
-    Row(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
-        for ((panel, label) in PANELS) Pill(stringResource(label), panel == ui.panel, { actions.show(panel) }, Modifier.weight(1f))
-    }
-    val room = Modifier.fillMaxWidth().weight(1f)
-    when (ui.panel) {
-        LabPanel.MOVES -> MovesPanel(ui, actions, room)
-        LabPanel.ENGINE -> EnginePanel(ui, actions, room)
-        LabPanel.OPENING -> OpeningPanel(ui, actions, room)
+private fun Panels(ui: LabUi, actions: LabActions, hasTeacher: Boolean, modifier: Modifier) = BoxWithConstraints(modifier) {
+    val height = maxHeight
+    Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
+            for ((panel, label) in PANELS) Pill(stringResource(label), panel == ui.panel, { actions.show(panel) }, Modifier.weight(1f))
+        }
+        // The opening is explained in words of its own, and the moves need their room more than he does.
+        if (hasTeacher && ui.panel != LabPanel.OPENING && height >= 300.dp) Company(ui, if (height >= 360.dp) 96.dp else 72.dp)
+        val room = Modifier.fillMaxWidth().weight(1f)
+        when (ui.panel) {
+            LabPanel.MOVES -> MovesPanel(ui, actions, room)
+            LabPanel.ENGINE -> EnginePanel(ui, actions, room)
+            LabPanel.OPENING -> OpeningPanel(ui, actions, room)
+        }
     }
 }
 

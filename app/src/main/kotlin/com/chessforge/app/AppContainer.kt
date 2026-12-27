@@ -32,14 +32,17 @@ import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
+import com.chessforge.knowledge.Variations
 import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
 import com.chessforge.play.GameStarter
+import com.chessforge.play.Lore
 import com.chessforge.player.Ability
 import com.chessforge.player.Count
 import com.chessforge.player.Curriculum
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
+import com.chessforge.player.OwnOpenings
 import com.chessforge.player.lesson
 import com.chessforge.player.lessonAbout
 import com.chessforge.player.newLesson
@@ -90,6 +93,9 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     private val language = Locale.getDefault().language
     private val openings by lazy { Openings.load(language) }
     private val traps by lazy { Traps.load(language) }
+
+    /** The famous ones, with a remark about each. */
+    val variations by lazy { Variations.load(language) }
 
     private val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
 
@@ -188,6 +194,13 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
         // The Twin plays the player's own openings, so there is none to be taught.
         val offers = mode.opening == null && mode.style != Style.TWIN
         return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers) }
+    }
+
+    /** What there is to notice about the opening of a game. Null where nobody would say it, and in games that do not begin like others. */
+    suspend fun loreFor(record: GameRecord): Lore? {
+        val mode = record.mode as? GameMode.VersusComputer ?: return null
+        if (!mode.takebacksAllowed || record.game.start != Position.START || record.game.isOver) return null
+        return withContext(Dispatchers.Default) { Lore(openings::nameOf, variations, OwnOpenings(games.beginnings(mode.humanSide, OwnOpenings.PLIES).map { mode.humanSide to it })) }
     }
 
     /** Also remembers the positions in which the player went wrong in other games. */

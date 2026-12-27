@@ -66,6 +66,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.roundToInt
 import com.chessforge.coach.R as CoachR
+import com.chessforge.study.R as StudyR
 
 interface HomeActions {
     fun resume(gameId: String)
@@ -139,7 +140,7 @@ private fun Welcome(state: HomeState.Ready) {
     var jokes by rememberSaveable { mutableIntStateOf(0) }
     val words = puns.pick(
         when {
-            jokes > 0 -> CoachR.array.coach_quip_joke
+            jokes > 0 -> CoachR.array.hoot_joke
             state.unfinished != null -> R.array.play_hello_unfinished
             now.hour in 5..11 -> R.array.play_hello_morning
             now.hour in 12..17 -> R.array.play_hello_afternoon
@@ -153,7 +154,7 @@ private fun Welcome(state: HomeState.Ready) {
             PageTitle(stringResource(R.string.play_home_kind), stringResource(R.string.play_home_title))
             SpeechBubble(words, maxLines = 3)
         }
-        val joke = stringResource(R.string.play_joke)
+        val joke = stringResource(StudyR.string.study_joke)
         Hoot(
             if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else listOf(Mood.WAVING, Mood.PLEASED, Mood.WATCHING),
             112.dp,

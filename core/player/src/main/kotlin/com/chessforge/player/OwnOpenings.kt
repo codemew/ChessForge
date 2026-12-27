@@ -32,8 +32,29 @@ class OwnOpenings(games: List<Pair<Side, Game>>) {
     /** By move, whoever made it. */
     fun at(position: Position): Map<Move, Tally> = moves[position.repetitionKey].orEmpty()
 
-    private companion object {
-        /** Beyond this no two games are alike. */
+    /**
+     * After how many moves [game] has left what the player is used to, or null if it has not, or if they had no habit there. Either
+     * [side], the player, goes another way than nearly always before, or the other side makes a move they have never met.
+     */
+    fun noveltyIn(game: Game, side: Side): Int? {
+        if (game.start != Position.START) return null
+        for ((index, ply) in game.plies.take(PLIES).withIndex()) {
+            val known = at(ply.before)
+            val games = known.values.sumOf { it.games }
+            if (games < KNOWN) return null
+            val times = known[ply.move]?.games ?: 0
+            val isNew = if (ply.before.sideToMove == side) times <= 1 && known.values.maxOf { it.games } >= HABIT * games else times == 0
+            if (isNew) return index + 1
+        }
+        return null
+    }
+
+    companion object {
+        /** As many moves of both sides are looked at. Beyond them no two games are alike. */
         const val PLIES = 30
+
+        /** It takes so many games to know a position, and so large a share of the same move to call it a habit. */
+        private const val KNOWN = 3
+        private const val HABIT = 0.6
     }
 }

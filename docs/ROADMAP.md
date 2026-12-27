@@ -19,7 +19,8 @@ Hints in three steps, warnings at mistakes, reviews of finished games, explanati
 the board, and a progress page with recurring mistakes. All offline, with Stockfish as the only source of evaluations.
 
 Added after phase 3: Hoot has a dial with five steps. From the fourth on he talks without being asked: about openings, traps,
-plans and good finds, and he teaches openings during a game. Later he came to life: an animated owl with a look for every turn.
+plans and good finds, and he teaches openings during a game. Later he came to life: an animated owl with a look for every turn,
+and then with a reaction for each kind of move, for named variations and for how the game has gone, also in the laboratory.
 
 A check of this phase against the specification, after phase 8, found gaps, which are closed now: quiet mistakes were named but not
 explained; there was no list of all mistakes with what has become of each, and no exercises like them; the second step of

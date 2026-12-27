@@ -84,7 +84,6 @@
     <string name="play_asleep">Asleep. Tap to wake him.</string>
     <!-- Said of a tap on the professor, by a screen reader. -->
     <string name="play_wake">Wake Professor Hoot</string>
-    <string name="play_joke">Ask Professor Hoot for a joke</string>
     <string name="play_greeting_hints">I’m here if you want a hint. Otherwise I’ll keep quiet.</string>
     <string name="play_greeting_mistakes">Play as you like. I’ll speak up before a mistake costs you the game.</string>
     <string name="play_greeting_lively">Play as you like. I’ll stop you at mistakes and say a word now and then.</string>

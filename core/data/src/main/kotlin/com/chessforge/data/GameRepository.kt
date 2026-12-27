@@ -2,6 +2,8 @@ package com.chessforge.data
 
 import android.database.SQLException
 import com.chessforge.chess.Position
+import com.chessforge.chess.Side
+import com.chessforge.game.Game
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameResult
@@ -65,6 +67,9 @@ class GameRepository internal constructor(
 
     /** Every stored game, oldest first. */
     suspend fun loadAll(): List<GameRecord> = queue.read { dao.all().map { it.toRecord() } }
+
+    /** How the player's finished games with [side] began: their first [plies] moves, with the result of the whole game. Much quicker than [loadAll]. */
+    suspend fun beginnings(side: Side, plies: Int): List<Game> = queue.read { dao.finished(side, Position.START.fen).mapNotNull { it.beginning(plies) } }
 
     private fun write(change: suspend () -> Unit) = queue.write {
         mutableSaveFailed.value = try {

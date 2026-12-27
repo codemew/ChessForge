@@ -669,7 +669,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         GameViewModel(
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
             container::teacherFor, container::setCoaching, container.journal, container::noteAmbush,
-            reviewAt = route.reviewAt.takeIf { it > 0 },
+            reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor,
         )
     }
     LifecycleStartEffect(model) {
@@ -838,7 +838,7 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
             route.noteId != null -> LabSource.Saved(route.noteId)
             else -> LabSource.Setup(route.fen, route.moves.split(' ').filter { it.isNotEmpty() }.map(Move::parseUci))
         }
-        LabViewModel(source, container.games, container.notebook, container.analyst, container::openingBooks, LabPanel.valueOf(route.panel))
+        LabViewModel(source, container.games, container.notebook, container.analyst, container::openingBooks, LabPanel.valueOf(route.panel), container::variations)
     }
     LifecycleStartEffect(model) {
         model.setVisible(true)
@@ -887,7 +887,9 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
             }
         }
     }
-    LabScreen(state, actions, hinge = rememberHinge(activity))
+    val settings by container.settings.settings.collectAsStateWithLifecycle(null)
+    // Whoever has sent him to sleep does not want him here either.
+    LabScreen(state, actions, hinge = rememberHinge(activity), hasTeacher = settings.let { it != null && it.coaching != Coaching.OFF })
 }
 
 @Composable

@@ -1,7 +1,7 @@
 package com.chessforge.play
 
-import androidx.annotation.ArrayRes
 import com.chessforge.analysis.CoachState
+import com.chessforge.analysis.Deed
 import com.chessforge.analysis.GameReview
 import com.chessforge.analysis.MoveReview
 import com.chessforge.analysis.Quality
@@ -26,13 +26,15 @@ import com.chessforge.design.Mood.WATCHING
 import com.chessforge.design.Mood.WAVING
 import com.chessforge.design.Mood.WINCING
 import com.chessforge.design.Mood.WORRIED
+import com.chessforge.design.Mood.YAWNING
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
-import com.chessforge.game.Ply
+import com.chessforge.study.Reaction
+import com.chessforge.study.own
+import com.chessforge.study.react
+import com.chessforge.study.reactionTo
+import com.chessforge.study.theirs
 import com.chessforge.coach.R as CoachR
-
-/** What Professor Hoot feels, one after the other, and a list to pick his words from. */
-internal data class Reaction(val acts: List<Mood>, @ArrayRes val words: Int? = null)
 
 /**
  * How he follows a game while he has nothing to teach. There is something for every turn, but it only ever comes from what
@@ -42,61 +44,77 @@ internal data class Reaction(val acts: List<Mood>, @ArrayRes val words: Int? = n
 internal fun reactionTo(ui: GameUiState): Reaction? {
     val mode = ui.mode as? GameMode.VersusComputer ?: return null
     if (ui.game.isOver) return null
-    if (mode.coaching == Coaching.OFF) return Reaction(listOf(ASLEEP)).takeIf { ui.canChooseCoaching }
-    if (ui.isLookingBack) return Reaction(listOf(THINKING), CoachR.array.coach_quip_looking_back)
-    if (ui.game.undone.isNotEmpty()) return Reaction(listOf(CURIOUS, WATCHING), CoachR.array.coach_quip_again)
-    val last = ui.game.plies.lastOrNull() ?: return Reaction(listOf(WAVING, WATCHING), CoachR.array.coach_quip_their_move)
-    val seen = if (last.before.sideToMove == mode.humanSide) toOwnMove(ui, last, mode.coaching) else toTheirMove(ui, last)
+    if (mode.coaching == Coaching.OFF) return react(CoachR.array.hoot_on_call, ASLEEP).takeIf { ui.canChooseCoaching }
+    if (ui.isLookingBack) return react(CoachR.array.hoot_looking_back, THINKING)
+    if (ui.game.undone.isNotEmpty()) return react(CoachR.array.hoot_again, CURIOUS, WATCHING)
+    val last = ui.game.plies.lastOrNull() ?: return react(CoachR.array.hoot_their_move, WAVING, WATCHING)
+    val seen = if (last.before.sideToMove == mode.humanSide) toOwnMove(ui, mode) else toTheirMove(ui, mode)
     // Somebody who only wants to ask is not talked to at every move.
-    return if (mode.coaching == Coaching.HINTS && seen.words in ORDINARY) seen.copy(words = CoachR.array.coach_quip_on_call) else seen
+    return if (mode.coaching == Coaching.HINTS && seen.words !in LOUD) seen.copy(words = CoachR.array.hoot_on_call, exactly = null) else seen
 }
 
-private val ORDINARY = setOf(CoachR.array.coach_quip_their_move, CoachR.array.coach_quip_your_move, CoachR.array.coach_quip_fast, CoachR.array.coach_quip_slow)
+/** What nobody could keep quiet about. */
+private val LOUD = listOf(Deed.PROMOTION, Deed.UNDERPROMOTION, Deed.DOUBLE_CHECK, Deed.CHECK, Deed.EN_PASSANT, Deed.CASTLING, Deed.QUEENS_OFF, Deed.CAPTURE, Deed.TRADE, Deed.SNATCH, Deed.RECAPTURE)
+    .flatMap { listOfNotNull(it.own.words, it.theirs?.words) }.toSet()
 
-private fun toOwnMove(ui: GameUiState, last: Ply, coaching: Coaching): Reaction {
-    val move = last.move
-    val judged = ui.judged?.takeIf { it.ply == ui.game.plies.size && it.move == move }?.quality
+/** Moves that come before anything else there is to say. */
+private val GRAND = setOf(Deed.PROMOTION, Deed.UNDERPROMOTION, Deed.DOUBLE_CHECK, Deed.EN_PASSANT, Deed.OFFER)
+
+private fun toOwnMove(ui: GameUiState, mode: GameMode.VersusComputer): Reaction {
+    val plies = ui.game.plies
+    val last = plies.last()
+    val quality = ui.judged?.takeIf { it.ply == plies.size && it.move == last.move }?.quality
+    // Who only wants to be stopped at mistakes is not told about small slips, and not praised for them either.
+    val isAtFault = quality != null && quality > if (mode.coaching >= Coaching.LIVELY) Quality.GOOD else Quality.INACCURACY
+    val isSound = quality != null && quality <= Quality.GOOD
+    // Before he can say more about it, he keeps to himself what the player may not have noticed.
+    val deed = Deed.of(plies).firstOrNull { !it.isTelling || isSound || isAtFault }
     val time = last.thinkTimeMillis
-    // What happened on the board can be seen at once, and what he thinks of it a moment later.
-    val event = when {
-        move.promotion != null -> Reaction(listOf(CELEBRATING, PROUD), CoachR.array.coach_quip_you_promote)
-        ui.game.position.isCheck -> Reaction(listOf(ALERT, WATCHING), CoachR.array.coach_quip_you_check)
-        isCastling(last) -> Reaction(listOf(SPEAKING, WATCHING), CoachR.array.coach_quip_you_castle)
-        last.before.isCapture(move) -> Reaction(listOf(CURIOUS, WATCHING), CoachR.array.coach_quip_you_capture)
+    return when {
+        isAtFault -> reactionTo(deed, quality)
+        deed != null && deed in GRAND -> deed.own
+        else -> opening(ui, isOwn = true)
+            ?: milestoneAt(plies, mode.humanSide, ui.verdicts)?.reaction
+            ?: react(CoachR.array.hoot_slow, THINKING, if (isSound) PROUD else WATCHING).takeIf { time != null && time > SLOW_MILLIS }
+            ?: (if (isSound) reactionTo(deed, quality) else deed?.own)
+            ?: react(CoachR.array.hoot_fast, SHOCKED, WATCHING).takeIf { time != null && time < FAST_MILLIS && plies.size > OPENING_PLIES }
+            ?: react(CoachR.array.hoot_your_move, if (plies.size % 4 < 2) SPEAKING else CURIOUS, THINKING)
+    }
+}
+
+private fun toTheirMove(ui: GameUiState, mode: GameMode.VersusComputer): Reaction {
+    val plies = ui.game.plies
+    val deed = Deed.of(plies).firstNotNullOfOrNull { deed -> deed.theirs?.let { deed to it } }
+    if (deed != null && (deed.first in GRAND || deed.first == Deed.CHECK)) return deed.second
+    return opening(ui, isOwn = false)
+        ?: milestoneAt(plies, mode.humanSide, ui.verdicts)?.reaction
+        ?: deed?.second
+        ?: react(CoachR.array.hoot_their_move, *CALM[(ui.punSeed + plies.size / 2).mod(CALM.size)].toTypedArray())
+}
+
+/** A variation with a name, or a way the player has not gone before. */
+private fun opening(ui: GameUiState, isOwn: Boolean): Reaction? {
+    val noticed = ui.noticed.takeIf { it.plies == ui.game.plies.size } ?: return null
+    val entered = noticed.entered
+    return when {
+        entered != null -> react(CoachR.array.hoot_variation, if (entered.remark == null) SPEAKING else DELIGHTED, WATCHING).copy(name = entered.name, exactly = entered.remark)
+        noticed.isNew -> react(if (isOwn) CoachR.array.hoot_new_from_you else CoachR.array.hoot_new_from_them, if (isOwn) DELIGHTED else CURIOUS, if (isOwn) WATCHING else THINKING)
         else -> null
     }
-    return when {
-        judged != null && judged >= Quality.MISTAKE -> Reaction(listOf(WORRIED, WATCHING), CoachR.array.coach_quip_stood_by_it)
-        judged == Quality.INACCURACY -> if (coaching >= Coaching.LIVELY) Reaction(listOf(WINCING, CURIOUS), CoachR.array.coach_quip_not_quite) else event ?: plain(ui)
-        time != null && time > SLOW_MILLIS -> Reaction(listOf(if (judged != null) PROUD else THINKING, WATCHING), CoachR.array.coach_quip_slow)
-        judged != null -> Reaction(listOf(if (judged == Quality.BEST && event != null) DELIGHTED else PLEASED, WATCHING), event?.words ?: CoachR.array.coach_quip_well_done)
-        event != null -> event
-        time != null && time < FAST_MILLIS && ui.game.plies.size > OPENING_PLIES -> Reaction(listOf(SHOCKED, WATCHING), CoachR.array.coach_quip_fast)
-        else -> plain(ui)
-    }
 }
 
-private fun plain(ui: GameUiState) = Reaction(listOf(if (ui.game.plies.size % 4 < 2) SPEAKING else CURIOUS, THINKING), CoachR.array.coach_quip_your_move)
-
-private fun toTheirMove(ui: GameUiState, last: Ply): Reaction {
-    val move = last.move
-    val answered = ui.game.plies.getOrNull(ui.game.plies.size - 2)
-    return when {
-        ui.game.position.isCheck -> Reaction(listOf(SHOCKED, WORRIED), CoachR.array.coach_quip_they_check)
-        move.promotion != null -> Reaction(listOf(SHOCKED, COMFORTING), CoachR.array.coach_quip_they_promote)
-        // Taking back is no surprise.
-        last.before.isCapture(move) && answered != null && answered.move.to == move.to && answered.before.isCapture(answered.move) ->
-            Reaction(listOf(ALERT, WATCHING), CoachR.array.coach_quip_trade)
-        last.before.isCapture(move) -> Reaction(listOf(WINCING, CURIOUS), CoachR.array.coach_quip_they_capture)
-        isCastling(last) -> Reaction(listOf(CURIOUS, WATCHING), CoachR.array.coach_quip_they_castle)
-        else -> Reaction(CALM[(ui.punSeed + ui.game.plies.size / 2).mod(CALM.size)], CoachR.array.coach_quip_their_move)
-    }
+/** What he does while the player thinks, [steps] being how long already. Null as long as it is no time to speak of. */
+internal fun whileWaiting(ui: GameUiState, steps: Int): Reaction? = when {
+    steps == 0 || !ui.boardIsPlayable || !ui.hasCoach || (ui.mode as? GameMode.VersusComputer)?.coaching == Coaching.HINTS -> null
+    steps == 1 -> react(CoachR.array.hoot_waiting, SPEAKING, WATCHING)
+    else -> react(CoachR.array.hoot_waiting_long, YAWNING, WATCHING)
 }
+
+/** After so many seconds of thinking he says something kind, and after so many he can no longer hold back a yawn. */
+internal val PATIENCE_SECONDS = listOf(60, 240)
 
 /** For moves about which there is nothing to say. */
 private val CALM = listOf(listOf(CURIOUS, WATCHING), listOf(SPEAKING, WATCHING), listOf(THINKING, WATCHING), listOf(SPEAKING, CURIOUS))
-
-private fun isCastling(ply: Ply) = ply.before.isCastling(ply.move)
 
 private const val SLOW_MILLIS = 60_000L
 private const val FAST_MILLIS = 1_200L
@@ -155,6 +173,16 @@ internal fun reviewActs(judged: MoveReview, side: Side?): List<Mood> {
         Quality.INACCURACY -> listOf(CURIOUS)
         Quality.MISTAKE -> listOf(WINCING, COMFORTING)
         Quality.BLUNDER -> listOf(SHOCKED, COMFORTING)
+    }
+}
+
+/** The better line, move by move. It is all in the open here, so he can feel for whoever makes it. */
+internal fun variationActs(variation: Variation): List<Mood> {
+    val deeds = Deed.of(variation.line.positions.first(), variation.line.moves.take(variation.shown))
+    return when {
+        variation.shown == 1 -> listOf(POINTING, deeds.firstOrNull()?.own?.acts?.first() ?: SPEAKING)
+        variation.shown % 2 == 1 -> deeds.firstOrNull()?.own?.acts ?: listOf(SPEAKING, WATCHING)
+        else -> deeds.firstNotNullOfOrNull { it.theirs }?.acts ?: listOf(CURIOUS, WATCHING)
     }
 }
 

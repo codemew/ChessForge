@@ -10,6 +10,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.chessforge.chess.Side
 import kotlinx.coroutines.flow.Flow
 
 /** Schemas are exported to `core/data/schemas`; every version change needs a migration and a test for it. */
@@ -94,6 +95,9 @@ internal interface GameDao {
 
     @Query("SELECT * FROM games ORDER BY started_at")
     suspend fun all(): List<GameEntity>
+
+    @Query("SELECT moves, winner, end_reason FROM games WHERE human_side = :side AND is_over AND start_fen = :start")
+    suspend fun finished(side: Side, start: String): List<PlayedMoves>
 
     @Query("DELETE FROM games WHERE id = :id")
     suspend fun delete(id: String)

@@ -61,8 +61,11 @@ fun Hoot(acts: List<Mood>, size: Dp, modifier: Modifier = Modifier, beat: Any? =
     val gaze = LocalGaze.current
     var center by remember { mutableStateOf(Offset.Zero) }
     var isSeen by remember { mutableStateOf(true) }
+    val occasion = remember { arrayOf<Any?>(null) }
     LaunchedEffect(acts, beat, isCalm) {
-        rig.begin(acts)
+        // On the same occasion he may think better of it, but he does not begin all over again.
+        if (occasion[0] == null || occasion[0] != listOf(beat)) rig.begin(acts) else rig.goOnWith(acts)
+        occasion[0] = listOf(beat)
         if (isCalm || isTested()) {
             rig.settle()
             return@LaunchedEffect
@@ -152,6 +155,13 @@ internal class Rig(private var acts: List<Mood>) {
     fun begin(next: List<Mood>) {
         acts = next
         go(0)
+    }
+
+    /** Keeps what is common to the old acts and the [next], however far he is. */
+    fun goOnWith(next: List<Mood>) {
+        val common = acts.zip(next).takeWhile { (a, b) -> a == b }.size
+        acts = next
+        if (act >= common) go(common.coerceAtMost(next.lastIndex))
     }
 
     private fun go(to: Int) {
