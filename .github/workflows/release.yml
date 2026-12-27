@@ -75,6 +75,20 @@ jobs:
         with:
           persist-credentials: false
 
+      # Libraries that the checks on main have downloaded before. Nothing that was built there gets into a release.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+            ~/.m2/repository
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: downloads-app-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: |
+            downloads-app-
+            downloads-core-
+
       - name: Test and build
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
