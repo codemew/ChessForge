@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -103,13 +106,54 @@ class Updater(
     private val refused = File(folder, "refused")
     private val lastLook = File(folder, "looked")
 
-    /** Picks up an update fetched earlier, and looks for a newer one if that was a while ago. */
+    /** The version the player has last been asked about, and by its date, when. */
+    private val asked = File(folder, "asked")
+    private val answer = MutableStateFlow<Pair<Version, Long>?>(null)
+    private val isRestored = CompletableDeferred<Unit>()
+
+    /**
+     * What the player is to be asked about: an update that only has to be installed, or one that is not fetched without being asked for.
+     * Null if there is none, or if the player has answered already, for as long as [ASK_AGAIN_MILLIS].
+     */
+    val question: Flow<Release?> = combine(state, settings, answer) { state, wish, answer ->
+        val release = when (state) {
+            is UpdateState.Ready -> state.release
+            is UpdateState.Available -> state.release.takeUnless { mayFetch(wish) }
+            else -> null
+        }
+        release?.takeIf { wish.updates != UpdateMode.OFF && (answer?.first != it.version || clock() - answer.second !in 0..<ASK_AGAIN_MILLIS) }
+    }.distinctUntilChanged()
+
+    /** Picks up an update fetched earlier, and looks for a newer one. */
     fun start() {
         scope.launch {
             withWork { withContext(Dispatchers.IO) { restore() } }
-            if (clock() - lastLook.lastModified() !in 0..<LOOK_AGAIN_MILLIS) checkQuietly()
+            isRestored.complete(Unit)
+            lookAgain()
         }
     }
+
+    /** Whoever opens the app twice in a minute need not trouble GitHub twice. */
+    private suspend fun lookAgain() {
+        if (clock() - lastLook.lastModified() !in 0..<LOOK_AGAIN_MILLIS) checkQuietly()
+    }
+
+    /** The player has answered the [question], one way or the other. */
+    fun noteAnswer() {
+        val release = when (val now = current.value) {
+            is UpdateState.Ready -> now.release
+            is UpdateState.Available -> now.release
+            else -> return
+        }
+        answer.value = release.version to clock()
+        scope.launch(Dispatchers.IO) {
+            folder.mkdirs()
+            asked.writeText("${release.version}")
+            asked.setLastModified(clock())
+        }
+    }
+
+    private fun mayFetch(wish: Settings) = wish.updates == UpdateMode.AUTOMATIC && (wish.updatesOnMobileData || !surroundings.isMetered)
 
     /** Looks as the settings allow, without a word about failures. Installs if nobody is using the app. */
     suspend fun checkQuietly() {
@@ -117,8 +161,7 @@ class Updater(
         if (wish.updates == UpdateMode.OFF) return
         withWork(isQuiet = true) {
             val release = newest() ?: return@withWork
-            val mayFetch = wish.updates == UpdateMode.AUTOMATIC && (wish.updatesOnMobileData || !surroundings.isMetered)
-            if (mayFetch) fetch(release)
+            if (mayFetch(wish)) fetch(release)
         }
         installIfUnused()
     }
@@ -176,7 +219,13 @@ class Updater(
         }
     }
 
-    fun onReturn() = surroundings.installLater(false)
+    fun onReturn() {
+        surroundings.installLater(false)
+        scope.launch {
+            isRestored.await()
+            lookAgain()
+        }
+    }
 
     /** The app is in front again, perhaps after one of Android's own screens. */
     fun onFront() {
@@ -223,7 +272,7 @@ class Updater(
     private suspend fun fetch(release: Release) = withContext(Dispatchers.IO) {
         if (refused.exists() && refused.readText() == "${release.version}") return@withContext reject(UpdateProblem.OTHER_KEY, release)
         val part = File(folder, "${release.version}.part")
-        for (old in folder.listFiles().orEmpty()) if (old != part && old != lastLook) old.delete()
+        for (old in folder.listFiles().orEmpty()) if (old != part && old != lastLook && old != asked) old.delete()
         // Android makes a copy of the file and unpacks the engine from it.
         if (freeSpace < release.size * 3) return@withContext reject(UpdateProblem.NO_SPACE, release)
         current.value = UpdateState.Downloading(release, part.length().toFloat() / release.size)
@@ -244,6 +293,7 @@ class Updater(
     }
 
     private fun restore() {
+        answer.value = runCatching { Version.parse(asked.readText()) }.getOrNull()?.let { it to asked.lastModified() }
         val release = runCatching { Release.fromJson(note.readText()) }.getOrNull()
         if (release != null && release.version > installed && file.length() == release.size) {
             current.value = UpdateState.Ready(release)
@@ -299,6 +349,7 @@ class Updater(
 
     private companion object {
         const val PATIENCE_MILLIS = 5_000L
-        const val LOOK_AGAIN_MILLIS = 6 * 60 * 60 * 1000L
+        const val LOOK_AGAIN_MILLIS = 5 * 60 * 1000L
+        const val ASK_AGAIN_MILLIS = 20 * 60 * 60 * 1000L
     }
 }

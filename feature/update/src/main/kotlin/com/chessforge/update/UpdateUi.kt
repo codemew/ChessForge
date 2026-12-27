@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.chessforge.data.Settings
 import com.chessforge.data.UpdateMode
 import com.chessforge.design.Art
+import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.PillButton
 import com.chessforge.design.PrimaryButton
@@ -152,6 +155,87 @@ fun UpdateNotice(state: UpdateState, arrival: Arrival, actions: UpdateActions, m
     if (isShown) SectionCard(title = null, modifier) { Update(state, arrival, noted) }
 }
 
+/**
+ * Asks whether to install an update, when the app is opened. Stays until it is installed if the player says yes.
+ *
+ * @param release what to ask about, or null.
+ * @param onAnswer whatever the answer is.
+ */
+@Composable
+fun UpdateQuestion(release: Release?, state: UpdateState, installed: String, onAnswer: () -> Unit, actions: UpdateActions) {
+    var isWanted by rememberSaveable { mutableStateOf(false) }
+    val isUnderWay = isWanted && (state is UpdateState.Downloading || state is UpdateState.Installing || state is UpdateState.Failed)
+    if (release == null && !isUnderWay) return
+    val context = LocalContext.current
+    val browser = LocalUriHandler.current
+    val version = "${release?.version ?: state.release?.version}"
+    val isReady = state is UpdateState.Ready
+    fun leave() {
+        if (release != null) onAnswer()
+        isWanted = false
+    }
+    fun install() {
+        onAnswer()
+        isWanted = true
+        if (isReady) actions.install() else actions.fetchAndInstall()
+    }
+    AlertDialog(
+        onDismissRequest = ::leave,
+        icon = { ArtImage(Art.BOX, 48.dp) },
+        title = {
+            Text(
+                when (state) {
+                    is UpdateState.Downloading -> stringResource(R.string.update_downloading, version)
+                    is UpdateState.Installing -> stringResource(R.string.update_installing, version)
+                    is UpdateState.Failed -> stringResource(R.string.update_failed)
+                    else -> stringResource(if (isReady) R.string.update_ready else R.string.update_available, version)
+                },
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (state) {
+                    is UpdateState.Downloading -> ProgressLine(state.progress, Modifier.padding(vertical = 8.dp))
+                    is UpdateState.Installing -> Text(stringResource(R.string.update_ready_detail))
+                    is UpdateState.Failed -> Text(reason(state))
+                    else -> {
+                        Text(stringResource(R.string.update_question, installed))
+                        if (release != null && !isReady) Text(stringResource(R.string.update_available_detail, Formatter.formatShortFileSize(context, release.size)))
+                        if (release != null) PillButton(stringResource(R.string.update_news), { runCatching { browser.openUri(release.page) } })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when (state) {
+                is UpdateState.Downloading, is UpdateState.Installing -> Unit
+                is UpdateState.Failed -> TextButton({ actions.fetchAndInstall() }) { Text(stringResource(R.string.update_again)) }
+                else -> TextButton(::install) { Text(stringResource(R.string.update_install)) }
+            }
+        },
+        dismissButton = { TextButton(::leave) { Text(stringResource(if (release == null) R.string.update_close else R.string.update_later)) } },
+    )
+}
+
+private val UpdateState.release: Release?
+    get() = when (this) {
+        is UpdateState.Available -> release
+        is UpdateState.Downloading -> release
+        is UpdateState.Ready -> release
+        is UpdateState.Installing -> release
+        is UpdateState.Failed -> release
+        is UpdateState.None, UpdateState.Checking -> null
+    }
+
+@Composable
+private fun reason(state: UpdateState.Failed): String = when (state.problem) {
+    UpdateProblem.OFFLINE -> stringResource(R.string.update_failed_offline)
+    UpdateProblem.NO_SPACE -> stringResource(R.string.update_failed_space)
+    UpdateProblem.DAMAGED -> stringResource(R.string.update_failed_damaged)
+    UpdateProblem.OTHER_KEY -> stringResource(R.string.update_failed_key, "${state.release?.version}")
+    UpdateProblem.REFUSED -> stringResource(R.string.update_failed_refused)
+}
+
 /** Opens the page on which Android lets the player allow it. */
 @Composable
 private fun permissionScreen(): () -> Unit {
@@ -209,14 +293,7 @@ private fun ColumnScope.Update(state: UpdateState, arrival: Arrival, actions: Up
         }
         is UpdateState.Installing -> Words(R.string.update_installing, state.release.version, stringResource(R.string.update_ready_detail))
         is UpdateState.Failed -> {
-            val why = when (state.problem) {
-                UpdateProblem.OFFLINE -> stringResource(R.string.update_failed_offline)
-                UpdateProblem.NO_SPACE -> stringResource(R.string.update_failed_space)
-                UpdateProblem.DAMAGED -> stringResource(R.string.update_failed_damaged)
-                UpdateProblem.OTHER_KEY -> stringResource(R.string.update_failed_key, "${state.release?.version}")
-                UpdateProblem.REFUSED -> stringResource(R.string.update_failed_refused)
-            }
-            Words(R.string.update_failed, version = null, why)
+            Words(R.string.update_failed, version = null, reason(state))
             Buttons(R.string.update_again, actions::fetchAndInstall, state.release?.let(::news))
         }
         is UpdateState.None, UpdateState.Checking -> Unit

@@ -5,9 +5,9 @@
     <string name="update_mode_automatic">Install by themselves</string>
     <string name="update_mode_tell">Tell me first</string>
     <string name="update_mode_off">Never look</string>
-    <string name="update_mode_automatic_detail">New versions come from ChessForge’s page on GitHub. They are fetched over Wi-Fi and installed once you have put the app away for ten minutes. Your games stay.</string>
-    <string name="update_mode_automatic_asks">New versions come from ChessForge’s page on GitHub and are fetched over Wi-Fi. This version of Android then asks you before it installs them. Your games stay.</string>
-    <string name="update_mode_tell_detail">Looks for new versions on ChessForge’s page on GitHub once a day. Nothing is downloaded until you say so.</string>
+    <string name="update_mode_automatic_detail">Whenever you open ChessForge, it looks for a new version on its page on GitHub, fetches it over Wi-Fi and asks whether to install it. If you say later, that happens once you have put the app away for ten minutes. Your games stay.</string>
+    <string name="update_mode_automatic_asks">Whenever you open ChessForge, it looks for a new version on its page on GitHub, fetches it over Wi-Fi and asks whether to install it. This version of Android then asks you once more. Your games stay.</string>
+    <string name="update_mode_tell_detail">Whenever you open ChessForge, it looks for a new version on its page on GitHub and asks. Nothing is downloaded until you say so.</string>
     <string name="update_mode_off_detail">The app never goes online.</string>
     <string name="update_permission">To update by itself, ChessForge needs your permission once to install apps. It only ever installs its own updates.</string>
     <string name="update_allow">Allow it</string>
@@ -23,6 +23,9 @@
     <string name="update_ready_later">It moves in once you have put the app away for a while.</string>
     <string name="update_ready_detail">The app closes for a moment. Your games stay.</string>
     <string name="update_installing">Installing ChessForge %1$s</string>
+    <string name="update_question">You have %1$s. Shall it be installed now? The app closes for a moment, and your games stay.</string>
+    <string name="update_later">Later</string>
+    <string name="update_close">Close</string>
     <string name="update_get">Update</string>
     <string name="update_install">Install now</string>
     <string name="update_news">What’s new</string>

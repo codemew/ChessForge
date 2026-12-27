@@ -171,6 +171,7 @@ import com.chessforge.train.TrainViewModel
 import com.chessforge.update.Arrival
 import com.chessforge.update.UpdateActions
 import com.chessforge.update.UpdateNotice
+import com.chessforge.update.UpdateQuestion
 import com.chessforge.update.UpdateSettings
 import com.chessforge.update.Updater
 import java.io.IOException
@@ -397,6 +398,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 val settings by container.settings.settings.collectAsStateWithLifecycle(null)
                 val isAllowed by updater.isAllowed.collectAsStateWithLifecycle()
                 settings?.let { UpdateNotice(update, Arrival.of(it.updates, updater.isQuiet, isAllowed), updater.actions()) }
+                // Only here: nobody wants to be asked in the middle of a game.
+                val release by updater.question.collectAsStateWithLifecycle(null)
+                UpdateQuestion(release, update, "${updater.installed}", updater::noteAnswer, updater.actions())
             }
         }
         composable<NewComputerGameRoute> { entry ->

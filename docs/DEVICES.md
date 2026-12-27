@@ -86,4 +86,5 @@ compare the battery for an hour with animations on and off.
 
 **Updates**
 
-- [ ] From one release to the next on Android 12 or later, without being asked once it has been allowed.
+- [ ] Open the app after a release has been published: it asks, "Install now" installs, and the games are still there.
+- [ ] Say "Later" and put the app away: on Android 12 or later it is installed after ten minutes without being asked once that has been allowed.
