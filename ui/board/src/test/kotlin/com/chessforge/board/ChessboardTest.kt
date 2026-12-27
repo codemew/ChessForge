@@ -257,7 +257,38 @@ class ChessboardTest(private val isTilted: Boolean) {
             if (listOf("a1", "h1", "c3", "d3").map(colors).distinct().size > 1) return colors
             Thread.sleep(100)
         }
-        error("The board is not drawn")
+        error("The board is not drawn\n" + diagnose())
+    }
+
+    private fun diagnose(): String = buildString {
+        fun blank(): Boolean {
+            val image = board().captureToImage().toPixelMap()
+            return listOf("a1", "h1", "c3", "d3").map { name -> center(name).let { image[it.x.toInt(), it.y.toInt()] } }.distinct().size == 1
+        }
+        val view = (board().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest).view
+        fun chain() = generateSequence<android.view.View>(view) { it.parent as? android.view.View }.joinToString(" < ") {
+            "${it.javaClass.simpleName} ${it.width}x${it.height} a=${it.alpha} v=${it.visibility} dirty=${it.isDirty} hw=${it.isHardwareAccelerated} att=${it.isAttachedToWindow} lr=${it.isLayoutRequested}"
+        }
+        appendLine(chain())
+        appendLine("bounds ${board().fetchSemanticsNode().boundsInRoot} a1 ${center("a1")} sdk ${android.os.Build.VERSION.SDK_INT}")
+        val memory = Runtime.getRuntime()
+        appendLine("heap used ${(memory.totalMemory() - memory.freeMemory()) shr 20} of ${memory.maxMemory() shr 20} MB, cores ${memory.availableProcessors()}, java ${System.getProperty("java.vendor")} ${System.getProperty("java.version")}")
+        fun after(what: String, action: () -> Unit) { action(); appendLine("after $what: ${if (blank()) "blank" else "drawn"}") }
+        after("nothing") {}
+        after("a second of the clock") { compose.mainClock.advanceTimeBy(1_000) }
+        after("invalidate") { compose.runOnUiThread { view.invalidate() } }
+        after("a new layout") { compose.runOnUiThread { view.requestLayout() } }
+        after("invalidating all") { compose.runOnUiThread { generateSequence<android.view.View>(view) { it.parent as? android.view.View }.forEach { it.invalidate() } } }
+        after("gc") { System.gc(); Thread.sleep(300) }
+        val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(android.graphics.Canvas(bitmap)) }
+        val seen = mutableMapOf<Int, Int>()
+        for (x in 0 until bitmap.width step 7) for (y in 0 until bitmap.height step 7) seen.merge(bitmap.getPixel(x, y), 1, Int::plus)
+        appendLine("drawn by hand: ${seen.entries.sortedByDescending { it.value }.take(5).joinToString { Integer.toHexString(it.key) + " " + it.value }}")
+        val shot = board().captureToImage().toPixelMap()
+        val colors = mutableMapOf<Int, Int>()
+        for (x in 0 until shot.width step 7) for (y in 0 until shot.height step 7) colors.merge(shot.buffer[shot.bufferOffset + y * shot.stride + x], 1, Int::plus)
+        appendLine("picture ${shot.width}x${shot.height}: ${colors.entries.sortedByDescending { it.value }.take(5).joinToString { Integer.toHexString(it.key) + " " + it.value }}")
     }
 
     @Test
