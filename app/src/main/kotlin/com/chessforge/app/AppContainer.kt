@@ -11,6 +11,7 @@ import com.chessforge.analysis.Memory
 import com.chessforge.analysis.Teacher
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
+import com.chessforge.data.Settings
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.Storage
 import com.chessforge.data.TwinState
@@ -37,6 +38,7 @@ import com.chessforge.opponent.Library
 import com.chessforge.opponent.StyledCharacter
 import com.chessforge.play.GameStarter
 import com.chessforge.play.Lore
+import com.chessforge.play.label
 import com.chessforge.player.Ability
 import com.chessforge.player.Count
 import com.chessforge.player.Curriculum
@@ -44,15 +46,24 @@ import com.chessforge.player.Experience
 import com.chessforge.player.NextLesson
 import com.chessforge.player.Outcome
 import com.chessforge.player.OwnOpenings
+import com.chessforge.player.daysInARow
+import com.chessforge.player.dueLessons
 import com.chessforge.player.lesson
 import com.chessforge.player.lessonAbout
 import com.chessforge.player.newLesson
 import com.chessforge.player.nextChallenge
 import com.chessforge.player.profile
 import com.chessforge.player.puzzleStrength
+import com.chessforge.player.queue
 import com.chessforge.player.startLevel
+import com.chessforge.player.startOfDay
+import com.chessforge.remind.OnTheTable
+import com.chessforge.remind.Reminders
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The objects that live as long as the app. Small enough to wire by hand. */
-class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? = null, private val random: Random = Random.Default) {
+class AppContainer(private val context: Context, val engine: ChessEngine, updates: Updates? = null, private val random: Random = Random.Default) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock: () -> Long = System::currentTimeMillis
     private val storage = Storage(context, scope, clock)
@@ -192,6 +203,22 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
     /** The curriculum. Read once, when it is first wanted. */
     suspend fun academy(): Academy = lessons.await()
 
+    val reminders = Reminders(context, settings, ::onTheTable, { playedAt() }, clock)
+
+    /** What is waiting for the player, for a reminder to mention. */
+    private suspend fun onTheTable(): OnTheTable = withContext(Dispatchers.Default) {
+        val now = clock()
+        val begun = games.summaries.first().firstOrNull { it.result == null && it.plyCount > 0 }?.mode as? GameMode.VersusComputer
+        val waiting = queue(practice.exercises.first(), practice.attempts.first(), reviews.player.first().focus, now, startOfDay(now))
+        val days = playedAt().mapTo(mutableSetOf()) { it.toLocalDate() }
+        OnTheTable(begun?.let { context.getString(it.label) }, waiting.size, dueLessons(academy(), study.lessons.first(), now).size, days.maxOrNull()?.let { daysInARow(days, it) } ?: 0)
+    }
+
+    /** When the player has played, trained or practised. */
+    private suspend fun playedAt(): List<LocalDateTime> =
+        (games.summaries.first().filter { it.mode is GameMode.VersusComputer }.map { it.updatedAtMillis } + study.tries.first().map { it.atMillis } + practice.attempts.first().map { it.atMillis })
+            .map { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
+
     /** Null where the app does not update itself. */
     val updater: Updater? = updates?.updater(context, settings.settings, scope, clock)
 
@@ -220,9 +247,11 @@ class AppContainer(context: Context, val engine: ChessEngine, updates: Updates? 
         }
     }
 
-    fun setExperience(experience: Experience) {
-        scope.launch { settings.update { it.copy(experience = experience) } }
+    fun change(change: (Settings) -> Settings) {
+        scope.launch { settings.update(change) }
     }
+
+    fun setExperience(experience: Experience) = change { it.copy(experience = experience) }
 
     fun setCoaching(coaching: Coaching) {
         scope.launch { settings.update { it.copy(coaching = coaching) } }

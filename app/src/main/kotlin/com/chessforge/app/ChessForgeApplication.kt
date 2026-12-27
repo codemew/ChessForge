@@ -6,6 +6,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.chessforge.data.UpdateMode
 import com.chessforge.engine.ChessEngine
+import com.chessforge.remind.ReminderOwner
+import com.chessforge.remind.Reminders
 import com.chessforge.stockfish.BundledStockfish
 import com.chessforge.update.UpdateJob
 import com.chessforge.update.Updater
@@ -15,12 +17,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-open class ChessForgeApplication : Application(), UpdaterOwner {
+open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
 
     lateinit var container: AppContainer
         private set
 
     override val updater: Updater? get() = container.updater
+    override val reminders: Reminders get() = container.reminders
 
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +32,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner {
         container.reviews.refresh()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                reminders.onOpen()
                 updater?.onReturn()
             }
 
@@ -39,6 +43,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner {
             // The engine holds well over 100 MB. It starts again by itself when next needed.
             override fun onStop(owner: LifecycleOwner) {
                 container.scope.launch { container.engine.release() }
+                container.scope.launch { reminders.onLeave() }
                 updater?.onLeave()
             }
         })

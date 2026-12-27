@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.chessforge.game.Coaching
 import com.chessforge.player.Experience
+import com.chessforge.player.ReminderMode
+import com.chessforge.player.ReminderTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -71,6 +73,11 @@ data class Settings(
     val dailyMinutes: Int = 20,
     /** Whether training asks how sure the player is before it says what was right. */
     val askConfidence: Boolean = false,
+    /** How often Professor Hoot may remind the player of playing, and when. */
+    val reminders: ReminderMode = ReminderMode.OFF,
+    val reminderTime: ReminderTime = ReminderTime.USUAL,
+    /** Whether the player has been asked about that once, whatever they said. */
+    val hasAnsweredReminders: Boolean = false,
     val updates: UpdateMode = UpdateMode.AUTOMATIC,
     val updatesOnMobileData: Boolean = false,
 ) {
@@ -109,6 +116,9 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             updated.experience?.let { preferences[Keys.experience] = it.name }
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
             preferences[Keys.askConfidence] = updated.askConfidence
+            preferences[Keys.reminders] = updated.reminders.name
+            preferences[Keys.reminderTime] = updated.reminderTime.name
+            preferences[Keys.hasAnsweredReminders] = updated.hasAnsweredReminders
             preferences[Keys.updates] = updated.updates.name
             preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
         }
@@ -167,6 +177,9 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             experience = preferences[Keys.experience]?.let { name -> Experience.entries.firstOrNull { it.name == name } },
             dailyMinutes = preferences[Keys.dailyMinutes] ?: defaults.dailyMinutes,
             askConfidence = preferences[Keys.askConfidence] ?: defaults.askConfidence,
+            reminders = preferences.enum(Keys.reminders, defaults.reminders),
+            reminderTime = preferences.enum(Keys.reminderTime, defaults.reminderTime),
+            hasAnsweredReminders = preferences[Keys.hasAnsweredReminders] ?: defaults.hasAnsweredReminders,
             updates = preferences.enum(Keys.updates, defaults.updates),
             updatesOnMobileData = preferences[Keys.updatesOnMobileData] ?: defaults.updatesOnMobileData,
         )
@@ -197,6 +210,9 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val experience = stringPreferencesKey("experience")
         val dailyMinutes = intPreferencesKey("daily_minutes")
         val askConfidence = booleanPreferencesKey("ask_confidence")
+        val reminders = stringPreferencesKey("reminders")
+        val reminderTime = stringPreferencesKey("reminder_time")
+        val hasAnsweredReminders = booleanPreferencesKey("has_answered_reminders")
         val updates = stringPreferencesKey("updates")
         val updatesOnMobileData = booleanPreferencesKey("updates_on_mobile_data")
     }

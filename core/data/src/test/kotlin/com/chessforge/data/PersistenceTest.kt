@@ -22,6 +22,8 @@ import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
 import com.chessforge.game.runOut
 import com.chessforge.player.Experience
+import com.chessforge.player.ReminderMode
+import com.chessforge.player.ReminderTime
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -177,6 +179,9 @@ class PersistenceTest {
             coaching = Coaching.HINTS,
             experience = Experience.SOMETIMES,
             dailyMinutes = 45,
+            reminders = ReminderMode.DAILY,
+            reminderTime = ReminderTime.EVENING,
+            hasAnsweredReminders = true,
             updates = UpdateMode.TELL,
             updatesOnMobileData = true,
         )

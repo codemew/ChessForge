@@ -81,7 +81,7 @@ import com.chessforge.game.Style
 import com.chessforge.study.CardContent
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -93,7 +93,7 @@ import com.chessforge.design.R as DesignR
 internal fun GameHeader(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // On a narrow panel the words need the room, and the menu has the same switch.
-        val showView = maxWidth >= 300.dp && !ui.isFaceToFace
+        val showView = maxWidth >= 330.dp && !ui.isFaceToFace
         ScreenHeader(
             overline = gameKind(ui.mode).takeIf { maxWidth >= 300.dp },
             title = statusText(ui),
@@ -102,7 +102,7 @@ internal fun GameHeader(ui: GameUiState, actions: GameActions, onAsk: (Question)
             backLabel = stringResource(R.string.play_leave),
             titleModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
         ) {
-            if (showView) ViewButton(actions::changeView)
+            if (showView) ViewSwitch(actions::changeView)
             GameMenu(ui, actions, onAsk, offerView = !showView)
         }
     }

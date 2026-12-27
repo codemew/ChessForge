@@ -43,6 +43,12 @@ compare the battery for an hour with animations on and off.
 - [ ] Half-open it like a book: board on one side only.
 - [ ] Close it while the computer is thinking, and open it a minute later.
 
+**Reminders**
+
+- [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.
+- [ ] With the phone on silent, and with "do not disturb": no sound.
+- [ ] "Hear the tune" is as loud as other notifications.
+
 **Pens** (S Pen and the like)
 
 - [ ] Hold the pen over a piece: the squares it can go to appear, and go when the pen leaves.

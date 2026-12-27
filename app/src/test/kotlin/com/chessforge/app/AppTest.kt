@@ -15,6 +15,8 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -46,6 +48,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -958,12 +961,14 @@ class AppTest {
     fun `the board can be laid flat and set up again during a game`() {
         startTwoPlayerGame()
         val leaning = compose.onNodeWithTag("board").fetchSemanticsNode().size
-        compose.onNodeWithContentDescription("Flat board").performClick()
+        val view = compose.onNodeWithContentDescription("Board view").assertIsOn()
+        view.performClick()
         waitFor("the flat board") { compose.onNodeWithTag("board").fetchSemanticsNode().size.let { it.width == it.height } }
         move("d2", "d4")
         waitForText("Black to move")
         assertThat(runBlocking { container.settings.settings.first() }.tiltedBoard).isFalse()
-        compose.onNodeWithContentDescription("Board on a table").performClick()
+        // It can be pulled over, too.
+        view.assertIsOff().performTouchInput { swipeRight() }
         waitFor("the table") { compose.onNodeWithTag("board").fetchSemanticsNode().size == leaning }
         square("d4").assertContentDescriptionEquals("d4, white pawn")
     }

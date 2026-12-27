@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +17,7 @@ import com.chessforge.board.LocalBoardStyle
 import com.chessforge.design.Art
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.SecondaryButton
-import com.chessforge.design.TileButton
+import com.chessforge.design.SlideSwitch
 
 /** One of the few large buttons within reach of the thumb. */
 class GameButton(val label: String, val art: Art?, val isMain: Boolean = false, val isEnabled: Boolean = true, val onClick: () -> Unit)
@@ -43,11 +41,13 @@ fun ButtonRow(buttons: List<GameButton>, modifier: Modifier = Modifier) {
     }
 }
 
-/** One tap from the table to the flat board and back. Shows where it leads. */
+/** Slides between the flat board and the one on a table, and shows which of them is on. */
 @Composable
-fun ViewButton(onChange: () -> Unit) {
+fun ViewSwitch(onChange: () -> Unit) {
     val isTilted = LocalBoardStyle.current.isTilted
-    TileButton(stringResource(if (isTilted) R.string.study_view_flat else R.string.study_view_table), onChange) {
-        Text(if (isTilted) "2D" else "3D", style = MaterialTheme.typography.titleSmall)
-    }
+    SlideSwitch(
+        "2D", "3D", isTilted, { onChange() },
+        label = stringResource(R.string.study_view),
+        state = stringResource(if (isTilted) R.string.study_view_table else R.string.study_view_flat),
+    )
 }

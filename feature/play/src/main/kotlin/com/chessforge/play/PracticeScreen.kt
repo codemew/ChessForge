@@ -49,7 +49,7 @@ import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
-import com.chessforge.study.ViewButton
+import com.chessforge.study.ViewSwitch
 import com.chessforge.coach.R as PunR
 
 interface PracticeActions {
@@ -106,7 +106,7 @@ private fun PracticeHeader(ui: PracticeUi, actions: PracticeActions) = ScreenHea
     onBack = actions::leave,
     backLabel = stringResource(R.string.play_leave),
     titleModifier = Modifier.testTag("status"),
-) { ViewButton(actions::changeView) }
+) { ViewSwitch(actions::changeView) }
 
 /** What the coach says and points at, or null while the player is alone with the position. */
 @Composable
