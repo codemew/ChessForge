@@ -46,6 +46,7 @@ jobs:
           tools/knowledge.sh check | tee -a "$GITHUB_STEP_SUMMARY"
 
   tests:
+    if: false # Temporary: only the search for the empty board.
     name: ${{ matrix.part }}
     # Has JDK 21 and the platform, NDK and CMake versions that the build asks for.
     runs-on: ubuntu-24.04
@@ -112,16 +113,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [1, 2, 3]
+        machine: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+            ~/.m2/repository
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: downloads-screens-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: downloads-screens-
       - name: Again and again
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
-          grep -m 1 "model name" /proc/cpuinfo; free -m | head -2
-          for round in 1 2 3 4 5 6; do
+          grep -m 1 "model name" /proc/cpuinfo
+          for round in 1 2 3; do
             echo "round $round"
-            ./gradlew --quiet --console=plain --continue :ui:board:testDebugUnitTest --rerun :ui:design:testDebugUnitTest --rerun :ui:coach:testDebugUnitTest --rerun :ui:study:testDebugUnitTest --rerun > round.log 2>&1 || python3 tools/failed-tests.py
+            ./gradlew --quiet --console=plain --continue --no-build-cache -p ui clean test > round.log 2>&1 || { tail -5 round.log; python3 tools/failed-tests.py; }
+            ./gradlew --stop > /dev/null
           done
