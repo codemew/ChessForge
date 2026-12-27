@@ -7,9 +7,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.chessforge.analysis.CoachState
 import com.chessforge.chess.Side
 import com.chessforge.design.ChessForgeTheme
+import com.chessforge.game.Coaching
+import com.chessforge.sound.Call
 import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounds
 import com.chessforge.sound.WithSounds
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Rule
@@ -25,11 +29,16 @@ class GameSoundsTest {
     @get:Rule val compose = createComposeRule()
 
     private val heard = mutableListOf<Sound>()
+    private val said = mutableListOf<Call>()
+    private val sounds = object : Sounds {
+        override fun play(sound: Sound) { heard += sound }
+        override fun call(call: Call) { said += call }
+    }
     private var ui by mutableStateOf(TestGames.ui())
 
     private fun show(first: GameUiState) {
         ui = first
-        compose.setContent { ChessForgeTheme { WithSounds({ heard += it }) { GameScreen(ui, NoActions()) } } }
+        compose.setContent { ChessForgeTheme { WithSounds(sounds) { GameScreen(ui, NoActions()) } } }
         pass()
     }
 
@@ -40,6 +49,7 @@ class GameSoundsTest {
 
     private fun next(state: GameUiState): List<Sound> {
         heard.clear()
+        said.clear()
         ui = state
         pass()
         return heard.toList()
@@ -101,6 +111,64 @@ class GameSoundsTest {
         assertThat(next(TestGames.review(at = 18))).containsExactly(Sound.MOVE, Sound.WRONG).inOrder()
         assertThat(next(TestGames.review(at = 19))).containsExactly(Sound.CAPTURE)
         assertThat(next(TestGames.review(at = 18))).containsExactly(Sound.UNDO, Sound.WRONG).inOrder()
+    }
+
+    /** What Hoot says about the last of these moves, when White is the player's side. */
+    private fun saidAbout(san: String, coaching: Coaching): List<Call> {
+        val mode = TestGames.computer.copy(coaching = coaching)
+        val game = TestGames.game(san)
+        next(TestGames.ui(game.run { upTo(plies.size - 1) }, mode))
+        next(TestGames.ui(game, mode))
+        return said.toList()
+    }
+
+    @Test
+    fun `at the usual level he has a call for every move of the player's own, and for the other side's only if it moves him`() {
+        show(TestGames.ui(moves))
+        val quiet = "e4 e5 Nf3 Nc6 Bc4 Bc5"
+        val capture = "e4 e5 Nf3 Nc6 Nxe5 Nxe5"
+        for (coaching in listOf(Coaching.LIVELY, Coaching.EVERYTHING)) assertWithMessage("$coaching").that(saidAbout("e4 e5 Nf3 Nc6 Bc4", coaching)).hasSize(1)
+        assertThat(saidAbout(quiet, Coaching.LIVELY)).isEmpty()
+        assertThat(saidAbout(quiet, Coaching.EVERYTHING)).hasSize(1)
+        assertThat(saidAbout(capture, Coaching.LIVELY)).isNotEmpty()
+        assertThat(saidAbout(capture, Coaching.MISTAKES)).isNotEmpty()
+        assertThat(saidAbout(quiet, Coaching.MISTAKES)).isEmpty()
+        // Whoever only wants to ask, or has sent him to sleep, is left alone.
+        for (coaching in listOf(Coaching.HINTS, Coaching.OFF)) assertWithMessage("$coaching").that(saidAbout(capture, coaching)).isEmpty()
+    }
+
+    @Test
+    fun `he is not heard where he is not seen`() {
+        show(TestGames.ui(moves, TestGames.local()))
+        next(TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Nxe5"), TestGames.local()))
+        assertThat(said).isEmpty()
+        next(TestGames.ui(moves, TestGames.timed))
+        next(TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Nxe5"), TestGames.timed))
+        assertThat(said).isEmpty()
+    }
+
+    @Test
+    fun `he greets, explains what is to be explained, and is glad or sorry at the end`() {
+        val mode = TestGames.computer.copy(coaching = Coaching.LIVELY)
+        show(TestGames.ui(mode = mode))
+        assertThat(said).containsExactly(Call.WAVING)
+        // The card has a pun, but nobody laughs aloud at a blunder.
+        next(TestGames.warning(1))
+        compose.mainClock.advanceTimeBy(6000)
+        assertThat(said).containsExactly(Call.SHOCKED, Call.WORRIED).inOrder()
+        next(TestGames.warning(2))
+        assertThat(said).isNotEmpty()
+        next(TestGames.hint(1))
+        assertThat(said).contains(Call.CURIOUS)
+
+        next(TestGames.ui(moves, mode))
+        next(TestGames.ui(moves.resign(Side.BLACK), mode))
+        compose.mainClock.advanceTimeBy(3000)
+        assertThat(said).contains(Call.CELEBRATING)
+        next(TestGames.ui(moves, mode))
+        next(TestGames.ui(moves.resign(Side.WHITE), mode))
+        compose.mainClock.advanceTimeBy(4000)
+        assertThat(said).containsAtLeast(Call.SAD, Call.COMFORTING).inOrder()
     }
 
     @Test

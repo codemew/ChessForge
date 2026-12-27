@@ -47,6 +47,7 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.design.PrimaryButton
@@ -451,14 +452,13 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                Hoot(
-                    when {
-                        !hasPassed -> listOf(Mood.COMFORTING)
-                        state.outcomes.isEmpty() || alone * 2 >= state.outcomes.size -> listOf(Mood.CELEBRATING)
-                        else -> listOf(Mood.PLEASED, Mood.PROUD)
-                    },
-                    148.dp,
-                )
+                val acts = when {
+                    !hasPassed -> listOf(Mood.COMFORTING)
+                    state.outcomes.isEmpty() || alone * 2 >= state.outcomes.size -> listOf(Mood.CELEBRATING)
+                    else -> listOf(Mood.PLEASED, Mood.PROUD)
+                }
+                HootsVoice("finished", acts, wait = if (hasPassed) 1_600 else 1_000)
+                Hoot(acts, 148.dp)
                 Text(
                     stringResource(
                         when {

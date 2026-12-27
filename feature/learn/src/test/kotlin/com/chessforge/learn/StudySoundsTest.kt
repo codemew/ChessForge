@@ -9,7 +9,9 @@ import com.chessforge.design.ChessForgeTheme
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Step
 import com.chessforge.player.Outcome
+import com.chessforge.sound.Call
 import com.chessforge.sound.Sound
+import com.chessforge.sound.Sounds
 import com.chessforge.sound.WithSounds
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -25,6 +27,11 @@ class StudySoundsTest {
     @get:Rule val compose = createComposeRule()
 
     private val heard = mutableListOf<Sound>()
+    private val said = mutableListOf<Call>()
+    private val sounds = object : Sounds {
+        override fun play(sound: Sound) { heard += sound }
+        override fun call(call: Call) { said += call }
+    }
     private var state by mutableStateOf<StudyState>(StudyState.Loading)
 
     private fun page(id: String, stage: Stage = Stage.Thinking(), kind: StudyKind = StudyKind.LESSON, isWanted: (Step) -> Boolean): StudyUi {
@@ -44,12 +51,13 @@ class StudySoundsTest {
         state = StudyState.Ready(before)
         pass()
         heard.clear()
+        said.clear()
         state = StudyState.Ready(after)
         pass()
         return heard.toList()
     }
 
-    private fun show() = compose.setContent { ChessForgeTheme { WithSounds({ heard += it }) { StudyScreen(state, NoStudyActions) } } }
+    private fun show() = compose.setContent { ChessForgeTheme { WithSounds(sounds) { StudyScreen(state, NoStudyActions) } } }
 
     @Test
     fun `a task is answered with a sound that fits`() {
@@ -76,10 +84,31 @@ class StudySoundsTest {
     }
 
     @Test
+    fun `he murmurs while he teaches, longer when there is more to say, and shares joy and pain`() {
+        show()
+        val shown = page("forks", Stage.Reading()) { it is Step.Show }
+        val find = page("forks") { it is Step.Find }
+        between(find, shown)
+        assertThat(said.first()).isAnyOf(Call.SAYING, Call.TELLING, Call.EXPLAINING)
+        val letters = (shown.step as Step.Show).words.length
+        assertThat(said.first()).isEqualTo(if (letters < 60) Call.SAYING else if (letters < 125) Call.TELLING else Call.EXPLAINING)
+        between(find, find.copy(stage = Stage.NotYet(find.position.legalMoves.first(), null)))
+        assertThat(said).containsExactly(Call.WINCING)
+        between(find, find.copy(stage = Stage.Done(Outcome.ALONE)))
+        assertThat(said.first()).isAnyOf(Call.DELIGHTED, Call.CELEBRATING)
+        between(find, find.copy(stage = Stage.Thinking(1)))
+        assertThat(said).containsExactly(Call.POINTING)
+    }
+
+    @Test
     fun `an examination does not let on whether an answer was right`() {
         show()
         val task = page("lucena", kind = StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided }
-        for (outcome in Outcome.entries) assertThat(between(task, task.copy(stage = Stage.Done(outcome)))).containsExactly(Sound.MARK)
+        for (outcome in Outcome.entries) {
+            assertThat(between(task, task.copy(stage = Stage.Done(outcome)))).containsExactly(Sound.MARK)
+            // Nor does the professor.
+            assertThat(said).isEmpty()
+        }
     }
 
     @Test

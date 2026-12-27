@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +63,8 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ColorThemeSample
+import com.chessforge.design.Heard
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Mood
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
@@ -275,6 +278,11 @@ private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) 
         SoundMode.OFF -> R.string.settings_sounds_off_detail
     }
     Quiet(stringResource(detail))
+    if (mode == SoundMode.ALL) {
+        Toggle(R.string.settings_sounds_hoot, settings.hootsVoice) { on -> onChange { it.copy(hootsVoice = on) } }
+        val heard = remember { Heard(settings.hootsVoice.hashCode()) }
+        HootsVoice(settings.hootsVoice, if (settings.hootsVoice) listOf(Mood.WAVING) else emptyList(), heard = heard)
+    }
     if (mode != SoundMode.OFF) Quiet(stringResource(if (isPhoneHushed()) R.string.settings_sounds_hushed else R.string.settings_sounds_volume))
     SoundOf(mode, if (mode == SoundMode.ALL) Sound.START else Sound.MOVE, wait = 300)
 }

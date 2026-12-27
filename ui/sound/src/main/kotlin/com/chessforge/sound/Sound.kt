@@ -53,8 +53,6 @@ enum class Sound(@RawRes internal val file: Int, val isOfTheGame: Boolean = fals
 
     HINT(R.raw.sound_hint),
 
-    /** At one of Professor Hoot's jokes. */
-    LAUGH(R.raw.sound_laugh),
     CAREFUL(R.raw.sound_careful),
     TRAP(R.raw.sound_trap),
 

@@ -37,6 +37,7 @@ import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.design.Art
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.design.PrimaryButton
@@ -188,7 +189,9 @@ private fun Finished(state: PracticeState.Finished, actions: PracticeActions) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                Hoot(if (alone > 0) listOf(Mood.CELEBRATING) else if (outcomes.isEmpty()) listOf(Mood.WAVING, Mood.WATCHING) else listOf(Mood.COMFORTING), 148.dp)
+                val acts = if (alone > 0) listOf(Mood.CELEBRATING) else if (outcomes.isEmpty()) listOf(Mood.WAVING, Mood.WATCHING) else listOf(Mood.COMFORTING)
+                HootsVoice("finished", acts, wait = if (outcomes.isEmpty()) 500 else 1_600)
+                Hoot(acts, 148.dp)
                 Text(
                     stringResource(if (outcomes.isEmpty()) R.string.play_practice_nothing else R.string.play_practice_done),
                     Modifier.semantics { heading() },

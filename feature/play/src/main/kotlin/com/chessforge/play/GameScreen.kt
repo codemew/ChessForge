@@ -73,7 +73,9 @@ import com.chessforge.chess.Side
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeBackground
+import com.chessforge.design.Heard
 import com.chessforge.design.TileButton
+import com.chessforge.design.rememberHeard
 import com.chessforge.game.GameMode
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
@@ -116,6 +118,8 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
     }
     var asking by rememberSaveable { mutableStateOf<Question?>(null) }
     var resultShown by rememberResultShown(ui)
+    // Kept here, because every layout has its own card and unfolding the phone is nothing to talk about.
+    val heard = rememberHeard()
     val isResultShown = resultShown && ui.game.isOver && ui.review == null
     if (ui.game.plies.isEmpty() && !ui.game.isOver) SoundOnce("${ui.session.record.id} begins", Sound.START)
     CompositionLocalProvider(LocalBoardStyle provides style) {
@@ -138,7 +142,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
                     it.copy(start = it.start - shift, end = it.end - shift)
                 }
                 val orientation = settledOrientation(ui)
-                val parts = GameParts(ui, actions, orientation) { asking = it }
+                val parts = GameParts(ui, actions, orientation, heard) { asking = it }
                 when (val layout = chooseGameLayout(maxWidth, maxHeight, localHinge, style.aspect)) {
                     is GameLayout.Stacked -> parts.Stacked(layout)
                     is GameLayout.SideBySide -> parts.SideBySide(layout)
@@ -203,7 +207,7 @@ private fun settledOrientation(ui: GameUiState): Side {
 }
 
 /** The parts of the screen, put together differently by each layout. */
-private class GameParts(val ui: GameUiState, val actions: GameActions, val orientation: Side, val onAsk: (Question) -> Unit) {
+private class GameParts(val ui: GameUiState, val actions: GameActions, val orientation: Side, val heard: Heard, val onAsk: (Question) -> Unit) {
 
     @Composable
     fun Board(width: Dp) = Chessboard(
@@ -233,7 +237,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
     fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
 
     @Composable
-    fun card(): CardContent? = (notice(ui) ?: coachContent(ui, actions, onAsk)).also { SoundOfCard(it) }
+    fun card(): CardContent? = (notice(ui) ?: coachContent(ui, actions, onAsk)).also { SoundOfCard(it, heard) }
 
     @Composable
     fun Stacked(layout: GameLayout.Stacked) {

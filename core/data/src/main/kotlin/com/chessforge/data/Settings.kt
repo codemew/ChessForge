@@ -72,6 +72,8 @@ data class Settings(
     val animateMoves: Boolean = true,
     val hapticFeedback: Boolean = true,
     val sounds: SoundMode = SoundMode.ALL,
+    /** Whether Professor Hoot is heard, if [sounds] are. */
+    val hootsVoice: Boolean = true,
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
@@ -121,6 +123,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.animate] = updated.animateMoves
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.sounds] = updated.sounds.name
+            preferences[Keys.hootsVoice] = updated.hootsVoice
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
@@ -183,6 +186,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             animateMoves = preferences[Keys.animate] ?: defaults.animateMoves,
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             sounds = preferences.enum(Keys.sounds, defaults.sounds),
+            hootsVoice = preferences[Keys.hootsVoice] ?: defaults.hootsVoice,
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             coaching = preferences.enum(Keys.coaching, defaults.coaching),
@@ -217,6 +221,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val animate = booleanPreferencesKey("animate_moves")
         val haptics = booleanPreferencesKey("haptic_feedback")
         val sounds = stringPreferencesKey("sounds")
+        val hootsVoice = booleanPreferencesKey("hoots_voice")
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
         val coaching = stringPreferencesKey("coaching")

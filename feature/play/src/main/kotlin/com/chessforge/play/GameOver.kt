@@ -36,6 +36,7 @@ import com.chessforge.design.Confetti
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.Hoot
+import com.chessforge.design.HootsVoice
 import com.chessforge.design.Overline
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
@@ -67,7 +68,12 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
             Alignment.CenterHorizontally,
         ) {
             Column(Modifier.widthIn(max = 480.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                if (ui.hasCoach && mode is GameMode.VersusComputer) Hoot(resultActs(result.winner, mode.humanSide), 148.dp) else ArtImage(resultArt(mode, result), 104.dp)
+                if (ui.hasCoach && mode is GameMode.VersusComputer) {
+                    val acts = resultActs(result.winner, mode.humanSide)
+                    // After the fanfare, or whatever there is instead.
+                    HootsVoice("${ui.session.record.id} is over", acts, letters = 40, wait = if (isWon) 1_900 else 1_400)
+                    Hoot(acts, 148.dp)
+                } else ArtImage(resultArt(mode, result), 104.dp)
                 Text(
                     statusText(ui.copy(viewedPly = null)),
                     Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive },

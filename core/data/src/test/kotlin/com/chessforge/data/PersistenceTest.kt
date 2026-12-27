@@ -175,6 +175,7 @@ class PersistenceTest {
             animateMoves = false,
             hapticFeedback = false,
             sounds = SoundMode.GAME,
+            hootsVoice = false,
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
             coaching = Coaching.HINTS,
