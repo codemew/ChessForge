@@ -17,7 +17,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-data class EngineSettings(val threads: Int = 1, val hashMegabytes: Int = 32)
+/**
+ * @property ignoresTime leaves out the time limit of a search that has another one as well. On a slow machine time would cut
+ *   it short, and the answer would be another than elsewhere. For tests and measurements, where nobody waits for a move.
+ */
+data class EngineSettings(val threads: Int = 1, val hashMegabytes: Int = 32, val ignoresTime: Boolean = false)
 
 /** [ChessEngine] for any engine that speaks UCI. Searches are queued and run one at a time. */
 class UciEngine(
@@ -36,8 +40,11 @@ class UciEngine(
         require(position.terminalState !is TerminalState.Checkmate && position.terminalState != TerminalState.Stalemate) {
             "No legal moves to search in ${position.fen}"
         }
-        return exclusive { it.search(request, position) }
+        return exclusive { it.search(request.copy(limits = fitting(request.limits)), position) }
     }
+
+    private fun fitting(limits: SearchLimits): SearchLimits =
+        if (settings.ignoresTime && (limits.depth != null || limits.nodes != null)) limits.copy(moveTimeMillis = null) else limits
 
     override suspend fun release() = withContext(NonCancellable + dispatcher) {
         mutex.withLock { discard() }

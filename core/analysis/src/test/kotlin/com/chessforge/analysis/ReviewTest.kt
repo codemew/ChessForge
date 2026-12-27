@@ -5,6 +5,7 @@ import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Square
+import com.chessforge.engine.EngineSettings
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.Score
 import com.chessforge.engine.UciEngine
@@ -22,7 +23,7 @@ internal fun game(san: String, start: Position = Position.START): Game = san.spl
 class ReviewTest {
 
     companion object {
-        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+        private val engine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!), EngineSettings(ignoresTime = true))
         private val analyst = Analyst(engine)
 
         @AfterClass

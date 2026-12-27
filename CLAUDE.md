@@ -28,7 +28,8 @@ the player model and the Twin were measured.
   merge it with a merge commit, without asking again. If `main` has moved on, merge it into the branch and check again.
 - `.github/workflows/checks.yml` runs the same checks on every pull request. Wait until they are green before merging: a test may pass here
   and fail there. A new module has to belong to one of its parts.
-- Tests leave nothing to luck. What the app decides by chance gets its `Random` from outside.
+- Tests leave nothing to luck. What the app decides by chance gets its `Random` from outside. The real Stockfish counts positions in
+  tests and not time (`EngineSettings(ignoresTime = true)`), or a slow machine gets other answers.
 - Nobody pushes to `main` directly but the workflow that draws the map, and nobody ever forces it. Work that is unfinished
   or fails a check stays on its branch, and the user is told.
 - Warnings and lint warnings are errors. The full check is `./gradlew test lintDebug`. Run it before merging.

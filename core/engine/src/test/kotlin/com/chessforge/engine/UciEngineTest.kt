@@ -55,6 +55,20 @@ class UciEngineTest {
         try { block(); null } catch (e: EngineException) { e }
 
     @Test
+    fun `a slow machine gives the same answer as a fast one where time is ignored`() = runTest {
+        suspend fun asked(settings: EngineSettings, limits: SearchLimits): String {
+            val script = ScriptedEngine { say("info depth 1 multipv 1 score cp 20 pv e2e4", "bestmove e2e4") }
+            UciEngine(Launcher(script), settings, StandardTestDispatcher(testScheduler)).search(SearchRequest(Position.START, emptyList(), limits))
+            return script.sent.last { it.startsWith("go") }
+        }
+        val both = SearchLimits(nodes = 300_000, moveTimeMillis = 2_500)
+        assertThat(asked(EngineSettings(), both)).isEqualTo("go nodes 300000 movetime 2500")
+        assertThat(asked(EngineSettings(ignoresTime = true), both)).isEqualTo("go nodes 300000")
+        // Without any other limit the search would never end.
+        assertThat(asked(EngineSettings(ignoresTime = true), SearchLimits(moveTimeMillis = 50))).isEqualTo("go movetime 50")
+    }
+
+    @Test
     fun `sends the whole game and returns validated lines`() = runTest {
         val script = ScriptedEngine { say("info depth 5 multipv 1 score cp 20 pv g1f3 b8c6", "bestmove g1f3") }
         val engine = UciEngine(Launcher(script), dispatcher = StandardTestDispatcher(testScheduler))

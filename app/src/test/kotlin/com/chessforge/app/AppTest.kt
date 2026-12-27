@@ -66,6 +66,7 @@ import com.chessforge.data.EntryKind
 import com.chessforge.data.JournalEntry
 import com.chessforge.data.Settings
 import com.chessforge.engine.ChessEngine
+import com.chessforge.engine.EngineSettings
 import com.chessforge.engine.ProcessLauncher
 import com.chessforge.engine.UciEngine
 import com.chessforge.game.Coaching
@@ -100,7 +101,7 @@ import org.robolectric.util.ReflectionHelpers
 
 /** The app as shipped, except that Stockfish is the copy compiled for this machine, and that nothing is left to luck. */
 class TestApplication : ChessForgeApplication() {
-    override fun createEngine(): ChessEngine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!))
+    override fun createEngine(): ChessEngine = UciEngine(ProcessLauncher(System.getProperty("chessforge.stockfish")!!), EngineSettings(ignoresTime = true))
 
     /** Always lands in the middle, and there lies whatever happens more often than everything else together. */
     override fun createRandom(): Random = object : Random() {
