@@ -2,7 +2,6 @@ package com.chessforge.board
 
 import android.content.res.Resources
 import android.graphics.BitmapFactory
-import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

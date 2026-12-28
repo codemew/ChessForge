@@ -25,5 +25,8 @@
     <string name="board_angle_low">Along the table</string>
     <string name="board_angle_high">From above</string>
     <string name="board_angle_fingers">On any 3D board you can also drag two fingers up or down, as on a map.</string>
-    <string name="board_angle_degrees">%d degrees</string>
+    <plurals name="board_angle_degrees">
+        <item quantity="one">%d degree</item>
+        <item quantity="other">%d degrees</item>
+    </plurals>
 </resources>

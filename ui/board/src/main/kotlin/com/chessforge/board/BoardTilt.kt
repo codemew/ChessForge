@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -105,7 +106,7 @@ fun AngleSlider(modifier: Modifier = Modifier) {
     val tilt = LocalBoardTilt.current ?: return
     val angle = tilt.trial ?: LocalBoardStyle.current.angle
     val label = stringResource(R.string.board_angle)
-    val state = stringResource(R.string.board_angle_degrees, angle.roundToInt())
+    val state = angle.roundToInt().let { pluralStringResource(R.plurals.board_angle_degrees, it, it) }
     val slider = remember { SliderState(angle, trackRange = BoardStyle.Angles) }
     // Two fingers on the board move it as well.
     SideEffect { slider.value = angle }
