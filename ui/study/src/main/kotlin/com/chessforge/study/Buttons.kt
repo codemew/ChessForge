@@ -2,18 +2,30 @@ package com.chessforge.study
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.chessforge.board.AngleSlider
 import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.LocalBoardTilt
+import com.chessforge.board.R as BoardR
 import com.chessforge.design.Art
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.SecondaryButton
@@ -50,4 +62,21 @@ fun ViewSwitch(onChange: () -> Unit) {
         label = stringResource(R.string.study_view),
         state = stringResource(if (isTilted) R.string.study_view_table else R.string.study_view_flat),
     )
+}
+
+/** Whether the board on the screen can be tilted. */
+@Composable
+fun canTiltBoard(): Boolean = LocalBoardStyle.current.isTilted && LocalBoardTilt.current != null
+
+/** Tilts the board, which stays in sight. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AngleSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismiss, scrimColor = Color.Transparent) {
+        Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text(stringResource(BoardR.string.board_angle), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            AngleSlider(Modifier.padding(vertical = 8.dp))
+            Text(stringResource(BoardR.string.board_angle_fingers), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }

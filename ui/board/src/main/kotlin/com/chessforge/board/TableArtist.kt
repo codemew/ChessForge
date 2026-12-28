@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.createBitmap
@@ -39,7 +38,7 @@ import androidx.compose.ui.graphics.lerp as mix
 
 /** Draws a board that lies on a table, with pieces standing on it. What is on its surface comes from [surface]. */
 @Stable
-internal class TableArtist(private val view: TiltedView, private val palette: BoardPalette, private val pieces: List<ImageBitmap>, private val surface: BoardArtist) {
+internal class TableArtist(private val view: TiltedView, private val palette: BoardPalette, private val pieces: CarvedSet, private val surface: BoardArtist) {
     private val unit = view.flat.squareSize.toFloat()
 
     /** A piece somewhere on the board: [at] is where its foot stands, in flat pixels. */
@@ -149,7 +148,7 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
             val others = atRest(pieces, taken).map { Standing(it.piece, it.at, shade = scene.dim) }
             stand(others + scene.actors.map { Standing(it.piece, it.at, it.lift, scale = it.scale, turn = it.turn, alpha = it.alpha) })
             scene.arrow?.let { (from, to) -> onSurface { arrow(from, to) } }
-            for (spark in scene.sparks) drawCircle(spark.color, spark.size * view.scaleAt(spark.at.y), view.toScreen(spark.at) - Offset(0f, spark.lift * unit))
+            for (spark in scene.sparks) drawCircle(spark.color, spark.size * view.scaleAt(spark.at.y), view.toScreen(spark.at) - Offset(0f, spark.lift * unit * view.rise))
         }
     }
 
@@ -162,12 +161,14 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     }
 
     fun DrawScope.piece(standing: Standing) {
-        val image = pieces[standing.piece.ordinal]
+        val image = pieces.pictures[standing.piece.ordinal]
         val foot = view.toScreen(standing.at)
         val width = unit * view.scaleAt(standing.at.y) * standing.scale * PIECE_SIZE
-        val size = Size(width, width * image.height / image.width)
-        val corner = foot - Offset(size.width * CarvedPieces.foot.x, size.height * CarvedPieces.foot.y + standing.lift * unit)
-        rotate(78f * standing.fall * standing.fall + standing.turn, foot - Offset(0f, standing.lift * unit)) {
+        // The pictures were taken from a few angles only. Between them, pieces are a little shorter or taller than in their picture.
+        val size = Size(width, width * image.height / image.width * cos(view.eye.toRadians()) / cos(pieces.eye.toRadians()))
+        val lift = standing.lift * unit * view.rise
+        val corner = foot - Offset(size.width * CarvedPieces.foot.x, size.height * CarvedPieces.foot.y + lift)
+        rotate(78f * standing.fall * standing.fall + standing.turn, foot - Offset(0f, lift)) {
             drawImage(
                 image,
                 dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
@@ -179,17 +180,16 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         }
     }
 
-    private companion object {
-        const val SHADOW_REACH = 1.4f
-        const val SHADOW_WIDTH = 240
-        const val CORNER_STEPS = 12
+    companion object {
+        private const val SHADOW_REACH = 1.4f
+        private const val SHADOW_WIDTH = 240
+        private const val CORNER_STEPS = 12
         const val PIECE_SIZE = 1.04f
     }
 }
 
 @Composable
 internal fun rememberTableArtist(view: TiltedView, palette: BoardPalette, surface: BoardArtist): TableArtist {
-    val resources = LocalResources.current
-    val pieces = remember(resources) { Piece.entries.map { CarvedPieces.get(resources, it) } }
-    return remember(view, palette, surface) { TableArtist(view, palette, pieces, surface) }
+    val pieces = rememberCarvedPieces(view.eye)
+    return remember(view, palette, surface, pieces) { TableArtist(view, palette, pieces, surface) }
 }

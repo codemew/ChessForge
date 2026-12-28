@@ -70,6 +70,8 @@ data class Settings(
     val appColors: AppColors = AppColors.VIOLET,
     /** Whether the board leans back like one on a table, with carved pieces, or is seen flat from above. */
     val tiltedBoard: Boolean = true,
+    /** How far above the table the player's eye is if [tiltedBoard] is on, in degrees. */
+    val boardAngle: Int = 57,
     val boardColors: BoardColors = BoardColors.VARIED,
     /** ARGB colours used by [BoardColors.CUSTOM]. */
     val customLightSquare: Int = 0xFFE8D3AE.toInt(),
@@ -124,6 +126,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.themeMode] = updated.themeMode.name
             preferences[Keys.appColors] = updated.appColors.name
             preferences[Keys.tiltedBoard] = updated.tiltedBoard
+            preferences[Keys.boardAngle] = updated.boardAngle
             preferences[Keys.boardColors] = updated.boardColors.name
             preferences[Keys.customLight] = updated.customLightSquare
             preferences[Keys.customDark] = updated.customDarkSquare
@@ -188,6 +191,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             themeMode = preferences.enum(Keys.themeMode, defaults.themeMode),
             appColors = preferences.enum(Keys.appColors, defaults.appColors),
             tiltedBoard = preferences[Keys.tiltedBoard] ?: defaults.tiltedBoard,
+            boardAngle = preferences[Keys.boardAngle] ?: defaults.boardAngle,
             boardColors = preferences.enum(Keys.boardColors, defaults.boardColors),
             customLightSquare = preferences[Keys.customLight] ?: defaults.customLightSquare,
             customDarkSquare = preferences[Keys.customDark] ?: defaults.customDarkSquare,
@@ -224,6 +228,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         // Named anew with the redesign, so that everyone gets to see it once. Older choices are still on offer.
         val appColors = stringPreferencesKey("theme_colors")
         val tiltedBoard = booleanPreferencesKey("tilted_board")
+        val boardAngle = intPreferencesKey("board_angle")
         val boardColors = stringPreferencesKey("board_theme")
         val customLight = intPreferencesKey("custom_light_square")
         val customDark = intPreferencesKey("custom_dark_square")

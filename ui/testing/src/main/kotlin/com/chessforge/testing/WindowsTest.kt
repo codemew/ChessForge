@@ -63,6 +63,7 @@ abstract class WindowsTest(protected val window: Window) {
     protected var darkTheme by mutableStateOf(true)
     private var textScale by mutableStateOf(1f)
     protected var isTilted by mutableStateOf(true)
+    private var angle by mutableStateOf(BoardStyle.USUAL_ANGLE)
 
     /** Whether the situation is shown in light colours; dark ones are harder to get wrong unnoticed. */
     protected open fun isLight(situation: String) = false
@@ -78,7 +79,7 @@ abstract class WindowsTest(protected val window: Window) {
             // The longest texts, in the largest size, have to fit as well.
             CompositionLocalProvider(
                 LocalCoachDetail provides if (textScale == 1f) Detail.STANDARD else Detail.EXPERT,
-                LocalBoardStyle provides BoardStyle(isTilted = isTilted, varied = BoardPalette.Varied),
+                LocalBoardStyle provides BoardStyle(isTilted = isTilted, angle = angle, varied = BoardPalette.Varied),
             ) {
                 // Each situation is a game that was just opened.
                 ChessForgeTheme(darkTheme, textScale) { key(shown) { screen() } }
@@ -94,6 +95,10 @@ abstract class WindowsTest(protected val window: Window) {
             // The largest text size in Settings on top of a large system size.
             textScale = 1.5f
             check("$name with large text")
+            // Seen from low down, the board is at its lowest. From high up it is still lower than a flat one.
+            angle = BoardStyle.Angles.start
+            check("$name along the table")
+            angle = BoardStyle.USUAL_ANGLE
             // The flat board is higher and leaves less room for the rest.
             isTilted = false
             check("$name on a flat board")
@@ -111,7 +116,7 @@ abstract class WindowsTest(protected val window: Window) {
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
         val board = compose.onNodeWithTag("board").fetchSemanticsNode()
         val boardBounds = board.unclippedBounds()
-        val style = BoardStyle(isTilted = isTilted && situation.let { !it.startsWith("face to face") })
+        val style = BoardStyle(isTilted = isTilted && situation.let { !it.startsWith("face to face") }, angle = angle)
         val scrolls = chooseGameLayout(window.width.dp, window.height.dp, window.hinge, style.aspect) is GameLayout.Scrolling
 
         assertWithMessage("$where: board keeps its shape").that(boardBounds.height).isWithin(1.5f).of(boardBounds.width * style.aspect)

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Looper
 import android.view.DragEvent
 import android.view.KeyboardShortcutGroup
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -48,6 +49,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -975,6 +977,26 @@ class AppTest {
     }
 
     @Test
+    fun `the board on the table can be tilted during a game, and stays that way`() {
+        fun kept() = runBlocking { container.settings.settings.first() }.boardAngle
+        fun shape() = compose.onNodeWithTag("board").fetchSemanticsNode().size.let { it.height.toFloat() / it.width }
+        startTwoPlayerGame()
+        val usual = shape()
+        compose.onNodeWithContentDescription("More actions").performClick()
+        waitForText("Angle of view").performClick()
+        waitForText("Along the table")
+        val slider = compose.onNodeWithContentDescription("Angle of view")
+        fun drag(from: Float, to: Float) = slider.performTouchInput { swipe(Offset(width * from, centerY), Offset(width * to, centerY), 600) }
+        // From 40 to 75 degrees, with 57 near the middle.
+        drag(0.5f, 0.15f)
+        waitFor("the angle to be kept") { kept() in 43..47 }
+        waitFor("the board to follow") { shape() < usual - 0.05f }
+        drag(0.15f, 0.85f)
+        waitFor("the angle to be kept again") { kept() in 68..72 }
+        waitFor("the board to follow the other way") { shape() > usual + 0.03f }
+    }
+
+    @Test
     fun `a game without a move is not kept`() {
         startTwoPlayerGame()
         assertThat(savedGames()).hasSize(1)
@@ -992,6 +1014,11 @@ class AppTest {
             val stored = runBlocking { container.settings.settings.first() }
             stored.appColors == AppColors.INK && stored.boardColors == BoardColors.SLATE && stored.textScale == 1.3f
         }
+        fun angle() = runBlocking { container.settings.settings.first() }.boardAngle
+        compose.onNodeWithContentDescription("Angle of view").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(66f) }
+        waitFor("the angle to be stored") { angle() == 66 }
+        waitForText("Back to the usual angle").performScrollTo().performClick()
+        waitFor("the usual angle") { angle() == 57 }
     }
 
     @Test

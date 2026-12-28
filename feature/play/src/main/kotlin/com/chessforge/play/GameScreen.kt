@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.R as BoardR
 import com.chessforge.board.lossMillis
 import com.chessforge.chess.Side
 import com.chessforge.design.Art
@@ -81,6 +82,7 @@ import com.chessforge.design.rememberHeard
 import com.chessforge.game.GameMode
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
+import com.chessforge.study.AngleSheet
 import com.chessforge.study.ButtonRow
 import com.chessforge.study.CardContent
 import com.chessforge.study.CardSpace
@@ -89,6 +91,7 @@ import com.chessforge.study.GameLayout
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.SoundOfCard
+import com.chessforge.study.canTiltBoard
 import com.chessforge.study.chooseGameLayout
 import com.chessforge.study.leastCardHeight
 import kotlinx.coroutines.delay
@@ -366,6 +369,7 @@ internal enum class Question { RESIGN, DRAW, COACHING }
 internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -> Unit, offerView: Boolean) {
     var open by remember { mutableStateOf(false) }
     var showMoves by rememberSaveable { mutableStateOf(false) }
+    var showAngle by rememberSaveable { mutableStateOf(false) }
     val ongoing = !ui.game.isOver
 
     Box {
@@ -381,6 +385,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
             if (offerView && !ui.isFaceToFace) {
                 item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) StudyR.string.study_view_flat else StudyR.string.study_view_table, onClick = actions::changeView)
             }
+            if (canTiltBoard()) item(DesignR.drawable.ic_board, BoardR.string.board_angle) { showAngle = true }
             item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
             if (ongoing) item(if (ui.isBlindfold) DesignR.drawable.ic_board else DesignR.drawable.ic_close, if (ui.isBlindfold) R.string.play_show_pieces else R.string.play_hide_pieces, onClick = actions::changeBlindfold)
             if (ui.canChooseCoaching) item(DesignR.drawable.ic_lightbulb, R.string.play_teacher) { onAsk(Question.COACHING) }
@@ -403,6 +408,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
         }
     }
     if (showMoves) MovesSheet(ui, actions, onDismiss = { showMoves = false })
+    if (showAngle) AngleSheet(onDismiss = { showAngle = false })
 }
 
 private val GameUiState.allowsTakebacks: Boolean

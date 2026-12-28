@@ -21,4 +21,12 @@
     <string name="board_promote">promote</string>
     <string name="board_promotion_cancel">cancel promotion</string>
     <string name="board_capture_preview">Show on the board how a piece is taken</string>
+    <string name="board_angle">Angle of view</string>
+    <string name="board_angle_low">Along the table</string>
+    <string name="board_angle_high">From above</string>
+    <string name="board_angle_fingers">On any 3D board you can also drag two fingers up or down, as on a map.</string>
+    <plurals name="board_angle_degrees">
+        <item quantity="one">%d degree</item>
+        <item quantity="other">%d degrees</item>
+    </plurals>
 </resources>

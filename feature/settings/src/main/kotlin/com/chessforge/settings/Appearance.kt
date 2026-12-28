@@ -26,6 +26,7 @@ fun Settings.toBoardStyle(): BoardStyle = BoardStyle(
     animateMoves = animateMoves,
     hapticFeedback = hapticFeedback,
     isTilted = tiltedBoard,
+    angle = boardAngle.toFloat().coerceIn(BoardStyle.Angles),
     varied = if (boardColors == BoardColors.VARIED) BoardPalette.Varied else emptyList(),
     captures = captures.toCaptureStyle(),
 )

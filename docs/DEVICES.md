@@ -60,6 +60,12 @@ compare the battery for an hour with animations on and off.
 - [ ] Try all five ways in the settings, on both boards: they run smoothly, and the sounds fit.
 - [ ] Touch the board in the middle of one: it is your move at once.
 
+**Angle of the 3D board**
+
+- [ ] Tilt the board with two fingers, slowly and quickly: it follows without jerking, and the pieces do not visibly jump between their pictures.
+- [ ] Hold the tablet with a thumb on the board and play with the other hand: the board does not tilt by itself.
+- [ ] Play some moves at the lowest angle: the squares at the far edge can still be hit.
+
 **Reminders**
 
 - [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.

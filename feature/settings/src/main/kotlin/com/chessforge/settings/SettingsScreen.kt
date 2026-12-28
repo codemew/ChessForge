@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,8 +46,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.chessforge.board.AngleSlider
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardPalette
+import com.chessforge.board.BoardStyle
+import com.chessforge.board.R as BoardR
 import com.chessforge.board.CapturePreview
 import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
@@ -133,7 +137,7 @@ private fun Choices(
                 Arrangement.spacedBy(12.dp),
             ) {
                 Look(settings, onChange)
-                BoardSection(settings, onChange)
+                BoardSection(settings, showsAngle = !showBoard, onChange)
                 SoundSection(settings, onChange)
                 CoachSection(settings, onChange)
                 reminders()
@@ -202,10 +206,11 @@ private fun Look(settings: Settings, onChange: ((Settings) -> Settings) -> Unit)
 }
 
 @Composable
-private fun BoardSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_board, Art.PAWN) {
+private fun BoardSection(settings: Settings, showsAngle: Boolean, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_board, Art.PAWN) {
     Options(listOf(true, false), settings.tiltedBoard, { tilted -> onChange { it.copy(tiltedBoard = tilted) } }, {
         if (it) R.string.settings_board_table else R.string.settings_board_flat
     })
+    if (settings.tiltedBoard) Angle(settings, showsAngle, onChange)
     Part(R.string.settings_board_colors)
     Options(BoardColors.entries, settings.boardColors, { colors -> onChange { it.copy(boardColors = colors) } }, {
         when (it) {
@@ -257,6 +262,27 @@ private fun BoardSection(settings: Settings, onChange: ((Settings) -> Settings) 
         Toggle(R.string.settings_haptics, settings.hapticFeedback) { on -> onChange { it.copy(hapticFeedback = on) } }
     }
     if (settings.animateMoves) Captures(settings, onChange)
+}
+
+/**
+ * The angle that the board on the table is seen from.
+ *
+ * @param showsBoard whether there is no other board to be seen that follows.
+ */
+@Composable
+private fun ColumnScope.Angle(settings: Settings, showsBoard: Boolean, onChange: ((Settings) -> Settings) -> Unit) {
+    Part(BoardR.string.board_angle)
+    AngleSlider()
+    Quiet(stringResource(BoardR.string.board_angle_fingers))
+    if (showsBoard) {
+        // Room for the steepest view, or the slider would move away under the finger.
+        val style = settings.toBoardStyle()
+        val room = style.copy(angle = BoardStyle.Angles.endInclusive).aspect
+        BoardDiagram(Position.START, Side.WHITE, null, Modifier.widthIn(max = 280.dp).fillMaxWidth().aspectRatio(1 / room).align(Alignment.CenterHorizontally), style.forGame("angle"))
+    }
+    if (settings.boardAngle != BoardStyle.USUAL_ANGLE.toInt()) {
+        SecondaryButton(stringResource(R.string.settings_board_usual_angle), { onChange { it.copy(boardAngle = BoardStyle.USUAL_ANGLE.toInt()) } })
+    }
 }
 
 /** What it looks like when the opponent takes a piece. The board shows it as soon as it is chosen. */

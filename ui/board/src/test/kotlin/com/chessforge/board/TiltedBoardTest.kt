@@ -1,5 +1,6 @@
 package com.chessforge.board
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -12,24 +13,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Piece
+import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.design.ChessForgeTheme
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import java.io.File
+import kotlin.math.abs
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class TiltedBoardTest {
@@ -38,10 +44,16 @@ class TiltedBoardTest {
 
     private val view = TiltedView.fitting(900, 900, Side.WHITE)
 
+    /** The usual one, the ends, and some between the angles that the pieces were rendered from. */
+    private val angles = listOf(40f, 43f, 48.5f, 57f, 60f, 66f, 75f)
+
+    private fun seenFrom(angle: Float) = TiltedView.fitting(900, 900, Side.WHITE, angle)
+
     @Test
-    fun `every square is found where it is drawn`() {
-        for (square in Square.all) {
-            assertWithMessage("$square").that(view.squareAt(view.center(square))).isEqualTo(square)
+    fun `every square is found where it is drawn, from any angle`() {
+        for (angle in angles) for (square in Square.all) {
+            val view = seenFrom(angle)
+            assertWithMessage("$square from $angle").that(view.squareAt(view.center(square))).isEqualTo(square)
             val point = view.flat.center(square) + Offset(9f, -7f)
             val back = view.toBoard(view.toScreen(point))
             assertThat((back - point).getDistance()).isLessThan(0.05f)
@@ -50,18 +62,49 @@ class TiltedBoardTest {
     }
 
     @Test
-    fun `the whole board and the tallest piece at the back are in the picture`() {
-        val board = view.flat.boardSize.toFloat()
-        for (corner in listOf(Offset(-view.frame, board + view.frame), Offset(board + view.frame, board + view.frame), Offset(-view.frame, -view.frame))) {
-            val point = view.toScreen(corner)
-            assertThat(point.x).isAtLeast(0f)
-            assertThat(point.x).isAtMost(view.size.width.toFloat())
-            assertThat(point.y + view.thickness).isAtMost(view.size.height.toFloat())
+    fun `the whole board and the tallest piece at the back are in the picture, from any angle`() {
+        for (angle in angles) {
+            val view = seenFrom(angle)
+            val board = view.flat.boardSize.toFloat()
+            for (corner in listOf(Offset(-view.frame, board + view.frame), Offset(board + view.frame, board + view.frame), Offset(-view.frame, -view.frame))) {
+                val point = view.toScreen(corner)
+                assertThat(point.x).isAtLeast(0f)
+                assertThat(point.x).isAtMost(view.size.width.toFloat())
+                assertWithMessage("far edge from $angle").that(point.y).isAtLeast(0f)
+                assertThat(point.y + view.thickness).isAtMost(view.size.height.toFloat())
+            }
+            val king = Square.parse("e8")
+            val height = PieceType.KING.tallness(view.eye) * view.flat.squareSize * view.scaleAt(view.flat.center(king).y) * TableArtist.PIECE_SIZE
+            assertWithMessage("king from $angle").that(view.center(king).y - height).isAtLeast(0f)
+            assertThat(view.size.height.toFloat() / view.size.width).isWithin(0.01f).of(TiltedView.aspect(angle))
         }
-        val king = Square.parse("e8")
-        val height = com.chessforge.chess.PieceType.KING.tallness * view.flat.squareSize * view.scaleAt(view.flat.center(king).y) * 1.04f
-        assertThat(view.center(king).y - height).isAtLeast(0f)
-        assertThat(view.size.height.toFloat() / view.size.width).isWithin(0.01f).of(TiltedView.ASPECT)
+    }
+
+    @Test
+    fun `the lower the eye, the lower the board and the taller the pieces, and usually all is as it always was`() {
+        assertThat(TiltedView.aspect(BoardStyle.USUAL_ANGLE)).isWithin(0.005f).of(0.835f)
+        assertThat(CarvedPieces.eye(BoardStyle.USUAL_ANGLE)).isEqualTo(38f)
+        assertThat(angles.map(TiltedView::aspect)).isInStrictOrder()
+        // Never as high as a flat board, which every page has room for.
+        assertThat(TiltedView.aspect(BoardStyle.Angles.endInclusive)).isLessThan(1f)
+        for (type in PieceType.entries) assertThat(angles.map { -type.tallness(CarvedPieces.eye(it)) }).isInStrictOrder()
+    }
+
+    /** Where a finger finds a piece is calculated, and has to be where the piece is in its picture. */
+    @Test
+    fun `the pieces are as tall in their pictures as they are taken to be`() {
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        for (angle in 40..75) assertThat(abs(CarvedPieces.get(resources, CarvedPieces.nearest(CarvedPieces.eye(angle.toFloat()))).eye - CarvedPieces.eye(angle.toFloat()))).isAtMost(3.6f)
+        for (number in 0..6) {
+            val set = CarvedPieces.get(resources, number)
+            for ((piece, picture) in Piece.entries.zip(set.pictures)) {
+                val pixels = picture.toPixelMap()
+                val rows = (0 until picture.height).filter { y -> (0 until picture.width).any { x -> pixels[x, y].alpha > 0.5f } }
+                val tall = (CarvedPieces.foot.y * picture.height - rows.first()) / picture.width
+                assertWithMessage("$piece from ${set.eye}").that(tall).isWithin(0.04f).of(piece.type.tallness(set.eye))
+                assertWithMessage("$piece from ${set.eye} is all in its picture").that(rows.first() > 0 && rows.last() < picture.height - 1).isTrue()
+            }
+        }
     }
 
     @Test
@@ -106,6 +149,20 @@ class TiltedBoardTest {
             compose.waitForIdle()
         }
         picture("boards, a capture on its way")
+    }
+
+    @Test
+    @Config(qualifiers = "w1500dp-h1300dp-land-mdpi")
+    fun `pictures from every angle`() {
+        val position = Fen.parse("r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4")
+        compose.setContent {
+            ChessForgeTheme(darkTheme = false) {
+                Column(Modifier.background(Color(0xFFEDF0FB))) {
+                    for (row in angles.chunked(3)) Row { for (angle in row) Chessboard(position, Side.WHITE, Modifier.size(500.dp, 430.dp), BoardStyle(BoardPalette.Varied[1], isTilted = true, angle = angle)) }
+                }
+            }
+        }
+        picture("angles")
     }
 
     private fun picture(name: String) {

@@ -32,6 +32,7 @@ and every evaluation comes from Stockfish.
   very move. How well that works is [measured](docs/PLAYER_MODEL.md#the-twin-as-an-opponent).
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective with carved pieces, or flat: a switch marked 2D and 3D slides between them.
+  Two fingers tilt it, as on a map, and so does a slider in the settings and in the menu of a game; the angle is remembered.
 - **You see what you lose**: when the opponent takes a piece it is played out for a second and a half, in one of five ways: spotlight,
   leap, arrow, duel or carried off. The app picks what fits, or you do in the settings.
 - **Sounds of its own**, 34 of them: wood on wood for the pieces, bells for what you got right, a calm "not yet", a ticking clock, and

@@ -41,6 +41,7 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.R as BoardR
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
 import com.chessforge.design.Art
@@ -53,11 +54,13 @@ import com.chessforge.knowledge.Trap
 import com.chessforge.play.gameTitle
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
+import com.chessforge.study.AngleSheet
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
 import com.chessforge.study.ViewSwitch
+import com.chessforge.study.canTiltBoard
 import com.chessforge.design.R as DesignR
 import com.chessforge.study.R as StudyR
 
@@ -169,6 +172,7 @@ private fun title(ui: LabUi): String = ui.name ?: ui.mode?.let { gameTitle(it) }
 @Composable
 private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog: (LabDialog) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    var showAngle by rememberSaveable { mutableStateOf(false) }
     Box {
         TileButton(DesignR.drawable.ic_more_vert, stringResource(R.string.lab_more), { open = true })
         DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.medium) {
@@ -180,6 +184,7 @@ private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog
                 onClick = { open = false; onClick() },
             )
             if (offerView) item(DesignR.drawable.ic_board, if (LocalBoardStyle.current.isTilted) StudyR.string.study_view_flat else StudyR.string.study_view_table, onClick = actions::changeView)
+            if (canTiltBoard()) item(DesignR.drawable.ic_board, BoardR.string.board_angle) { showAngle = true }
             item(DesignR.drawable.ic_history, R.string.lab_save, ui.tree.branches.isNotEmpty()) { onDialog(LabDialog.SAVE) }
             item(DesignR.drawable.ic_lightbulb, R.string.lab_comment) { onDialog(LabDialog.COMMENT) }
             item(DesignR.drawable.ic_history, R.string.lab_write, onClick = actions::write)
@@ -191,6 +196,7 @@ private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog
             item(DesignR.drawable.ic_share, R.string.lab_share, ui.tree.branches.isNotEmpty(), actions::share)
         }
     }
+    if (showAngle) AngleSheet(onDismiss = { showAngle = false })
 }
 
 /** Asks for a line of text. */
