@@ -21,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.chessforge.board.BoardTilt
 import com.chessforge.board.LocalBoardStyle
+import com.chessforge.board.LocalBoardTilt
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.coach.LocalCoachDetail
 import com.chessforge.data.Settings
@@ -102,7 +104,10 @@ class MainActivity : ComponentActivity() {
             enableEdgeToEdge(bars, bars)
         }
         val strength by remember { container.reviews.player.map { it.level } }.collectAsStateWithLifecycle(null)
+        val tilt = remember { BoardTilt { angle -> container.change { it.copy(boardAngle = angle) } } }
+        LaunchedEffect(settings.boardAngle) { tilt.keeps(settings.boardAngle) }
         CompositionLocalProvider(
+            LocalBoardTilt provides tilt,
             LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
             LocalCoachDetail provides settings.coachDetail.toDetail(strength),

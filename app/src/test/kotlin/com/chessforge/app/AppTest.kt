@@ -975,6 +975,20 @@ class AppTest {
     }
 
     @Test
+    fun `the board on the table can be tilted during a game, and stays that way`() {
+        fun kept() = runBlocking { container.settings.settings.first() }.boardAngle
+        fun shape() = compose.onNodeWithTag("board").fetchSemanticsNode().size.let { it.height.toFloat() / it.width }
+        startTwoPlayerGame()
+        val usual = shape()
+        compose.onNodeWithContentDescription("More actions").performClick()
+        waitForText("Angle of view").performClick()
+        waitForText("Along the table")
+        compose.onNodeWithContentDescription("Angle of view").performSemanticsAction(SemanticsActions.SetProgress) { it(45f) }
+        waitFor("the angle to be kept") { kept() == 45 }
+        waitFor("the board to follow") { shape() < usual - 0.05f }
+    }
+
+    @Test
     fun `a game without a move is not kept`() {
         startTwoPlayerGame()
         assertThat(savedGames()).hasSize(1)
@@ -992,6 +1006,11 @@ class AppTest {
             val stored = runBlocking { container.settings.settings.first() }
             stored.appColors == AppColors.INK && stored.boardColors == BoardColors.SLATE && stored.textScale == 1.3f
         }
+        fun angle() = runBlocking { container.settings.settings.first() }.boardAngle
+        compose.onNodeWithContentDescription("Angle of view").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(66f) }
+        waitFor("the angle to be stored") { angle() == 66 }
+        waitForText("Back to the usual angle").performScrollTo().performClick()
+        waitFor("the usual angle") { angle() == 57 }
     }
 
     @Test

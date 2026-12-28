@@ -165,6 +165,7 @@ class PersistenceTest {
             themeMode = ThemeMode.DARK,
             appColors = AppColors.PLUM,
             tiltedBoard = false,
+            boardAngle = 63,
             boardColors = BoardColors.CUSTOM,
             customLightSquare = 1,
             customDarkSquare = 2,

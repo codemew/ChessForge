@@ -56,7 +56,8 @@ class GameLayoutTest {
     /** Any size a window manager can produce must yield a board and panels that fit inside it. */
     @Test
     fun `every window size gets a layout that fits`() {
-        for (aspect in listOf(1f, leaning)) for (width in 200..2_000 step 13) for (height in 200..2_000 step 17) {
+        // Tilted as far as it goes either way, the board on the table is between 0.67 and 0.95 times as high as it is wide.
+        for (aspect in listOf(1f, 0.95f, leaning, 0.67f)) for (width in 200..2_000 step 13) for (height in 200..2_000 step 17) {
             val layout = layout(width, height, aspect = aspect)
             val message = assertWithMessage("$width x $height gives $layout")
             message.that(layout.board).isAtMost(width.dp)

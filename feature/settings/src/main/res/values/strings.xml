@@ -24,6 +24,7 @@
     <string name="settings_board">Board</string>
     <string name="settings_board_table">On a table (3D)</string>
     <string name="settings_board_flat">Flat (2D)</string>
+    <string name="settings_board_usual_angle">Back to the usual angle</string>
     <string name="settings_board_colors">Colours</string>
     <string name="settings_board_varied">A new one each game</string>
     <string name="settings_board_boxwood">Boxwood</string>

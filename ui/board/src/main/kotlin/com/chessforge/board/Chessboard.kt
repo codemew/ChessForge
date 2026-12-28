@@ -138,8 +138,12 @@ fun Chessboard(
     showsLosses: Boolean = false,
     onMove: (Move) -> Unit = {},
 ) {
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val view = boardView(constraints, orientation, tilted = style.isTilted && upsideDownSide == null)
+    val isTilted = style.isTilted && upsideDownSide == null
+    val tilt = LocalBoardTilt.current.takeIf { isTilted }
+    val currentAngle = rememberUpdatedState(style.angle)
+    // The place for the board stays as it is while it is being tilted, and with it the fingers.
+    BoxWithConstraints(if (tilt == null) modifier else modifier.tiltedByTwoFingers(tilt) { tilt.trial ?: currentAngle.value }, contentAlignment = Alignment.Center) {
+        val view = boardView(constraints, orientation, isTilted, tilt?.trial ?: style.angle)
         val geometry = view.flat
         if (geometry.squareSize == 0) return@BoxWithConstraints
         val boardSize = with(LocalDensity.current) { DpSize(view.size.width.toDp(), view.size.height.toDp()) }
@@ -278,7 +282,12 @@ fun Chessboard(
                         try {
                             while (true) {
                                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                if (currentInput.value !== active || (!picksUp && change.isConsumed)) break
+                                if (currentInput.value !== active) break
+                                if (change.isConsumed) {
+                                    // Somebody else has use for the finger: whoever scrolls the page, or tilts the board.
+                                    if (picksUp && !wasSelected) active.cancel()
+                                    break
+                                }
                                 if (change.changedToUp()) {
                                     change.consume()
                                     if (active.dragPoint != null) {
@@ -458,9 +467,9 @@ private class Motion(val change: BoardChange, val progress: Animatable<Float, An
 
 private val FlatShape = RoundedCornerShape(10.dp)
 
-private fun boardView(constraints: Constraints, orientation: Side, tilted: Boolean): BoardView =
+private fun boardView(constraints: Constraints, orientation: Side, tilted: Boolean, angle: Float): BoardView =
     if (tilted) {
-        TiltedView.fitting(constraints.maxWidth, constraints.maxHeight, orientation)
+        TiltedView.fitting(constraints.maxWidth, constraints.maxHeight, orientation, angle)
     } else {
         FlatView(BoardGeometry(minOf(constraints.maxWidth, constraints.maxHeight) / 8, orientation))
     }
@@ -635,7 +644,7 @@ fun BoardDiagram(
     marks: BoardMarks = BoardMarks.None,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val view = boardView(constraints, orientation, style.isTilted)
+        val view = boardView(constraints, orientation, style.isTilted, LocalBoardTilt.current?.trial ?: style.angle)
         if (view.flat.squareSize == 0) return@BoxWithConstraints
         val artist = rememberBoardArtist(view.flat, style)
         val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }

@@ -17,6 +17,7 @@ whoever only wins, or only loses, changes level faster. Then came reminders to p
 sliding switch between the flat board and the one on a table. And as the app was too quiet: sounds for the pieces, for everything that
 can be pressed, for right and wrong, and a voice for Professor Hoot, with calls for each of his moods.
 What the opponent takes is played out in one of five scenes, so that nobody misses it.
+The board on the table can be tilted with two fingers or a slider, and stays that way.
 
 Left out on purpose: PGN import, haptics beyond a light tick on each move.
 

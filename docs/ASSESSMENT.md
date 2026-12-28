@@ -249,6 +249,10 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
   is real: touches, drags, arrows and marks all go through the same projection (`TiltedView`), and the flat board is the
   same code without it. Each game gets one of five boards, always the same one for the same game. Face to face the board
   is always flat, because one of the two would see a leaning one from behind.
+- **Angle.** The board on the table can be seen from 40 to 75 degrees above it, 57 unless changed. The projection, the edge of the board
+  and the room it takes follow from that angle. The pieces are pictures, so `tools/pieces.py` renders them from seven angles; between those
+  they are drawn a little shorter or taller. They are always seen from further down than the board, or they would look squat and alike. While
+  the board is being tilted (`BoardTilt`) only boards follow; the setting changes when the fingers let go, since that draws the page anew.
 - **Colour.** Backgrounds are quiet, pale lavender or deep navy. Purple marks the main button. The others mean something:
   green is good, amber careful, red a mistake, magenta a trap, gold something learned. On the board each comes with its own
   shape, so no meaning rests on colour alone. The other colour themes turn the quiet colours and leave the meanings.
@@ -259,7 +263,7 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
   switched off in Android everything simply appears.
 - **Play with a friend** shows the board, clocks, captured pieces and a draw button. No teacher, no hints, no engine.
 
-The typeface is Figtree. The pieces were modelled and rendered for ChessForge; the animals and signs are Microsoft's Fluent
+The typeface is Figtree. The pieces were modelled and rendered for ChessForge (`tools/pieces.py`); the animals and signs are Microsoft's Fluent
 Emoji.
 
 ## 5. Chess engine integration

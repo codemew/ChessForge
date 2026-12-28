@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.chessforge.chess.Piece
+import kotlin.math.PI
 import kotlin.math.pow
 
 /** In shadow a colour gets deeper, not greyer. */
@@ -157,17 +158,28 @@ data class BoardStyle(
     val hapticFeedback: Boolean = true,
     /** Whether the board lies on a table with carved pieces standing on it, or is seen flat from above. */
     val isTilted: Boolean = false,
+    /** How far above the table the player's eye is, in degrees. */
+    val angle: Float = USUAL_ANGLE,
     val varied: List<BoardPalette> = emptyList(),
     /** How a board shows what the other side takes, where it takes its time for that. */
     val captures: CaptureStyle = CaptureStyle.AUTOMATIC,
 ) {
     /** Height of the board for its width. */
-    val aspect: Float get() = if (isTilted) TiltedView.ASPECT else 1f
+    val aspect: Float get() = if (isTilted) TiltedView.aspect(angle) else 1f
 
     /** The same game always gets the same board. */
     fun forGame(id: String): BoardStyle =
         if (varied.isEmpty()) this else copy(palette = varied[id.hashCode().mod(varied.size)])
+
+    companion object {
+        /** From lower down pieces hide each other, and from further up the board might as well be flat. */
+        val Angles = 40f..75f
+
+        const val USUAL_ANGLE = 57f
+    }
 }
+
+internal fun Float.toRadians(): Float = this * PI.toFloat() / 180
 
 /** How moves are written: with piece letters, or with figurines that need no translation. */
 enum class MoveNotation { LETTERS, FIGURINES }
