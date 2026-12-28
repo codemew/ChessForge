@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -155,6 +156,29 @@ class BoardTiltTest {
         assertThat(shape()).isGreaterThan(before)
         assertThat(saved).containsExactly(70)
         assertThat(slider.fetchSemanticsNode().config[SemanticsProperties.StateDescription]).isEqualTo("70 degrees")
+    }
+
+    @Test
+    fun `the slider stays under the finger to the end, however slowly the board follows`() {
+        show()
+        val slider = compose.onNodeWithContentDescription("Angle of view")
+        val width = slider.fetchSemanticsNode().size.width
+        // At every step the board is drawn anew.
+        slider.performTouchInput { down(Offset(width * 0.1f, centerY)) }
+        for (step in 1..16) {
+            slider.performTouchInput { moveTo(Offset(width * (0.1f + 0.05f * step), centerY)) }
+            compose.waitForIdle()
+        }
+        slider.performTouchInput { up() }
+        compose.waitForIdle()
+        assertThat(saved.single()).isIn(70..73)
+        // And all at once, as on a slow phone.
+        kept = saved.single()
+        compose.runOnIdle { tilt.keeps(kept) }
+        slider.performTouchInput { swipe(Offset(width * 0.9f, centerY), Offset(width * 0.3f, centerY), 1_500) }
+        compose.waitForIdle()
+        assertThat(saved.last()).isIn(49..52)
+        assertThat(saved).hasSize(2)
     }
 
     @Test
