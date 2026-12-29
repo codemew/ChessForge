@@ -1,7 +1,7 @@
 # Graph Report - ChessForge (2026-12-29)
 
 ## Corpus Check
-- 416 files · ~400,017 words
+- 416 files · ~400,082 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 126 file(s) not represented in the graph (top: .xml 108, .ttf 5, .tsv 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `69fc8223`
+- Built from commit: `0322e55f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
