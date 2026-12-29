@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="coach_find_titles">
+        <item>দারুণ চোখ!</item>
+        <item>এটাই ছিল সেটা!</item>
+        <item>অপূর্ব!</item>
+        <item>কী ধারালো নজর!</item>
+        <item>খুঁজে পেয়েছ!</item>
+    </string-array>
+    <string name="coach_find">%1$s খুঁজে পাওয়া সহজ ছিল না।</string>
+    <string name="coach_find_only">%1$s খুঁজে পাওয়া সহজ ছিল না, আর অন্য কিছুই এর ধারেকাছে ছিল না।</string>
+    <string name="coach_sound_title">%1$s ভালোই</string>
+    <string name="coach_sound_best_title">%1$s একদম ঠিক</string>
+    <string name="coach_sound">এতে তোমার অবস্থান ভালো থাকে।</string>
+    <string name="coach_slip_title">%1$s: ছোট্ট একটা ভুল</string>
+    <string name="coach_slip_more">এমন প্রতিটি চালে একটু একটু করে হাতছাড়া হয়। কেন, তা জেনে রাখা ভালো।</string>
+    <string name="coach_opening_known">বইয়ে এই অবস্থান এই নামেই পরিচিত।</string>
+    <string name="coach_opening_plan">তোমার পরিকল্পনা: %1$s</string>
+    <string name="coach_own_title">এবার সব তোমার হাতে</string>
+    <string name="coach_own">%1$s: জানা চাল এখানেই শেষ।</string>
+    <string name="coach_trap_avoided_title">ফাঁদের গন্ধ পেয়েছিলে</string>
+    <string name="coach_trap_avoided">এটা %1$s হয়ে উঠতে পারত। তুমি পাশ কাটিয়ে গেছ।</string>
+    <string name="coach_moment_title">সময় নাও</string>
+    <string name="coach_moment">এই মুহূর্তটা গুরুত্বপূর্ণ। প্রতিটি কিস্তি, খাওয়া আর হুমকি দেখো, তোমারও, ওদেরও।</string>
+    <string name="coach_trap_idea_title">একটু দুষ্টুমি হবে নাকি?</string>
+    <string name="coach_trap_idea">এখানে একটা বিখ্যাত ফাঁদ পাতা যায়: %1$s।</string>
+    <string name="coach_trap_play">%1$s দাও, আর %2$s-এর অপেক্ষায় থাকো।</string>
+    <string name="coach_trap_near_title">কেমন যেন টোপের গন্ধ</string>
+    <string name="coach_trap_near">%1$s এভাবেই শুরু হয়। যা মুফতে মনে হচ্ছে, তা দুবার দেখো।</string>
+    <string name="coach_trap_sprung_title">তোমার ফাঁদ কাজে লেগেছে!</string>
+    <string name="coach_trap_sprung">তোমার প্রতিপক্ষ পা দিয়েছে এই ফাঁদে: %1$s। এবার শাস্তিটা খোঁজো।</string>
+    <string name="coach_trap_fallen">এটা %1$s, একটা বিখ্যাত ফাঁদ।</string>
+    <string name="coach_offer_title">%1$s খেলে দেখব নাকি?</string>
+    <string name="coach_offer">প্রতিটি চাল দেখাব, আর বলব কেন সেটা দেওয়া হয়।</string>
+    <string name="coach_lesson_title">%1$s: %2$s দাও</string>
+    <string name="coach_lesson_recall_title">%1$s: তোমার চাল</string>
+    <string name="coach_lesson_recall">এটা তুমি আগেও খেলেছ। এরপর কী আসে, মনে আছে?</string>
+    <string name="coach_lesson_no_reason">বইয়ে এই চালটাই দিতে বলে।</string>
+    <string name="coach_lesson_reply">প্রতিপক্ষের %1$s: %2$s</string>
+    <string name="coach_lesson_done_title">%1$s এখন তোমার জানা</string>
+    <string name="coach_lesson_done">পুরো ধারাটা এই ছিল। এখান থেকে তুমি নিজেই খেলবে।</string>
+    <string name="coach_lesson_left_title">আমরা %1$s ছেড়ে এসেছি</string>
+    <string name="coach_lesson_left">ক্ষতি নেই, ভালো খেলার অনেক পথ আছে। আরেকদিন এটায় ফিরব।</string>
+    <string-array name="coach_tip_back_rank">
+        <item>রাজাকে একটু হাওয়া দাও</item>
+        <item>তোমার নিজের ঘুঁটিরাই পেছনের সারিতে রাজাকে আটকে রেখেছে। পাশের একটা বোড়ে চুপচাপ এক ঘর এগোলেই সেখানে কিস্তির ভয় কমে যায়।</item>
+        <item>সব প্রাসাদেরই একটা খিড়কি দরজা চাই।</item>
+        <item>রাজারও জানালা খোলা রাখতে হয়।</item>
+    </string-array>
+    <string-array name="coach_tip_castle">
+        <item>ক্যাসলিংয়ের সময় হলো?</item>
+        <item>তোমার রাজা এখনও মাঝখানে। ক্যাসলিং করলে সে নিরাপদ হয়, আর একটা নৌকাও খেলায় নামে।</item>
+        <item>রাজার আসল বাড়ি তার দুর্গ।</item>
+        <item>মাথা ঠান্ডা রাখো, রাজা দুর্গে রাখো।</item>
+        <item>দুর্গ গড়তে লাগে বছর, তোমার লাগবে এক চাল।</item>
+    </string-array>
+    <string-array name="coach_tip_king_in_the_middle">
+        <item>খোলা মাঠে রাজা</item>
+        <item>তোমার রাজা আর ক্যাসলিং করতে পারবে না। মাঝখানটা বন্ধ রাখো, নয়তো রাজাকে হাঁটিয়ে নিরাপদ জায়গায় নাও।</item>
+        <item>চেয়েছিলেন বাগানে হাঁটতে, পড়েছেন বড় রাস্তায়।</item>
+        <item>মাঝামাঝি থাকা ভালো, তবে রাজার জন্য নয়।</item>
+    </string-array>
+    <string-array name="coach_tip_stop_the_passed_pawn">
+        <item>ওই বোড়েটাকে থামাও</item>
+        <item>তোমার কোনো বোড়ে আর তাকে থামাতে পারবে না। ছোটার আগেই তার সামনে একটা ঘুঁটি বসাও।</item>
+        <item>ছোট পা, বড় স্বপ্ন।</item>
+        <item>সে মন্ত্রী পদে দরখাস্ত দিয়েছে।</item>
+    </string-array>
+    <string-array name="coach_tip_push_the_passed_pawn">
+        <item>এই বোড়ের ভবিষ্যৎ আছে</item>
+        <item>ওদের কোনো বোড়ে আর তাকে থামাতে পারবে না। প্রতিটি নিরাপদ পায়ে সে আরও ভয়ংকর হয়।</item>
+        <item>মুক্ত বোড়েকে ঠেলতে হয়, তারপর পিঠ চাপড়াতে হয়।</item>
+        <item>আজ বোড়ে, কাল মন্ত্রিসভায়।</item>
+    </string-array>
+    <string-array name="coach_tip_trade_when_ahead">
+        <item>তুমি এগিয়ে, তাই বদলাও</item>
+        <item>ঘুঁটি বেশি থাকলে প্রতিটি সমান বদল তোমাকে জেতা এন্ডগেমের কাছে নেয়। ঘুঁটি বদলাও, বোড়ে রেখে দাও।</item>
+        <item>ন্যায্য লেনদেন: তোমার লাভ, ওদের লোকসান।</item>
+        <item>বদলাও, যতক্ষণ না ওদের ঝুলি খালি।</item>
+    </string-array>
+    <string-array name="coach_tip_keep_pieces_when_behind">
+        <item>পিছিয়ে, তবে হারোনি</item>
+        <item>ঘুঁটি কম থাকলে সেগুলো বোর্ডে রাখো আর ঝামেলা পাকাও। ঘুঁটির চেয়ে বোড়ে বদলানো ভালো।</item>
+        <item>নিভু নিভু প্রদীপেও তেল আছে।</item>
+        <item>শেষ গজটা না গজগজ করা পর্যন্ত খেলা শেষ নয়।</item>
+    </string-array>
+    <string-array name="coach_tip_king_joins_in">
+        <item>রাজাকে জাগাও</item>
+        <item>ওদের মন্ত্রী নেই, ঘুঁটিও অল্প। তোমার রাজা এখন শক্তিশালী, তাকে মাঝখানের দিকে আনো।</item>
+        <item>মহারাজ অনেক দিন ঘরে বসে কাজ করেছেন।</item>
+        <item>এবার মুকুটের দাম দেওয়ার পালা।</item>
+    </string-array>
+    <string-array name="coach_tip_early_queen">
+        <item>মন্ত্রী আগেভাগে বেরিয়েছে</item>
+        <item>তোমার বাকি ঘুঁটিদের বেশিরভাগ এখনও ঘরে। তাকে যতবার তাড়ানো হবে, প্রতিপক্ষ ততবার মুফতে একটা ঘুঁটি বের করবে।</item>
+        <item>নিমন্ত্রণে এত আগে? রান্নাই হয়নি।</item>
+        <item>এক মন্ত্রীতে মন্ত্রিসভা হয় না।</item>
+    </string-array>
+    <string-array name="coach_tip_bring_out_pieces">
+        <item>বাকিদের জাগাও</item>
+        <item>তোমার কয়েকটা ঘুঁটি এখনও নড়েনি। আক্রমণ শুরুর আগে সবাইকে বের করে আনো।</item>
+        <item>তোমার ঘুঁটিরা এখনও লুঙ্গি পরে বসে আছে।</item>
+        <item>গজ কোণে বসে গজগজ করছে: আমার পালা কবে?</item>
+        <item>আস্তাবলে বসে ঘোড়দৌড় জেতা যায় না।</item>
+    </string-array>
+    <string-array name="coach_tip_same_piece_again">
+        <item>কাজ ভাগ করে দাও</item>
+        <item>একই ঘুঁটি আবার নড়ল, বাকিরা ঘরে বসে। বিশেষ কারণ না থাকলে নতুন একটা ঘুঁটি বের করো।</item>
+        <item>একা একজনে কোরাস গান হয় না।</item>
+        <item>ওর একারই তো সব ভাড়া উঠে গেল।</item>
+    </string-array>
+    <string-array name="coach_tip_pinned">
+        <item>দড়িতে বাঁধা ঘুঁটি</item>
+        <item>সে পিনে আটকা, তার পেছনে আরও দামি কিছু দাঁড়িয়ে। পাহারাদার হিসেবে তার ওপর ভরসা কোরো না, আর পিনটা ভাঙার উপায় ভাবো।</item>
+        <item>পিন খেয়ে বেচারা নট নড়নচড়ন।</item>
+        <item>পিনে আটকানো ঘুঁটি মানে খুব দামি একটা ব্যাজ।</item>
+    </string-array>
+    <string-array name="coach_tip_race">
+        <item>দুপক্ষই আক্রমণ করবে</item>
+        <item>দুই রাজা দুই পাশে। বোড়েদের ওদের রাজার দিকে পাঠাও, আর গোনো কে আগে পৌঁছায়।</item>
+        <item>রেডি, স্টেডি, বোড়ে!</item>
+        <item>যে আগে পৌঁছায়, মাত তার।</item>
+    </string-array>
+    <string-array name="coach_tip_outpost">
+        <item>ঘোড়ার স্বপ্নের ঘর</item>
+        <item>তোমার একটা বোড়ে ঘরটা পাহারা দেয়, আর ওদের কোনো বোড়ে সেখান থেকে ঘোড়াকে তাড়াতে পারে না।</item>
+        <item>এমন আস্তাবল আর পাবে না।</item>
+        <item>বাড়ি বড় কথা নয়, পাড়াটাই আসল।</item>
+    </string-array>
+    <string-array name="coach_tip_open_file">
+        <item>একটা খোলা ফাইল</item>
+        <item>এতে আর কোনো বোড়ে নেই। এখানে একটা নৌকা সোজা ওদের শিবিরে তাকায়।</item>
+        <item>নদী খোলা, নৌকা ভাসাও।</item>
+        <item>ফাইল খোলা আছে, শুধু সই বাকি।</item>
+    </string-array>
+    <string-array name="coach_tip_seventh_rank">
+        <item>ভাঁড়ার ঘরে নৌকা</item>
+        <item>তোমার নৌকা সেখানেই, যেখানে ওদের বোড়েদের বাস। পাশ থেকে সে তাদের আক্রমণ করে আর রাজাকে আটকে রাখে, তাই ওখানেই থাকুক।</item>
+        <item>পেট চুক্তি, যত খুশি খাও।</item>
+        <item>নৌকার জন্য এটাই সপ্তম স্বর্গ।</item>
+    </string-array>
+    <string-array name="coach_tip_weak_pawn">
+        <item>একলা বোড়ে</item>
+        <item>তাকে পাহারা দেওয়ার মতো কোনো প্রতিবেশী নেই। আগে সামনে একটা ঘুঁটি বসিয়ে তাকে থামাও, তারপর আক্রমণ করো।</item>
+        <item>একলা চলো রে, বলছে সে। পারবে তো?</item>
+        <item>একা থাকার মজা আছে, বোড়ে হলে নেই।</item>
+    </string-array>
+    <string-array name="coach_tip_doubled_pawns">
+        <item>লাইনে দাঁড়ানো বোড়ে</item>
+        <item>একজনের পেছনে আরেকজন, কেউ কাউকে পাহারা দিতে পারে না। তাই এরা ভালো নিশানা।</item>
+        <item>একই ফাইলে দুজন, গা ঘেঁষাঘেঁষি।</item>
+        <item>জোড়া বিপদ, আর দুটোই ওদের।</item>
+    </string-array>
+    <string-array name="coach_tip_bishop_pair">
+        <item>দুই গজে জুটি</item>
+        <item>তোমার দুটো গজই আছে, প্রতিপক্ষের নেই। খোলা পথ আর লম্বা কোনাকুনি রেখা তোমার বন্ধু।</item>
+        <item>দুই গজ মিললে মাপটা বেশ লম্বা হয়।</item>
+        <item>দুজনে মিলে সব দেখে। ঠিক আমার দুই চোখের মতো।</item>
+    </string-array>
+    <string-array name="coach_tip_bad_bishop">
+        <item>গারদে বন্দি গজ</item>
+        <item>তোমার অনেক বোড়ে তার রঙের ঘরে দাঁড়িয়ে পথ আটকে রেখেছে। তাদের অন্য রঙের ঘরে নাও, নয়তো গজটা বদলে ফেলো।</item>
+        <item>চেয়েছিল জানালা, পেয়েছে দেয়াল।</item>
+        <item>গজগজ করার যথেষ্ট কারণ আছে ওর।</item>
+    </string-array>
+    <string-array name="coach_tip_knight_on_the_rim">
+        <item>কিনারার ঘোড়া খোঁড়া</item>
+        <item>কিনারা থেকে সে মাঝখানের তুলনায় অর্ধেক ঘরে পৌঁছায়। সুযোগ পেলেই ফিরিয়ে আনো।</item>
+        <item>ও শুধু একটু সমুদ্রের হাওয়া খেতে গিয়েছিল।</item>
+        <item>কিনারায় ঘাস ভালো, ঘর কম।</item>
+    </string-array>
+    <string-array name="coach_tip_pawns_point">
+        <item>বোড়েদের দেখানো পথে</item>
+        <item>মাঝখান বন্ধ। তোমার বোড়েরা যেদিকে আঙুল তুলেছে, সেদিকেই তোমার জায়গা বেশি, আক্রমণও সেখানেই।</item>
+        <item>আঙুল তোলা অভদ্রতা, বোড়ে হলে নয়।</item>
+        <item>মানচিত্র নেই, তবু পথ ওদের মুখস্থ।</item>
+    </string-array>
+    <string-array name="coach_tip_opposite_bishops">
+        <item>যে দুই গজের দেখা হয় না</item>
+        <item>এরা আলাদা রঙের ঘরে থাকে। এক-দুটো বোড়ে বেশি থাকলেও কোনো পক্ষের জেতার জন্য তা যথেষ্ট না-ও হতে পারে।</item>
+        <item>এক বোর্ডে বাস, তবু মুখ দেখাদেখি বন্ধ।</item>
+        <item>রেললাইনের দুই পাত, পাশাপাশি চিরকাল।</item>
+    </string-array>
+    <string-array name="coach_tip_more_centre">
+        <item>মাঝখানে একটু জায়গা নাও</item>
+        <item>মাঝখানে তোমার এখনও কোনো বোড়ে নেই। d বা e বোড়ে দুঘর এগোলেই তোমার ঘুঁটিরা জায়গা পাবে।</item>
+        <item>গভীর শ্বাস নাও। মন মাঝখানে আনো। বোড়েও।</item>
+        <item>সব পথই মাঝখান দিয়ে যায়।</item>
+    </string-array>
+    <string-array name="coach_pun_second_look">
+        <item>ঘোড়া সামলাও। দুটোই।</item>
+        <item>হুট করে নয়! হুট বলছে, দাঁড়াও!</item>
+        <item>দেখে লাফাও। ঘোড়া হলে তো বটেই।</item>
+        <item>আমার চোখ এত বড় এমনি এমনি নয়।</item>
+        <item>আমার পাঠশালায় ঘুঁটি দুবার ছোঁয়া যায়।</item>
+        <item>এটাকে মহড়া ধরে নেব নাকি?</item>
+        <item>একটু ভাবো। প্যাঁচাও ভেবেই ডাকে।</item>
+        <item>দুবার মাপো, একবার চালো।</item>
+        <item>আমার পালক খাড়া হয়ে গেছে। এমনিই বললাম।</item>
+        <item>আজ দ্বিতীয় ভাবনা একদম মুফত।</item>
+    </string-array>
+    <string-array name="coach_pun_allowed_mate">
+        <item>চাল দিতে গিয়ে নিজেই মাত!</item>
+        <item>এক কিস্তিতেই সব শোধ হয়ে যাবে যে।</item>
+        <item>রাজা দীর্ঘজীবী হোন? এভাবে চললে নয়।</item>
+        <item>এই মাতে মাতোয়ারা হবে শুধু ওরা।</item>
+        <item>এন্ডগেম নয়, এ তো সোজা এন্ড।</item>
+        <item>মুকুট ভারী, তবু মাঝে মাঝে মাথা তুলতে হয়।</item>
+    </string-array>
+    <string-array name="coach_pun_missed_mate">
+        <item>এত কাছে এসেও বাজিমাত হলো না!</item>
+        <item>শেষ কিস্তিটা দিতে ভুলে গেলে?</item>
+        <item>ওদের রাজা ধন্যবাদ জানিয়ে চিঠি দিয়েছেন।</item>
+        <item>কোণঠাসা করে তাঁকে চেয়ার এগিয়ে দিলে।</item>
+        <item>মাত তো পাতেই ছিল, তুললে না।</item>
+        <item>হাতের মাত পায়ে ঠেলতে নেই।</item>
+    </string-array>
+    <string-array name="coach_pun_loose">
+        <item>ঝুলে থাকো। তোমার ঘুঁটিটা তো ঝুলেই আছে।</item>
+        <item>চৈত্র সেল? সব ছেড়ে দিচ্ছ যে!</item>
+        <item>দান-খয়রাত ভালো, তবে বোর্ডে নয়।</item>
+        <item>দারুণ উপহার। ওদের কিন্তু জন্মদিন নয়।</item>
+        <item>আলগা ঘুঁটি ঝরে পড়ে। হাতল ধরে থাকো।</item>
+        <item>কেউ একজন থানায় নিখোঁজ ডায়েরি করুক।</item>
+        <item>দড়িতে মেলা কাপড়ের মতো ঝুলছে।</item>
+        <item>দরজা খোলা, গয়না টেবিলে।</item>
+        <item>ঘুঁটির আত্মা শান্তি পাক।</item>
+    </string-array>
+    <string-array name="coach_pun_threat">
+        <item>প্রতিপক্ষ ইশারা দিয়েছিল। তুমি পাশ ফিরে শুলে।</item>
+        <item>কে যেন চুপিচুপি আসছে, হুট?</item>
+        <item>ফুল দিয়ে বলেছিল। ফুলে কাঁটা ছিল।</item>
+        <item>মেঘ দেখেও ছাতা নিলে না।</item>
+        <item>দেয়ালে লেখা ছিল, আর দেয়ালটাই বোর্ড।</item>
+        <item>এখন হুমকি, পরে আফসোস।</item>
+    </string-array>
+    <string-array name="coach_pun_allowed_tactic">
+        <item>এক চালে দুই পাখি। আমি বাদে।</item>
+        <item>বসতে দিলে শুতে চায়, শুতে দিলে মন্ত্রী চায়।</item>
+        <item>ভদ্র প্রতিপক্ষ হলে মুখ ফিরিয়ে নিত।</item>
+        <item>আধখানা চাল দিয়েছ। বাকি আধখানা ওদের।</item>
+        <item>বোর্ডে ধারালো জিনিস আছে, আঙুল সামলে।</item>
+        <item>ওদের চালে কাঁকর আছে, বেছে খেয়ো।</item>
+    </string-array>
+    <string-array name="coach_pun_missed_tactic">
+        <item>সুযোগ কড়া নাড়ল, তুমি ফুটো দিয়ে দেখলে।</item>
+        <item>বোর্ডে একটা উপহার ছিল, মোড়কেই রয়ে গেল।</item>
+        <item>যে পায় সে খায়। যে পায় না, সে চর্চা করে।</item>
+        <item>রাস্তায় সোনার মোহর ফেলে হেঁটে চলে গেলে।</item>
+        <item>চকচকে কী একটা গেল। কাক হলে দেখত।</item>
+        <item>খুঁজলে ফর্ক মেলে। কিংবা পিন। কিছু একটা।</item>
+    </string-array>
+    <string-array name="coach_pun_opening">
+        <item>শুরুটা জমল না। আরেকবার গলা সাধো।</item>
+        <item>শুরু ভালো মানে অর্ধেক কাজ। এটা ধরো সিকি।</item>
+        <item>এ চাল বইয়ে নেই। পুরো লাইব্রেরিতেও নেই।</item>
+        <item>বয়ামের ঢাকনার মতো, খুলতেই চাইছে না।</item>
+        <item>প্রথম দেখাটাই আসল। বোড়েরও।</item>
+        <item>কড়াই থেকে সোজা মিডলগেমে।</item>
+    </string-array>
+    <string-array name="coach_pun_middlegame">
+        <item>মিডলগেম তো নয়, গোলগেম।</item>
+        <item>এত গোপন পরিকল্পনা যে ঘুঁটিরাও জানে না।</item>
+        <item>চালটা দড়ি ছিঁড়ে বেড়াতে গেছে।</item>
+        <item>ঘুরেফিরে সেই ঘর। আগের ঘরটাই ভালো ছিল।</item>
+        <item>বোর্ডের মাঝখানে, অকূল পাথারে।</item>
+        <item>ঘুঁটিরা মিটিং করছে। একটা চালেই হয়ে যেত।</item>
+    </string-array>
+    <string-array name="coach_pun_endgame">
+        <item>প্রতিটা চাল দামি। এটা হাত গলে গেল।</item>
+        <item>রাজার কাজ ছিল একটাই: একটু হাঁটা।</item>
+        <item>তীরে এসে নৌকা ডুবছে যে!</item>
+        <item>শেষ ভালো যার সব ভালো তার। এখনও শেষ হয়নি।</item>
+        <item>বোড়েই দাবার প্রাণ। প্রাণে একটু জল দাও।</item>
+        <item>পর্দা নামছে। শেষ দৃশ্যটা জমাও।</item>
+    </string-array>
+    <string-array name="coach_pun_fork">
+        <item>এক কাঁটায় দুই মাছ!</item>
+        <item>কাঁটা দিয়ে কাঁটা তোলা।</item>
+        <item>দুদিকেই রাস্তা, দুদিকেই বিপদ।</item>
+        <item>শ্যাম রাখি না কুল রাখি?</item>
+        <item>দুজনের খাবার, পরিবেশনে একজন।</item>
+        <item>এক ঢিলে দুই পাখি। মাপ করবেন, আমিও পাখি।</item>
+    </string-array>
+    <string-array name="coach_pun_pin">
+        <item>একটা পিনই যথেষ্ট।</item>
+        <item>কেউ একজন কাঁটা হয়ে দাঁড়িয়ে আছে।</item>
+        <item>নড়েছ কি গেছ!</item>
+        <item>এত চুপচাপ যে পিন পড়লেও শোনা যায়।</item>
+        <item>নোটিশ বোর্ডে সাঁটা, নড়ার উপায় নেই।</item>
+    </string-array>
+    <string-array name="coach_pun_skewer">
+        <item>শিক কাবাব চলবে নাকি?</item>
+        <item>শিকে গাঁথা! লেবু দেব?</item>
+        <item>আগে সামনেরটা, পরে পেছনেরটা। কাবাবের এটাই নিয়ম।</item>
+        <item>এক শিকে দুটো, গরম গরম।</item>
+    </string-array>
+    <string-array name="coach_pun_discovery">
+        <item>কী আবিষ্কার! জাদুঘরে খবর দাও।</item>
+        <item>চমক! পেছনেই তো ছিল সারাক্ষণ।</item>
+        <item>পর্দা উঠল, আসল নায়ক দাঁড়িয়ে।</item>
+        <item>আড়াল সরলেই নাটক শুরু।</item>
+    </string-array>
+    <string-array name="coach_pun_removed">
+        <item>দারোয়ান ছুটিতে গেছে।</item>
+        <item>পাহারা নেই, পরোয়াও নেই।</item>
+        <item>আজকাল ভালো লোক পাওয়া দায়।</item>
+        <item>দেহরক্ষী চাই। ভেতরে যোগাযোগ করুন।</item>
+    </string-array>
+    <string-array name="coach_pun_trapped">
+        <item>খাঁচায় বন্দি। পাখি হিসেবে কষ্টটা বুঝি।</item>
+        <item>যাব যাব করেও যাওয়া হলো না।</item>
+        <item>ঢোকার পথ ছিল, বেরোনোর নেই।</item>
+        <item>সেজেগুজে তৈরি, যাওয়ার জায়গা নেই।</item>
+    </string-array>
+    <string-array name="coach_pun_promotion">
+        <item>বোড়ে থেকে মন্ত্রী: একেই বলে উন্নতি।</item>
+        <item>পদোন্নতি! মাইনেটাও বাড়িয়ে নিয়ো।</item>
+        <item>একদম নিচ থেকে শুরু। এখন দেখো তাকে।</item>
+        <item>মাসের সেরা কর্মী।</item>
+    </string-array>
+    <string-array name="coach_pun_back_rank">
+        <item>পেছনের সারি পেছন থেকেই কামড়াল।</item>
+        <item>একটা জানালা খোলা রেখো, বলে প্যাঁচা।</item>
+        <item>বন্ধ দরজার আড়ালে, বোড়েদের পেছনে।</item>
+        <item>ঘরের শত্রু নিজেরই বোড়ে।</item>
+    </string-array>
+    <string-array name="coach_pun_smothered">
+        <item>বন্ধুদের ভিড়ে দম বন্ধ। ভালোবেসেই, নিশ্চয়ই।</item>
+        <item>কোলাকুলিটা একটু বেশি হয়ে গেল।</item>
+        <item>রাজারও একটু ফাঁকা জায়গা লাগে।</item>
+    </string-array>
+    <string-array name="coach_pun_praise">
+        <item>সত্যি বলছি: চমৎকার হয়েছে।</item>
+        <item>প্যাঁচার মাথাও ঘুরিয়ে দিলে!</item>
+        <item>হুট-হুট-হুররে!</item>
+        <item>এটা খাতায় তুলে রাখো।</item>
+        <item>মুকুটে আরেকটা পালক। আমারটা নিয়ো না।</item>
+        <item>ঠোঁট হাঁ হয়ে গেছে আমার।</item>
+        <item>বাজিমাত করে দিলে!</item>
+        <item>কে শেখাল তোমাকে? ওহ্‌, আমিই তো।</item>
+        <item>পাকা চাল। একদম ঝরঝরে।</item>
+        <item>হুট করে এত ভালো!</item>
+        <item>এক চালেই মাতিয়ে দিলে!</item>
+        <item>হাততালি দিতাম, তবে ডানায় ঝড় ওঠে।</item>
+    </string-array>
+    <string-array name="coach_pun_learned">
+        <item>চর্চায় বোড়েও মন্ত্রী হয়।</item>
+        <item>সব ওস্তাদই একদিন হাবুডুবু খেয়েছেন।</item>
+        <item>অল্প বিদ্যা ভয়ংকরী। তোমার প্রতিপক্ষের জন্য।</item>
+        <item>ভুল হলো শেখার ফি। এটা সস্তায় হয়েছে।</item>
+        <item>আবার বোঝাতে আমি তো আছিই।</item>
+        <item>বাসায় আরেকটা খড় জুড়ল।</item>
+        <item>জ্ঞানই শক্তি। চাল ফুরোলে অবশ্য মুশকিল।</item>
+        <item>আন্দাজে ওড়া দিনে দিনে কমছে তোমার।</item>
+        <item>ঘোড়ার আড়াই চাল কেউ পেট থেকে শিখে আসে না।</item>
+        <item>সোজা মাথার সিন্দুকে। মাকড়সার জাল সাবধানে।</item>
+    </string-array>
+    <string-array name="coach_pun_book">
+        <item>আড্ডায় বলার মতো একটা নাম পেলে।</item>
+        <item>বই মেনে শুরু। বইটা আমার বড় প্রিয়।</item>
+        <item>শুরুর লাইনটা ভালো হওয়া চাই। এটা তো চিরসবুজ।</item>
+        <item>বই খোলা, খেলাও খোলা।</item>
+        <item>নামটা আগেই দেওয়া আছে, তোমার খাটনি বাঁচল।</item>
+    </string-array>
+    <string-array name="coach_pun_moment">
+        <item>এবার প্যাঁচার মতো চোখ চাই।</item>
+        <item>রাতভর ভাবো। না থাক, এখনই ভাবো।</item>
+        <item>হাতের ওপর বসো। গ্র্যান্ডমাস্টাররাও বসেন।</item>
+        <item>গল্প জমে উঠেছে।</item>
+        <item>মন্ত্রীর মতো ভাবো, প্যাঁচার মতো দেখো।</item>
+    </string-array>
+    <string-array name="coach_pun_start">
+        <item>হুট তৈরি। তুমি?</item>
+        <item>চলো উড়ি। পরিকল্পনা নিয়ে।</item>
+        <item>মাথায় প্যাঁচ রেখো, মনে নয়।</item>
+        <item>আগে বোড়েরা, প্লিজ। বাকিরা পরে আসবে।</item>
+        <item>চৌষট্টি ঘর, একটাও ভাড়া হবে না।</item>
+        <item>দেখো কে এসেছে! নৌকা ভেড়াও।</item>
+        <item>রাত যত বাড়ে, আমি তত জাগি।</item>
+        <item>ভাবনা কীসের, হুট তো আছে।</item>
+        <item>কোনো চাপ নেই। একটু আছে, f7-এ।</item>
+        <item>চলো, কয়েকটা পালক ওড়াই।</item>
+    </string-array>
+    <string-array name="coach_pun_win">
+        <item>কে জিতল, হুট? তুমি!</item>
+        <item>কাঁদছি না। আমার চোখই এত বড়।</item>
+        <item>বাজিমাত! আজ মিষ্টি খাওয়াও।</item>
+        <item>ঘুঁটিরা তোমার অটোগ্রাফ চাইছে।</item>
+        <item>এই জয়ের ডানা ছিল।</item>
+        <item>রাজার মতো জয়। অন্য রাজার কথা থাক।</item>
+        <item>বোর্ড তো জয় করলে। এবার বাসন মাজা?</item>
+    </string-array>
+    <string-array name="coach_pun_loss">
+        <item>হয় জেতা, নয় শেখা। আজ পাঠশালা খোলা।</item>
+        <item>গেম গেল, পাঠ এল।</item>
+        <item>রাজাও মাঝে মাঝে উল্টে পড়েন।</item>
+        <item>কিস্তি শোধ হয়ে গেল। এবার নতুন করে শুরু।</item>
+        <item>বোর্ড সব ভুলে গেছে। সে আবার সেজে বসেছে।</item>
+        <item>মাথা তোলো, মুকুট পড়ে যাবে।</item>
+        <item>প্রতিটা ভুলই সস্তা ছদ্মবেশে একটা পাঠ।</item>
+    </string-array>
+    <string-array name="coach_pun_draw">
+        <item>কেউ হারেনি, তাই কেউ খাওয়াচ্ছেও না।</item>
+        <item>আধখানা করে দুজনের। মুড়িও ভাগ হোক?</item>
+        <item>ড্র! শিল্পীর হাতে আঁকা যেন।</item>
+        <item>এক গাছে দুই প্যাঁচা: কেউ নড়ে না, শুধু তাকায়।</item>
+        <item>বোর্ডে শান্তি, অন্তত একবার।</item>
+    </string-array>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="study_more">আরও বলো</string>
+    <string name="study_open">খোলো</string>
+    <string name="study_close">বন্ধ করো</string>
+    <string name="study_right">ঠিক</string>
+    <string name="study_wrong">ভুল</string>
+    <string name="study_view">বোর্ডের রূপ</string>
+    <string name="study_view_flat">সমতল বোর্ড (2D)</string>
+    <string name="study_view_table">টেবিলের ওপর বোর্ড (3D)</string>
+    <string name="study_joke">প্রফেসর হুটের কাছে একটা কৌতুক শোনো</string>
+</resources>

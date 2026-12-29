@@ -51,6 +51,13 @@ enum class BoardColors {
 
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
+/**
+ * What the app speaks. This is not one of the [Settings]: it is kept where it can be read before anything is shown.
+ *
+ * @property tag as Android names it, or null for the language of the device.
+ */
+enum class AppLanguage(val tag: String?) { SYSTEM(null), ENGLISH("en"), BENGALI("bn") }
+
 /** How the board shows what the opponent takes. */
 enum class CaptureAnimation {
     /** Whichever of the others fits best. */
@@ -142,7 +149,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
-            updated.experience?.let { preferences[Keys.experience] = it.name }
+            updated.experience.let { if (it == null) preferences -= Keys.experience else preferences[Keys.experience] = it.name }
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
             preferences[Keys.askConfidence] = updated.askConfidence
             preferences[Keys.reminders] = updated.reminders.name

@@ -11,6 +11,7 @@ import com.chessforge.knowledge.NamedOpening
 import com.chessforge.knowledge.OpeningGuide
 import com.chessforge.knowledge.OpeningNames
 import com.chessforge.knowledge.OpeningTree
+import com.chessforge.knowledge.OpeningWords
 import com.chessforge.player.Studied
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,17 +40,22 @@ data class OpeningsUi(
     val due: Int get() = repertoire.values.sumOf { lines -> lines.count { it.isDue } }
 }
 
-/** All openings there are, those the player wants to know by heart, and a way to find one. */
+/**
+ * All openings there are, those the player wants to know by heart, and a way to find one.
+ *
+ * @param words what the openings are called on the page.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OpeningsViewModel(
     private val notebook: NotebookRepository,
     study: StudyRepository,
     guides: suspend () -> List<OpeningGuide>,
     private val clock: () -> Long,
+    private val words: OpeningWords,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val tree by lazy { OpeningTree(OpeningNames.instance) }
+    private val tree by lazy { OpeningTree(OpeningNames.instance, words) }
     private val found = query.mapLatest { text -> if (text.isBlank()) null else tree.search(text) }.flowOn(Dispatchers.Default)
 
     /** Null until everything has been read. */

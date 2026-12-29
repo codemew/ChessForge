@@ -35,6 +35,7 @@ import com.chessforge.design.PageTitle
 import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.SectionCard
+import com.chessforge.design.digits
 import com.chessforge.design.forge
 import com.chessforge.learn.StudyKind
 import com.chessforge.learn.THEMES
@@ -121,7 +122,7 @@ private fun Puzzles(state: TrainUi, actions: TrainActions) = ForgeCard(Modifier.
             ArtImage(Art.TARGET, 48.dp)
             Column {
                 Overline(stringResource(R.string.train_strength))
-                Text("${state.strength}", style = MaterialTheme.typography.displaySmall)
+                Text(digits(state.strength), style = MaterialTheme.typography.displaySmall)
             }
         }
         Quiet(if (state.solved == 0) stringResource(R.string.train_strength_new) else pluralStringResource(R.plurals.train_solved, state.solved, state.solved))

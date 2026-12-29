@@ -31,11 +31,13 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class LabWindowsTest(window: Window) : WindowsTest(window) {
 
+    override val given = listOf(COMMENT, WHITE, BLACK)
     override fun isLight(situation: String) = "opening" in situation || "set up" in situation
     override fun isPictured(situation: String) = !situation.endsWith("text") && !situation.endsWith("board")
 
     @Test
     fun `every panel fits`() {
+        val pages = pages(window.language)
         var ui by mutableStateOf(pages.values.first())
         visit(pages, { ui = it }) { LabScreen(ui, NoActions, hinge = window.hinge) }
     }
@@ -71,6 +73,10 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
     }
 
     companion object {
+        private const val COMMENT = "Calmer. Both sides finish their development."
+        private const val WHITE = "Greco"
+        private const val BLACK = "Somebody"
+
         private fun moves(text: String, start: Position = Position.START): List<Move> {
             var position = start
             return text.split(' ').map { san -> San.parse(position, san)!!.also { position = position.play(it) } }
@@ -80,9 +86,9 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
         private val own = game.take(8) + moves("d3 d6", game.take(8).fold(Position.START, Position::play))
         private val tree = MoveTree.of(Position.START, game)
             .let { tree -> own.indices.fold(tree) { grown, index -> grown.add(own.take(index), own[index]) } }
-            .add(game.take(13), Move.parseUci("b4c3"), ENGINE_MARK).comment(own, "Calmer. Both sides finish their development.")
+            .add(game.take(13), Move.parseUci("b4c3"), ENGINE_MARK).comment(own, COMMENT)
 
-        private fun ui(path: List<Move>, panel: LabPanel) = LabUi(tree, path, game, mode = GameMode.Imported("Greco", "Somebody", null), panel = panel)
+        private fun ui(path: List<Move>, panel: LabPanel) = LabUi(tree, path, game, mode = GameMode.Imported(WHITE, BLACK, null), panel = panel)
 
         private fun engine(): LabUi {
             val ui = ui(game.take(8), LabPanel.ENGINE)
@@ -96,22 +102,22 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
             return ui.copy(engine = EngineUi(isOn = true, isWorking = true, lines = lines, ideas = listOf(review("d3", 35), review("d4", 20), review("b4", -160))))
         }
 
-        private fun opening(): LabUi {
+        private fun opening(language: String): LabUi {
             val ui = ui(game.take(5), LabPanel.OPENING)
-            val openings = Openings.load()
+            val openings = Openings.load(language)
             val name = openings.nameOf(ui.position)!!
             val known = OpeningTree(OpeningNames.instance).next(ui.path)
             return ui.copy(
-                opening = OpeningUi(name, true, openings.guideFor(name), openings.why(ui.path), listOf(Traps.load().find("shilling")!!), known, mapOf(known.first().move to Tally(3, 1, 2)), emptyList()),
+                opening = OpeningUi(name, true, openings.guideFor(name), openings.why(ui.path), listOf(Traps.load(language).find("shilling")!!), known, mapOf(known.first().move to Tally(3, 1, 2)), emptyList()),
             )
         }
 
-        private val pages = mapOf(
+        private fun pages(language: String) = mapOf(
             "laboratory, moves" to ui(own, LabPanel.MOVES),
             "laboratory, empty" to LabUi(MoveTree(Position.START)),
             "laboratory, engine" to engine(),
             "laboratory, not asked" to ui(game, LabPanel.ENGINE),
-            "laboratory, opening" to opening(),
+            "laboratory, opening" to opening(language),
         )
 
         @JvmStatic

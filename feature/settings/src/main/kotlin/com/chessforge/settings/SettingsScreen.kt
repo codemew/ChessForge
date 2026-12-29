@@ -50,13 +50,13 @@ import com.chessforge.board.AngleSlider
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
-import com.chessforge.board.R as BoardR
 import com.chessforge.board.CapturePreview
 import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
+import com.chessforge.data.AppLanguage
 import com.chessforge.data.BoardColors
 import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.CoachDetail
@@ -82,6 +82,7 @@ import com.chessforge.sound.SoundOf
 import com.chessforge.sound.Sounding
 import com.chessforge.sound.Switching
 import com.chessforge.sound.isPhoneHushed
+import com.chessforge.board.R as BoardR
 
 private val LightSwatches = listOf(0xFFE8D3AE, 0xFFF3E9D2, 0xFFE6E9DA, 0xFFDDE3E7, 0xFFD9E8EE, 0xFFE9E3EE, 0xFFF0DCDC, 0xFFFFFFFF).map { it.toInt() }
 private val DarkSwatches = listOf(
@@ -93,7 +94,9 @@ private val DarkSwatches = listOf(
 @Composable
 fun SettingsScreen(
     settings: Settings,
+    language: AppLanguage,
     version: String,
+    onLanguage: (AppLanguage) -> Unit,
     onChange: ((Settings) -> Settings) -> Unit,
     onExportGames: () -> Unit,
     onSaveEverything: () -> Unit,
@@ -112,14 +115,16 @@ fun SettingsScreen(
             // As wide as the way back, so that the title is in the middle.
             Box(Modifier.size(48.dp))
         }
-        Choices(settings, version, onChange, onExportGames, onSaveEverything, onRestore, onForgetPlayer, onLicences, reminders, updates)
+        Choices(settings, language, version, onLanguage, onChange, onExportGames, onSaveEverything, onRestore, onForgetPlayer, onLicences, reminders, updates)
     }
 }
 
 @Composable
 private fun Choices(
     settings: Settings,
+    language: AppLanguage,
     version: String,
+    onLanguage: (AppLanguage) -> Unit,
     onChange: ((Settings) -> Settings) -> Unit,
     onExportGames: () -> Unit,
     onSaveEverything: () -> Unit,
@@ -136,6 +141,7 @@ private fun Choices(
                 Modifier.weight(1f, fill = false).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(16.dp),
                 Arrangement.spacedBy(12.dp),
             ) {
+                Section(R.string.settings_language, Art.SCROLL) { Languages(language, onLanguage) }
                 Look(settings, onChange)
                 BoardSection(settings, showsAngle = !showBoard, onChange)
                 SoundSection(settings, onChange)
@@ -179,6 +185,18 @@ private fun <T> Options(options: List<T>, selected: T, onSelect: (T) -> Unit, la
             )
         }
     }
+}
+
+/** Each language is called what those call it who speak it. */
+@Composable
+private fun Languages(language: AppLanguage, onLanguage: (AppLanguage) -> Unit) {
+    Options(AppLanguage.entries, language, onLanguage, {
+        when (it) {
+            AppLanguage.SYSTEM -> R.string.settings_language_system
+            AppLanguage.ENGLISH -> R.string.settings_language_english
+            AppLanguage.BENGALI -> R.string.settings_language_bengali
+        }
+    })
 }
 
 @Composable

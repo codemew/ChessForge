@@ -31,6 +31,7 @@ import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.JournalTheme
 import com.chessforge.knowledge.Lesson
 import com.chessforge.knowledge.OpeningGuide
+import com.chessforge.knowledge.OpeningWords
 import com.chessforge.knowledge.Openings
 import com.chessforge.knowledge.Repertoire
 import com.chessforge.knowledge.Traps
@@ -66,7 +67,6 @@ import com.chessforge.update.Updater
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.util.Locale
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -110,22 +110,48 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     /** A game or a file that another app has sent, until it has been read. */
     val received = MutableStateFlow<Intent?>(null)
 
-    private val language = Locale.getDefault().language
-    private val openings by lazy { Openings.load(language) }
-    private val traps by lazy { Traps.load(language) }
+    /** The language of the pages that are open, or null if there are none yet. */
+    var pagesIn: String? = null
 
-    /** The famous ones, with a remark about each. */
-    val variations by lazy { Variations.load(language) }
+    /** While the pages are made again in another language. Nobody has left them. */
+    var isRetelling = false
+        private set
 
-    private val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
+    /** @param forget lets go of everything the open pages have found out, which was written in the old language. */
+    fun retell(forget: () -> Unit) {
+        isRetelling = true
+        forget()
+        isRetelling = false
+    }
 
-    private val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
+    /** What the app knows about chess, in one language. */
+    private inner class Shelf(val language: String) {
+        val openings by lazy { Openings.load(language) }
+        val traps by lazy { Traps.load(language) }
+
+        /** The famous ones, with a remark about each. */
+        val variations by lazy { Variations.load(language) }
+        val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
+        val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
+        val endgames by lazy { Endgame.all(language) }
+    }
+
+    private var filled: Shelf? = null
+
+    /** Filled anew when the player has chosen another language. */
+    private val shelf: Shelf
+        @Synchronized get() = Languages.of(context).let { language -> filled?.takeIf { it.language == language } ?: Shelf(language).also { filled = it } }
+
+    val variations: Variations get() = shelf.variations
+
+    /** What openings are called. */
+    val openingWords: OpeningWords get() = OpeningWords.of(shelf.language)
 
     /** The openings that can be asked for. */
-    suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { openings.guides }
+    suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { shelf.openings.guides }
 
     /** What people keep writing about in their journals. */
-    fun journalThemes(): List<JournalTheme> = JournalTheme.all(language)
+    fun journalThemes(): List<JournalTheme> = JournalTheme.all(shelf.language)
 
     private val ambushes by lazy { Ambushes.load() }
 
@@ -146,7 +172,7 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
         val level = nextChallenge(games.summaries.first().played(), player.focus, startLevel(known.experience, player.strength)).level
         val coaching = known.coaching
         if (theme == Ambush.OPENING) {
-            val trap = traps.all.shuffled().minBy { seen[Ambushes.taskOf(it.id)] ?: 0L }
+            val trap = shelf.traps.all.shuffled().minBy { seen[Ambushes.taskOf(it.id)] ?: 0L }
             return@withContext starter.start(GameMode.VersusComputer(trap.by.opposite, level, takebacksAllowed = true, coaching, style = Style.TRAPPER, opening = Ambush.of(trap).asOpening()))
         }
         val strength = puzzleStrength(study.tries.first(), academy().problems::ratingOf, reviews.player.first().strength)
@@ -159,15 +185,15 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
         study.note(Ambushes.taskOf(ambush.id), Ambushes.topicOf(ambush.theme), if (hasFallen) Outcome.SHOWN else Outcome.ALONE, millis)
 
     /** To be played out against the engine. */
-    val endgames: List<Endgame> by lazy { Endgame.all(language) }
+    val endgames: List<Endgame> get() = shelf.endgames
 
     /** What can be said about openings. */
-    suspend fun openingBooks(): Pair<Openings, Traps> = withContext(Dispatchers.Default) { openings to traps }
+    suspend fun openingBooks(): Pair<Openings, Traps> = withContext(Dispatchers.Default) { shelf.run { openings to traps } }
 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {
         val twin = scope.async(start = CoroutineStart.LAZY) { storage.twin.current() }
-        return StockfishOpponent(engine, character = StyledCharacter(engine, library::await, twin::await, random))
+        return StockfishOpponent(engine, character = StyledCharacter(engine, { shelf.library.await() }, twin::await, random))
     }
 
     /** What the Twin knows. Whoever collects this also has it look through the games that it does not know yet. */
@@ -204,7 +230,7 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     }
 
     /** The curriculum. Read once, when it is first wanted. */
-    suspend fun academy(): Academy = lessons.await()
+    suspend fun academy(): Academy = shelf.lessons.await()
 
     val reminders = Reminders(context, settings, ::onTheTable, { playedAt() }, clock)
 
@@ -242,14 +268,14 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
         val memory = Past(teaching.memoryFor(record.id), record.id)
         // The Twin plays the player's own openings, so there is none to be taught.
         val offers = mode.opening == null && mode.style != Style.TWIN
-        return withContext(Dispatchers.Default) { Teacher(openings, traps, mode.humanSide, mode.level, memory, offers) }
+        return withContext(Dispatchers.Default) { Teacher(shelf.openings, shelf.traps, mode.humanSide, mode.level, memory, offers) }
     }
 
     /** What there is to notice about the opening of a game. Null where nobody would say it, and in games that do not begin like others. */
     suspend fun loreFor(record: GameRecord): Lore? {
         val mode = record.mode as? GameMode.VersusComputer ?: return null
         if (!mode.takebacksAllowed || record.game.start != Position.START || record.game.isOver) return null
-        return withContext(Dispatchers.Default) { Lore(openings::nameOf, variations, OwnOpenings(games.beginnings(mode.humanSide, OwnOpenings.PLIES).map { mode.humanSide to it })) }
+        return withContext(Dispatchers.Default) { Lore(shelf.openings::nameOf, shelf.variations, OwnOpenings(games.beginnings(mode.humanSide, OwnOpenings.PLIES).map { mode.humanSide to it })) }
     }
 
     /** Also remembers the positions in which the player went wrong in other games. */

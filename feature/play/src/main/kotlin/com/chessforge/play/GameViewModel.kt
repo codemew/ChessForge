@@ -74,6 +74,8 @@ class GameViewModel(
     private val reviewAt: Int? = null,
     /** What there is to notice about the opening of this game, if anything. */
     private val loreFor: suspend (GameRecord) -> Lore? = { null },
+    /** Whether the player leaves when this is cleared. Otherwise the page is only made again. */
+    private val isLeft: () -> Boolean = { true },
 ) : ViewModel() {
 
     private data class Viewing(val ply: Int? = null, val flipped: Boolean = false, val blindfold: Boolean = false)
@@ -310,7 +312,7 @@ class GameViewModel(
 
     /** A game nobody has moved in is not worth keeping. */
     override fun onCleared() {
-        val record = record ?: return
+        val record = record?.takeIf { isLeft() } ?: return
         if (record.game.plies.isEmpty() && record.game.undone.isEmpty() && !record.game.isOver) games.delete(record.id)
     }
 

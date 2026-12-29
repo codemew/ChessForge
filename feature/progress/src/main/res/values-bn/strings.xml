@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "ImpliedQuantity" is ignored where the number stands beside the word. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="progress_kind">তোমার গেম যা বলে</string>
+    <string name="progress_title">তুমি</string>
+    <string name="progress_settings">সেটিংস</string>
+    <string name="progress_reviews">প্রফেসর হুট</string>
+    <string name="progress_empty">কম্পিউটারের সঙ্গে একটা গেম শেষ করো আর সেটা পর্যালোচনা করাও। কোথায় তুমি ভালো, আর কীসে গেম হাতছাড়া হয়, সব এখানে দেখা যাবে।</string>
+    <plurals name="progress_unreviewed">
+        <item quantity="one">শেষ হওয়া %dটি গেম এখনও পর্যালোচনা হয়নি।</item>
+        <item quantity="other">শেষ হওয়া %dটি গেম এখনও পর্যালোচনা হয়নি।</item>
+    </plurals>
+    <plurals name="progress_review_all" tools:ignore="ImpliedQuantity">
+        <item quantity="one">পর্যালোচনা করো</item>
+        <item quantity="other">সবগুলো পর্যালোচনা করো</item>
+    </plurals>
+    <string name="progress_reviewing">পর্যালোচনা চলছে: গেম %1$d / %2$d</string>
+    <string name="progress_reviewing_detail">যতক্ষণ এই পাতায় আছ, এটা চলতে থাকবে।</string>
+    <string name="progress_stop">থামাও</string>
+    <string name="progress_failed">পর্যালোচনা শেষ হওয়ার আগেই Stockfish থেমে গেছে।</string>
+    <string name="progress_try_again">আবার চেষ্টা করো</string>
+    <plurals name="progress_needed">
+        <item quantity="one">তোমার নিজের আরও %dটি পর্যালোচিত চাল পেলে কোচ তোমার খেলা নিয়ে কিছু বলতে পারবেন।</item>
+        <item quantity="other">তোমার নিজের আরও %dটি পর্যালোচিত চাল পেলে কোচ তোমার খেলা নিয়ে কিছু বলতে পারবেন।</item>
+    </plurals>
+    <string name="progress_sound">তোমার %1$d%% চাল ভালো ছিল।</string>
+    <string name="progress_counted">হিসাবের ভিত্তি: %2$s, তাতে %1$s।</string>
+    <plurals name="progress_count_moves">
+        <item quantity="one">%dটি চাল</item>
+        <item quantity="other">%dটি চাল</item>
+    </plurals>
+    <plurals name="progress_count_games">
+        <item quantity="one">%dটি গেম</item>
+        <item quantity="other">%dটি গেম</item>
+    </plurals>
+    <plurals name="progress_helped">
+        <item quantity="one">ইঙ্গিতের পরের %dটি চাল বাদ রাখা হয়েছে।</item>
+        <item quantity="other">ইঙ্গিতের পরের %dটি চাল বাদ রাখা হয়েছে।</item>
+    </plurals>
+    <string name="progress_habits">যা নিয়ে খাটতে হবে</string>
+    <string name="progress_no_habits">কোনো ধরনের ভুলই বারবার ফিরে আসছে না।</string>
+    <string name="progress_habit_count">%2$s, তাতে %1$s। তোমার ভুলের মোট ক্ষতির %3$d%%</string>
+    <plurals name="progress_times">
+        <item quantity="one">%d বার</item>
+        <item quantity="other">%d বার</item>
+    </plurals>
+    <string name="progress_back">পেছনে</string>
+    <string name="progress_show_moves">চালগুলো দেখাও</string>
+    <string name="progress_better">ইদানীং ভালো হচ্ছে</string>
+    <string name="progress_worse">ইদানীং খারাপ হচ্ছে</string>
+    <string name="progress_plan">তোমার পরিকল্পনা</string>
+    <string name="progress_today">আজ</string>
+    <string name="progress_week">সপ্তাহ</string>
+    <string name="progress_month">মাস</string>
+    <string name="progress_plan_done">হয়ে গেছে</string>
+    <string name="progress_plan_minutes">দিনে কত সময়</string>
+    <plurals name="progress_minutes">
+        <item quantity="one">%d মি.</item>
+        <item quantity="other">%d মি.</item>
+    </plurals>
+    <plurals name="progress_plan_practise">
+        <item quantity="one">%dটি অবস্থান ঝালাও</item>
+        <item quantity="other">%dটি অবস্থান ঝালাও</item>
+    </plurals>
+    <string name="progress_plan_practise_detail">এগুলো তোমার নিজের গেমের ভুল থেকে।</string>
+    <string name="progress_plan_first">আগে যা নিয়ে খাটতে হবে: %1$s</string>
+    <plurals name="progress_plan_revise">
+        <item quantity="one">%dটি পাঠ ঝালাও</item>
+        <item quantity="other">%dটি পাঠ ঝালাও</item>
+    </plurals>
+    <string name="progress_plan_revise_detail">ভুলে যাওয়ার ঠিক আগে মনে করলেই সবচেয়ে বেশি শেখা হয়।</string>
+    <string name="progress_plan_learn">শেখো: %1$s</string>
+    <string name="progress_plan_learned">নতুন কিছু শেখো</string>
+    <string name="progress_plan_learned_detail">অ্যাকাডেমির সব পাঠ তুমি শেষ করেছ।</string>
+    <string name="progress_plan_play">প্রতিপক্ষ: %2$s %1$s, লেভেল %3$d</string>
+    <string name="progress_plan_play_detail">তোমার ফলাফল অনুযায়ী এটা সমানে সমানে হওয়ার কথা।</string>
+    <string name="progress_overall">তুমি কেমন খেলো</string>
+    <string name="progress_overall_detail">গেম যখনও খোলা ছিল, তখনকার ভুল।</string>
+    <string name="progress_level_beginner">শিক্ষানবিশ</string>
+    <string name="progress_level_developing">উন্নতির পথে</string>
+    <string name="progress_level_intermediate">মাঝারি</string>
+    <string name="progress_level_advanced">এগিয়ে থাকা</string>
+    <string name="progress_level_expert">বিশেষজ্ঞ</string>
+    <string name="progress_strength_between">%1$s থেকে %2$s</string>
+    <string name="progress_strength_open">এখনও বলার সময় হয়নি</string>
+    <string name="progress_strength_detail">Lichess-এ দশ মিনিট বা তার বেশি সময়ের গেমে যাদের রেটিং %1$d থেকে %2$d, তুমি প্রায় তাদের মতোই ভুল করো। প্রতিটি পর্যালোচিত গেমে হিসাবটা আরও নিখুঁত হয়।</string>
+    <string name="progress_skills">দক্ষতা</string>
+    <string name="progress_skill_opening">ওপেনিং</string>
+    <string name="progress_skill_opening_detail">প্রথম দশ চাল পিছিয়ে না পড়ে পার করা।</string>
+    <string name="progress_skill_tactics">কৌশল</string>
+    <string name="progress_skill_tactics_detail">যে একটা চালে কিছু জেতা যায়, সেটা খুঁজে পাওয়া।</string>
+    <string name="progress_skill_defence">হুমকি সামলানো</string>
+    <string name="progress_skill_defence_detail">প্রতিপক্ষ কী খেতে যাচ্ছে, তা দেখতে পাওয়া।</string>
+    <string name="progress_skill_foresight">দূরদৃষ্টি</string>
+    <string name="progress_skill_foresight_detail">নিজের চালে কিছু বিলিয়ে না দেওয়া।</string>
+    <string name="progress_skill_endgame">এন্ডগেম</string>
+    <string name="progress_skill_endgame_detail">অল্প ঘুঁটি নিয়েও ভালো খেলা।</string>
+    <string name="progress_weakest">তোমার বাকি খেলার তুলনায় এটাই তোমাকে সবচেয়ে বেশি পিছিয়ে রাখছে।</string>
+    <plurals name="progress_wrong">
+        <item quantity="one">%2$d বারের মধ্যে %1$d বার ভুল হয়েছে।</item>
+        <item quantity="other">%2$d বারের মধ্যে %1$d বার ভুল হয়েছে।</item>
+    </plurals>
+    <plurals name="progress_happened">
+        <item quantity="one">%2$d বারের মধ্যে %1$d বার ঘটেছে।</item>
+        <item quantity="other">%2$d বারের মধ্যে %1$d বার ঘটেছে।</item>
+    </plurals>
+    <string name="progress_usual">অর্থাৎ %1$d%%; তোমার শক্তিতে সাধারণত %2$d%% হয়।</string>
+    <string name="progress_skills_detail">এ পর্যন্ত যা দেখিয়েছ: গেমে, আর সাহায্য ছাড়া এমন কাজে যা আগে কখনো দেখোনি।</string>
+    <string name="progress_skills_basis">দশবারে নয়বার ঠিক হওয়ার সম্ভাবনা থাকলেই কেবল একটা স্তরের নাম বলা হয়। গেমের শান্ত চাল থেকে কারও সম্পর্কে তেমন কিছু বোঝা যায় না, তাই অবস্থান, বোড়ে আর পরিকল্পনা শুধু কাজ দিয়েই বিচার করা হয়। ধাঁধার রেটিং গেমের রেটিংয়ের চেয়ে ২০০ পয়েন্ট বেশি ধরা হয়, এটা একটা মোটামুটি নিয়ম।</string>
+    <string name="progress_ability">%1$s: %2$s</string>
+    <string name="progress_ability_behind">বাকিগুলোর চেয়ে স্পষ্ট পিছিয়ে। তোমার পরের পাঠগুলো হবে এ নিয়েই।</string>
+    <string name="progress_ability_improve">এ নিয়ে খাটো</string>
+    <string name="progress_ability_moves">তোমার চাল</string>
+    <plurals name="progress_ability_games">
+        <item quantity="one">গেমে %2$d বারের মধ্যে %1$d বার ভুল হয়েছে।</item>
+        <item quantity="other">গেমে %2$d বারের মধ্যে %1$d বার ভুল হয়েছে।</item>
+    </plurals>
+    <plurals name="progress_ability_tasks">
+        <item quantity="one">%2$dটি নতুন কাজের মধ্যে %1$dটি একাই করেছ।</item>
+        <item quantity="other">%2$dটি নতুন কাজের মধ্যে %1$dটি একাই করেছ।</item>
+    </plurals>
+    <plurals name="progress_ability_need_tasks">
+        <item quantity="one">আরও %dটি নতুন কাজ করলেই বোঝা যাবে।</item>
+        <item quantity="other">আরও %dটি নতুন কাজ করলেই বোঝা যাবে।</item>
+    </plurals>
+    <plurals name="progress_ability_need_games">
+        <item quantity="one">গেমে আরও %dটি সুযোগ এলেই বোঝা যাবে।</item>
+        <item quantity="other">গেমে আরও %dটি সুযোগ এলেই বোঝা যাবে।</item>
+    </plurals>
+    <string name="progress_ability_show_games">আরও ওপরে উঠতে চাইলে গেমেও দেখাও।</string>
+    <string name="progress_ability_show_tasks">আরও ওপরে উঠতে চাইলে নতুন কাজেও দেখাও।</string>
+    <string name="progress_character">তোমার স্বভাব</string>
+    <string name="progress_character_none">তোমার খেলায় এখনও এমন কিছু নেই যা তোমার মতো শক্তির অন্যদের থেকে আলাদা। রুচি ধরা পড়তে অনেক গেম লাগে।</string>
+    <string name="progress_character_fighter">যোদ্ধা</string>
+    <string name="progress_character_fighter_detail">সমান ভালো দুটো চালের মধ্যে তুমি কিস্তি বা খাওয়াটাই বাছো।</string>
+    <string name="progress_character_trader">বণিক</string>
+    <string name="progress_character_trader_detail">ঘুঁটি বদলানোর সুযোগ পেলেই তুমি বদলাও।</string>
+    <string name="progress_character_keeper">আগলে রাখা</string>
+    <string name="progress_character_keeper_detail">অন্যরা যেখানে ঘুঁটি বদলায়, তুমি সেখানে রেখে দাও।</string>
+    <string name="progress_character_guardian">প্রহরী</string>
+    <string name="progress_character_guardian_detail">শান্ত, নিরাপদ চালটাই তোমার পছন্দ।</string>
+    <string name="progress_character_sprinter">দৌড়বিদ</string>
+    <string name="progress_character_sprinter_detail">সবাই বিছানা ছাড়ার আগেই তুমি রওনা দাও।</string>
+    <string name="progress_character_patient">ধৈর্যশীল</string>
+    <string name="progress_character_patient_detail">আগে সবাইকে বের করে আনো, তারপর রওনা দাও।</string>
+    <string name="progress_home_ground">তোমার ঘরের মাঠ: %1$s</string>
+    <string name="progress_thin_ice">যেখানে তোমার পা পিছলায়: %1$s</string>
+    <string name="progress_taste_more">অন্যদের চেয়ে তোমার বেশি আসে: %1$s</string>
+    <string name="progress_taste_less">অন্যদের চেয়ে তোমার কম আসে: %1$s</string>
+    <plurals name="progress_taste_games">
+        <item quantity="one">%2$dটি গেমের মধ্যে %1$dটি।</item>
+        <item quantity="other">%2$dটি গেমের মধ্যে %1$dটি।</item>
+    </plurals>
+    <string name="progress_corrected">শুধরে নিয়েছ: “%1$s”</string>
+    <string name="progress_corrected_detail">আগে এটা চোখে পড়ত, তোমার শেষ দশ গেমে আর পড়ে না।</string>
+    <plurals name="progress_heeded">
+        <item quantity="one">হুট %2$dটি চালে থামিয়েছেন, তুমি %1$dটি ফেরত নিয়েছ।</item>
+        <item quantity="other">হুট %2$dটি চালে থামিয়েছেন, তুমি %1$dটি ফেরত নিয়েছ।</item>
+    </plurals>
+    <string name="progress_terrain_open">খোলা অবস্থান</string>
+    <string name="progress_terrain_open_detail">মাঝখানে প্রায় কোনো বোড়েই নেই। প্রতিটি ঘুঁটির সামনে লম্বা পথ, আর একটা ধীর চালই হারের জন্য যথেষ্ট হতে পারে।</string>
+    <string name="progress_terrain_closed">বন্ধ অবস্থান</string>
+    <string name="progress_terrain_closed_detail">বোড়েরা একে অন্যকে আটকে রেখেছে। যে বোড়ের চালে খেলা খোলে সেটা খোঁজো, আর ঘুঁটিগুলো সেখানে আনো যেখানে তা ঘটবে।</string>
+    <string name="progress_terrain_apart">দুই রাজা দুই পাশে</string>
+    <string name="progress_terrain_apart_detail">এটা একটা দৌড়। কার রাজার কাছে পৌঁছাতে কার কত চাল লাগবে, গুনে দেখো।</string>
+    <string name="progress_terrain_queenless">মন্ত্রীহীন মিডলগেম</string>
+    <string name="progress_terrain_queenless_detail">রাজা এবার বেরোতে পারে, আর ছোট সুবিধাও টিকে থাকে। ধৈর্যেই লাভ।</string>
+    <plurals name="progress_pattern">
+        <item quantity="one">%1$s: এই %3$dটি চালের মধ্যে %2$dটিতেই এটা।</item>
+        <item quantity="other">%1$s: এই %3$dটি চালের মধ্যে %2$dটিতেই এটা।</item>
+    </plurals>
+    <string name="progress_pattern_ambush">এটা নিয়ে একটা গেম</string>
+    <string name="progress_library_kind">নিজের কাছ থেকে শেখা</string>
+    <string name="progress_library">তোমার ভুলগুলো</string>
+    <string name="progress_library_open">প্রতিটি বড় ভুল, আর তার এখন কী অবস্থা।</string>
+    <string name="progress_library_detail">ভালো চালটা একা খুঁজে না পাওয়া পর্যন্ত প্রতিটি ফিরে আসে: এক দিন পর, এক সপ্তাহ পর, এক মাস পর।</string>
+    <string name="progress_library_empty">এখনও এখানে কিছু নেই। তোমার গেমগুলো পর্যালোচনা হলে ভুলগুলো এখানে জমা হবে।</string>
+    <string name="progress_library_all">সব · %1$d</string>
+    <string name="progress_library_new">নতুন</string>
+    <string name="progress_library_learning">অনুশীলনে</string>
+    <string name="progress_library_reliable">এক সপ্তাহ পরও জানা</string>
+    <string name="progress_library_mastered">আয়ত্তে</string>
+    <plurals name="progress_library_tries">
+        <item quantity="one">%2$d বারের মধ্যে %1$d বার একাই</item>
+        <item quantity="other">%2$d বারের মধ্যে %1$d বার একাই</item>
+    </plurals>
+    <string name="progress_library_practise">এবার ভালো করো</string>
+    <string name="progress_library_similar">এমন আরও</string>
+    <string name="progress_library_lesson">এ নিয়ে একটা পাঠ</string>
+    <string name="progress_tendencies">অভ্যাস</string>
+    <string name="progress_no_tendencies">তোমার শক্তির অন্যদের থেকে স্পষ্ট আলাদা কিছু এখনও চোখে পড়েনি। অভ্যাস ধরা পড়তে অনেক গেম লাগে।</string>
+    <string name="progress_habit_queen_more">তোমার মন্ত্রী আগেভাগে বেরিয়ে আসে</string>
+    <string name="progress_habit_queen_less">তোমার মন্ত্রী অন্য ঘুঁটিদের জন্য অপেক্ষা করে</string>
+    <string name="progress_habit_queen_advice">আগে দুটো ঘোড়া বা গজ বের করো। একা মন্ত্রীকে তাড়া করে প্রতিপক্ষ সময় জিতে নেয়।</string>
+    <string name="progress_habit_castle_more">তুমি দেরিতে ক্যাসলিং করো, কিংবা করোই না</string>
+    <string name="progress_habit_castle_less">তুমি সময়মতো ক্যাসলিং করো</string>
+    <string name="progress_habit_castle_advice">মাঝখান খুলে যাওয়ার আগে, প্রথম দশ চালের মধ্যেই ক্যাসলিং করার চেষ্টা করো।</string>
+    <string name="progress_habit_edge_more">শুরুতেই তুমি প্রায়ই কিনারার বোড়ে চালাও</string>
+    <string name="progress_habit_edge_less">শুরুতে তুমি কিনারার বোড়েদের শান্তিতে থাকতে দাও</string>
+    <string name="progress_habit_edge_advice">কিছু ঠেকানোর দরকার না হলে চালটা কোনো ঘুঁটি বা মাঝখানের জন্য খরচ করো।</string>
+    <string name="progress_habit_shield_more">তুমি নিজের রাজার সামনের বোড়ে চালাও</string>
+    <string name="progress_habit_shield_less">তুমি রাজার সামনের বোড়েদের জায়গায় রাখো</string>
+    <string name="progress_habit_shield_advice">বোড়ে পেছাতে পারে না। মন্ত্রীরা বোর্ডে থাকা পর্যন্ত তাদের সেখানেই রাখো, যেখানে তারা রাজাকে আগলায়।</string>
+    <string name="progress_habit_trades_more">বদলাবদলির বেশিরভাগ প্রস্তাবই তুমি নাও</string>
+    <string name="progress_habit_trades_less">তুমি বদলাবদলি এড়িয়ে চলো</string>
+    <string name="progress_habit_trades_advice">বদলানোর আগে ভাবো, এরপর যা থাকবে তাতে কার ঘুঁটি ভালো হবে।</string>
+    <string name="progress_habit_check_more">তুমি এমন কিস্তি দাও, যাতে প্রতিপক্ষেরই লাভ</string>
+    <string name="progress_habit_check_less">তোমার কিস্তির একটা মানে থাকে</string>
+    <string name="progress_habit_check_advice">দেখো এরপর রাজা কোথায় যাবে। যে কিস্তি তাকে শুধু নিরাপদ জায়গায় পাঠায়, তাতে একটা চাল নষ্ট।</string>
+    <string name="progress_habit_slip_more">জেতা অবস্থান হাত ফসকে যায়</string>
+    <string name="progress_habit_slip_less">জেতা অবস্থান তুমি ঘরে তোলো</string>
+    <string name="progress_habit_slip_advice">এগিয়ে থাকলে আগে ভাবো প্রতিপক্ষ এখনও কী চায়, তারপর ঘুঁটি বদলাও।</string>
+    <string name="progress_habit_second_more">এক ভুল আরেক ভুল ডেকে আনে</string>
+    <string name="progress_habit_second_less">ভুলের পর তুমি নিজেকে সামলে নাও</string>
+    <string name="progress_habit_second_advice">ভুলের পর থামো, আর অবস্থানটা এমনভাবে দেখো যেন এইমাত্র বসেছ।</string>
+    <string name="progress_habit_sharp_more">তোমার ধারালো খেলা পছন্দ</string>
+    <string name="progress_habit_sharp_less">তোমার শান্ত খেলা পছন্দ</string>
+    <string name="progress_habit_sharp_advice">সমান ভালো দুটো চালের মধ্যে তুমি অন্যদের চেয়ে বেশিবার জোর খাটানো চালটা নাও। শান্তটাও দেখো: সেখান থেকে এগোনো হয়তো সহজ।</string>
+    <string name="progress_habit_attack_more">তৈরি হওয়ার আগেই তুমি আক্রমণ করো</string>
+    <string name="progress_habit_attack_less">আক্রমণের আগে তুমি ঘুঁটিদের বের করে আনো</string>
+    <string name="progress_habit_attack_advice">আগে বাকিদের বের করো। তিনটে ঘুঁটি ঘরে বসে থাকলে আক্রমণের পেছনে কেউ থাকে না।</string>
+    <string name="progress_habit_retreat_more">তুমি গুছিয়ে নিতে ভালোবাসো</string>
+    <string name="progress_habit_retreat_less">তুমি প্রায় কখনো পেছাও না</string>
+    <string name="progress_habit_retreat_advice">হুমকি না থাকলেও তুমি ঘুঁটি পেছনে নাও। শক্তিশালী খেলোয়াড়রাও তা করে: ভালো ঘরটা হয়তো পেছনেই।</string>
+    <string name="progress_habit_quick_more">তাড়াহুড়োর চালে তোমার ক্ষতি হয়</string>
+    <string name="progress_habit_quick_less">কখন দ্রুত চাল দেওয়া যায়, তুমি জানো</string>
+    <string name="progress_habit_quick_advice">পাঁচ সেকেন্ডের মধ্যে দেওয়া চালে সাধারণের চেয়ে বেশি ভুল হচ্ছে। আগে একবার প্রতিটি কিস্তি আর খাওয়া দেখে নাও।</string>
+    <string name="progress_practice">অনুশীলন</string>
+    <plurals name="progress_mastery_learning">
+        <item quantity="one">%dটি অবস্থান অনুশীলনে</item>
+        <item quantity="other">%dটি অবস্থান অনুশীলনে</item>
+    </plurals>
+    <plurals name="progress_mastery_reliable">
+        <item quantity="one">%dটি অবস্থান এক সপ্তাহ পরও জানা</item>
+        <item quantity="other">%dটি অবস্থান এক সপ্তাহ পরও জানা</item>
+    </plurals>
+    <plurals name="progress_mastery_mastered">
+        <item quantity="one">%dটি অবস্থান এক মাস পরও জানা</item>
+        <item quantity="other">%dটি অবস্থান এক মাস পরও জানা</item>
+    </plurals>
+    <plurals name="progress_kept">
+        <item quantity="one">এক সপ্তাহ বা তার বেশি পর কিছু ফিরে এলে, %2$d বারের মধ্যে %1$d বার তুমি একাই মিলিয়েছ।</item>
+        <item quantity="other">এক সপ্তাহ বা তার বেশি পর কিছু ফিরে এলে, %2$d বারের মধ্যে %1$d বার তুমি একাই মিলিয়েছ।</item>
+    </plurals>
+    <string name="progress_evidence">এই চালগুলোর ভিত্তিতেই কথাটা বলা, সবচেয়ে নতুনটা আগে। কোনোটা খুললে গেমের মধ্যেই দেখা যাবে।</string>
+    <string name="progress_evidence_none">তোমার শেষ গেমগুলোতে এমন কোনো চাল নেই।</string>
+    <string name="progress_example">%1$s · চাল %2$d · %3$s</string>
+    <string name="progress_example_stopped">%1$s · চাল %2$d · %3$s। কোচ তোমাকে থামিয়েছিলেন।</string>
+    <string name="progress_drill_puzzles">পাঁচটি ধাঁধা মেলাও</string>
+    <string name="progress_drill_puzzles_detail">দিনে কয়েক মিনিটেই ছকগুলো তাজা থাকে।</string>
+    <string name="progress_drill_openings">তোমার ওপেনিংগুলো ঝালাও</string>
+    <string name="progress_drill_openings_detail">তোমার ভান্ডারের কিছু ধারা নতুন, কিংবা ভুলে যেতে বসেছ।</string>
+    <string name="progress_drill_endgames">একটা এন্ডগেম খেলো</string>
+    <string name="progress_drill_endgames_detail">সবচেয়ে কঠিন প্রতিরক্ষার বিপক্ষে জেতো, কিংবা টিকে থাকো।</string>
+    <string name="progress_drill_thinking">ঠিক প্রশ্নগুলো করো</string>
+    <string name="progress_drill_thinking_detail">কী অরক্ষিত, কী হুমকির মুখে, কোন কোন কিস্তি আছে?</string>
+    <plurals name="progress_goal_learn">
+        <item quantity="one">%dটি নতুন পাঠ শেখো</item>
+        <item quantity="other">%dটি নতুন পাঠ শেখো</item>
+    </plurals>
+    <plurals name="progress_goal_solve">
+        <item quantity="one">%dটি ধাঁধা মেলাও</item>
+        <item quantity="other">%dটি ধাঁধা মেলাও</item>
+    </plurals>
+    <plurals name="progress_goal_play">
+        <item quantity="one">কম্পিউটারের সঙ্গে %dটি গেম খেলো</item>
+        <item quantity="other">কম্পিউটারের সঙ্গে %dটি গেম খেলো</item>
+    </plurals>
+    <string name="progress_of">%1$d / %2$d</string>
+    <string name="progress_keep_in_mind">মনে রেখো</string>
+    <plurals name="progress_course_left">
+        <item quantity="one">“%1$s” প্রায় শেষ: %2$dটি পাঠ বাকি।</item>
+        <item quantity="other">“%1$s” শুরু হয়েছে: %2$dটি পাঠ বাকি।</item>
+    </plurals>
+    <string name="progress_goals_week">সাত দিনের পাঁচ দিনের জন্য, যাতে জীবনেরও জায়গা থাকে। যা ভুলে যাও, তা আগেই ফিরে আসে আর নতুন পাঠের জায়গা নেয়।</string>
+    <string name="progress_goals_month">বিশ দিনের জন্য। তুমি কী মনে রাখছ আর কী কঠিন লাগছে, তার সঙ্গে এটা বদলায়।</string>
+    <string name="progress_way">তোমার পথ</string>
+    <string name="progress_record">ফিরে দেখা</string>
+    <string name="progress_record_detail">সপ্তাহ, মাস, আর কতদূর এলে।</string>
+    <string name="progress_record_week">এই সপ্তাহে: %1$s, %2$s, %3$s</string>
+    <plurals name="progress_count_days">
+        <item quantity="one">%d দিন</item>
+        <item quantity="other">%d দিন</item>
+    </plurals>
+    <plurals name="progress_count_tasks">
+        <item quantity="one">%dটি কাজ</item>
+        <item quantity="other">%dটি কাজ</item>
+    </plurals>
+    <string name="progress_advice">এখন যা কাজে দেবে</string>
+    <string name="progress_advice_revise">আরও শেখার আগে ঝালিয়ে নাও</string>
+    <string name="progress_advice_revise_why">যা শিখেছিলে, তার অনেকটাই এক সপ্তাহ পর আর মনে নেই।</string>
+    <string name="progress_advice_twice">নিশ্চিত থাকলে দুবার দেখো</string>
+    <string name="progress_advice_twice_why">তুমি নিশ্চিত ছিলে, তবু প্রায়ই ভুল হয়েছে। ভাবো, ওরা কী জবাব দেবে।</string>
+    <string name="progress_advice_trust">নিজেকে আরও বিশ্বাস করো</string>
+    <string name="progress_advice_trust_why">যাকে তুমি আন্দাজ বলো, তা বেশিরভাগ সময় ঠিক।</string>
+    <string name="progress_advice_help">কম সাহায্য নিয়ে একটা গেম খেলো</string>
+    <string name="progress_advice_help_why">তোমার অনেক চাল এসেছে ইঙ্গিতের পর। প্রফেসরকে কম কথা বলতে বলো, আর দেখো কতদূর যেতে পারো।</string>
+    <string name="progress_advice_slow">সময় নাও</string>
+    <string name="progress_advice_ahead">আগে ওদের জবাবটা আন্দাজ করো</string>
+    <string name="progress_advice_ahead_why">ওদের জবাব তুমি কমই আগে থেকে ধরো। এটা অনুশীলনে শেখা যায়।</string>
+    <string name="progress_advice_skill">এ নিয়ে খাটো: %1$s</string>
+    <string name="progress_earlier">আগের</string>
+    <string name="progress_later">পরের</string>
+    <string name="progress_this_week">এই সপ্তাহ</string>
+    <string name="progress_this_month">এই মাস</string>
+    <string name="progress_week_before">আগের সপ্তাহে</string>
+    <string name="progress_month_before">আগের মাসে</string>
+    <string name="progress_nothing">এখানে কিছু নেই। বিরতিও শেখার অংশ।</string>
+    <string name="progress_nothing_yet">এখনও কিছু নেই। সময় আছে।</string>
+    <plurals name="progress_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">দিন</item>
+        <item quantity="other">দিন</item>
+    </plurals>
+    <plurals name="progress_games" tools:ignore="ImpliedQuantity">
+        <item quantity="one">গেম</item>
+        <item quantity="other">গেম</item>
+    </plurals>
+    <plurals name="progress_tasks" tools:ignore="ImpliedQuantity">
+        <item quantity="one">কাজ</item>
+        <item quantity="other">কাজ</item>
+    </plurals>
+    <string name="progress_results">জয় %1$d, ড্র %2$d, হার %3$d।</string>
+    <plurals name="progress_back_sound">
+        <item quantity="one">তোমার নিজের %2$dটি চালের %1$d%% ভালো ছিল।</item>
+        <item quantity="other">তোমার নিজের %2$dটি চালের %1$d%% ভালো ছিল।</item>
+    </plurals>
+    <plurals name="progress_back_tasks">
+        <item quantity="one">%2$dটি কাজের মধ্যে %1$dটি একাই মিলিয়েছ, প্রায় %3$d মিনিটে।</item>
+        <item quantity="other">%2$dটি কাজের মধ্যে %1$dটি একাই মিলিয়েছ, প্রায় %3$d মিনিটে।</item>
+    </plurals>
+    <string name="progress_compared_better">%1$s ছিল %2$d%%, তার চেয়ে ভালো।</string>
+    <string name="progress_compared_worse">%1$s ছিল %2$d%%, তার চেয়ে কম।</string>
+    <string name="progress_compared_same">প্রায় আগের মতোই; %1$s ছিল %2$d%%।</string>
+    <string name="progress_back_learned">নতুন: %1$s।</string>
+    <plurals name="progress_more">
+        <item quantity="one">আর আরও %dটি।</item>
+        <item quantity="other">আর আরও %dটি।</item>
+    </plurals>
+    <plurals name="progress_back_revised">
+        <item quantity="one">%dটি পাঠ ঝালানো হয়েছে।</item>
+        <item quantity="other">%dটি পাঠ ঝালানো হয়েছে।</item>
+    </plurals>
+    <plurals name="progress_back_helped">
+        <item quantity="one">%dটি চাল ইঙ্গিতের পর দেওয়া, তাই ধরা হয়নি।</item>
+        <item quantity="other">%dটি চাল ইঙ্গিতের পর দেওয়া, তাই ধরা হয়নি।</item>
+    </plurals>
+    <string name="progress_back_costliest">এটাতেই সবচেয়ে বেশি ক্ষতি হয়েছে, %1$s।</string>
+    <string name="progress_back_also">সঙ্গে %1$s।</string>
+    <plurals name="progress_back_written">
+        <item quantity="one">তুমি %dটি লেখা লিখেছ</item>
+        <item quantity="other">তুমি %dটি লেখা লিখেছ</item>
+    </plurals>
+    <string name="progress_reflect">কী শিখলে, লিখে রাখো</string>
+    <string name="progress_reflect_week">একটা বাক্যই যথেষ্ট। পরের সপ্তাহে কী অন্যভাবে করবে?</string>
+    <string name="progress_reflect_month">একটা বাক্যই যথেষ্ট। এক মাস আগে পারতে না, এমন কী এখন পারো?</string>
+    <string name="progress_months">মাসে মাসে</string>
+    <string name="progress_months_empty">দুই মাস খেলা আর অনুশীলনের পর এখানে দেখবে কী কী বদলেছে।</string>
+    <string name="progress_chart_strength">গেমে শক্তি</string>
+    <string name="progress_chart_puzzles">ধাঁধায় শক্তি</string>
+    <string name="progress_chart_sound">ভালো চাল</string>
+    <string name="progress_chart_days">দাবার দিন</string>
+    <string name="progress_months_detail">কোনো মাসের সংখ্যা দেখতে সেটা ছোঁও। হিসাব যত অনিশ্চিত, তোমার শক্তির দাগ তত লম্বা। দুটো শক্তিই Lichess-এর মাপে, তবে ধাঁধা আর গেম এক জিনিস নয়।</string>
+    <string name="progress_understanding">যা তুমি একা পারো</string>
+    <string name="progress_understanding_detail">গেমে ভালো চাল কপালজোরেও হতে পারে। যা একা মেলাতে পারো, আর কয়েক সপ্তাহ পরও পারো, সেটাই তুমি বুঝেছ।</string>
+    <string name="progress_alone">একাই মিলেছে</string>
+    <string name="progress_stays">এক সপ্তাহ বা তার বেশি পরও আছে</string>
+    <plurals name="progress_share">
+        <item quantity="one">%2$d বারের মধ্যে %1$d বার।</item>
+        <item quantity="other">%2$d বারের মধ্যে %1$d বার।</item>
+    </plurals>
+    <string name="progress_share_none">এখনও চেষ্টা করা হয়নি।</string>
+    <plurals name="progress_depth">
+        <item quantity="one">তুমি নিজের %d চাল আগে পর্যন্ত দেখতে পাও</item>
+        <item quantity="other">তুমি নিজের %d চাল আগে পর্যন্ত দেখতে পাও</item>
+    </plurals>
+    <plurals name="progress_depth_detail">
+        <item quantity="one">এই দৈর্ঘ্যের %2$dটি ধাঁধার মধ্যে %1$dটি মিলিয়েছ। এর চেয়ে লম্বাগুলো বেশিরভাগ সময় মেলে না।</item>
+        <item quantity="other">এই দৈর্ঘ্যের %2$dটি ধাঁধার মধ্যে %1$dটি মিলিয়েছ। এর চেয়ে লম্বাগুলো বেশিরভাগ সময় মেলে না।</item>
+    </plurals>
+    <string name="progress_sure">তুমি কতটা নিশ্চিত?</string>
+    <string name="progress_sure_empty">“অনুশীলন”-এ চালটা ঠিক ছিল কি না জানার আগে জিজ্ঞেস করা যায় তুমি কতটা নিশ্চিত। তোমার আন্দাজ কতটা ভালো, এখানে তা দেখা যাবে।</string>
+    <string name="progress_certain">একদম নিশ্চিত</string>
+    <string name="progress_fairly">মোটামুটি নিশ্চিত</string>
+    <string name="progress_guessing">আন্দাজ</string>
+    <string name="progress_overconfident">নিশ্চিত থাকলে আরেকবার দেখো। তুমি যতটা ভাবো, তার চেয়ে বেশিবার ভুল হয়।</string>
+    <string name="progress_hesitant">তুমি যা বিশ্বাস করো, তার চেয়ে বেশি জানো। তোমার আন্দাজ বেশিরভাগ সময় ঠিক।</string>
+    <string name="progress_sound_judgement">তোমার অনুভূতির ওপর ভরসা করা যায়।</string>
+    <string name="progress_judgement_open">আরও কয়েকটা জবাব পেলেই বলা যাবে তোমার আন্দাজ কতটা ভালো।</string>
+    <string name="progress_knowledge">যা শিখেছ</string>
+    <string name="progress_knowledge_empty">“শেখা”-য় একটা পাঠ শেষ করো, তাহলে তার কোর্স এখানে দেখা যাবে।</string>
+    <plurals name="progress_course_kept">
+        <item quantity="one">%dটি মনে আছে</item>
+        <item quantity="other">%dটি মনে আছে</item>
+    </plurals>
+    <plurals name="progress_course_due">
+        <item quantity="one">%dটি ঝালাতে হবে</item>
+        <item quantity="other">%dটি ঝালাতে হবে</item>
+    </plurals>
+    <string name="progress_ratings">অন্য জায়গার রেটিং</string>
+    <string name="progress_ratings_detail">তোমার ক্লাব বা অন্য ওয়েবসাইট থেকে। এগুলো শুধু তোমার জন্য, অ্যাপের কোনো কথা এতে বদলায় না।</string>
+    <string name="progress_rating">%1$s: %2$d</string>
+    <string name="progress_rating_elsewhere">অন্য জায়গায় তোমার রেটিং, %1$s: %2$d।</string>
+    <string name="progress_rating_add">রেটিং যোগ করো</string>
+    <string name="progress_rating_source">কোথাকার</string>
+    <string name="progress_rating_value">রেটিং</string>
+    <string name="progress_rating_save">যোগ করো</string>
+    <string name="progress_rating_delete">মুছে ফেলো %1$s: %2$d</string>
+    <string name="progress_cancel">বাতিল</string>
+    <string name="progress_journal">ডায়েরি</string>
+    <string name="progress_journal_detail">পরিকল্পনা, ভাবনা আর শিক্ষা, নিজের ভাষায়।</string>
+    <string name="progress_journal_private">শুধু তোমার জন্য। এই ডিভাইসেই থাকে।</string>
+    <string name="progress_journal_empty">কী পরিকল্পনা ছিল, কী ভুল হলো আর কী মনে রাখতে চাও, লিখে রাখো। এটা শুধু তোমার জন্য, এই ডিভাইসেই থাকে। গেমের মেনুতে ডায়েরি পাবে, অবস্থানটাও সঙ্গে আসবে।</string>
+    <plurals name="progress_entries">
+        <item quantity="one">%dটি লেখা</item>
+        <item quantity="other">%dটি লেখা</item>
+    </plurals>
+    <string name="progress_write">লেখো</string>
+    <string name="progress_all">সব</string>
+    <string name="progress_themes">যা নিয়ে তুমি বারবার লেখো</string>
+    <string name="progress_themes_detail">তোমার ব্যবহার করা শব্দ থেকে পাওয়া। লেখাগুলো দেখতে একটা ছোঁও।</string>
+    <string name="progress_theme">%1$s · %2$d</string>
+    <string name="progress_theme_lesson">এ নিয়ে একটা পাঠ</string>
+    <string name="progress_entry">%1$s · %2$s</string>
+    <string name="progress_entry_title">লেখা</string>
+    <string name="progress_entry_done">হয়ে গেছে</string>
+    <string name="progress_explore">পরখ করে দেখো</string>
+    <string name="progress_delete">মুছে ফেলো</string>
+    <string name="progress_delete_title">লেখাটা মুছে ফেলবে?</string>
+    <string name="progress_delete_detail">এটা আর ফেরানো যাবে না।</string>
+    <string name="progress_keep">রেখে দাও</string>
+    <string name="progress_kind_plan">পরিকল্পনা</string>
+    <string name="progress_kind_candidates">ভাবার মতো চাল</string>
+    <string name="progress_kind_idea">ভাবনা</string>
+    <string name="progress_kind_mistake">ভুল</string>
+    <string name="progress_kind_lesson">শিক্ষা</string>
+    <string name="progress_kind_observation">পর্যবেক্ষণ</string>
+    <string name="progress_ask_plan">তুমি কী করতে চাইছ, আর তোমার ঘুঁটিদের জায়গা কোথায়?</string>
+    <string name="progress_ask_candidates">কোন চালগুলো দেখার মতো? কোনটার পক্ষে কী যুক্তি?</string>
+    <string name="progress_ask_idea">মনে রাখার মতো কী দেখলে?</string>
+    <string name="progress_ask_mistake">কী ভুল হলো, আর তখন কী ভাবছিলে?</string>
+    <string name="progress_ask_lesson">পরের বার কী অন্যভাবে করবে?</string>
+    <string name="progress_ask_observation">কী চোখে পড়ল?</string>
+</resources>

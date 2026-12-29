@@ -55,6 +55,7 @@ import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
 import com.chessforge.design.SpeechBubble
 import com.chessforge.design.Stat
+import com.chessforge.design.digits
 import com.chessforge.design.forge
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.GameMode
@@ -178,7 +179,7 @@ private fun Strength(state: HomeState.Ready, onClick: () -> Unit) {
             Column {
                 Overline(stringResource(R.string.play_home_strength))
                 Text(
-                    estimate?.shown?.let { "${it.first}–${it.last}" } ?: stringResource(R.string.play_home_strength_open),
+                    estimate?.shown?.let { "${digits(it.first)}–${digits(it.last)}" } ?: stringResource(R.string.play_home_strength_open),
                     style = if (estimate == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
                 )
             }
@@ -195,9 +196,9 @@ private fun Strength(state: HomeState.Ready, onClick: () -> Unit) {
                 Quiet(pluralStringResource(R.plurals.play_home_needed, player.decisionsNeeded, player.decisionsNeeded))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Stat(Art.PAWN, "${state.games}", pluralStringResource(R.plurals.play_home_games, state.games))
-                Stat(Art.PUZZLE, "${state.solved}", stringResource(R.string.play_home_solved))
-                Stat(Art.STAR, "${state.mastered}", stringResource(R.string.play_home_mastered))
+                Stat(Art.PAWN, digits(state.games), pluralStringResource(R.plurals.play_home_games, state.games))
+                Stat(Art.PUZZLE, digits(state.solved), stringResource(R.string.play_home_solved))
+                Stat(Art.STAR, digits(state.mastered), stringResource(R.string.play_home_mastered))
             }
         }
     }

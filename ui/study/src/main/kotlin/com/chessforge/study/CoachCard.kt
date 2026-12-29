@@ -245,7 +245,7 @@ private fun Professor(content: CardContent, size: Dp, speech: Speech) {
 
 @Composable
 private fun RowScope.Aside(content: CardContent, speech: Speech) =
-    SpokenText(content.title, speech, MaterialTheme.typography.titleMedium, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp).testTag("aside words"), smallest = 11.sp)
+    SpokenText(content.title, speech, MaterialTheme.typography.titleMedium, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp).testTag("aside words"), smallest = 10.sp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

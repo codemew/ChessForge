@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">আপডেট</string>
+    <string name="update_version">তোমার কাছে আছে ChessForge %1$s।</string>
+    <string name="update_mode_automatic">নিজে থেকেই ইনস্টল হোক</string>
+    <string name="update_mode_tell">আগে আমাকে বলো</string>
+    <string name="update_mode_off">কখনো খুঁজো না</string>
+    <string name="update_mode_automatic_detail">ChessForge খুললেই এটি GitHub-এ নিজের পাতায় নতুন সংস্করণ খোঁজে, Wi-Fi দিয়ে নামিয়ে আনে আর ইনস্টল করবে কি না জিজ্ঞেস করে। পরে বললে, অ্যাপটি দশ মিনিট সরিয়ে রাখার পর তা হয়ে যায়। তোমার গেমগুলো থেকে যায়।</string>
+    <string name="update_mode_automatic_asks">ChessForge খুললেই এটি GitHub-এ নিজের পাতায় নতুন সংস্করণ খোঁজে, Wi-Fi দিয়ে নামিয়ে আনে আর ইনস্টল করবে কি না জিজ্ঞেস করে। এরপর Android-এর এই সংস্করণ আরও একবার জিজ্ঞেস করে। তোমার গেমগুলো থেকে যায়।</string>
+    <string name="update_mode_tell_detail">ChessForge খুললেই এটি GitHub-এ নিজের পাতায় নতুন সংস্করণ খোঁজে আর জিজ্ঞেস করে। তুমি না বলা পর্যন্ত কিছুই ডাউনলোড হয় না।</string>
+    <string name="update_mode_off_detail">অ্যাপটি কখনো অনলাইনে যায় না।</string>
+    <string name="update_permission">নিজে থেকে আপডেট হতে ChessForge-এর একবার অ্যাপ ইনস্টল করার অনুমতি লাগবে। এটি শুধু নিজের আপডেটই ইনস্টল করে।</string>
+    <string name="update_allow">অনুমতি দাও</string>
+    <string name="update_mobile_data">মোবাইল ডেটা দিয়েও</string>
+    <string name="update_check">এখনই আপডেট খোঁজো</string>
+    <string name="update_checking">খুঁজছি…</string>
+    <string name="update_none">এটাই সবচেয়ে নতুন সংস্করণ।</string>
+    <string name="update_available">ChessForge %1$s এসে গেছে</string>
+    <string name="update_available_detail">ডাউনলোডের আকার %1$s।</string>
+    <string name="update_downloading">ChessForge %1$s আনা হচ্ছে</string>
+    <string name="update_ready">ChessForge %1$s তৈরি</string>
+    <string name="update_ready_later">অ্যাপটি কিছুক্ষণ সরিয়ে রাখলেই এটি বসে যাবে।</string>
+    <string name="update_ready_detail">অ্যাপটি এক মুহূর্তের জন্য বন্ধ হবে। তোমার গেমগুলো থেকে যাবে।</string>
+    <string name="update_installing">ChessForge %1$s ইনস্টল হচ্ছে</string>
+    <string name="update_question">তোমার কাছে আছে %1$s। এখনই ইনস্টল করা হবে? অ্যাপটি এক মুহূর্তের জন্য বন্ধ হবে, তোমার গেমগুলো থেকে যাবে।</string>
+    <string name="update_later">পরে</string>
+    <string name="update_close">বন্ধ করো</string>
+    <string name="update_get">আপডেট করো</string>
+    <string name="update_install">এখনই ইনস্টল করো</string>
+    <string name="update_news">নতুন কী আছে</string>
+    <string name="update_again">আবার চেষ্টা করো</string>
+    <string name="update_failed">আপডেট হলো না</string>
+    <string name="update_failed_offline">GitHub-এ পৌঁছানো গেল না।</string>
+    <string name="update_failed_space">ডিভাইসে যথেষ্ট খালি জায়গা নেই।</string>
+    <string name="update_failed_damaged">ডাউনলোডটি যেমন হওয়ার কথা তেমন ছিল না, তাই ফেলে দেওয়া হয়েছে।</string>
+    <string name="update_failed_key">সংস্করণ %1$s অন্য একটি কি দিয়ে স্বাক্ষর করা, যা Android আপডেট হিসেবে মানে না। এটি পেতে তোমার গেমগুলো এক্সপোর্ট করো, ChessForge আনইনস্টল করো আর GitHub থেকে নতুন সংস্করণটি ইনস্টল করো।</string>
+    <string name="update_failed_refused">Android এটি ইনস্টল করেনি। ChessForge থেকে অ্যাপ ইনস্টল করতে হয়তো তোমার অনুমতি লাগবে।</string>
+</resources>

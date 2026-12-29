@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remind_title">মনে করিয়ে দেওয়া</string>
+    <string name="remind_off">কখনো না</string>
+    <string name="remind_now_and_then">মাঝেমধ্যে</string>
+    <string name="remind_daily">প্রতিদিন</string>
+    <string name="remind_off_detail">অ্যাপ বন্ধ থাকলে প্রফেসর হুট চুপ থাকেন।</string>
+    <string name="remind_now_and_then_detail">দুদিন না এলে একটা রসিকতা।</string>
+    <string name="remind_daily_detail">যেদিন এখনও আসোনি, সেদিন একটা রসিকতা।</string>
+    <string name="remind_manners">দিনে একটার বেশি কখনো না, ছোট্ট একটা সুরের সঙ্গে, কোনো কাঁপুনি নেই। তোমার ইচ্ছে না হলে তিনি আস্তে আস্তে কম ডাকেন, তারপর থেমে যান।</string>
+    <string name="remind_when">কখন</string>
+    <string name="remind_usual">আমি সাধারণত খেলার আগে</string>
+    <string name="remind_morning">সকালে</string>
+    <string name="remind_noon">দুপুরে</string>
+    <string name="remind_afternoon">বিকেলে</string>
+    <string name="remind_evening">সন্ধ্যায়</string>
+    <string name="remind_at">%1$s নাগাদ।</string>
+    <string name="remind_listen">সুরটা শোনো</string>
+    <string name="remind_blocked">Android এখনও ChessForge-কে বিজ্ঞপ্তি দেখাতে দিচ্ছে না।</string>
+    <string name="remind_allow">বিজ্ঞপ্তির অনুমতি দাও</string>
+    <string name="remind_ask">মাঝেমধ্যে ডাক দেব নাকি?</string>
+    <string name="remind_ask_detail">দুদিন না এলে একটা রসিকতা আর ছোট্ট একটা সুর। ইচ্ছে না হলে আমি চুপ করে যাব। সেটিংসে এটা বদলানো যায়।</string>
+    <string name="remind_ask_yes">হ্যাঁ, দিয়ো</string>
+    <string name="remind_ask_daily">প্রতিদিন</string>
+    <string name="remind_ask_no">না, থাক</string>
+    <string name="remind_channel">খেলার কথা মনে করানো</string>
+    <string name="remind_channel_detail">কিছুদিন না খেললে প্রফেসর হুটের একটা রসিকতা</string>
+    <string name="remind_unfinished">তোমার গেমটা এখনও টেবিলে পড়ে আছে। প্রতিপক্ষ: %1$s।</string>
+    <plurals name="remind_exercises">
+        <item quantity="one">তোমার গেমের %1$dটি অবস্থান আরেকবার দেখতে হবে।</item>
+        <item quantity="other">তোমার গেমের %1$dটি অবস্থান আরেকবার দেখতে হবে।</item>
+    </plurals>
+    <plurals name="remind_lessons">
+        <item quantity="one">%1$dটি পাঠ ভুলে যেতে বসেছ।</item>
+        <item quantity="other">%1$dটি পাঠ ভুলে যেতে বসেছ।</item>
+    </plurals>
+    <plurals name="remind_days">
+        <item quantity="one">টানা %1$d দিন হলো। চালিয়ে যাবে?</item>
+        <item quantity="other">টানা %1$d দিন হলো। চালিয়ে যাবে?</item>
+    </plurals>
+    <string name="remind_plain">দশ মিনিটই যথেষ্ট।</string>
+    <string name="remind_last_detail">তুমি না ফেরা পর্যন্ত আর মনে করাব না।</string>
+    <string-array name="remind_puns">
+        <item>হুট করে একটা গেম হয়ে যাক?</item>
+        <item>বোড়েরা বোর হয়ে গেছে।</item>
+        <item>আজকের কিস্তি কিন্তু বাকি আছে।</item>
+        <item>গজটা কোণে বসে গজগজ করছে।</item>
+        <item>তোমার ঘর খালি পড়ে আছে। চৌষট্টিটাই।</item>
+        <item>ঘরে চাল নেই? বোর্ডে অনেক আছে।</item>
+        <item>নৌকা ঘাটে বাঁধা, মাঝি নেই।</item>
+        <item>রাজা রাজি। তুমি রাজি?</item>
+        <item>অনেক দিন মাত হওনি!</item>
+        <item>মাথায় একটা প্যাঁচ এসেছে। প্যাঁচা বলে কথা।</item>
+        <item>ঘোড়াগুলো ছটফট করছে। আড়াই চাল দেবে?</item>
+        <item>মন্ত্রী রাগ করেননি। শুধু মন্ত্রণা দেওয়ার লোক নেই।</item>
+        <item>চুপচাপ বসে থাকাও একটা চাল। ভালো না।</item>
+        <item>বোড়ের এক পা, তোমার দশ মিনিট।</item>
+        <item>খেলতে চাইলে আমি ডালেই আছি।</item>
+        <item>রাজা দুর্গে বসে একা একা হাই তুলছেন।</item>
+        <item>আজ মন্ত্রী খাবে? ক্যালরি নেই।</item>
+        <item>বাজি ধরো, বাজিমাত করো।</item>
+        <item>দাবা আমার দাওয়া। তোমারও?</item>
+        <item>বোর্ড সাজানো। নৌকার ধুলোও ঝেড়েছি।</item>
+        <item>জোর নেই। শুধু একটা মিঠে হুট।</item>
+        <item>শুনছ? চালটা তোমার।</item>
+        <item>ডানা চুলকাচ্ছে, একটা গ্যাম্বিট হোক।</item>
+        <item>দশ মিনিট উড়বে আমার সঙ্গে?</item>
+        <item>কে তোমার কথা ভাবছে? হুট, হুট!</item>
+        <item>ষোলোটা ঘুঁটি, খেলোয়াড় নেই। আসবে?</item>
+        <item>ঘোড়ার ডিম নেই, তবে ঘোড়া আছে দুটো।</item>
+        <item>একটা ধাঁধা রেখেছি। হুট করে মিলবে না।</item>
+    </string-array>
+    <string-array name="remind_puns_morning">
+        <item>সুপ্রভাত! বোড়েরা উঠে পড়েছে।</item>
+        <item>আগে চা, তারপর ঘোড়া f3-তে।</item>
+        <item>ভোরের পাখি বোড়ে খায়।</item>
+    </string-array>
+    <string-array name="remind_puns_evening">
+        <item>ঘুমের আগে এক বাজি?</item>
+        <item>সন্ধে নামছে। ঘোড়াও নামুক?</item>
+        <item>আঁধার নামছে। আমার সেরা সময়।</item>
+        <item>রাতজাগা প্যাঁচারা ভালো খেলে। আমি জানি।</item>
+    </string-array>
+    <string-array name="remind_puns_last">
+        <item>আর ডাকব না। আমার গাছটা তো চেনো।</item>
+        <item>এই ঠোঁট বন্ধ করলাম।</item>
+    </string-array>
+</resources>

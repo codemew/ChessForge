@@ -17,7 +17,7 @@
     <string name="train_thinking">Thinking</string>
     <string name="train_thinking_detail">Checks, loose pieces, threats: ask the right questions first, then find the move.</string>
     <string name="train_calculation_detail">Find the move, and say what they will answer.</string>
-    <string name="train_foreseen">%d %% of answers foreseen</string>
+    <string name="train_foreseen">%d%% of answers foreseen</string>
     <string name="train_confidence">Ask how sure I am</string>
     <string name="train_confidence_detail">Before you are told whether a move was right. It teaches you when to look twice.</string>
     <string name="train_overconfident">You are often certain of moves that turn out wrong. Look for their best answer once more.</string>
@@ -35,7 +35,7 @@
         <item quantity="one">%d position</item>
         <item quantity="other">%d positions</item>
     </plurals>
-    <string name="train_theme_share">%d %% of the latest solved</string>
+    <string name="train_theme_share">%d%% of the latest solved</string>
     <string name="train_laboratory">Laboratory</string>
     <string name="train_openings">Openings</string>
     <string name="train_openings_detail">Find any opening, see why its moves are played, and build your repertoire.</string>

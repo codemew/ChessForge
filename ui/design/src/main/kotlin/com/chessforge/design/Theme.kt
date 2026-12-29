@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -124,6 +125,19 @@ private val ForgeTypography = Typography(
     labelSmall = style(12, 16, FontWeight.Bold, 0.8),
 )
 
+/**
+ * For scripts with signs above and below the letters, and with letters that hang on one line, such as Bengali. They need more height, and
+ * a line that is pulled apart breaks. Figtree does not have them, so Android draws them in its own font.
+ */
+private val TallTypography = ForgeTypography.run {
+    fun TextStyle.tall() = copy(lineHeight = lineHeight * 1.2f, letterSpacing = 0.sp)
+    Typography(
+        displayLarge.tall(), displayMedium.tall(), displaySmall.tall(), headlineLarge.tall(), headlineMedium.tall(), headlineSmall.tall(),
+        titleLarge.tall(), titleMedium.tall(), titleSmall.tall(), bodyLarge.tall(), bodyMedium.tall(), bodySmall.tall(),
+        labelLarge.tall(), labelMedium.tall(), labelSmall.tall(),
+    )
+}
+
 private val ForgeShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(14.dp),
@@ -141,13 +155,14 @@ fun ChessForgeTheme(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
+    val isTall = LocalConfiguration.current.locales[0].language == "bn"
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * textScale),
         LocalForgeColors provides remember(colors, darkTheme) { colors.forge(darkTheme) },
     ) {
         MaterialTheme(
             colorScheme = remember(colors, darkTheme) { colors.colors(darkTheme) },
-            typography = ForgeTypography,
+            typography = if (isTall) TallTypography else ForgeTypography,
             shapes = ForgeShapes,
             content = content,
         )

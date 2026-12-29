@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -71,6 +72,7 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
     val low = if (form == Form.LINE || form == Form.RANGES) floor(known.minOf { it.from ?: it.value!! } / step) * step else 0f
     val top = (ceil(known.maxOf { it.value!! } / step) * step).coerceAtLeast(low + step).let { if (highest == null) it else minOf(it, maxOf(highest, low + step)) }
     val measurer = rememberTextMeasurer()
+    val locale = LocalConfiguration.current.locales[0]
     val quiet = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val mark = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.forge.card
@@ -102,7 +104,7 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
             fun x(index: Int) = plot.left + slot * (index + 0.5f)
             for (value in listOf(low, (low + top) / 2, top)) {
                 drawLine(line, Offset(plot.left, y(value)), Offset(plot.right, y(value)), 1.dp.toPx())
-                if (value != (low + top) / 2) scale(measurer, "${value.toInt()}$unit", y(value), quiet)
+                if (value != (low + top) / 2) scale(measurer, "%d%s".format(locale, value.toInt(), unit), y(value), quiet)
             }
             if (chosen != null) drawRect(mark.copy(alpha = 0.1f), Offset(x(bars.indexOf(shown)) - slot / 2, plot.top), Size(slot, plot.height))
             when (form) {
@@ -113,11 +115,13 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
                 }
                 Form.LINE -> curve(bars.mapIndexed { index, bar -> bar.value?.let { Offset(x(index), y(it)) } }, mark, surface)
             }
-            // Every month where they fit, and otherwise every other one, counted from the latest.
-            val every = if (slot >= 30.dp.toPx()) 1 else if (slot >= 16.dp.toPx()) 2 else 3
-            for ((index, bar) in bars.withIndex()) {
+            // Every month where they fit, and otherwise every other one or fewer, counted from the latest. That one may have to move aside.
+            val names = bars.map { measurer.measure(it.short, quiet, maxLines = 1) }
+            val widest = names.maxOf { it.size.width }
+            val needed = widest + ((widest - slot) / 2).coerceAtLeast(0f) + 4.dp.toPx()
+            val every = ceil(needed / slot).toInt()
+            for ((index, text) in names.withIndex()) {
                 if ((bars.lastIndex - index) % every != 0) continue
-                val text = measurer.measure(bar.short, quiet, maxLines = 1)
                 drawText(text, topLeft = Offset((x(index) - text.size.width / 2).coerceIn(plot.left - slot / 2, size.width - text.size.width), size.height - text.size.height))
             }
         }

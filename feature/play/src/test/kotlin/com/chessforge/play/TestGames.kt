@@ -88,10 +88,12 @@ internal object TestGames {
         return ui(game, coached).copy(coach = CoachState.Hint(advice, step))
     }
 
-    /** Everything the teacher may say without being asked, in the longest and the shortest words there are. */
-    val talk: Map<String, GameUiState> by lazy {
-        val openings = Openings.load()
-        val traps = Traps.load()
+    private val talks = mutableMapOf<String, Map<String, GameUiState>>()
+
+    /** Everything the teacher may say in [language] without being asked, in the longest and the shortest words there are. */
+    fun talk(language: String): Map<String, GameUiState> = talks.getOrPut(language) {
+        val openings = Openings.load(language)
+        val traps = Traps.load(language)
         val lively = computer.copy(coaching = Coaching.LIVELY)
         fun saying(game: Game, back: Thought? = null, ahead: Thought? = null, status: ComputerStatus = ComputerStatus.IDLE) =
             ui(game, lively, status).copy(coach = CoachState.Talk(back, ahead))

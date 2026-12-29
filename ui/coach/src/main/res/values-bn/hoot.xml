@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hoot_own_underpromotion">
+        <item>মুকুট? না, থাক। একদম নতুন ভাবনা!</item>
+        <item>সবাই মন্ত্রী চায়। তুমি নও।</item>
+        <item>এমনটা কমই দেখা যায়।</item>
+    </string-array>
+    <string-array name="hoot_own_promotion">
+        <item>গুটি গুটি পায়ে সোজা মুকুট!</item>
+        <item>এই বোড়ের কপাল খুলেছে!</item>
+        <item>কত তাড়াতাড়ি বড় হয়ে যায় ওরা।</item>
+        <item>নতুন মন্ত্রীকে সেলাম!</item>
+        <item>এই মুকুট ওর পাওনা ছিল।</item>
+    </string-array>
+    <string-array name="hoot_own_double_check">
+        <item>একসঙ্গে দুই কিস্তি! পালাও, রাজা!</item>
+        <item>কিস্তি, তার ওপর কিস্তি!</item>
+        <item>একটা সামনে, একটা পেছনে।</item>
+    </string-array>
+    <string-array name="hoot_own_en_passant">
+        <item>আঁ পাসঁ! আমার প্রিয় জাদু।</item>
+        <item>পাশ দিয়ে যেতেই খপ্‌!</item>
+        <item>হ্যাঁ, এটা নিয়মেই আছে। দেখে নিয়েছি।</item>
+        <item>চোখের পলকে বোড়ে হাওয়া।</item>
+    </string-array>
+    <string-array name="hoot_own_castling">
+        <item>আহা, নিজের ঘর।</item>
+        <item>কোটরের প্যাঁচার মতো আরাম।</item>
+        <item>রাজা ভেতরে, দরজা বন্ধ।</item>
+        <item>নৌকাও একটু হাওয়া পেল।</item>
+        <item>এক চালে দুই ঘুঁটি। লাভের সওদা।</item>
+        <item>দরজায় তালা কে দেয়? নৌকা!</item>
+    </string-array>
+    <string-array name="hoot_own_offer">
+        <item>সাহস থাকলে খাও!</item>
+        <item>দম আটকে ছিলাম। কাজ হয়েছে!</item>
+        <item>উপহারের সঙ্গে সুতো বাঁধা।</item>
+        <item>আজ দেখি খুব দরাজ হাত!</item>
+        <item>সাহসী, আর ঠিকও।</item>
+        <item>মোড়ক খুলে কেউ একজন পস্তাবে।</item>
+    </string-array>
+    <string-array name="hoot_own_fork">
+        <item>একসঙ্গে দুটো! কোনটা বাঁচাবে ওরা?</item>
+        <item>এক কাঁটায় দুই মাছ।</item>
+        <item>এক চাল, দুই চিন্তা।</item>
+        <item>দুজনের রাতের খাবার।</item>
+        <item>ওদের দুই ডানাই এখন ব্যস্ত।</item>
+        <item>আহা, এইটুকু আমার সবচেয়ে প্রিয়।</item>
+    </string-array>
+    <string-array name="hoot_own_check">
+        <item>কিস্তি! কী সাহস।</item>
+        <item>ঠক ঠক, মহারাজ।</item>
+        <item>কিস্তি! কেউ নড়বে না। রাজা ছাড়া।</item>
+        <item>মহারাজ, ঘুম থেকে উঠুন।</item>
+        <item>মাপ করবেন, মহারাজ।</item>
+        <item>রাজার টনক নড়েছে।</item>
+        <item>কিস্তি! বলে দেওয়াই ভদ্রতা।</item>
+        <item>কিস্তি! বাড়ি আছেন?</item>
+        <item>দরজায় আবার কড়া নাড়া।</item>
+        <item>সিংহাসন একটু টলমল।</item>
+        <item>কিস্তি! মুকুট সামলে।</item>
+    </string-array>
+    <string-array name="hoot_own_queens_off">
+        <item>দুই মন্ত্রীই ইস্তফা দিয়েছেন।</item>
+        <item>এর মধ্যেই কত চুপচাপ, তাই না?</item>
+        <item>বিদায়, মন্ত্রীমশাইরা।</item>
+        <item>এবার ছোটদের কথা বলার পালা।</item>
+        <item>মন্ত্রী নেই। হাঁফ ছাড়ো।</item>
+    </string-array>
+    <string-array name="hoot_own_recapture">
+        <item>আর ফেরত নেওয়া হলো।</item>
+        <item>হিসাব মিটল।</item>
+        <item>শোধবোধ।</item>
+        <item>একটার বদলে একটা।</item>
+        <item>খাতা মিলে গেছে।</item>
+        <item>কোথায় ছিলাম যেন?</item>
+        <item>এই দেওয়া, এই নেওয়া।</item>
+    </string-array>
+    <string-array name="hoot_own_snatch">
+        <item>যে পায়, সে খায়।</item>
+        <item>অনেক ধন্যবাদ।</item>
+        <item>কেউ একজন এটা ফেলে রেখেছিল।</item>
+        <item>খপ্‌!</item>
+        <item>প্যাঁচার মতো ছোঁ মেরে!</item>
+        <item>সোজা বাক্সে।</item>
+        <item>সাধলে না করি কী করে।</item>
+    </string-array>
+    <string-array name="hoot_own_trade">
+        <item>বদল! এখন কে বেশি খুশি?</item>
+        <item>আমাদের একটা, ওদের একটা।</item>
+        <item>ঘুঁটিগুলো আবার গোনো।</item>
+        <item>বোর্ডে জায়গা বাড়ল।</item>
+        <item>সমানে সমান।</item>
+    </string-array>
+    <string-array name="hoot_own_capture">
+        <item>বোর্ড থেকে বিদায়।</item>
+        <item>সংগ্রহে আরেকটা।</item>
+        <item>লাগল ঠোকাঠুকি!</item>
+        <item>পালক উড়ছে।</item>
+        <item>এবার খেলা জমছে।</item>
+    </string-array>
+    <string-array name="hoot_own_almost_a_queen">
+        <item>আর এক পা, ছোট্ট সোনা!</item>
+        <item>তাকাতে পারছি না। না, পারছি।</item>
+        <item>কেউ মুকুটটা একটু মোছো।</item>
+        <item>এগিয়ে যাও। নিচে তাকিয়ো না।</item>
+        <item>এত কাছে যে সানাই শুনতে পাচ্ছি।</item>
+    </string-array>
+    <string-array name="hoot_own_out_of_check">
+        <item>রাজা আবার দম নিলেন।</item>
+        <item>ফাঁড়া কাটল।</item>
+        <item>বিপদ শেষ। চা হবে?</item>
+        <item>আহ্‌, শান্তি।</item>
+        <item>আমাদের রাজাকে ভয় দেখানো অত সহজ নয়।</item>
+        <item>হয়ে গেল। কোথায় ছিলাম যেন?</item>
+        <item>আবার শুকনো ডাঙায়।</item>
+        <item>রাজার স্নায়ু ইস্পাতের।</item>
+        <item>ওই দরজা এখন বন্ধ।</item>
+    </string-array>
+    <string-array name="hoot_own_escape">
+        <item>ঠিক সময়ে সটকে পড়ল।</item>
+        <item>আজ নয়, বাপু!</item>
+        <item>এখানে ধরার কিছু নেই।</item>
+        <item>কখন উঠতে হয়, বুদ্ধিমান ঘুঁটি জানে।</item>
+        <item>নাগালের বাইরে।</item>
+        <item>ধরতে পারল না!</item>
+    </string-array>
+    <string-array name="hoot_own_attack">
+        <item>কাউকে তো এবার নড়তেই হবে।</item>
+        <item>ঘুঁটিটা কেমন উসখুস করছে।</item>
+        <item>ওদের একটা প্রশ্ন করলে তুমি।</item>
+        <item>চোখে চোখ রেখে!</item>
+        <item>আমি হলে অস্বস্তিতে পড়তাম।</item>
+        <item>হাউ!</item>
+    </string-array>
+    <string-array name="hoot_own_seventh_rank">
+        <item>ভাঁড়ার ঘরে নৌকা!</item>
+        <item>সপ্তম সারি। সবচেয়ে ভালো আসন।</item>
+        <item>বোড়েরা সাবধান, ওর খিদে পেয়েছে।</item>
+        <item>নৌকারা ওখানে থাকতে ভালোবাসে।</item>
+    </string-array>
+    <string-array name="hoot_own_outpost">
+        <item>ঘোড়াটা নিজের গাছ খুঁজে পেয়েছে।</item>
+        <item>ওপরে আরাম তো?</item>
+        <item>কোনো বোড়ে একে তাড়াতে পারবে না।</item>
+        <item>ঘোড়ার ঘরে এখন জানালা আছে।</item>
+    </string-array>
+    <string-array name="hoot_own_king_joins_in">
+        <item>সুপ্রভাত, মহারাজ।</item>
+        <item>রাজা আস্তিন গুটিয়েছেন।</item>
+        <item>সিংহাসন ছেড়ে সোজা মাঠে।</item>
+        <item>রাজাকেও খেটে খেতে হয়।</item>
+        <item>এক পা এক পা, রাজকীয় চালে।</item>
+        <item>মহারাজ হাঁটতে বেরোলেন।</item>
+    </string-array>
+    <string-array name="hoot_own_king_walk">
+        <item>হাঁটতে? এই আবহাওয়ায়?</item>
+        <item>রাজা একটু পা ছাড়াচ্ছেন।</item>
+        <item>কেউ একজন দুর্গ ছেড়েছে।</item>
+        <item>সাহসী রাজা বটে।</item>
+    </string-array>
+    <string-array name="hoot_own_early_queen">
+        <item>মন্ত্রী আজ ভোরেই উঠেছেন।</item>
+        <item>আসরে সবার আগে, যথারীতি।</item>
+        <item>আর তর সইল না।</item>
+        <item>নাশতা না করেই, মন্ত্রীমশাই?</item>
+    </string-array>
+    <string-array name="hoot_own_fianchetto">
+        <item>গজ এখন লম্বা রাস্তায়।</item>
+        <item>ফিয়াঙ্কেটো। বলতেই ভালো লাগে।</item>
+        <item>ওখান থেকে এপার-ওপার দেখা যায়।</item>
+        <item>গজের জন্য জানালার ধারের আসন।</item>
+    </string-array>
+    <string-array name="hoot_own_development">
+        <item>আরেকজন বিছানা ছাড়ল।</item>
+        <item>সুপ্রভাত, ছোট্ট ঘুঁটি।</item>
+        <item>সবাই খেলতে এসো।</item>
+        <item>এই যে, দেখা হয়ে ভালো লাগল।</item>
+        <item>দল জড়ো হচ্ছে।</item>
+        <item>বাজনার দলে আরেকজন।</item>
+        <item>বেঞ্চ থেকে মাঠে।</item>
+        <item>এ অনেক ঘুমিয়েছে।</item>
+    </string-array>
+    <string-array name="hoot_own_knight_on_the_rim">
+        <item>ঘোড়া গেছে সমুদ্রের ধারে।</item>
+        <item>কিনারাই ওর পছন্দ।</item>
+        <item>দৃশ্য সুন্দর, ঘর কম।</item>
+        <item>বারান্দায় ঘোড়া।</item>
+    </string-array>
+    <string-array name="hoot_own_pawn_march">
+        <item>বাঁ, ডান, বাঁ, ডান।</item>
+        <item>এই বোড়ের মতলব আছে।</item>
+        <item>ছোট পা, বড় স্বপ্ন।</item>
+        <item>বোড়ের ফেরার পথ নেই।</item>
+        <item>দিনে দিনে বাড়ি থেকে দূরে।</item>
+        <item>দেখো কেমন চলেছে।</item>
+    </string-array>
+    <string-array name="hoot_own_centre">
+        <item>দরজায় পা গলানো গেল।</item>
+        <item>মাঝখানটা চাই, প্লিজ।</item>
+        <item>একদম আসল জায়গায়।</item>
+        <item>পতাকা পোঁতা হলো।</item>
+        <item>সেরা গাছগুলো মাঝখানেই থাকে।</item>
+        <item>পেছনে সবার জায়গা হবে।</item>
+    </string-array>
+    <string-array name="hoot_own_open_file">
+        <item>নৌকা নদী পেয়ে গেছে।</item>
+        <item>বোড়ে নেই, ট্রাফিকও নেই।</item>
+        <item>নৌকার সামনে সব পরিষ্কার।</item>
+        <item>নাক বরাবর সোজা।</item>
+    </string-array>
+    <string-array name="hoot_own_same_piece">
+        <item>আবার সেই একজন?</item>
+        <item>ওর পায়ের তলায় সর্ষে।</item>
+        <item>ভারি ব্যস্ত ঘুঁটি।</item>
+        <item>বাকিদের হিংসে হচ্ছে।</item>
+        <item>কেউ একজন চুপ করে বসতে পারে না।</item>
+        <item>এর মধ্যেই আবার রওনা।</item>
+    </string-array>
+    <string-array name="hoot_own_retreat">
+        <item>এক পা পিছিয়ে একটু দেখা।</item>
+        <item>একটুখানি বাড়ি ফেরা।</item>
+        <item>গুছিয়ে নেওয়া। বড়দের মতো।</item>
+        <item>পেছনও একটা দিক।</item>
+        <item>লম্বা দৌড়ের আগে পিছু হটা, বুঝেছি।</item>
+    </string-array>
+    <string-array name="hoot_their_underpromotion">
+        <item>মন্ত্রী নয়? কী অদ্ভুত।</item>
+        <item>ছোট কিছু বেছেছে ওরা। হুম।</item>
+    </string-array>
+    <string-array name="hoot_their_promotion">
+        <item>এই রে। ওদের নতুন একটা ঘুঁটি হলো।</item>
+        <item>ওদের বোড়ে শেষ পর্যন্ত পৌঁছেই গেল।</item>
+        <item>লম্বা শ্বাস নাও। এখনও শেষ হয়নি।</item>
+        <item>আরেকটা মন্ত্রী। মুকুটের দোকানে ভিড়।</item>
+    </string-array>
+    <string-array name="hoot_their_double_check">
+        <item>একসঙ্গে দুটো! এখন রাজাই ভরসা।</item>
+        <item>জোড়া কিস্তি। পালান, মহারাজ!</item>
+    </string-array>
+    <string-array name="hoot_their_en_passant">
+        <item>আঁ পাসঁ। হ্যাঁ, ওরা পারে।</item>
+        <item>পাশ কাটাতে গিয়ে ধরা। প্যাঁচাদেরও হয়।</item>
+        <item>এটা নিয়মেই আছে। দেখেছি আমি।</item>
+    </string-array>
+    <string-array name="hoot_their_castling">
+        <item>ওদের রাজা বাসা বদলেছেন।</item>
+        <item>ওরা দরজায় তালা দিয়েছে।</item>
+        <item>অন্য রাজার নতুন ঠিকানা।</item>
+        <item>কেউ একজন এখন নিশ্চিন্ত।</item>
+        <item>খুট করে তালা পড়ল।</item>
+    </string-array>
+    <string-array name="hoot_their_check">
+        <item>কিস্তি! রাজা সামলাও।</item>
+        <item>কিস্তি! আগে এটা মেটাও।</item>
+        <item>রাজার ঘুম ভাঙায় কে, হুট?</item>
+        <item>সাবধান, ওটা কিস্তি ছিল।</item>
+        <item>ঠক ঠক। তোমার রাজাকে খুঁজছে।</item>
+        <item>কিস্তি! লম্বা শ্বাস নাও।</item>
+        <item>রাজবাড়ির দরজায় কড়া নাড়া।</item>
+        <item>তোমার রাজার অতিথি এসেছে।</item>
+        <item>কিস্তি! আড়াল, খাওয়া, নয়তো দৌড়।</item>
+        <item>আজকের কিস্তি! শোধ করতেই হবে।</item>
+    </string-array>
+    <string-array name="hoot_their_queens_off">
+        <item>মন্ত্রীরা নেই। প্রায় নতুন খেলা।</item>
+        <item>কেমন চুপচাপ হয়ে গেল।</item>
+        <item>দুই মন্ত্রীই অবসরে গেলেন।</item>
+    </string-array>
+    <string-array name="hoot_their_recapture">
+        <item>শোধবোধ।</item>
+        <item>ঢিলের বদলে পাটকেল।</item>
+        <item>বদল! এখন কে বেশি খুশি?</item>
+        <item>আমাদের একটা, ওদের একটা।</item>
+        <item>ঘুঁটিগুলো আবার গোনো।</item>
+        <item>আর ফেরত নিয়ে নিল।</item>
+        <item>এই দেওয়া, এই নেওয়া।</item>
+    </string-array>
+    <string-array name="hoot_their_capture">
+        <item>উফ্‌। আমারও লাগল।</item>
+        <item>এই! ওটা তো আমাদের ছিল।</item>
+        <item>আমাদের একজন গেল।</item>
+        <item>ওদের নখও ধারালো।</item>
+        <item>চারদিকে শুধু পালক।</item>
+        <item>একটা খেয়ে নিল। ভালো করে দেখো।</item>
+        <item>আমাদের একটা কমল।</item>
+        <item>ওকে মনে পড়বে।</item>
+        <item>ফাঁকা জায়গাটা খেয়াল রেখো।</item>
+    </string-array>
+    <string-array name="hoot_their_almost_a_queen">
+        <item>ওই বোড়ে আর এক পা দূরে। চোখ রাখছি।</item>
+        <item>কার যেন মুকুট প্রায় তৈরি।</item>
+        <item>আর এক পা, তাহলেই মন্ত্রী।</item>
+    </string-array>
+    <string-array name="hoot_their_out_of_check">
+        <item>কিস্তির জবাব দিল।</item>
+        <item>ওদের ছাতা ছিল।</item>
+        <item>পালিয়ে গেল। আপাতত।</item>
+        <item>ওদের রাজা আবার দম নিলেন।</item>
+        <item>অল্পের জন্য বেঁচে গেল।</item>
+        <item>আবার ছাদের নিচে ফিরলেন।</item>
+        <item>বেরোনোর পথ পেয়ে গেছে।</item>
+        <item>আবার নিরাপদ। এরপর কোথায়?</item>
+    </string-array>
+    <string-array name="hoot_their_king_joins_in">
+        <item>ওদের রাজাও আসছেন।</item>
+        <item>অন্য রাজা জুতো পরে ফেলেছেন।</item>
+        <item>সিংহাসন ছেড়ে নেমেছেন।</item>
+    </string-array>
+    <string-array name="hoot_their_king_walk">
+        <item>ওদের রাজা হাঁটতে বেরিয়েছেন।</item>
+        <item>দুর্গ ছাড়লেন? মজার ব্যাপার।</item>
+        <item>রাজার মাথায় ছাদ নেই।</item>
+    </string-array>
+    <string-array name="hoot_their_fianchetto">
+        <item>ওদের গজ লম্বা রাস্তা ধরল।</item>
+        <item>কোণের জানালায় গজ।</item>
+    </string-array>
+    <string-array name="hoot_their_development">
+        <item>আরেকজন যোগ দিল।</item>
+        <item>ওরাও সেজে বেরোচ্ছে।</item>
+        <item>ওদের দল বাড়ছে।</item>
+        <item>নতুন কেউ বেরিয়েছে।</item>
+        <item>ওরা বাক্স খুলছে।</item>
+        <item>ওটারও হাওয়া লাগল।</item>
+        <item>কেউ একজন দরজা খুঁজে পেয়েছে।</item>
+        <item>ওদিকেও সকাল হলো।</item>
+    </string-array>
+    <string-array name="hoot_their_pawn_march">
+        <item>বোড়েটা কোথাও একটা চলেছে।</item>
+        <item>কাছে আসছে।</item>
+        <item>গুটি গুটি পায়ে আমাদের দিকে।</item>
+        <item>এক পা এক পা করে।</item>
+        <item>ওর মন পড়ে আছে কিছু একটায়।</item>
+        <item>ছোট জুতো, লম্বা পথ।</item>
+    </string-array>
+    <string-array name="hoot_their_centre">
+        <item>মাঝখানটা ওরাও চায়।</item>
+        <item>একটা বোড়ে নমস্কার জানাল।</item>
+        <item>মাঝখান সবারই প্রিয়।</item>
+        <item>মাঝখানে ভিড় বাড়ছে।</item>
+        <item>ওরাও পতাকা পুঁতেছে।</item>
+    </string-array>
+    <string-array name="hoot_their_same_piece">
+        <item>আবার সেই একজন।</item>
+        <item>মন ঠিক করতে পারছে না, তাই না?</item>
+        <item>দুবার নড়ল ওটা।</item>
+        <item>এর মধ্যেই আবার উঠে পড়েছে।</item>
+        <item>ওই ঘুঁটির ছুটি নেই।</item>
+        <item>মুখটা চেনা। এইমাত্রই তো নড়ল।</item>
+        <item>ওদিকে কেউ একজন অস্থির।</item>
+    </string-array>
+    <string-array name="hoot_their_retreat">
+        <item>পেছনে গেল। কেন?</item>
+        <item>ওরা এক পা পিছোল।</item>
+        <item>কিছু ফেলে এসেছিল নাকি?</item>
+        <item>মত বদলাল হয়তো।</item>
+        <item>এর মধ্যেই বাড়ির জন্য মন কেমন?</item>
+        <item>পিছু হটার আড়ালে ফন্দিও থাকে।</item>
+    </string-array>
+    <string-array name="hoot_unsure_bold">
+        <item>সাহসী। তবে সেরাটা নয়।</item>
+        <item>সাহসটা ভালো লাগল। চালটা একটু কম।</item>
+        <item>জোরে, তবে সবচেয়ে জোরে নয়।</item>
+        <item>সাহসে পুরো নম্বর।</item>
+    </string-array>
+    <string-array name="hoot_unsure_greedy">
+        <item>সুস্বাদু, তবে সবচেয়ে সুস্বাদু নয়।</item>
+        <item>সামনে ছিল, তাই তুলে নিলে।</item>
+        <item>সবকিছু খেতে নেই।</item>
+        <item>জলখাবারের ছোট্ট দাম।</item>
+    </string-array>
+    <string-array name="hoot_unsure_careful">
+        <item>নিরাপদ। তবে আরও ভালো পথ ছিল।</item>
+        <item>সাবধান ভালো। ভালো আরও ভালো।</item>
+        <item>প্রায় ঠিক দরজাটাই।</item>
+        <item>ভাবনা ঠিক, পথটা একটু ঘোরা।</item>
+    </string-array>
+    <string-array name="hoot_unsure_building">
+        <item>ভালো পরিকল্পনা। আরও ধারালো একটা ছিল।</item>
+        <item>একটা ইট, একটু বাঁকা।</item>
+        <item>এতে লাভ আছে। আরেকটায় বেশি ছিল।</item>
+        <item>কাছাকাছি। পরের বার আরেকটু দেখো।</item>
+    </string-array>
+    <string-array name="hoot_unsure">
+        <item>হুম। আমার পছন্দের নয়।</item>
+        <item>আরও ধারালো একটা ছিল।</item>
+        <item>কাছাকাছি। পরের বার আরেকটু দেখো।</item>
+        <item>ছোট্ট একটা পালক গেল।</item>
+        <item>ঘুরপথে গেল।</item>
+        <item>প্রায়। একদম প্রায়।</item>
+    </string-array>
+    <string-array name="hoot_stand_bold">
+        <item>সাহসী! দেখা যাক।</item>
+        <item>ঝুঁকি নেই তো গল্পও নেই।</item>
+        <item>তাহলে ঝড়ের মধ্যে দিয়েই উড়ি।</item>
+        <item>পালক শক্ত করে ধরো।</item>
+    </string-array>
+    <string-array name="hoot_stand_greedy">
+        <item>হজম হলেই হয়।</item>
+        <item>তোমার থালা, তোমার খাবার।</item>
+        <item>এতে পেট ব্যথা হতে পারে।</item>
+        <item>গিলে ফেলেছ? তাহলে চোখ খোলা রাখো।</item>
+    </string-array>
+    <string-array name="hoot_stand_careful">
+        <item>সাবধানেও ব্যথা লাগে। মাথা উঁচু।</item>
+        <item>তাহলে এটাকেই কাজে লাগাই।</item>
+        <item>এর চেয়ে খারাপ দিনও দেখেছি।</item>
+        <item>চোখ খোলা রাখো, হয়ে যাবে।</item>
+    </string-array>
+    <string-array name="hoot_stand">
+        <item>তোমার খেলা, তোমার ইচ্ছে।</item>
+        <item>তাহলে এটাকেই কাজে লাগাই।</item>
+        <item>মাথা উঁচু, চোখ খোলা।</item>
+        <item>বেশ তো। এগোও, সাবধানে।</item>
+    </string-array>
+    <string-array name="hoot_streak">
+        <item>তোমার তো হাত খুলে গেছে!</item>
+        <item>একের পর এক ভালো চাল।</item>
+        <item>কাউকে বোলো না, আমি মুগ্ধ।</item>
+        <item>আমার খাতা টিকচিহ্নে ভরে গেছে।</item>
+        <item>চালিয়ে যাও, আমি গুনছি।</item>
+        <item>আজ কেউ একজন পুরো জেগে আছে।</item>
+        <item>আমার কাজ সহজ করে দিচ্ছ।</item>
+    </string-array>
+    <string-array name="hoot_recovered">
+        <item>আবার নিজের পায়ে দাঁড়ালে।</item>
+        <item>ভুলের জবাব এভাবেই দিতে হয়।</item>
+        <item>টলেছ, তবে পড়োনি।</item>
+        <item>এর মধ্যেই ভুলে গেছি।</item>
+        <item>খারাপ চালের সেরা ওষুধ একটা ভালো চাল।</item>
+    </string-array>
+    <string-array name="hoot_all_out">
+        <item>সবাই বিছানা ছেড়েছে!</item>
+        <item>সব ঘোড়া আর গজ হাজির।</item>
+        <item>নাম ডাকা শেষ।</item>
+        <item>পুরো দল মাঠে।</item>
+    </string-array>
+    <string-array name="hoot_endgame">
+        <item>অল্প ঘুঁটি বাকি। এটাই এন্ডগেম।</item>
+        <item>রাজারা, জুতো পরুন।</item>
+        <item>এন্ডগেম। এখন প্রতিটি পা দামি।</item>
+        <item>বোর্ড বড় হয়ে গেছে। জায়গাটা কাজে লাগাও।</item>
+        <item>এবার বোড়েরা স্বপ্ন দেখা শুরু করবে।</item>
+    </string-array>
+    <string-array name="hoot_comeback">
+        <item>আবার সমান। কী চড়াই উঠলে!</item>
+        <item>আবার সমানে সমান। হাল ছেড়ো না!</item>
+        <item>সব সমান। আমার সন্দেহই ছিল না।</item>
+        <item>দেখো কে ফিরেছে, হুট!</item>
+    </string-array>
+    <string-array name="hoot_flyer">
+        <item>তিনবার হলো। ওর একটা ছুটি দরকার।</item>
+        <item>ওর তো ট্রাভেল এজেন্সি খোলা উচিত।</item>
+        <item>বাকিরা তাস খেলতে বসে গেছে।</item>
+    </string-array>
+    <string-array name="hoot_new_from_you">
+        <item>আজ নতুন কিছু!</item>
+        <item>এখানে তুমি সাধারণত অন্য পথে যাও।</item>
+        <item>চেনা রাস্তার বাইরে।</item>
+        <item>দৃশ্য বদল। আমার পছন্দ।</item>
+    </string-array>
+    <string-array name="hoot_new_from_them">
+        <item>এই চাল তোমার কাছে একদম নতুন।</item>
+        <item>এটা নতুন। সময় নাও।</item>
+        <item>টাটকা একটা। এবার নিজে ভাবো।</item>
+        <item>তোমার বিপক্ষে এটা কেউ খেলেনি।</item>
+    </string-array>
+    <string-array name="hoot_variation">
+        <item>এটা হলো %s।</item>
+        <item>আহা, %s।</item>
+        <item>বইয়ে একে বলে %s।</item>
+        <item>এই যে, %s!</item>
+    </string-array>
+    <string-array name="hoot_waiting">
+        <item>যত খুশি সময় নাও।</item>
+        <item>আমার তাড়া নেই। আমি গাছে থাকি।</item>
+        <item>কিস্তি, খাওয়া, হুমকি। তারপর সিদ্ধান্ত।</item>
+        <item>ভালো ভাবনা মানে অর্ধেক চাল।</item>
+        <item>আটকে গেছ? আমাকে জিজ্ঞেস করতে পারো।</item>
+    </string-array>
+    <string-array name="hoot_waiting_long">
+        <item>ওহ্‌, মাপ করো। লম্বা রাত গেছে।</item>
+        <item>জেগে আছি। জেগেই আছি!</item>
+        <item>কিছু মনে কোরো না। প্যাঁচারাও হাই তোলে।</item>
+        <item>চায়ের জল বসাব নাকি?</item>
+    </string-array>
+    <string-array name="hoot_their_move">
+        <item>তোমার পালা।</item>
+        <item>এবার তুমি।</item>
+        <item>আচ্ছা, ওরা এটা কেন করল?</item>
+        <item>এই চালটা কী চায়?</item>
+        <item>সময় নাও। আমি তো রাতজাগা।</item>
+        <item>এবার কে, হুট? তুমি।</item>
+        <item>পুরো বোর্ডটা দেখো।</item>
+        <item>তুমি কী করতে চাও?</item>
+        <item>প্রতিটা ঘুঁটিতে একবার চোখ, তারপর চাল।</item>
+        <item>আমি শুধু দেখছি, দুচোখ মেলে।</item>
+        <item>হুম। কী বদলাল?</item>
+        <item>কিছু একটা আলাদা লাগছে।</item>
+        <item>আগে চারপাশটা একটু দেখো।</item>
+        <item>আগে কিস্তি আর খাওয়া, তারপর বাকি সব।</item>
+    </string-array>
+    <string-array name="hoot_your_move">
+        <item>টুকে নিলাম।</item>
+        <item>আচ্ছা, আচ্ছা।</item>
+        <item>ওদের জবাবটা শুনি।</item>
+        <item>এগিয়ে চলো।</item>
+        <item>পালক গুনছি, শুভ কামনায়।</item>
+        <item>এবার অপেক্ষা।</item>
+        <item>হুম-হুট।</item>
+        <item>তোমার চাল রওনা দিয়েছে।</item>
+        <item>স্থির জলের তলায় স্রোত।</item>
+        <item>ফিসফিসে একটা চাল।</item>
+        <item>মজার তো। তারপর?</item>
+        <item>আস্তে, আস্তে।</item>
+    </string-array>
+    <string-array name="hoot_well_done">
+        <item>বেশ!</item>
+        <item>ভালো লাগল।</item>
+        <item>হ্যাঁ!</item>
+        <item>হুট-হুররে!</item>
+        <item>বটগাছের মতো শক্ত।</item>
+        <item>এই তো চাই।</item>
+        <item>আমার পালকের সায় আছে।</item>
+        <item>আগে দেখেছ, তারপর চাল। আমি খেয়াল করেছি।</item>
+        <item>খুব বুদ্ধির কাজ। আমি বুঝি।</item>
+        <item>হাল ধরে আছ ঠিকঠাক।</item>
+        <item>বুঝেশুনে চাল। সায় দিলাম।</item>
+        <item>পরিপাটি।</item>
+        <item>দেয়ালে আরেকটা ইট।</item>
+        <item>শান্ত, আর ঠিক।</item>
+        <item>এতে কোনো দোষ নেই।</item>
+    </string-array>
+    <string-array name="hoot_fast">
+        <item>বাপরে, কী তাড়াতাড়ি!</item>
+        <item>পলক ফেলতেই শেষ।</item>
+        <item>হুট করে চাল! আমার নামে নাকি?</item>
+        <item>হাত কি মাথার আগে চলল?</item>
+        <item>কারও ট্রেন ধরার তাড়া আছে।</item>
+    </string-array>
+    <string-array name="hoot_slow">
+        <item>সবুরে মেওয়া ফলে।</item>
+        <item>একেই বলে ভাবা।</item>
+        <item>অপেক্ষা সার্থক।</item>
+        <item>তোমার ভাবনার শব্দ পাচ্ছিলাম।</item>
+        <item>ধৈর্য। প্যাঁচার সেরা বন্ধু।</item>
+    </string-array>
+    <string-array name="hoot_again">
+        <item>চলো আবার দেখি।</item>
+        <item>পেছনে টানো!</item>
+        <item>দ্বিতীয় সুযোগ। কাজে লাগাও।</item>
+        <item>এমন কিছু হয়ইনি।</item>
+        <item>কোন চাল? আমি কিছু দেখিনি।</item>
+    </string-array>
+    <string-array name="hoot_looking_back">
+        <item>ও হ্যাঁ, এটা মনে আছে।</item>
+        <item>স্মৃতির গলিতে একটু হাঁটা।</item>
+        <item>এখানে ওরা কী ভাবছিল?</item>
+        <item>পাতা উল্টে পেছনে।</item>
+        <item>আমি কোনো অবস্থান ভুলি না।</item>
+    </string-array>
+    <string-array name="hoot_on_call">
+        <item>দরকার হলে আছি।</item>
+        <item>শুধু দেখছি।</item>
+        <item>আমার ঠোঁট বন্ধ।</item>
+        <item>টুঁ শব্দটিও করব না।</item>
+        <item>শুধু চোখ, কোনো উপদেশ নেই।</item>
+        <item>পালকের মতো নিঃশব্দ।</item>
+        <item>তুমিই কর্তা।</item>
+    </string-array>
+    <string-array name="hoot_lab_start">
+        <item>যা খুশি করো। এখানে কিছু ভাঙে না।</item>
+        <item>শুধু ভাবনার জন্য একটা বোর্ড।</item>
+        <item>কী খেলতে ইচ্ছে করছিল তোমার?</item>
+        <item>এগোও, কৌতূহলী হও।</item>
+    </string-array>
+    <string-array name="hoot_lab_in_game">
+        <item>এমনটাই হয়েছিল।</item>
+        <item>আসল চালগুলো, একে একে।</item>
+        <item>যেখানে কিছু পরখ করতে চাও, সেখানে থামাও।</item>
+    </string-array>
+    <string-array name="hoot_lab_first">
+        <item>এবার আমরা নিজেদের গল্প লিখছি।</item>
+        <item>যদি এমন হতো? প্রশ্নটা আমার বড় প্রিয়।</item>
+        <item>এখানে পথ দুভাগ।</item>
+        <item>নতুন ডাল। বসার জন্য আমার প্রিয় জায়গা।</item>
+    </string-array>
+    <string-array name="hoot_lab_more_ideas">
+        <item>এখন বাছার সুযোগ আছে। কোনটার মুখোমুখি হতে চাইতে?</item>
+        <item>আরেকটা ভাবনা। মিলিয়ে দেখো।</item>
+        <item>গাছে আরেকটা ডাল।</item>
+        <item>ভালো। প্রথম ভাবনার প্রেমে পোড়ো না।</item>
+    </string-array>
+    <string-array name="hoot_lab_deep">
+        <item>এখনও সঙ্গে আছ? লম্বা ধারা কিন্তু।</item>
+        <item>এখন একদম ডালের আগায়।</item>
+        <item>আসল বোর্ডটা এখনও দেখতে পাচ্ছ?</item>
+        <item>লম্বা ধারায় ধারালো চোখ লাগে।</item>
+    </string-array>
+    <string-array name="hoot_lab_over">
+        <item>আর এখানেই সব শেষ হতো।</item>
+        <item>দাঁড়ি। তবে শুধু এখানেই।</item>
+        <item>গল্প এখানে ফুরোল।</item>
+    </string-array>
+    <string-array name="hoot_lab_asking">
+        <item>চুপ! মাছ ভাবছে।</item>
+        <item>Stockfish গুনছে। আমি শুনছি।</item>
+        <item>ওকে একটু সাঁতরাতে দাও।</item>
+    </string-array>
+    <string-array name="hoot_lab_engine_move">
+        <item>Stockfish-এর ভাবনা। এটা কী চায়?</item>
+        <item>এটা ওর পছন্দ কেন? চারপাশ দেখো।</item>
+        <item>একটু পেছন পেছন যাও। কোথায় নেয়?</item>
+        <item>মাছের চাল। তুমি খুঁজে পেতে?</item>
+    </string-array>
+    <string-array name="hoot_lab_holds">
+        <item>তোমার ভাবনা টিকেছে। Stockfish মাথা নাড়ছে।</item>
+        <item>এটা পরীক্ষায় পাস।</item>
+        <item>ভালো ভাবনা। মাছও তা-ই বলছে।</item>
+        <item>ভালো ভেবেছ। দাঁড়িয়ে আছে।</item>
+    </string-array>
+    <string-array name="hoot_lab_close">
+        <item>সেরা নয়, তবে খেলা যায়।</item>
+        <item>চলবে। আরও ধারালো কিছু আছে।</item>
+        <item>মোটেই খারাপ নয়। দেখো ওর পছন্দ কোনটা।</item>
+    </string-array>
+    <string-array name="hoot_lab_fails">
+        <item>এতে একটা ফুটো আছে। খুঁজে পাও?</item>
+        <item>Stockfish-এর কাছে জবাব আছে। ভালো করে দেখো।</item>
+        <item>চমৎকার ভাবনা, অন্য কোনো বোর্ডে।</item>
+        <item>আসল গেমের চেয়ে এখানে হওয়াই ভালো।</item>
+    </string-array>
+    <string-array name="hoot_joke">
+        <item>প্যাঁচা দাবায় এত ভালো কেন? মাথাভরা প্যাঁচ!</item>
+        <item>একবার পায়রার সঙ্গে খেলেছিলাম। সব ফেলে দিয়ে বকবকম।</item>
+        <item>বোড়েরা ছুটি চায় কেন? খেলতে খেলতে বোর!</item>
+        <item>আমার প্রিয় ওপেনিং? ইঁদুরের কৌটোটা।</item>
+        <item>গজ কোণে বসে কী করে? গজগজ!</item>
+        <item>সুড়সুড়ি লাগে! চোখ বোর্ডে রাখো।</item>
+        <item>বোড়ে গেছে মিষ্টির দোকানে। আর ফিরতে পারেনি।</item>
+        <item>মাথা ঘুরিয়ে আমি সব ফাইলই দেখতে পাই।</item>
+        <item>ঘোড়া দোকানে গেল। আড়াই কেজি ছাড়া কেনে না।</item>
+        <item>মা বললেন চাল আনতে। দিলাম e4।</item>
+        <item>নৌকা একটা গোপন কথা বলেছে। একদম সোজাসাপটা।</item>
+        <item>ব্যাংক রাজাকে ভয় দেখায় কী বলে? কিস্তি!</item>
+        <item>দাবার ঘড়িটা পালিয়েছে। হাতে অনেক সময় ছিল।</item>
+        <item>আমার প্রিয় ঘুঁটি? প্যাঁচা। দুঃখের কথা, কেউ বানায়নি।</item>
+        <item>মন্ত্রীকে রাস্তা জিজ্ঞেস করলাম। বললেন: সবদিকেই।</item>
+        <item>গজ পিছলে পড়ল কেন? ঘরটা সবে মোছা হয়েছিল।</item>
+    </string-array>
+</resources>

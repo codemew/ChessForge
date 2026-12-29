@@ -1,0 +1,111 @@
+# Endgames to play out against Stockfish, from the easiest to the hardest. "win" or "draw" is what the player has to reach.
+# "until" says when a win counts as reached: "mate", or "queen" once a pawn has become one and the rest is easy.
+# EndgamesTest has Stockfish play both sides, to see that each goal can be reached and that the first move matters.
+
+endgame two-rooks
+name দুই নৌকা
+at 8/8/8/3k4/8/8/8/R3K2R w - - 0 1
+goal win
+until mate
+how রাজাকে এক এক সারি করে পেছনে ঠেলো। একটা নৌকা পথ আটকায়, অন্যটা কিস্তি দেয়, তারপর তারা জায়গা বদলায়।
+
+endgame queen
+name রাজা আর মন্ত্রী
+at 8/8/8/4k3/8/8/8/3QK3 w - - 0 1
+goal win
+until mate
+how মন্ত্রী ঘোড়ার এক লাফ দূরে থেকে রাজাকে কিনারায় তাড়িয়ে নেয়। তারপর নিজের রাজাকে আনো। স্টেলমেট থেকে সাবধান।
+
+endgame pawn-front
+name আগে রাজা যাবে
+at 4k3/8/8/8/4K3/8/4P3/8 w - - 0 1
+goal win
+until queen
+how তোমার রাজাকে বোড়ের সামনে হাঁটতে হবে। তার দুঘর আগে যাও, আর অপোজিশন নাও।
+
+endgame rook
+name রাজা আর নৌকা
+at 8/8/8/4k3/8/8/8/R3K3 w - - 0 1
+goal win
+until mate
+how নৌকা দিয়ে একটা বাক্স বানাও আর তা ছোট করতে থাকো। রাজা সাহায্য করে। দুই রাজা মুখোমুখি হলে একটা কিস্তি ওদেরটাকে পেছনে ঠেলে।
+
+endgame hold-pawn
+name ড্র ধরে রাখো
+at 8/8/8/4k3/4P3/4K3/8/8 b - - 0 1
+goal draw
+how বোড়ের সামনে থাকো। পিছোতে হলে সোজা পেছনে যাও, যাতে অন্য রাজার মুখোমুখি হতে পারো।
+
+endgame rook-pawn
+name ভুল কোণ
+at 8/8/8/8/1k6/8/P7/K7 b - - 0 1
+goal draw
+how কিনারার বোড়ে হলে শুধু তার সামনের কোণে পৌঁছালেই চলে, কিংবা ওদের রাজাকে সেখানে আটকে দিলে।
+
+endgame outside
+name দূরের বোড়ে
+at 8/5pk1/6p1/1P6/8/6P1/5PK1/8 w - - 0 1
+goal win
+until queen
+how অন্যদের থেকে দূরের বোড়ে হলো টোপ। এক রাজা যখন তাকে সামলায়, অন্যজন বাকিদের খেয়ে ফেলে।
+
+endgame breakthrough
+name ভেদ করে যাওয়া
+at 6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+goal win
+until queen
+how তিনের বিরুদ্ধে তিন, আর রাজারা অনেক দূরে। তৃতীয়টাকে পার করতে দুটো বোড়ে ছেড়ে দাও।
+
+endgame queen-pawn
+name মন্ত্রী বনাম বোড়ে
+at 8/8/8/8/3Q2K1/8/1p6/1k6 w - - 0 1
+goal win
+until mate
+how কিস্তি দিতে থাকো, যতক্ষণ না রাজাকে নিজের বোড়ের সামনে দাঁড়াতে হয়। প্রতিবার সে দাঁড়ালে তোমার রাজাকে এক পা কাছে আনো।
+
+endgame lucena
+name সাঁকো বানাও
+at 1K1k4/1P6/8/8/8/8/r7/5R2 w - - 0 1
+goal win
+until queen
+how রাজাকে এক ফাইল দূরে তাড়াও, তারপর নৌকাকে চতুর্থ সারিতে রাখো। সে তোমার রাজাকে কিস্তি থেকে আড়াল করবে।
+
+endgame philidor
+name তৃতীয় সারি
+at 3k4/8/8/3KP3/8/r7/8/7R b - - 0 1
+goal draw
+how যে সারিতে সাদা রাজাকে ঢুকতে দেওয়া চলবে না, নৌকাকে সেখানেই রাখো। বোড়ে সেখানে পা দিলে দূরের কিনারায় যাও আর পেছন থেকে কিস্তি দাও।
+
+endgame bishops
+name দুই গজ
+at 8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1
+goal win
+until mate
+how পাশাপাশি দুই গজ মিলে একটা দেয়াল তোলে। তোমার রাজা অন্যটাকে কোণে ঠেলতে সাহায্য করে।
+
+endgame opposite
+name দুই রঙের গজ
+at 8/8/4k3/2b5/3PP3/4K3/8/5B2 b - - 0 1
+goal draw
+how তোমার গজ যে ঘরগুলোতে থাকে, অন্য গজ সেখানে কখনো পৌঁছাতে পারে না। বোড়েদের সেখানেই আটকাও, আর বসে থাকো।
+
+endgame rook-against-pawn
+name নৌকা বনাম বোড়ে
+at 8/8/8/8/1pk5/8/8/1K5R w - - 0 1
+goal win
+until queen
+how পা গোনো। তোমার রাজাকে ঘুরে বোড়ের পাশে আসতে হবে, নয়তো নৌকাকে অন্য রাজার পথ কাটতে হবে।
+
+endgame knight-pawns
+name বোড়েদের মাঝে ঘোড়া
+at 8/5kp1/5p1p/8/4N3/5KPP/5P2/8 w - - 0 1
+goal win
+until queen
+how একটা ঘুঁটি বেশি থাকলে তাড়া নেই। রাজা আর ঘোড়া মিলে বোড়েদের আক্রমণ করো, আর বোড়ে বদলাও শুধু যদি তোমার একটা থাকে।
+
+endgame bishop-knight
+name গজ আর ঘোড়া
+at 8/8/8/4k3/8/8/8/2B1K1N1 w - - 0 1
+goal win
+until mate
+how সহজ মাতগুলোর মধ্যে সবচেয়ে কঠিন। তাকে কিনারায় তাড়াও, তারপর কিনারা ধরে গজের রঙের কোণে।

@@ -24,6 +24,7 @@ import com.chessforge.coach.label
 import com.chessforge.coach.remedy
 import com.chessforge.coach.rememberCoachWriter
 import com.chessforge.coach.retold
+import com.chessforge.coach.spokenOpening
 import com.chessforge.design.Meaning
 import com.chessforge.design.Mood
 import com.chessforge.game.Coaching
@@ -302,7 +303,8 @@ private fun turningPoints(found: GameReview, side: Side?): List<MoveReview> =
 /** What was played in the opening, and from where on the players had to think for themselves. */
 @Composable
 private fun openingLine(ui: GameUiState, review: ReviewUi): List<String> {
-    val (name, plies) = review.opening ?: return emptyList()
+    val (book, plies) = review.opening ?: return emptyList()
+    val name = spokenOpening(book)
     val next = plies + 1
     if (next > ui.game.plies.size) return listOf(stringResource(R.string.play_review_opening, name))
     return listOf(stringResource(R.string.play_review_opening_left, name, moveNumber(next, ui.game.start.sideToMove, ui.game.start.fullmoveNumber)))

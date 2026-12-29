@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ChessForge</string>
+    <string name="nav_play">খেলা</string>
+    <string name="nav_learn">শেখা</string>
+    <string name="nav_train">অনুশীলন</string>
+    <string name="nav_games">গেম</string>
+    <string name="nav_you">তুমি</string>
+    <string name="share_title">গেম শেয়ার করো</string>
+    <string name="export_file_name">chessforge-games.pgn</string>
+    <plurals name="export_done">
+        <item quantity="one">%1$dটি গেম এক্সপোর্ট হয়েছে</item>
+        <item quantity="other">%1$dটি গেম এক্সপোর্ট হয়েছে</item>
+    </plurals>
+    <string name="export_none">এক্সপোর্ট করার মতো কোনো গেম এখনও নেই</string>
+    <string name="import_label">ChessForge-এ আনো</string>
+    <string name="import_drop">গেমগুলো আনতে এখানে ছেড়ে দাও</string>
+    <string name="import_failed">ফাইল বাছাই করার মতো কোনো অ্যাপ এই ডিভাইসে নেই।</string>
+    <string name="export_failed">ফাইলটি লেখা গেল না। অন্য কোনো জায়গায় চেষ্টা করো।</string>
+    <string name="backup_file_name">chessforge-%1$s.zip</string>
+    <string name="backup_done">সংরক্ষিত হয়েছে: %1$s</string>
+    <string name="backup_contents">%1$s, %2$s, %3$s</string>
+    <plurals name="backup_games">
+        <item quantity="one">%dটি গেম</item>
+        <item quantity="other">%dটি গেম</item>
+    </plurals>
+    <plurals name="backup_lessons">
+        <item quantity="one">%dটি পাঠ</item>
+        <item quantity="other">%dটি পাঠ</item>
+    </plurals>
+    <plurals name="backup_entries">
+        <item quantity="one">ডায়েরির %dটি লেখা</item>
+        <item quantity="other">ডায়েরির %dটি লেখা</item>
+    </plurals>
+    <string name="restore_title">সবকিছু বদলে দেবে?</string>
+    <string name="restore_detail">ফাইলটি %1$s তারিখের, এতে আছে %2$s। এই ডিভাইসের সব গেম, পাঠ, ডায়েরি আর সেটিংসের জায়গায় এগুলো বসবে।</string>
+    <string name="restore_confirm">বদলে দাও</string>
+    <string name="restore_cancel">যা আছে তা-ই থাক</string>
+    <string name="restore_done">সবকিছু ফিরে এসেছে</string>
+    <string name="restore_unreadable">এটি ChessForge-এর ব্যাকআপ নয়, কিংবা ফাইলটি নষ্ট। কিছুই বদলানো হয়নি।</string>
+    <string name="restore_newer">এই ব্যাকআপটি ChessForge-এর আরও নতুন সংস্করণের। আগে অ্যাপটি আপডেট করো। কিছুই বদলানো হয়নি।</string>
+    <string name="restore_failed">ব্যাকআপটি ফেরানো গেল না। কিছুই বদলানো হয়নি।</string>
+    <string name="keys_game">বোর্ডে</string>
+    <string name="keys_square">তীরচিহ্নের কি দিয়ে কোনো ঘরে যাও</string>
+    <string name="keys_choose">ঘুঁটি তোলো বা নামাও</string>
+    <string name="keys_cancel">ঘুঁটি ছেড়ে দাও</string>
+    <string name="keys_undo">চাল ফেরত নাও</string>
+    <string name="keys_redo">আবার চালটি দাও</string>
+    <string name="keys_earlier">আগের চাল</string>
+    <string name="keys_later">পরের চাল</string>
+    <string name="keys_first">গেমের শুরু</string>
+    <string name="keys_last">সর্বশেষ চাল</string>
+    <string name="keys_hint">ইঙ্গিত চাও</string>
+    <string name="keys_flip">বোর্ড ঘোরাও</string>
+</resources>

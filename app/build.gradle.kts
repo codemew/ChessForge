@@ -41,6 +41,9 @@ android {
         include("arm64-v8a", "x86_64")
     }
 
+    // The language is chosen in the app, so a store must not leave out the one that the device does not speak.
+    bundle.language.enableSplit = false
+
     packaging {
         // Stockfish is a program, not a library. Android only runs programs from the directory it extracts
         // native libraries to, so extraction must stay on.
@@ -80,6 +83,7 @@ dependencies {
     baselineProfile(projects.benchmark)
 
     testImplementation(projects.core.engine)
+    testImplementation(projects.ui.testing)
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_kind">এই ডিভাইসে রাখা</string>
+    <string name="library_title">গেম</string>
+    <string name="library_empty">তোমার খেলা গেমগুলো এখানে থাকে, যাতে আবার ফিরে আসতে বা শেয়ার করতে পারো।</string>
+    <string name="library_unfinished">অসমাপ্ত</string>
+    <plurals name="library_details">
+        <item quantity="one">%1$dটি চাল, %2$s</item>
+        <item quantity="other">%1$dটি চাল, %2$s</item>
+    </plurals>
+    <string name="library_more">গেমের বিকল্প</string>
+    <string name="library_share">শেয়ার করো (PGN)</string>
+    <string name="library_delete">মুছে ফেলো</string>
+    <string name="library_deleted">গেম মুছে ফেলা হয়েছে</string>
+    <string name="library_undo">ফেরাও</string>
+    <string name="library_import">গেম আনো</string>
+    <string name="library_import_file">ফাইল খোলো</string>
+    <string name="library_import_file_detail">একটি বা অনেক গেমের PGN ফাইল</string>
+    <string name="library_import_paste">পেস্ট করো</string>
+    <string name="library_import_paste_detail">অন্য কোথাও থেকে কপি করা গেম</string>
+    <string name="library_import_hint">বেশিরভাগ দাবার ওয়েবসাইট আর প্রোগ্রাম গেম PGN হিসেবে সংরক্ষণ করতে পারে। অন্য অ্যাপ থেকে সরাসরি ChessForge-এ শেয়ারও করতে পারো।</string>
+    <string name="library_import_nothing">এতে কোনো দাবার গেম নেই। দেখতে এমন হওয়ার কথা: 1. e4 e5 2. Nf3 Nc6</string>
+    <plurals name="library_import_found">
+        <item quantity="one">%dটি গেম পাওয়া গেছে</item>
+        <item quantity="other">%dটি গেম পাওয়া গেছে</item>
+    </plurals>
+    <plurals name="library_import_moves">
+        <item quantity="one">%dটি চাল</item>
+        <item quantity="other">%dটি চাল</item>
+    </plurals>
+    <plurals name="library_import_more">
+        <item quantity="one">আর আরও %dটি</item>
+        <item quantity="other">আর আরও %dটি</item>
+    </plurals>
+    <string name="library_import_problem">%1$d নম্বর চাল, “%2$s”, দেওয়া সম্ভব নয়। তার আগ পর্যন্ত গেমটি রাখা হলো।</string>
+    <string name="library_import_no_start">শুরুর অবস্থানটি পড়া যাচ্ছে না।</string>
+    <plurals name="library_import_broken">
+        <item quantity="one">এর মধ্যে %dটি মাঝপথে থেমে গেছে, কারণ তার একটি চাল দেওয়া সম্ভব নয়।</item>
+        <item quantity="other">এর মধ্যে %dটি মাঝপথে থেমে গেছে, কারণ সেগুলোর একটি চাল দেওয়া সম্ভব নয়।</item>
+    </plurals>
+    <string name="library_import_who">এর মধ্যে তুমি কে?</string>
+    <string name="library_import_nobody">কেউ না</string>
+    <string name="library_import_who_detail">গেম পর্যালোচনার পর তোমার নিজের চালগুলো তোমার শক্তি, অভ্যাস আর অনুশীলনের হিসাবে ধরা হয়। অন্যদের গেম ধরা হয় না।</string>
+    <plurals name="library_import_go">
+        <item quantity="one">%dটি গেম আনো</item>
+        <item quantity="other">%dটি গেম আনো</item>
+    </plurals>
+    <string name="library_back">পেছনে</string>
+</resources>

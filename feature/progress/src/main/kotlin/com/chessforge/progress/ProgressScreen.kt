@@ -61,6 +61,7 @@ import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
+import com.chessforge.design.digits
 import com.chessforge.design.forge
 import com.chessforge.learn.detail
 import com.chessforge.learn.label
@@ -369,7 +370,7 @@ private fun Step(art: Art, title: String, detail: String, task: Task, onClick: (
 private fun Overall(player: PlayerModel, rating: Rating?) = SectionCard(stringResource(R.string.progress_overall), art = Art.CHART, background = MaterialTheme.forge.spotlight) {
     val estimate = player.overall.estimate
     if (estimate != null) {
-        if (estimate.isTelling) Text("${estimate.shown.first}–${estimate.shown.last}", style = MaterialTheme.typography.displaySmall)
+        if (estimate.isTelling) Text("${digits(estimate.shown.first)}–${digits(estimate.shown.last)}", style = MaterialTheme.typography.displaySmall)
         Text(strength(estimate), style = MaterialTheme.typography.titleMedium)
         Range(estimate)
         Quiet(stringResource(R.string.progress_strength_detail, estimate.shown.first, estimate.shown.last))

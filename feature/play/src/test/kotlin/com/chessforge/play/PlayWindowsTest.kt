@@ -22,9 +22,10 @@ import com.chessforge.game.GameMode
 import com.chessforge.game.Seating
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
-import com.chessforge.knowledge.NamedVariation
+import com.chessforge.knowledge.OpeningNames
 import com.chessforge.knowledge.Trap
 import com.chessforge.knowledge.Traps
+import com.chessforge.knowledge.Variations
 import com.chessforge.play.TestGames.back
 import com.chessforge.testing.Window
 import com.chessforge.testing.Windows
@@ -37,6 +38,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 /** Games and exercises in every window. */
 abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
 
+    override val given = listOf("Ann", "Ben")
     override fun isLight(situation: String) = situation == "middlegame" || situation.startsWith("hint") || situation.startsWith("review")
 
     override fun isPictured(situation: String) =
@@ -120,6 +122,9 @@ class WindowsGameTest(window: Window) : PlayWindowsTest(window) {
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
+    /** The one that Hoot has most to say about. Signs above, below and beside a letter take no room of their own. */
+    private val longest = Variations.load(window.language).run { OpeningNames.instance.all.mapNotNull { enteredWith(listOf(it)) } }
+        .maxBy { it.remark.orEmpty().replace(Regex("\\p{M}"), "").length }
     private val coached = mapOf(
         "hint 1" to TestGames.hint(1),
         "hint 2" to TestGames.hint(2),
@@ -131,7 +136,7 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
         "their turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O"), TestGames.computer.copy(coaching = Coaching.MISTAKES), ComputerStatus.THINKING),
         "your turn" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 Bxf2 Rxf2 Ng4 h3 Nxf2"), TestGames.computer.copy(coaching = Coaching.LIVELY)),
         "famous variation" to TestGames.ui(TestGames.game("d4 f5 c4 Nf6 g3 e6 Bg2 Be7 Nf3 O-O O-O d5"), TestGames.computer.copy(coaching = Coaching.LIVELY))
-            .copy(noticed = Noticed(12, NamedVariation("Stonewall Variation", "The Stonewall. Pawns like bricks, and a lonely bishop behind them."))),
+            .copy(noticed = Noticed(12, longest)),
         "aim" to TestGames.ui(mode = TestGames.computer.copy(coaching = Coaching.LIVELY, style = Style.TRAPPER)).copy(aim = Cause.LEFT_LOOSE),
         "asleep" to TestGames.ui(TestGames.game("e4 e5 Nf3 Nc6")),
     )
@@ -149,7 +154,7 @@ class WindowsCoachTest(window: Window) : PlayWindowsTest(window) {
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class WindowsTalkTest(window: Window) : PlayWindowsTest(window) {
     @Test
-    fun `whatever the teacher says finds room in every window`() = visit(TestGames.talk)
+    fun `whatever the teacher says finds room in every window`() = visit(TestGames.talk(window.language))
 
     companion object {
         @JvmStatic
@@ -201,7 +206,7 @@ class WindowsResultTest(window: Window) : PlayWindowsTest(window) {
 
     @Test
     fun `a lost game with a trap in it fits`() {
-        val trap = Traps.load().find("legals-mate")!!
+        val trap = Traps.load(window.language).find("legals-mate")!!
         val game = trap.moves.fold(Game.new(), Game::play)
         end("trapped", TestGames.computer.copy(humanSide = Side.BLACK, style = Style.TRAPPER, coaching = Coaching.LIVELY), game.back(1), game, trap)
     }

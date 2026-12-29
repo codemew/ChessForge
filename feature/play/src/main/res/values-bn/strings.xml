@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "ImpliedQuantity" is ignored where the number stands beside the word. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="play_you">তুমি</string>
+    <string name="play_white">সাদা</string>
+    <string name="play_black">কালো</string>
+    <string name="play_title_computer">%1$s, লেভেল %2$d</string>
+    <string name="play_title_two_players">%1$s আর %2$s</string>
+    <string name="play_title_imported">%1$s – %2$s</string>
+    <string name="play_kind_imported">আনা গেম</string>
+    <string name="play_status_breaks_off">লেখা চাল এখানেই শেষ</string>
+    <string name="play_result_white_only">সাদা জিতেছে</string>
+    <string name="play_result_black_only">কালো জিতেছে</string>
+    <string name="play_kind_training">অনুশীলনের গেম</string>
+    <string name="play_kind_serious">সিরিয়াস গেম</string>
+    <string name="play_kind_style">%1$s · %2$s</string>
+    <string name="play_ambush">এখানে কিছু একটা ওত পেতে আছে</string>
+    <string name="play_ambush_detail">একটা চাল দেখতে স্বাভাবিক, কিন্তু তাতে হার। ভালো চালও আছে। ওরা কী চাইছে?</string>
+    <string name="play_ambush_opening">তোমার ওপেনিং খেলো। পথে কোথাও একটা ফাঁদ তোমার অপেক্ষায় আছে।</string>
+    <string name="play_ambush_sprung">এটাই ছিল চোরাফাঁদ</string>
+    <string name="play_ambush_sprung_theme">তুমি তাতে পা দিয়েছ। এর পেছনের ভাবনা: %1$s।</string>
+    <string name="play_ambush_sprung_opening">তুমি সোজা গিয়ে ফাঁদে পড়েছ। চাল ফেরত নাও আর অন্য পথ খোঁজো।</string>
+    <string name="play_ambush_remember">খাওয়া বা কিস্তি দেওয়ার আগে ভাবো, এরপর ওরা কী করতে পারে। এই একটা প্রশ্নেই প্রায় সব চোরাফাঁদ ধরা পড়ে।</string>
+    <string name="play_ambush_practise">এটা ঝালাও</string>
+    <string name="play_ambush_avoided">পাশ কাটিয়ে গেছ</string>
+    <string name="play_ambush_avoided_theme">স্বাভাবিক চালটার জন্য কিছু একটা বসে ছিল: %1$s। এবার গেমটা জেতো।</string>
+    <string name="play_ambush_avoided_opening">ফাঁদ পাতা ছিল, তুমি ছুঁয়েও দেখোনি। এবার গেমটা জেতো।</string>
+    <string name="play_what_if">যদি এমন হতো?</string>
+    <string name="play_write">ডায়েরিতে লেখো</string>
+    <string name="play_you_wrote">তুমি লিখেছিলে: “%1$s”</string>
+    <string name="play_decide_again">আবার সিদ্ধান্ত নাও</string>
+    <string name="play_decide_title">এবার কী?</string>
+    <string name="play_decide_task">এবার চাল দেবে %1$s। এই মুহূর্তটা গুরুত্বপূর্ণ ছিল। এবার কী খেলবে?</string>
+    <string name="play_decide_nothing">এই গেমে এমন কোনো সিদ্ধান্ত ছিল না, যা আরেকবার ভেবে দেখার মতো।</string>
+    <plurals name="play_decide_result">
+        <item quantity="one">এবার %2$dটির মধ্যে %1$dটি নিজেই খুঁজে পেয়েছ।</item>
+        <item quantity="other">এবার %2$dটির মধ্যে %1$dটি নিজেই খুঁজে পেয়েছ।</item>
+    </plurals>
+    <string name="play_similar">এমন আরও</string>
+    <string name="play_about_opponent">%1$s সম্পর্কে: %2$s</string>
+    <string name="play_aim">তোমার লক্ষ্য: %1$s</string>
+    <string name="play_hint_habit">প্রায় প্রতি চালেই তুমি জিজ্ঞেস করছ। পরেরটা একা চেষ্টা করো, আমি অন্যদিকে তাকিয়ে থাকব।</string>
+    <string name="play_review_learn">এ নিয়ে একটা পাঠ</string>
+    <string name="play_review_sound_both">ভালো চাল: সাদা %2$dটির মধ্যে %1$dটি, কালো %4$dটির মধ্যে %3$dটি।</string>
+    <string name="play_review_opening">ওপেনিং: %1$s।</string>
+    <string name="play_review_opening_left">ওপেনিং: %1$s। %2$s চাল থেকে সবকিছু ছিল খেলোয়াড়দের হাতে।</string>
+    <string name="play_kind_two_players">দুজন খেলোয়াড়</string>
+    <plurals name="play_minutes">
+        <item quantity="one">%1$d মিনিট</item>
+        <item quantity="other">%1$d মিনিট</item>
+    </plurals>
+    <string name="play_minutes_and_seconds">%1$s + %2$d সে.</string>
+    <string name="play_name_pip">পিপ</string>
+    <string name="play_name_clover">ক্লোভার</string>
+    <string name="play_name_bramble">ব্র্যাম্বল</string>
+    <string name="play_name_miso">মিসো</string>
+    <string name="play_name_reynard">রেনার্ড</string>
+    <string name="play_name_ash">অ্যাশ</string>
+    <string name="play_name_talon">ট্যালন</string>
+    <string name="play_name_saber">সেবার</string>
+    <string name="play_name_sage">সেজ</string>
+    <string name="play_name_stockfish">Stockfish</string>
+    <string name="play_name_twin">তোমার যমজ</string>
+    <string name="play_greeting_twin">তুমি যা খেলো, আমিও তা-ই খেলি।</string>
+    <string name="play_greeting_pip">চলো খেলি!</string>
+    <string name="play_greeting_clover">লাফিয়ে চলো!</string>
+    <string name="play_greeting_bramble">কাঁটা থেকে সাবধান।</string>
+    <string name="play_greeting_miso">আমি কিন্তু দেখছি তোমাকে।</string>
+    <string name="play_greeting_reynard">ধরো দেখি আমাকে।</string>
+    <string name="play_greeting_ash">তুমি তৈরি হলেই শুরু।</string>
+    <string name="play_greeting_talon">পুরো বোর্ড আমার নজরে।</string>
+    <string name="play_greeting_saber">সাবধানে কিন্তু।</string>
+    <string name="play_greeting_sage">সময় নিয়ে খেলো।</string>
+    <string name="play_greeting_stockfish">কোনো ছাড় নেই।</string>
+    <string name="play_teacher">প্রফেসর হুট</string>
+    <string name="play_asleep">ঘুমোচ্ছেন। জাগাতে ছোঁও।</string>
+    <string name="play_wake">প্রফেসর হুটকে জাগাও</string>
+    <string name="play_greeting_hints">ইঙ্গিত চাইলে আমি আছি। নইলে চুপ করে থাকব।</string>
+    <string name="play_greeting_mistakes">যেমন খুশি খেলো। ভুলে গেম হাতছাড়া হওয়ার আগে আমি বলে দেব।</string>
+    <string name="play_greeting_lively">যেমন খুশি খেলো। ভুল হলে থামাব, আর মাঝেমধ্যে দু-একটা কথা বলব।</string>
+    <string name="play_greeting_everything">প্রতিটা চালেই ভাবার মতো কিছু বলব, ছোট ভুলেও মুখ খুলব।</string>
+    <string name="play_status_your_move">তোমার চাল</string>
+    <string name="play_status_your_move_check">তুমি কিস্তিতে আছ</string>
+    <string name="play_status_thinking">%1$s ভাবছে</string>
+    <string name="play_status_engine_stopped">Stockfish থেমে গেছে</string>
+    <string name="play_status_to_move">এবার চাল দেবে %1$s</string>
+    <string name="play_status_to_move_check">%1$s কিস্তিতে আছে</string>
+    <string name="play_status_viewing">ফিরে দেখা: চাল %1$s</string>
+    <string name="play_status_viewing_start">ফিরে দেখা: শুরুর অবস্থান</string>
+    <string name="play_status_you_won">তুমি জিতেছ</string>
+    <string name="play_status_player_won">%1$s জিতেছে</string>
+    <string name="play_status_draw">ড্র</string>
+    <string name="play_result_white">সাদার জয়, %1$s</string>
+    <string name="play_result_black">কালোর জয়, %1$s</string>
+    <string name="play_result_draw">ড্র, %1$s</string>
+    <string name="play_reason_checkmate">কিস্তিমাতে</string>
+    <string name="play_reason_resignation">প্রতিপক্ষ হার মানায়</string>
+    <string name="play_reason_stalemate">স্টেলমেটে</string>
+    <string name="play_reason_material">কোনো পক্ষই মাত করতে পারবে না বলে</string>
+    <string name="play_reason_threefold">একই অবস্থান তিনবার হওয়ায়</string>
+    <string name="play_reason_fivefold">একই অবস্থান পাঁচবার হওয়ায়</string>
+    <string name="play_reason_fifty">পঞ্চাশ চালের নিয়মে</string>
+    <string name="play_reason_seventy_five">পঁচাত্তর চালের নিয়মে</string>
+    <string name="play_reason_agreement">দুপক্ষের সম্মতিতে</string>
+    <string name="play_reason_time">সময় ফুরিয়ে যাওয়ায়</string>
+    <string name="play_result_draw_on_time">সময় শেষ, কিন্তু একলা রাজা মাত করতে পারে না, তাই ড্র</string>
+    <string name="play_notice_threefold">এই অবস্থান তিনবার এসেছে। যে কোনো খেলোয়াড় ড্র দাবি করতে পারে।</string>
+    <string name="play_notice_fifty">পঞ্চাশ চালে কিছু খাওয়া হয়নি, বোড়েও নড়েনি। যে কোনো খেলোয়াড় ড্র দাবি করতে পারে।</string>
+    <string name="play_notice_engine">চাল দেওয়ার আগেই Stockfish থেমে গেছে। তোমার গেম নিরাপদ আছে।</string>
+    <string name="play_notice_save_title">সংরক্ষণ হয়নি</string>
+    <string name="play_notice_save">গেমটি সংরক্ষণ করা যাচ্ছে না। রাখতে চাইলে ডিভাইসে কিছু জায়গা খালি করো।</string>
+    <string name="play_claim_draw">ড্র দাবি করো</string>
+    <string name="play_try_again">আবার চেষ্টা করো</string>
+    <string name="play_play_again">আবার খেলো</string>
+    <string name="play_leave">পেছনে</string>
+    <string name="play_undo">চাল ফেরত নাও</string>
+    <string name="play_redo">আবার চালটি দাও</string>
+    <string name="play_flip">বোর্ড ঘোরাও</string>
+    <string name="play_hide_pieces">চোখ বেঁধে খেলো</string>
+    <string name="play_show_pieces">ঘুঁটি দেখাও</string>
+    <string name="play_first">শুরুতে যাও</string>
+    <string name="play_previous">আগের চাল</string>
+    <string name="play_next">পরের চাল</string>
+    <string name="play_last">সর্বশেষ চালে যাও</string>
+    <string name="play_more">আরও বিকল্প</string>
+    <string name="play_draw">ড্র</string>
+    <string name="play_clock">%1$d মিনিট %2$d সেকেন্ড বাকি</string>
+    <string name="play_look_at_board">বোর্ড দেখো</string>
+    <string name="play_go_home">প্রথম পাতা</string>
+    <string name="play_captures">খাওয়া</string>
+    <string name="play_checks">কিস্তি</string>
+    <string name="play_resign">হার মানো</string>
+    <string name="play_agree_draw">ড্র মেনে নাও</string>
+    <string name="play_share">গেম শেয়ার করো (PGN)</string>
+    <string name="play_moves">চাল</string>
+    <string name="play_show_moves">সব চাল দেখাও</string>
+    <string name="play_no_moves">খেলার সঙ্গে সঙ্গে চালগুলো এখানে আসবে।</string>
+    <string name="play_return_live">গেমে ফেরো</string>
+    <string name="play_captured">খাওয়া হয়েছে: %1$s</string>
+    <plurals name="play_pawns">
+        <item quantity="one">%1$dটি বোড়ে</item>
+        <item quantity="other">%1$dটি বোড়ে</item>
+    </plurals>
+    <plurals name="play_knights">
+        <item quantity="one">%1$dটি ঘোড়া</item>
+        <item quantity="other">%1$dটি ঘোড়া</item>
+    </plurals>
+    <plurals name="play_bishops">
+        <item quantity="one">%1$dটি গজ</item>
+        <item quantity="other">%1$dটি গজ</item>
+    </plurals>
+    <plurals name="play_rooks">
+        <item quantity="one">%1$dটি নৌকা</item>
+        <item quantity="other">%1$dটি নৌকা</item>
+    </plurals>
+    <plurals name="play_queens">
+        <item quantity="one">%1$dটি মন্ত্রী</item>
+        <item quantity="other">%1$dটি মন্ত্রী</item>
+    </plurals>
+    <string name="play_to_move">চাল দেবে</string>
+    <string name="play_resign_title">এই গেমে হার মানবে?</string>
+    <string name="play_resign_computer">বিজয়ী হিসেবে লেখা হবে: %1$s।</string>
+    <string name="play_resign_local">এবার চাল দেওয়ার কথা যার, সেই %1$s হার মেনেছে বলে লেখা হবে।</string>
+    <string name="play_draw_title">দুজন খেলোয়াড়ই কি ড্র-তে রাজি?</string>
+    <string name="play_draw_body">গেমটি ড্র হিসেবে শেষ হবে।</string>
+    <string name="play_keep_playing">খেলা চলুক</string>
+    <string name="play_agree">রাজি</string>
+    <string name="play_offer_draw">ড্র-এর প্রস্তাব দাও</string>
+    <string name="play_offer_title">ড্র-এর প্রস্তাব দেবে?</string>
+    <string name="play_offer_body">%1$s অবস্থানটা দেখে সিদ্ধান্ত নেবে।</string>
+    <string name="play_offer">প্রস্তাব দাও</string>
+    <string name="play_offer_asked">%1$s ড্র নিয়ে ভাবছে…</string>
+    <string name="play_offer_declined">%1$s খেলা চালিয়ে যেতে চায়।</string>
+    <string name="play_offer_declined_detail">পাঁচ চাল পর আবার জিজ্ঞেস করতে পারো।</string>
+    <string name="play_unavailable">গেমটি খোলা যাচ্ছে না। হয়তো মুছে ফেলা হয়েছে।</string>
+    <string name="play_home_kind">তোমার দাবার পাঠশালা</string>
+    <string name="play_home_title">ChessForge</string>
+    <string name="play_home_strength">খেলার শক্তি</string>
+    <string name="play_home_strength_open">এখনও তোমাকে চিনছি</string>
+    <string name="play_home_strength_detail">কম্পিউটারের সঙ্গে খেলো আর গেমগুলো ফিরে দেখো। এখানকার সবকিছু আসে তোমার নিজের চাল থেকে।</string>
+    <string name="play_home_show_progress">কীসের ভিত্তিতে, দেখাও</string>
+    <string name="play_home_sound">তোমার %1$d%% চাল ভালো</string>
+    <plurals name="play_home_needed">
+        <item quantity="one">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
+        <item quantity="other">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
+    </plurals>
+    <plurals name="play_home_games" tools:ignore="ImpliedQuantity">
+        <item quantity="one">গেম</item>
+        <item quantity="other">গেম</item>
+    </plurals>
+    <string name="play_home_solved">সমাধান</string>
+    <string name="play_home_mastered">আয়ত্তে</string>
+    <string name="play_home_today">আজ</string>
+    <string name="play_home_opponents">প্রতিপক্ষ</string>
+    <string name="play_home_friends">বন্ধু</string>
+    <string name="play_home_unfinished">অসমাপ্ত গেম</string>
+    <string name="play_home_continue">চালিয়ে যাও</string>
+    <string name="play_home_new">নতুন গেম</string>
+    <string name="play_home_computer">কম্পিউটারের সঙ্গে খেলো</string>
+    <string name="play_home_first_opponent">প্রথম প্রতিপক্ষ হিসেবে মানানসই</string>
+    <string name="play_home_score">জয় %1$d, ড্র %2$d, হার %3$d</string>
+    <string name="play_home_opponents_detail">এখানে সবাই আসলে Stockfish ইঞ্জিন, একেক লেভেলে সংযত রাখা। প্রায় সমান ভালো চালগুলোর মধ্যে কোনটা বাছা হবে, খেলার ধরন শুধু সেটাই ঠিক করে।</string>
+    <string name="play_home_practice_kind">অনুশীলন</string>
+    <string name="play_home_practice">নিজের ভুলগুলো ঝালাও</string>
+    <plurals name="play_home_practice_detail">
+        <item quantity="one">তোমার গেমের %dটি অবস্থান অপেক্ষায় আছে</item>
+        <item quantity="other">তোমার গেমের %dটি অবস্থান অপেক্ষায় আছে</item>
+    </plurals>
+    <string name="play_home_academy">অ্যাকাডেমি · %s</string>
+    <string name="play_home_review">গেমগুলো ফিরে দেখো</string>
+    <plurals name="play_home_review_detail">
+        <item quantity="one">শেষ হওয়া %dটি গেম এখনও দেখা হয়নি</item>
+        <item quantity="other">শেষ হওয়া %dটি গেম এখনও দেখা হয়নি</item>
+    </plurals>
+    <string name="play_home_two_kind">এক ডিভাইস, দুজন</string>
+    <string name="play_home_two">বন্ধুর সঙ্গে খেলো</string>
+    <string name="play_home_two_detail">ঘড়িসহ বা ঘড়ি ছাড়া। ইঙ্গিত নেই, ইঞ্জিন নেই।</string>
+    <string name="play_home_board">তোমার গেমের অবস্থান: %1$s</string>
+    <plurals name="play_home_moves">
+        <item quantity="one">%1$dটি চাল দেওয়া হয়েছে</item>
+        <item quantity="other">%1$dটি চাল দেওয়া হয়েছে</item>
+    </plurals>
+    <string name="play_setup_opponent">প্রতিপক্ষ বাছো</string>
+    <string name="play_setup_play">%1$s বনাম তুমি</string>
+    <string name="play_setup_clock">ঘড়ি</string>
+    <string name="play_setup_no_clock">ঘড়ি নেই</string>
+    <string name="play_setup_no_clock_detail">যত খুশি সময় নাও। চাল ফেরত নেওয়া যাবে।</string>
+    <string name="play_setup_clock_detail">প্রত্যেকের জন্য, পুরো গেমে</string>
+    <string name="play_setup_increment_detail">প্রত্যেকের জন্য, আর প্রতি চালে আরও একটু</string>
+    <string name="play_style_universal">অলরাউন্ডার</string>
+    <string name="play_style_universal_detail">অবস্থান যা চায়, তা-ই খেলে।</string>
+    <string name="play_style_materialist">সংগ্রাহক</string>
+    <string name="play_style_materialist_detail">যা ফেলে রাখবে, তা-ই তুলে নেবে। সবকিছু পাহারায় রাখো।</string>
+    <string name="play_style_attacker">আক্রমণকারী</string>
+    <string name="play_style_attacker_detail">সোজা তোমার রাজার দিকে আসে। আগেভাগে ক্যাসলিং করো, আর আক্রমণকারীদের গুনে রাখো।</string>
+    <string name="play_style_defender">রক্ষক</string>
+    <string name="play_style_defender_detail">দেয়াল তুলে অপেক্ষা করে। দরজায় ঘা দেওয়ার আগে সব ঘুঁটি নিয়ে এসো।</string>
+    <string name="play_style_hunter">শিকারি</string>
+    <string name="play_style_hunter_detail">ফর্ক, পিন আর অরক্ষিত ঘুঁটি খোঁজে। চাল দেওয়ার আগে দুবার দেখো।</string>
+    <string name="play_style_initiative">তাড়াবাজ</string>
+    <string name="play_style_initiative_detail">একের পর এক হুমকি দেয়। এমন চালে জবাব দাও, যাতে তোমারও লাভ হয়।</string>
+    <string name="play_style_gambiteer">জুয়াড়ি</string>
+    <string name="play_style_gambiteer_detail">দ্রুত শুরুর জন্য বোড়ে বিলিয়ে দেয়। নিয়ে নাও, তবে সময় থাকতে একটা ফেরত দাও।</string>
+    <string name="play_style_trapper">ফন্দিবাজ</string>
+    <string name="play_style_trapper_detail">ফাঁদ পাতে। কিছু একটা মুফতে মনে হলে ভাবো, কেন।</string>
+    <string name="play_style_endgame">সমাপ্তিকারী</string>
+    <string name="play_style_endgame_detail">সব বদলাবদলি করে এন্ডগেমের ভরসায় থাকে। তোমার বোড়েদের সুস্থ রাখো।</string>
+    <string name="play_style_positional">নির্মাতা</string>
+    <string name="play_style_positional_detail">ভালো ঘর, সুস্থ বোড়ে, কোনো তাড়া নেই। তোমার একটা পরিকল্পনা লাগবে।</string>
+    <string name="play_style_counterattacker">পাল্টাঘাতি</string>
+    <string name="play_style_counterattacker_detail">তোমাকে আসতে দেয়, তারপর পাল্টা মারে। তৈরি না হয়ে আক্রমণ কোরো না।</string>
+    <string name="play_style_squeezer">চাপদাতা</string>
+    <string name="play_style_squeezer_detail">চালে চালে তোমার জায়গা কেড়ে নেয়। বদলাবদলি আর বোড়ের ধাক্কা তোমাকে মুক্ত করবে।</string>
+    <string name="play_style_twin">তোমার যমজ</string>
+    <string name="play_style_twin_detail">তোমার ওপেনিং খেলে, তোমার অভ্যাসে, আর ভুলও করে তোমার মতোই।</string>
+    <string name="play_setup_style">খেলার ধরন</string>
+    <string name="play_experience">তুমি কেমন খেলো?</string>
+    <string name="play_experience_new">দাবায় আমি নতুন</string>
+    <string name="play_experience_rules">ঘুঁটি কীভাবে চলে জানি</string>
+    <string name="play_experience_sometimes">মাঝেমধ্যে খেলি</string>
+    <string name="play_experience_often">অনেক খেলি, কিংবা ক্লাবে খেলি</string>
+    <string name="play_experience_detail">এতে শুধু তোমার প্রথম প্রতিপক্ষ ঠিক হয়। এরপর তোমার ফলাফলই ঠিক করবে।</string>
+    <string name="play_setup_beaten">হারিয়েছ</string>
+    <string name="play_setup_style_value">লেভেল %1$d · %2$s</string>
+    <string name="play_setup_opening">ওপেনিং</string>
+    <string name="play_setup_opening_any">যা আসে আসুক</string>
+    <string name="play_setup_opening_detail">একটা বাছো, নিজে ঝালাতে কিংবা তার বিপক্ষে ঝালাতে। তুমি যতক্ষণ ধরে রাখবে, কম্পিউটারও ততক্ষণ সেটাই খেলবে।</string>
+    <string name="play_setup_opening_white">সাদা এটা বাছে</string>
+    <string name="play_setup_opening_black">কালো এটা বাছে</string>
+    <string name="play_setup_opening_close">বন্ধ করো</string>
+    <string name="play_setup_suggested">তোমার শেষ ফলাফল দেখে প্রস্তাব</string>
+    <string name="play_challenge_next">পরের চ্যালেঞ্জ</string>
+    <string name="play_challenge_weakness">তোমার দুর্বল জায়গার জন্য ভালো</string>
+    <string name="play_challenge_stronger">সব ধরনকেই হারিয়েছ। এক লেভেল ওপরে!</string>
+    <string name="play_challenge_title">%2$s %1$s</string>
+    <plurals name="play_challenge_beaten">
+        <item quantity="one">লেভেল %3$d-এ %2$dটি ধরনের মধ্যে %1$dটিকে হারিয়েছ</item>
+        <item quantity="other">লেভেল %3$d-এ %2$dটি ধরনের মধ্যে %1$dটিকে হারিয়েছ</item>
+    </plurals>
+    <string name="play_twin_level">তোমার সমান</string>
+    <string name="play_twin_watching">তোমার খেলা দেখছে</string>
+    <string name="play_twin_learning">তোমার গেম থেকে শিখছে</string>
+    <plurals name="play_twin_games">
+        <item quantity="one">%2$dটির মধ্যে %1$dটি গেম চেনে। আরও %3$dটি শেষ করো, কিংবা একটা আনো, তাহলেই সে তোমার মতো খেলতে পারবে।</item>
+        <item quantity="other">%2$dটির মধ্যে %1$dটি গেম চেনে। আরও %3$dটি শেষ করো, কিংবা কয়েকটা আনো, তাহলেই সে তোমার মতো খেলতে পারবে।</item>
+    </plurals>
+    <plurals name="play_twin_moves">
+        <item quantity="one">তার আরও %dটি চাল লাগবে, যা তুমি সাহায্য ছাড়া খুঁজে পাও।</item>
+        <item quantity="other">তার আরও %dটি চাল লাগবে, যা তুমি সাহায্য ছাড়া খুঁজে পাও।</item>
+    </plurals>
+    <string name="play_twin_ready">%1$dটি গেম আর তোমার %2$dটি চাল থেকে শিখেছে। সাম্প্রতিক গেমে %3$d%% সময় সে ঠিক তোমার চালটাই বাছে।</string>
+    <string name="play_trap_fell">তুমি ফাঁদে পা দিয়েছ: %1$s</string>
+    <string name="play_trap_learn">ফাঁদটা শেখো</string>
+    <string name="play_setup_side">তোমার ঘুঁটি</string>
+    <string name="play_setup_random">যে কোনোটা</string>
+    <string name="play_setup_takebacks">চাল ফেরত নেওয়া যাবে</string>
+    <string name="play_setup_takebacks_detail">শেখার জন্য ভালো। সিরিয়াস গেমে বন্ধ রাখো।</string>
+    <string name="play_setup_takebacks_clock">ঘড়ি থাকলে নয়: যে সময় গেছে, তা গেছে। গেম শেষ না হওয়া পর্যন্ত হুট অপেক্ষা করেন।</string>
+    <string name="play_setup_start">গেম শুরু করো</string>
+    <string name="play_setup_white_name">সাদার খেলোয়াড়</string>
+    <string name="play_setup_black_name">কালোর খেলোয়াড়</string>
+    <string name="play_setup_seating">বোর্ড</string>
+    <string name="play_setup_fixed">এক জায়গায় থাকবে</string>
+    <string name="play_setup_turns">যার চাল, তার দিকে ঘুরবে</string>
+    <string name="play_setup_face">মাঝখানে শোয়ানো, দুজনের দিকেই মুখ</string>
+    <string name="play_coaching_off">ঘুমন্ত: গেম শেষ না হওয়া পর্যন্ত চুপ</string>
+    <string name="play_coaching_hints">ডাকলে সাড়া: চাইলে ইঙ্গিত দেন</string>
+    <string name="play_coaching_mistakes">সজাগ: ভুল হলে থামিয়েও দেন</string>
+    <string name="play_coaching_lively">প্রাণবন্ত: মাঝেমধ্যে ওপেনিং, ফাঁদ আর পরিকল্পনার কথাও বলেন</string>
+    <string name="play_coaching_everything">বাচাল: প্রতিটি চালেই ভাবার মতো কিছু</string>
+    <string name="play_coaching_change">কম বা বেশি বলুন</string>
+    <string name="play_coaching_title">প্রফেসর হুট কতটা কথা বলবেন?</string>
+    <string name="play_talk_teach">শেখাও</string>
+    <string name="play_talk_not_today">আজ নয়</string>
+    <string name="play_talk_show_me">দেখিয়ে দাও</string>
+    <string name="play_talk_trap">এটা কীভাবে কাজ করে?</string>
+    <string name="play_talk_hint">একটা ইঙ্গিত দাও</string>
+    <string name="play_status_waiting">%1$s অপেক্ষা করছে</string>
+    <string name="play_hint">ইঙ্গিত</string>
+    <string name="play_coach_thinking">অবস্থানটা দেখছি</string>
+    <string name="play_coach_failed">এবার কোনো ইঙ্গিত নেই</string>
+    <string name="play_coach_failed_detail">অবস্থানটা দেখতে দেখতে Stockfish থেমে গেছে। তোমার গেম নিরাপদ আছে।</string>
+    <string name="play_coach_where">কোথায়, দেখাও</string>
+    <string name="play_coach_move">চালটা দেখাও</string>
+    <string name="play_coach_why">ভুলটা কোথায়?</string>
+    <string name="play_coach_better">এর চেয়ে ভালো কী?</string>
+    <string name="play_coach_play_on">খেলে যাও</string>
+    <plurals name="play_coach_again">
+        <item quantity="one">এমন ভুল তোমার চেনা: তোমার শেষ গেমগুলোর %dটিতে এটা হয়েছে।</item>
+        <item quantity="other">এমন ভুল তোমার চেনা: তোমার শেষ গেমগুলোর %dটিতে এটা হয়েছে।</item>
+    </plurals>
+    <string name="play_review">পর্যালোচনা</string>
+    <string name="play_review_title">সংক্ষেপে গেমটা</string>
+    <string name="play_review_working">তোমার গেমটা দেখছি</string>
+    <string name="play_review_working_detail">বাকিটা দেখা হতে হতে তুমি প্রথম চালগুলো দেখে নিতে পারো।</string>
+    <string name="play_review_failed">পর্যালোচনা শেষ হওয়ার আগেই Stockfish থেমে গেছে।</string>
+    <plurals name="play_review_sound">
+        <item quantity="one">তোমার %2$dটি চালের মধ্যে %1$dটি ভালো ছিল।</item>
+        <item quantity="other">তোমার %2$dটি চালের মধ্যে %1$dটি ভালো ছিল।</item>
+    </plurals>
+    <string name="play_review_clean">গেম ঘুরিয়ে দেওয়ার মতো কোনো ভুল তুমি করোনি।</string>
+    <string name="play_review_turning_points">এই চালগুলো সবচেয়ে গুরুত্বপূর্ণ ছিল:</string>
+    <string name="play_review_overview">এক নজরে</string>
+    <string name="play_review_play">চালে চালে দেখো</string>
+    <string name="play_review_start">শুরুর অবস্থান</string>
+    <string name="play_review_not_yet">এখনও দেখা হয়নি</string>
+    <string name="play_review_variation">আরও ভালো ধারা</string>
+    <string name="play_review_variation_detail">তীরচিহ্ন দিয়ে ধাপে ধাপে দেখো। তোমার গেম যেমন ছিল তেমনই থাকবে।</string>
+    <string name="play_practice_number">অবস্থান %1$d / %2$d</string>
+    <string name="play_practice_kind">অনুশীলন</string>
+    <string name="play_practice_title">এখানে তুমি ভুল করেছিলে</string>
+    <string name="play_practice_task">এবার চাল দেবে %1$s। গেমে যা খেলেছিলে, তার চেয়ে ভালো কিছু খোঁজো।</string>
+    <string name="play_practice_origin">এটা তোমার %1$s গেমের, চাল %2$d।</string>
+    <plurals name="play_practice_times">
+        <item quantity="one">এই অবস্থানে %dটি গেমে ভুল হয়েছে।</item>
+        <item quantity="other">এই অবস্থানে তোমার %dটি গেমে ভুল হয়েছে।</item>
+    </plurals>
+    <string name="play_practice_checking">তোমার চালটা দেখছি</string>
+    <string name="play_practice_not_yet">এখনও হয়নি</string>
+    <string name="play_practice_before">তোমার গেমে এমন হয়েছিল:</string>
+    <string name="play_practice_failed">অবস্থানটা দেখতে দেখতে Stockfish থেমে গেছে। কিছুই হারায়নি।</string>
+    <string name="play_practice_next">পরেরটা</string>
+    <string name="play_practice_open">গেমটি খোলো</string>
+    <string name="play_practice_done">আপাতত শেষ</string>
+    <plurals name="play_practice_result">
+        <item quantity="one">%2$dটি অবস্থানের মধ্যে %1$dটি একাই মিলিয়েছ।</item>
+        <item quantity="other">%2$dটি অবস্থানের মধ্যে %1$dটি একাই মিলিয়েছ।</item>
+    </plurals>
+    <string name="play_practice_returns">যা মিলিয়েছ তা কয়েক দিন পর ফিরবে, তারপর আরও দেরি করে করে। যা মেলেনি, তা তাড়াতাড়ি ফিরবে।</string>
+    <string name="play_practice_nothing">এখন ঝালানোর কিছু নেই</string>
+    <string name="play_practice_nothing_detail">অবস্থানগুলো আসে তোমার পর্যালোচিত গেমের ভুল থেকে, প্রতিদিন নতুন কয়েকটা।</string>
+    <string name="play_practice_leave">শেষ করো</string>
+    <string name="play_level_1">প্রায় এলোমেলো চাল দেয়, প্রায়ই ঘুঁটি বিলিয়ে দেয়</string>
+    <string name="play_level_2">সহজ খাওয়া দেখে, তবে প্রায়ই বড় ভুল করে</string>
+    <string name="play_level_3">নিয়মিত ভুল করে, যার শাস্তি দেওয়া যায়</string>
+    <string name="play_level_4">বুঝেশুনে চাল দেয়, মাঝেমধ্যে ভুল হয়</string>
+    <string name="play_level_rated">Stockfish-এর নিজের মাপে প্রায় %1$d ইলো</string>
+    <string name="play_level_full">পূর্ণ শক্তি, যে কোনো মানুষের চেয়ে অনেক ওপরে</string>
+    <string-array name="play_hello_unfinished">
+        <item>এই তো এসে গেছ! আমাদের গেমটা এখনও টেবিলে।</item>
+        <item>তোমার আসন গরম রেখেছি। গেমটা শেষ করবে?</item>
+        <item>তুমি না থাকতে কেউ একটা ঘুঁটিও ছোঁয়নি।</item>
+    </string-array>
+    <string-array name="play_hello_morning">
+        <item>সুপ্রভাত! ভোরের পাখি বোড়ে খায়।</item>
+        <item>সুপ্রভাত! আমি এই ঘুমোতে যাচ্ছিলাম। এক বাজি হবে?</item>
+        <item>সুপ্রভাত! নতুন বোর্ড, নতুন শুরু।</item>
+    </string-array>
+    <string-array name="play_hello_afternoon">
+        <item>শুভ বিকেল! চা আর একটা গ্যাম্বিট?</item>
+        <item>এই যে! ঘুঁটিরা তোমার খোঁজ করছিল।</item>
+        <item>শুভ বিকেল! অল্প দাবাতেও অনেক লাভ।</item>
+    </string-array>
+    <string-array name="play_hello_evening">
+        <item>শুভ সন্ধ্যা! এবার আমার ঘুম পুরো ভেঙেছে।</item>
+        <item>শুভ সন্ধ্যা! ঘোড়ারা বেরিয়েছে, আমিও।</item>
+        <item>শুভ সন্ধ্যা! তারা ওঠার আগে একটা পাঠ?</item>
+    </string-array>
+    <string-array name="play_hello_night">
+        <item>এখনও জেগে? আমিও, তবে আমি তো প্যাঁচা।</item>
+        <item>মাঝরাতের দাবা! আমার সবচেয়ে প্রিয়।</item>
+        <item>রাত হয়েছে। একটা ধাঁধা, তারপর সোজা ঘুম।</item>
+    </string-array>
+</resources>

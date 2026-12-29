@@ -46,6 +46,7 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.design.Stat
+import com.chessforge.design.digits
 import com.chessforge.player.Confidence
 import com.chessforge.player.Count
 import com.chessforge.player.Judgement
@@ -56,6 +57,7 @@ import com.chessforge.player.change
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import kotlin.math.roundToInt
 import com.chessforge.design.R as DesignR
 
@@ -114,9 +116,9 @@ private fun Back(ui: RecordUi, actions: RecordActions) = SectionCard(null) {
         return@SectionCard
     }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-        Stat(Art.CALENDAR, "${back.days}", pluralStringResource(R.plurals.progress_days, back.days))
-        Stat(Art.SWORDS, "${back.games}", pluralStringResource(R.plurals.progress_games, back.games))
-        Stat(Art.PUZZLE, "${back.tasks.occasions}", pluralStringResource(R.plurals.progress_tasks, back.tasks.occasions))
+        Stat(Art.CALENDAR, digits(back.days), pluralStringResource(R.plurals.progress_days, back.days))
+        Stat(Art.SWORDS, digits(back.games), pluralStringResource(R.plurals.progress_games, back.games))
+        Stat(Art.PUZZLE, digits(back.tasks.occasions), pluralStringResource(R.plurals.progress_tasks, back.tasks.occasions))
     }
     Statements(ui, actions)
     SecondaryButton(stringResource(R.string.progress_reflect), actions::reflect, Modifier.fillMaxWidth(), art = Art.SCROLL)
@@ -186,7 +188,7 @@ private fun Months(ui: RecordUi) = SectionCard(stringResource(R.string.progress_
         return@SectionCard
     }
     val locale = LocalConfiguration.current.locales[0]
-    val long = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    val long = DateTimeFormatter.ofPattern("LLLL yyyy", locale).withDecimalStyle(DecimalStyle.of(locale))
     val short = DateTimeFormatter.ofPattern("LLL", locale)
     fun bars(value: (MonthPoint) -> Float?, told: (MonthPoint) -> String, from: (MonthPoint) -> Float? = { null }) = ui.months.map { month ->
         val number = value(month)
@@ -195,12 +197,12 @@ private fun Months(ui: RecordUi) = SectionCard(stringResource(R.string.progress_
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         MonthChart(
             stringResource(R.string.progress_chart_strength), Form.RANGES,
-            bars({ it.strength?.last?.toFloat() }, { "${it.strength!!.first}–${it.strength.last}" }, { it.strength?.first?.toFloat() }), step = 200f,
+            bars({ it.strength?.last?.toFloat() }, { "%d–%d".format(locale, it.strength!!.first, it.strength.last) }, { it.strength?.first?.toFloat() }), step = 200f,
         )
-        MonthChart(stringResource(R.string.progress_chart_puzzles), Form.LINE, bars({ it.puzzles?.toFloat() }, { "${it.puzzles}" }), step = 200f)
+        MonthChart(stringResource(R.string.progress_chart_puzzles), Form.LINE, bars({ it.puzzles?.toFloat() }, { "%d".format(locale, it.puzzles) }), step = 200f)
         MonthChart(
             stringResource(R.string.progress_chart_sound), Form.LINE,
-            bars({ month -> month.sound.takeIf { it.occasions >= 10 }?.share?.let { (it * 100).toFloat() } }, { "${it.sound.share.percent}%" }), step = 20f, unit = "%", highest = 100f,
+            bars({ month -> month.sound.takeIf { it.occasions >= 10 }?.share?.let { (it * 100).toFloat() } }, { "%d%%".format(locale, it.sound.share.percent) }), step = 20f, unit = "%", highest = 100f,
         )
         val days = ui.months.map { month -> pluralStringResource(R.plurals.progress_count_days, month.days, month.days) }
         MonthChart(stringResource(R.string.progress_chart_days), Form.COLUMNS, bars({ it.days.toFloat() }, { days[ui.months.indexOf(it)] }), step = 5f)
@@ -223,7 +225,7 @@ private fun Understanding(ui: RecordUi) = SectionCard(stringResource(R.string.pr
 private fun Share(title: String, count: Count) = Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
     Row {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        if (count.occasions >= FEW) Text("${count.share.percent}%", style = MaterialTheme.typography.titleSmall)
+        if (count.occasions >= FEW) Text("${digits(count.share.percent)}%", style = MaterialTheme.typography.titleSmall)
     }
     if (count.occasions >= FEW) ProgressLine(count.share.toFloat())
     Quiet(if (count.occasions == 0) stringResource(R.string.progress_share_none) else pluralStringResource(R.plurals.progress_share, count.occasions, count.hits, count.occasions))

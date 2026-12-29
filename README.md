@@ -15,6 +15,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, Professor Hoot looking on, and Stockfish's best moves">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
+  <img src="docs/screenshots/bengali.jpg" width="190" alt="The first page in Bengali: how you play, the opponents of the day, Professor Hoot saying good morning">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
@@ -73,7 +74,7 @@ and every evaluation comes from Stockfish.
 - **Endgames** to win or hold against Stockfish at full strength, and **famous games** that stop before their great moves.
 - **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask and Hoot looking on. Set up any
   position, save your ideas, play on from there.
-- **Openings**: find any of 3,900 by name, code or moves, see why its moves are played, and learn your own repertoire by heart.
+- **Openings**: find any of 3,900 by name (in either language), code or moves, see why its moves are played, and learn your own repertoire by heart.
 - **Your games from elsewhere**: import PGN from a file, the clipboard or another app, review it, and make its decisions again.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.
 - **A plan** for today, this week and this month that fits the time you have, and makes room for what you forget.
@@ -86,6 +87,8 @@ and every evaluation comes from Stockfish.
   button; play a whole game from the keyboard. Drag games in from other windows, and out to them.
 - **Updates** from the releases page of this repository: when it is opened the app looks for a new version and asks whether to install
   it. Say later, and it does so by itself while it is put away, or only when you say so.
+- **In English and Bengali (বাংলা)**: every page, lesson, opening and trap, and Hoot's jokes, which were made anew where a pun cannot be
+  translated. The app follows the device, or the language chosen in its settings. Moves keep their international letters.
 - **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the
@@ -149,6 +152,13 @@ and once more on `main`.
 
 The layout tests save screenshots in `build/screenshots` of `app`, `feature/play`, `feature/learn`, `feature/train` and
 `feature/lab`.
+
+## Languages
+
+Texts are in `values/` and `values-bn/` of each module, and what the app knows about chess in `knowledge/en/` and `knowledge/bn/` of
+`core/knowledge`. Lint demands every text in every language. Tests compare the knowledge files line by line, so that no move, square
+or position differs, and look for English words and digits on every page. [How it works](docs/ASSESSMENT.md#languages) says what
+another language would take.
 
 ## Layout
 
