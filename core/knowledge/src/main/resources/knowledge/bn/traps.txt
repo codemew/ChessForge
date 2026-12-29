@@ -1,0 +1,226 @@
+# Traps worth knowing, to set and to avoid. In each line "?" marks the move that falls for it.
+# "risk" says what setting the trap costs if the other side knows it. TrapsTest has Stockfish check all of it.
+
+trap scholars-mate
+name স্কলার্স মেট
+by white
+line e4 e5 Bc4 Nc6 Qh5 Nf6? Qxf7#
+themes mateIn1 attackingF2F7
+tells মন্ত্রী আর গজ দুজনেই f7-এর দিকে তাকিয়ে, যে একটা ঘর শুধু রাজা পাহারা দেয়।
+avoid Qh5-এর জবাব দাও g6 দিয়ে। Qf3-এর পর দাও Nf6। তখন আগেভাগে বেরোনো মন্ত্রীটা শুধুই নিশানা।
+risk যে এটা জানে, তার বিপক্ষে মন্ত্রী তাড়া খায় আর তুমি পিছিয়ে পড়ো।
+pun স্কলার্স মেট: যেসব পণ্ডিত বেশিরভাগ ক্লাস ফাঁকি দিয়েছেন, তাঁদের জন্য।
+
+trap fools-mate
+name ফুল্‌স মেট
+by black
+line f3 e5 g4? Qh4#
+themes mateIn1 mateIn2
+tells সাদা নিজের রাজার দিকে h4 থেকে পথ খুলে দিয়েছে, আর তার একমাত্র বেরোনোর জায়গাটা বন্ধ করেছে।
+avoid শুরুতে f-বোড়েকে ঘরেই রাখো, আর তার পেছনে কখনো g-বোড়ে চালিয়ো না।
+pun এর চেয়ে দ্রুত মাত আর নেই। পলক ফেললেই শেষ, এমনকি প্যাঁচারও।
+
+trap legals-mate
+name লেগালের মাত
+by white
+line e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1? Bxf7+ Ke7 Nd5#
+themes mateIn2 sacrifice
+tells মনে হয় f3-এর ঘোড়া মন্ত্রীর সঙ্গে পিনে আটকা। সে তবু নড়ে, কারণ তিনটে ছোট ঘুঁটি মিলে মাত করে।
+avoid পিনে আটকা ঘুঁটি তবু নড়লে মন্ত্রী খাওয়ার আগে কিস্তিগুলো খুঁজে দেখো।
+pun একদম আইনি, তবু দিনেদুপুরে ডাকাতি।
+
+trap shilling
+name ব্ল্যাকবার্নের শিলিং গ্যাম্বিট
+by black
+line e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5? Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#
+themes mateIn2 fork
+tells মনে হয় e5-এর বোড়ে মুফতে। সেটা খেলে মন্ত্রীর জন্য g5-এর পথ খোলে, একসঙ্গে দুটো নিশানা নিয়ে।
+avoid e5-এ খেয়ো না। d4-এ বদলাও বা ক্যাসলিং করো, আর ভালো অবস্থানটা উপভোগ করো।
+risk সাদা স্রেফ d4-এ খেলে বা ক্যাসলিং করলে তোমার ঘোড়া মিছেই দুবার নড়ল।
+pun শিখতে লাগে এক শিলিং, না শিখলে একটা নৌকা।
+
+trap fried-liver
+name ফ্রায়েড লিভার অ্যাটাক
+by white
+line e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5? Nxf7 Kxf7 Qf3+ Ke6 Nc3
+themes attackingF2F7 fork
+tells রাজাকে খোলা জায়গায় টেনে আনতে সাদা f7-এ একটা ঘোড়া দেয়, আর সেখানে রাজাকেই নিজের d5-এর ঘোড়া পাহারা দিতে হয়।
+avoid exd5-এর জবাব দাও Na5 দিয়ে। গজকে সরতে হয়, আর বোড়ের বদলে কালো ভালো খেলা পায়।
+pun কলিজা ভাজা: অন্য কাউকে পরিবেশন করাই ভালো।
+
+trap damiano
+name দামিয়ানোর ডিফেন্স
+by white
+line e4 e5 Nf3 f6 Nxe5 fxe5? Qh5+ Ke7 Qxe5+ Kf7 Bc4+ d5 Bxd5+
+themes fork exposedKing
+tells f-বোড়ে দিয়ে e5 পাহারা দেওয়া উচিত নয়। তাতে h5-এ কিস্তির পথ খোলে।
+avoid e5 পাহারা দাও Nc6 বা d6 দিয়ে। f6 খেলে ফেললে ঘোড়াটা খেয়ো না: দাও Qe7।
+pun দামিয়ানো নিজেই বলেছিলেন এটা খারাপ। ভাবো, তারপরও নামটা তাঁরই।
+
+trap petrov
+name পেট্রভের ফাঁদ
+by white
+line e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6? Nc6+ Be7 Nxd8
+themes discoveredAttack
+tells ঘোড়া লাফিয়ে সরে আর মন্ত্রীর কিস্তি খুলে দেয়। যেতে যেতে সে কালোর মন্ত্রীকেও আক্রমণ করে।
+avoid e4-এ খাওয়ার আগে d6 দাও। মন্ত্রী আগেই e2-তে থাকলে জবাব দাও Qe7।
+pun এক লাইনে দুটো ঘুঁটি, আর একটা সরে গেল: মন্ত্রীমশাইকে বিদায় জানাও।
+
+trap stafford
+name স্ট্যাফোর্ড গ্যাম্বিট
+by black
+line e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5? Nxe4 Bxd8 Bxf2+ Ke2 Bg4#
+themes mateIn2 discoveredAttack
+tells পিনে আটকা ঘোড়া তবু e4-এ খায়। সাদা মন্ত্রী তুলে নিলে দুটো গজ আর একটা ঘোড়া মাত করে।
+avoid আগে Be2, কিংবা c3 আর h3 দাও। সাদার একটা সুস্থ বোড়ে বেশি, শুধু শান্ত থাকলেই চলে।
+risk আক্রমণের জন্য তোমার একটা বোড়ে কম। সাবধানী খেলার বিপক্ষে তা কমই থেকে যায়।
+pun এটা যদি গ্যাম্বিট হয়, কলার খোসাও তাহলে গালিচা।
+
+trap noahs-ark
+name নোয়ার জাহাজের ফাঁদ
+by black
+line e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4? c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4
+themes trappedPiece
+tells কালোর বোড়েরা গড়িয়ে এগোয় আর b3-এর গজকে আটকে ফেলে।
+avoid মন্ত্রী দিয়ে d4-এ খেয়ো না। আগে c3 বা Bd5 দাও, বোড়েটা পরে ফেরত নাও।
+pun বোড়েরা জোড়ায় জোড়ায় জাহাজে উঠল, গজটা পাড়েই রয়ে গেল।
+
+trap tarrasch
+name টারাশের ফাঁদ
+by white
+line e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 c3 Be7 Re1 O-O Nd4 Qd7? Nxe6 Qxe6 Rxe4
+themes pin
+tells e6-এ বদলের পর d5-এর বোড়ে পিনে আটকা, তাই e4-এর ঘোড়া যায়।
+avoid তার বদলে d4-এর ঘোড়াটা খাও। পাহারা দেওয়ার আগে দেখো কে পিনে আটকা।
+pun টারাশ বলতেন: নৌকা বোড়ের পেছনে, ঘোড়া ফাঁদের বাইরে।
+
+trap fishing-pole
+name মাছ ধরার ছিপ
+by black
+line e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 hxg4? hxg4 Ne1 Qh4 f3 g3
+themes mateIn2 kingsideAttack
+tells রাজার দুর্গের দিকে h-ফাইল খুলতে কালো ঘোড়াটা সাধে।
+avoid g4-এর ঘোড়াটাকে ছেড়ে দাও। বরং d4 বা c3 দিয়ে মাঝখানে আঘাত করো।
+risk সাদা টোপ না গিললে তোমার h-বোড়ে নিজের রাজাকেই দুর্বল করেছে।
+pun ছিপ, টোপ, কিস্তিমাত।
+
+trap elephant
+name হাতির ফাঁদ
+by black
+line d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5? Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8
+themes pin intermezzo
+tells f6-এর ঘোড়া আসলে পিনে আটকা নয়: কালো মন্ত্রী দেয়, আর b4-এ কিস্তি দিয়ে ফেরত পায়।
+avoid e3 দাও আর ঘুঁটি বের করো। d5-এর বোড়ে যথেষ্ট পাহারায় আছে।
+pun হাতি নাকি কিছু ভোলে না। তোমার প্রতিপক্ষও এটা ভুলবে না।
+
+trap lasker
+name লাস্কারের ফাঁদ
+by black
+line d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4? exf2+ Ke2 fxg1=N+ Rxg1 Bg4+
+themes intermezzo fork
+tells f2-এর বোড়ে ঘোড়া খেয়ে নিজেই ঘোড়া হয়, কিস্তি দিয়ে। তারপর মন্ত্রী যায়।
+avoid d4-এর বোড়ের বিপক্ষে e3 দিয়ো না। বরং দাও Nf3 আর g3।
+risk Nf3 আর g3-এর বিপক্ষে তুমি স্রেফ একটা বোড়ে কম নিয়ে খেলো।
+pun সুযোগ থাকতে মন্ত্রী নয়, ঘোড়া! কার যে কীসে মতি।
+
+trap rubinstein
+name রুবিনস্টাইনের ফাঁদ
+by white
+line d4 d5 Nf3 Nf6 c4 e6 Nc3 Nbd7 Bg5 Be7 e3 O-O Rc1 Re8 Qc2 a6 cxd5 exd5 Bd3 c6 O-O Ne4 Bf4 f5? Nxd5 cxd5 Bc7
+themes trappedPiece discoveredAttack
+tells ঘোড়া পাহারায় থাকা একটা বোড়ে খায়। কালো পাল্টা খেলে c7-এর গজ মন্ত্রীকে আটকে ফেলে।
+avoid c3-এ বদলাও, কিংবা Ndf6 দাও। f-বোড়ে ঠেলার আগে মন্ত্রীর বেরোনোর পথ রাখো।
+pun মহান রুবিনস্টাইনও এতে পড়েছিলেন। দুবার। তোমার সঙ্গ খারাপ নয়।
+
+trap clinging-pawn
+name আঁকড়ে ধরা বোড়ে
+by white
+line d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5? Qf3
+themes fork hangingPiece
+tells a8 পর্যন্ত লম্বা কোনাকুনি রেখাটা খোলা। নৌকা, গজ বা ঘোড়া: কালোকে একটা হারাতেই হবে।
+avoid c4-এর বোড়েটা যেতে দাও। ওটা ছিল সুতো বাঁধা উপহার।
+pun অতি লোভে তাঁতি নষ্ট। নৌকাও।
+
+trap budapest
+name কিনিঙ্গারের ফাঁদ
+by black
+line d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4? Nd3#
+themes mateIn1 smotheredMate
+tells e2-এর বোড়ে মন্ত্রীর পিনে আটকা, তাই d3-এর ঘোড়া মাত করে, আর কেউ তাকে খেতে পারে না।
+avoid আগে e5-এ খাও, কিংবা e3 দাও। গজ জেতার আগে নিজের রাজাকে মুক্ত করো।
+risk সাদা স্রেফ বোড়েটা ফেরত দিয়ে ঘুঁটি বের করলে তার ছোট্ট একটা সুবিধা থাকে।
+pun আদরে দম বন্ধ, তাও আবার নিজের ঘুঁটিদের।
+
+trap englund
+name এংলুন্ড গ্যাম্বিটের ফাঁদ
+by black
+line d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3? Bb4 Qd2 Bxc3 Qxc3 Qc1#
+themes mateIn1 pin
+tells মনে হয় c3-এর গজ মন্ত্রীকে আক্রমণ করছে, আসলে সে b4 থেকে পিনে আটকা।
+avoid Bc3-এর বদলে দাও Nc3। তারপর কালো মন্ত্রীই বিপদে পড়ে।
+risk Nc3-এর পর গ্যাম্বিটটা স্রেফ খারাপ। যে তৈরি হয়ে এসেছে, তার বিপক্ষে এটা বাড়িতে রেখে এসো।
+pun খোলা গোপন কথা: এক প্রতিপক্ষের ওপর একবারই চলে।
+
+trap siberian
+name সাইবেরিয়ার ফাঁদ
+by black
+line e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3? Nd4 hxg4 Nxe2+
+themes capturingDefender fork
+tells h2-এর একমাত্র পাহারাদার f3-এর ঘোড়া। কালো এক চালেই তাকে আর মন্ত্রীকে আক্রমণ করে।
+avoid g4-এর ঘোড়ার বিপক্ষে আগে দাও Rd1, কিংবা Nb5।
+risk ঘুঁটি বের করায় কালো একটু পিছিয়ে। সাবধানে খেললে সাদা সামান্য এগিয়ে থাকে।
+pun সাইবেরিয়া ঠান্ডা। Nd4 দেখলে বুকের ভেতরটাও।
+
+trap magnus-smith
+name ম্যাগনাস স্মিথের ফাঁদ
+by white
+line e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bc4 g6 Nxc6 bxc6 e5 dxe5? Bxf7+ Kxf7 Qxd8
+themes attraction deflection
+tells গজের কিস্তি রাজাকে মন্ত্রীর কাছ থেকে টেনে সরায়।
+avoid e5-এ খেয়ো না। বরং Ng4 দাও, কিংবা c4-এর গজের বিপক্ষে g6 এড়াও।
+pun আরেক ম্যাগনাস, একশো বছর আগের, তবে সমান বিরক্তিকর।
+
+trap caro-smothered
+name কারো-কানের দমবন্ধ মাত
+by white
+line e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6? Nd6#
+themes smotheredMate mateIn1
+tells e7-এর বোড়ে e2-এর মন্ত্রীর পিনে আটকা, তাই সে ঘোড়াকে খেতে পারে না।
+avoid মন্ত্রী e2-তে এলে d6-এর দিকে তাকাও। বরং দাও Ndf6 বা e6।
+pun নাশতার আগেই দম বন্ধ। আমি তো তখনও ঘুমোতেই যাইনি।
+
+trap milner-barry
+name মিলনার-ব্যারির ফাঁদ
+by white
+line e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4? Nxd4 Qxd4 Bb5+ Bd7 Bxd7+ Kxd7 Qxd4
+themes discoveredAttack fork
+tells মনে হয় d4-এর বোড়ে মুফতে। বদলাবদলির পর গজের একটা কিস্তি মন্ত্রীর দিকে পথ খুলে দেয়।
+avoid আগে দাও Bd7। তারপর d4 সত্যিই আক্রমণের মুখে।
+pun বোড়েটার গায়ে লেখা ছিল: মন্ত্রীকে খাবার দেবেন না।
+
+trap kings-gambit-greedy
+name লোভী কিংস গ্যাম্বিট
+by black
+line e4 e5 f4 Bc5 fxe5? Qh4+ g3 Qxe4+ Qe2 Qxh1
+themes fork
+tells f-বোড়ে নেই, তাই মন্ত্রী h4-এ কিস্তি দেয় আর নৌকাটা তুলে নেয়।
+avoid সঙ্গে সঙ্গে e5-এ খেয়ো না। আগে Nf3 দিয়ে কিস্তিটা ঠেকাও।
+pun সাদা চেয়েছিল একটা বোড়ে। কালো পেয়ে গেল পুরো কোণটা।
+
+trap dutch-bishop
+name ডাচে গজ শিকার
+by white
+line d4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 h5 Bd3 Rh6? Qxh5+ Rxh5 Bg6#
+themes mateIn2 sacrifice
+tells গজ শিকার করতে গিয়ে কালো রাজার দিকের সব পথ খুলে গেছে। g6-এ মাতের জন্য সাদা মন্ত্রী দিয়ে দেয়।
+avoid গজটাকে ছেড়ে দাও, আর Nf6 বা g6 দিয়ে ঘুঁটি বের করো।
+pun শিকারি ফটক বন্ধ করতে ভুলে গিয়েছিল।
+
+trap owen
+name হালকা ঘরে মাত
+by white
+line e4 b6 d4 Bb7 Bd3 f5 exf5 Bxg2 Qh5+ g6 fxg6 Nf6? gxh7+ Nxh5 Bg6#
+themes mateIn2 sacrifice
+tells কালো যখন g2-এর বোড়ে আর তারপর মন্ত্রী খেতে ব্যস্ত, d3-এর গজ তখন এসে পৌঁছায় g6-এ।
+avoid এত তাড়াতাড়ি f5 দিয়ে রাজার দিকের কোনাকুনি পথ কখনো খুলো না। এখানে এগোনোর একমাত্র পথ Bg7।
+pun কালো নিল মন্ত্রী। সাদা নিল গেম।

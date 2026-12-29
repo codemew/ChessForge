@@ -560,9 +560,12 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
     private fun list(items: List<String>): String = ListFormatter.getInstance(locale).format(items)
     private val locale: Locale get() = resources.configuration.locales[0]
     private fun capitalised(text: String) = text.replaceFirstChar { it.titlecase(locale) }
-    internal fun text(@StringRes id: Int, vararg arguments: Any) = resources.getString(id, *arguments.map { it.toString() }.toTypedArray())
+    internal fun text(@StringRes id: Int, vararg arguments: Any) = resources.getString(id, *arguments.map(::written).toTypedArray())
     private fun plural(id: Int, count: Int, vararg arguments: Any) =
-        resources.getQuantityString(id, count, *(arguments.map { it.toString() } + count.toString()).toTypedArray())
+        resources.getQuantityString(id, count, *(arguments.map(::written) + written(count)).toTypedArray())
+
+    /** Numbers in the digits of the language, everything else as it is. */
+    private fun written(argument: Any): String = if (argument is Int) "%d".format(locale, argument) else argument.toString()
 
     private companion object {
         const val MAX_LINE = 14

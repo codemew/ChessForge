@@ -16,6 +16,7 @@ import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.chess.Side
 import com.chessforge.design.Meaning
 import com.chessforge.engine.Score
+import com.chessforge.knowledge.OpeningWords
 
 /**
  * Puts the thoughts the teacher volunteers into words: a title, one or two sentences, and a joke where nothing serious is
@@ -107,10 +108,11 @@ class TalkWriter(private val resources: Resources, private val writer: CoachWrit
 
     private fun opening(thought: Thought.Opening): Remark {
         val guide = thought.guide
+        val name = OpeningWords.of(resources.configuration.locales[0].language).say(thought.named.name)
         if (guide == null) {
-            return Remark(thought.named.name, listOf(listOf(text(R.string.coach_opening_known))), pun = puns.pick(R.array.coach_pun_book, seed))
+            return Remark(name, listOf(listOf(text(R.string.coach_opening_known))), pun = puns.pick(R.array.coach_pun_book, seed))
         }
-        return Remark(thought.named.name, listOf(listOf(guide.idea, text(R.string.coach_opening_plan, guide.plan(side))), listOf(guide.watch)), pun = guide.pun, glance = 1)
+        return Remark(name, listOf(listOf(guide.idea, text(R.string.coach_opening_plan, guide.plan(side))), listOf(guide.watch)), pun = guide.pun, glance = 1)
     }
 
     private fun wellPlayed(review: MoveReview): Remark {

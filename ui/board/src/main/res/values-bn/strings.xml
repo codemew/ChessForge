@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_square">%1$s, %2$s</string>
+    <string name="board_square_selected">বাছাই করা</string>
+    <string name="board_square_reachable">বৈধ চাল</string>
+    <string name="board_square_marked">চিহ্নিত</string>
+    <string name="board_empty">খালি</string>
+    <string name="board_white_pawn">সাদা বোড়ে</string>
+    <string name="board_white_knight">সাদা ঘোড়া</string>
+    <string name="board_white_bishop">সাদা গজ</string>
+    <string name="board_white_rook">সাদা নৌকা</string>
+    <string name="board_white_queen">সাদা মন্ত্রী</string>
+    <string name="board_white_king">সাদা রাজা</string>
+    <string name="board_black_pawn">কালো বোড়ে</string>
+    <string name="board_black_knight">কালো ঘোড়া</string>
+    <string name="board_black_bishop">কালো গজ</string>
+    <string name="board_black_rook">কালো নৌকা</string>
+    <string name="board_black_queen">কালো মন্ত্রী</string>
+    <string name="board_black_king">কালো রাজা</string>
+    <string name="board_promote">বোড়ের উন্নতি</string>
+    <string name="board_promotion_cancel">বোড়ের উন্নতি বাতিল</string>
+    <string name="board_capture_preview">ঘুঁটি কীভাবে খাওয়া হয়, বোর্ডে দেখাও</string>
+    <string name="board_angle">দেখার কোণ</string>
+    <string name="board_angle_low">টেবিল বরাবর</string>
+    <string name="board_angle_high">ওপর থেকে</string>
+    <string name="board_angle_fingers">যে কোনো 3D বোর্ডে দুই আঙুল ওপরে বা নিচে টেনেও এটা করা যায়, ঠিক মানচিত্রের মতো।</string>
+    <plurals name="board_angle_degrees">
+        <item quantity="one">%d ডিগ্রি</item>
+        <item quantity="other">%d ডিগ্রি</item>
+    </plurals>
+</resources>

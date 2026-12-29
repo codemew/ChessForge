@@ -41,9 +41,9 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
-import com.chessforge.board.R as BoardR
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
+import com.chessforge.coach.spokenOpening
 import com.chessforge.design.Art
 import com.chessforge.design.ForgeBackground
 import com.chessforge.design.Pill
@@ -61,6 +61,7 @@ import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
 import com.chessforge.study.ViewSwitch
 import com.chessforge.study.canTiltBoard
+import com.chessforge.board.R as BoardR
 import com.chessforge.design.R as DesignR
 import com.chessforge.study.R as StudyR
 
@@ -167,7 +168,7 @@ private fun LabHeader(ui: LabUi, actions: LabActions) {
 private enum class LabDialog { SAVE, COMMENT }
 
 @Composable
-private fun title(ui: LabUi): String = ui.name ?: ui.mode?.let { gameTitle(it) } ?: ui.opening?.name?.name ?: stringResource(R.string.lab_title)
+private fun title(ui: LabUi): String = ui.name ?: ui.mode?.let { gameTitle(it) } ?: ui.opening?.name?.let { spokenOpening(it.name) } ?: stringResource(R.string.lab_title)
 
 @Composable
 private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog: (LabDialog) -> Unit) {

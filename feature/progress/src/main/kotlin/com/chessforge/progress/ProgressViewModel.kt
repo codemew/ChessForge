@@ -50,8 +50,6 @@ import com.chessforge.player.queue
 import com.chessforge.player.retention
 import com.chessforge.player.startLevel
 import com.chessforge.player.startOfDay
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -193,7 +191,7 @@ class ProgressViewModel(
         )
         val kept = diary.kept()
         val goals = Span.entries.associateWith { span ->
-            val stretch = Stretch.of(span, now, firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek)
+            val stretch = Stretch.of(span, now, firstDay = firstDayOfWeek())
             val (fresh, begun) = exercises.distinctBy { it.position }.partition { it.progress == null }
             val coming = Waiting(
                 exercises = begun.count { it.progress!!.dueAtMillis < stretch.untilMillis } +
@@ -215,7 +213,7 @@ class ProgressViewModel(
             course = academy?.courses.orEmpty().map { course -> course.name to course.lessons.count { lessons[it.id]?.isLearned != true } to course.lessons.size }
                 .filter { (course, all) -> course.second in 1..<all }.minByOrNull { (course, _) -> course.second }?.first,
             advise(player, diary.tries, kept).take(MOST_ADVICE),
-            diary.lookBack(Stretch.of(Span.WEEK, now, firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek)),
+            diary.lookBack(Stretch.of(Span.WEEK, now, firstDay = firstDayOfWeek())),
             written = 0,
             rating = null,
         )

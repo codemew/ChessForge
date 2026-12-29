@@ -13,6 +13,7 @@ import com.chessforge.data.StudyRepository
 import com.chessforge.data.played
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Endgame
+import com.chessforge.knowledge.OpeningWords
 import com.chessforge.player.Confidence
 import com.chessforge.player.Count
 import com.chessforge.player.Diary
@@ -28,8 +29,6 @@ import com.chessforge.player.depth
 import com.chessforge.player.judgement
 import java.time.DayOfWeek
 import java.time.ZoneId
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,8 +97,9 @@ class RecordViewModel(
     load: suspend () -> Academy,
     private val endgames: List<Endgame>,
     private val clock: () -> Long,
+    private val words: OpeningWords = OpeningWords.of("en"),
     private val zone: ZoneId = ZoneId.systemDefault(),
-    private val firstDay: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+    private val firstDay: DayOfWeek = firstDayOfWeek(),
 ) : ViewModel() {
 
     private val shown = MutableStateFlow(Stretch.of(Span.WEEK, clock(), zone, firstDay))
@@ -126,7 +126,7 @@ class RecordViewModel(
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun nameOf(id: String, all: Everything): String? = all.academy.find(id)?.name ?: all.lines[id] ?: endgames.firstOrNull { it.lesson == id }?.name
+    private fun nameOf(id: String, all: Everything): String? = all.academy.find(id)?.name ?: all.lines[id]?.let(words::say) ?: endgames.firstOrNull { it.lesson == id }?.name
 
     private fun describe(all: Everything, now: Long): RecordUi {
         val diary = all.diary

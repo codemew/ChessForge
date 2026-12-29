@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="train_kind">অনুশীলনেই চোখ খোলে</string>
+    <string name="train_title">অনুশীলন</string>
+    <string name="train_strength">ধাঁধায় তোমার শক্তি</string>
+    <string name="train_strength_new">আপাতত একটা আন্দাজ। ধাঁধা মেলাতে মেলাতেই তোমার আসল শক্তি বেরিয়ে আসবে।</string>
+    <plurals name="train_solved">
+        <item quantity="one">সাহায্য ছাড়া %dটি ধাঁধার সমাধান</item>
+        <item quantity="other">সাহায্য ছাড়া %dটি ধাঁধার সমাধান</item>
+    </plurals>
+    <string name="train_puzzles">দশটি ধাঁধা মেলাও</string>
+    <string name="train_mistakes_kind">তোমার গেম থেকে</string>
+    <string name="train_mistakes">নিজের ভুলগুলো ঝালাও</string>
+    <plurals name="train_mistakes_detail">
+        <item quantity="one">%dটি অবস্থান অপেক্ষায় আছে</item>
+        <item quantity="other">%dটি অবস্থান অপেক্ষায় আছে</item>
+    </plurals>
+    <string name="train_thinking">চিন্তা</string>
+    <string name="train_thinking_detail">কিস্তি, অরক্ষিত ঘুঁটি, হুমকি: আগে ঠিক প্রশ্নগুলো করো, তারপর চালটা খোঁজো।</string>
+    <string name="train_calculation_detail">চালটা খোঁজো, আর বলো ওরা কী জবাব দেবে।</string>
+    <string name="train_foreseen">জবাবের %d %% আগেই ধরেছ</string>
+    <string name="train_confidence">আমি কতটা নিশ্চিত, জিজ্ঞেস করো</string>
+    <string name="train_confidence_detail">চালটা ঠিক ছিল কি না বলার আগে। কখন দুবার তাকাতে হয়, এতে তা শেখা যায়।</string>
+    <string name="train_overconfident">যে চালে তুমি নিশ্চিত থাকো, তা প্রায়ই ভুল বেরোয়। ওদের সেরা জবাবটা আরেকবার খুঁজে দেখো।</string>
+    <string name="train_hesitant">তুমি যতটা ভাবো, তার চেয়ে বেশিবার ঠিক হও। নিজের চোখকে আরেকটু বিশ্বাস করো।</string>
+    <string name="train_sound">কখন তুমি ঠিক, তা তুমি বেশ ভালোই জানো।</string>
+    <string name="train_head">মাথার ভেতরে</string>
+    <string name="train_head_detail">না তাকিয়েই বোর্ড দেখা। চাইলে যখন খুশি দেখে নিতে পারো। তুমি যত ভালো হবে, এটা তত কঠিন হবে।</string>
+    <string name="train_squares_detail">খালি বোর্ড, আর কথায় বলা ঘুঁটি।</string>
+    <string name="train_following_detail">একটা গেমের প্রথম চালগুলো শোনো, তারপর একটা ঘুঁটি খুঁজে বের করো।</string>
+    <string name="train_placing_detail">ঘুঁটিগুলো কোথায় আছে শোনো, তারপর খালি বোর্ডে বসাও।</string>
+    <string name="train_still_detail">তুমি খেলবে, কিন্তু বোর্ডের ঘুঁটি যেখানে ছিল সেখানেই থাকবে।</string>
+    <string name="train_blindfold_detail">অল্প কয়েকটা ঘুঁটি, একটাও দেখা যায় না। সেরা চালটা খোঁজো।</string>
+    <string name="train_level">লেভেল %d</string>
+    <plurals name="train_theme_size">
+        <item quantity="one">%dটি অবস্থান</item>
+        <item quantity="other">%dটি অবস্থান</item>
+    </plurals>
+    <string name="train_theme_share">সাম্প্রতিকগুলোর %d %% মিলেছে</string>
+    <string name="train_laboratory">পরীক্ষাগার</string>
+    <string name="train_openings">ওপেনিং</string>
+    <string name="train_openings_detail">যে কোনো ওপেনিং খোঁজো, তার চালগুলো কেন দেওয়া হয় দেখো, আর নিজের ভান্ডার গড়ো।</string>
+    <plurals name="train_lines">
+        <item quantity="one">ঝালিয়ে নেওয়ার মতো %dটি ধারা</item>
+        <item quantity="other">ঝালিয়ে নেওয়ার মতো %dটি ধারা</item>
+    </plurals>
+    <string name="train_what_if">যদি এমন হতো?</string>
+    <string name="train_what_if_detail">পরখ করার বোর্ড, যে কোনো অবস্থান, আর ডাকলেই Stockfish।</string>
+    <string name="train_leave">বেরিয়ে যাও</string>
+    <string name="train_masters">বোর্ডে</string>
+    <string name="train_picked">তোমার জন্য বাছাই</string>
+    <string name="train_ambushes">চোরাফাঁদ</string>
+    <string name="train_ambushes_detail">এমন গেম, যেখানে শুরু থেকেই কিছু একটা ওত পেতে আছে।</string>
+    <string name="train_ambushes_about">প্রতিটিই কম্পিউটারের বিপক্ষে সত্যিকারের গেম, এমন এক অবস্থান থেকে যেখানে স্বাভাবিক চালটাই ভুল। আগেভাগে টের পাও, পাশ কাটাও, তারপর জেতো। ফাঁদে পা দিলে সঙ্গে সঙ্গে শাস্তি।</string>
+    <string name="train_ambush_opening">ওপেনিংয়ের ফাঁদ</string>
+    <string name="train_ambush_opening_detail">প্রথম চাল থেকেই। কম্পিউটার একটা বিখ্যাত ফাঁদের দিকে এগোয়।</string>
+    <string name="train_ambush_detail">কেউ একজন কিছু একটা মতলব আঁটছে। এমন চাল খোঁজো যাতে তুমি টিকে যাও।</string>
+    <plurals name="train_ambush_record">
+        <item quantity="one">%2$dটির মধ্যে %1$dটি পাশ কাটিয়েছ</item>
+        <item quantity="other">%2$dটির মধ্যে %1$dটি পাশ কাটিয়েছ</item>
+    </plurals>
+    <string name="train_endgames">এন্ডগেম</string>
+    <string name="train_endgames_about">পূর্ণ শক্তির Stockfish-এর বিপক্ষে শেষ পর্যন্ত খেলো। কোনো চালে জয় বা ড্র হাতছাড়া হলে সে সঙ্গে সঙ্গে বলে দেয়।</string>
+    <string name="train_endgames_detail">সবচেয়ে কঠিন প্রতিরক্ষার বিপক্ষে জেতো, কিংবা টিকে থাকো।</string>
+    <string name="train_games">বিখ্যাত গেম</string>
+    <string name="train_games_about">বিজয়ীর আসনে বসো, কিংবা দুর্দান্ত রক্ষকের। যে চালগুলো গেমটাকে বিখ্যাত করেছে, ঠিক তার আগে গেম থামে, আর তুমি চালগুলো খোঁজার চেষ্টা করো।</string>
+    <string name="train_games_detail">অসাধারণ চালগুলো দেখার আগেই আন্দাজ করো।</string>
+    <string name="train_endgame_win">এন্ডগেম · জেতার জন্য খেলো</string>
+    <string name="train_endgame_draw">এন্ডগেম · ড্র ধরে রাখো</string>
+    <string name="train_win">জয়</string>
+    <string name="train_draw">ড্র</string>
+    <string name="train_due">আবার চেষ্টা করার সময়</string>
+    <string name="train_known">আয়ত্তে</string>
+    <string name="train_done">শেষ</string>
+    <string name="train_seen">পুরোটা দেখা হয়েছে</string>
+    <string name="train_begun">শুরু হয়েছে</string>
+    <string name="train_your_turn">তোমার পালা</string>
+    <plurals name="train_moves">
+        <item quantity="one">%dটি চাল দেওয়া হয়েছে</item>
+        <item quantity="other">%dটি চাল দেওয়া হয়েছে</item>
+    </plurals>
+    <string name="train_goal_mate">কিস্তিমাত করো।</string>
+    <string name="train_goal_queen">একটা বোড়েকে শেষ সারিতে নিয়ে যাও, আর সে যা হয় তাকে বাঁচিয়ে রাখো।</string>
+    <string name="train_goal_draw">বিপদে আছ তুমিই। হেরে যেয়ো না।</string>
+    <string name="train_answering">দেখি একটু…</string>
+    <string name="train_slipped">এতে হাতছাড়া হয়ে গেল</string>
+    <string name="train_slip_win">জয়টা এখন হাতছাড়া। চাল ফেরত নাও আর অন্য পথ খোঁজো।</string>
+    <string name="train_slip_draw">এখন হেরে যাওয়া অবস্থা। চাল ফেরত নাও আর অন্য পথ খোঁজো।</string>
+    <string name="train_slip_stalemate">স্টেলমেট: ওদের কোনো চাল নেই, অথচ রাজা কিস্তিতেও নেই। এটা ড্র। রাজার জন্য একটা ঘর ছেড়ে রাখো।</string>
+    <string name="train_slip_progress">খেলা একই জায়গায় ঘুরপাক খাচ্ছে, আর নিয়ম অনুযায়ী তা ড্র। একটা পরিকল্পনা ধরে এগোও।</string>
+    <string name="train_reached">দারুণ!</string>
+    <string name="train_reached_helped">এই তো হলো</string>
+    <string name="train_reached_win">জিতে গেছ। পরের বার আরও তাড়াতাড়ি হবে।</string>
+    <string name="train_reached_draw">এটা তোমার কাছ থেকে আর কেউ কেড়ে নিতে পারবে না। ড্র।</string>
+    <string name="train_failed">ইঞ্জিন থেমে গেছে</string>
+    <string name="train_failed_detail">কিছুই হারায়নি। আবার চেষ্টা করো।</string>
+    <string name="train_start_over">শুরু থেকে শুরু</string>
+    <string name="train_try_again">চাল ফেরত নাও</string>
+    <string name="train_next">পরেরটা</string>
+    <string name="train_hint">ইঙ্গিত</string>
+    <string name="train_which_piece">কোন ঘুঁটি?</string>
+    <string name="train_which_move">কোন চাল?</string>
+</resources>

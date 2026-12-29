@@ -1,0 +1,42 @@
+# What Professor Hoot says when a game enters a famous variation: its name in the books, and one sentence.
+Sicilian Defence: Najdorf Variation | নাইডর্ফ! a6-এর ছোট্ট বোড়েটা দেখতে নিরীহ, আসলে কখনোই নয়। | নাইডর্ফ ভ্যারিয়েশন
+Sicilian Defence: Dragon Variation | ড্রাগন! লম্বা কোনাকুনি রেখায় গজের গরম নিঃশ্বাস থেকে সাবধান। | ড্রাগন ভ্যারিয়েশন
+Sicilian Defence: Dragon Variation, Yugoslav Attack | যুগোস্লাভ অ্যাটাক। এবার দুপক্ষই রাজার দিকে দৌড়াবে। | ড্রাগনের যুগোস্লাভ অ্যাটাক
+Sicilian Defence: Accelerated Dragon | তাড়াহুড়োর এক ড্রাগন। | অ্যাক্সিলারেটেড ড্রাগন
+Sicilian Defence: Scheveningen Variation | শেভেনিঙ্গেন। দুটো ছোট বোড়ে, একটা বড় দেয়াল। | শেভেনিঙ্গেন ভ্যারিয়েশন
+Sicilian Defence: Lasker-Pelikan Variation | স্ভেশনিকভের পরিবার। d5-এ একটা ফাঁক, আর বদলে অনেক কিছু। | লাস্কার-পেলিকান ভ্যারিয়েশন
+Sicilian Defence: Smith-Morra Gambit | স্মিথ-মোরা। এক বোড়ের দামে অনেকখানি খোলা হাওয়া। | স্মিথ-মোরা গ্যাম্বিট
+Sicilian Defence: Alapin Variation | আলাপিন। c3-এর বোড়েটা একটা মাঝখান গড়তে চায়। | আলাপিন ভ্যারিয়েশন
+Sicilian Defence: Closed | বন্ধ সিসিলিয়ান। এখনই কেউ দরজা খুলছে না। | ক্লোজড সিসিলিয়ান
+Sicilian Defence: Najdorf Variation, English Attack | ইংলিশ অ্যাটাক। f3, g4, আর দৌড় শুরু। | নাইডর্ফের ইংলিশ অ্যাটাক
+Sicilian Defence: Najdorf Variation, Poisoned Pawn Variation | বিষাক্ত বোড়ে। কিছু খাবারের দাম চোকাতে হয়। | নাইডর্ফের পয়জন্ড পন ভ্যারিয়েশন
+Ruy Lopez: Berlin Defence | বার্লিন। লোকে একে এমনি এমনি প্রাচীর বলে না। | বার্লিন ডিফেন্স
+Ruy Lopez: Marshall Attack | মার্শাল! এক বোড়ের বদলে সাদা রাজার চারপাশে ঝড়। | মার্শাল অ্যাটাক
+Ruy Lopez: Exchange Variation | এক্সচেঞ্জ। ঘুঁটি কম, পরিকল্পনা পরিষ্কার। | এক্সচেঞ্জ ভ্যারিয়েশন
+Ruy Lopez: Morphy Defence | মরফির চাল। গজকে এবার মন ঠিক করতে হবে। | মরফি ডিফেন্স
+Italian Game: Two Knights Defence | এর মধ্যেই দুই ঘোড়া বাইরে। f7-এ চোখ রেখো। | টু নাইটস ডিফেন্স
+Italian Game: Two Knights Defence, Fried Liver Attack | ফ্রায়েড লিভার! এরপর আর কেউ শান্ত থাকে না। | ফ্রায়েড লিভার অ্যাটাক
+Italian Game: Two Knights Defence, Traxler Counterattack | ট্র্যাক্সলার! কালো f7 পুড়তে দেয় আর ছোটে f2-এর দিকে। | ট্র্যাক্সলার কাউন্টারঅ্যাটাক
+Italian Game: Evans Gambit | ইভান্স গ্যাম্বিট। ভাবনাটা এক জাহাজের ক্যাপ্টেনের। | ইভান্স গ্যাম্বিট
+Italian Game: Giuoco Piano | জুকো পিয়ানো মানে শান্ত খেলা। দেখাই যাক। | জুকো পিয়ানো
+Scotch Game: Scotch Gambit | স্কচ গ্যাম্বিট। আগে ঘুঁটি, বোড়ে পরে হলেও চলবে। | স্কচ গ্যাম্বিট
+Four Knights Game: Halloween Gambit | হ্যালোইন গ্যাম্বিট। হাউ! আস্ত একটা ঘোড়াই চলে গেল। | হ্যালোইন গ্যাম্বিট
+King's Gambit Accepted | কিংস গ্যাম্বিট, গৃহীত। টুপি শক্ত করে ধরো। | কিংস গ্যাম্বিট অ্যাকসেপ্টেড
+King's Gambit Declined: Falkbeer Countergambit | ফাল্কবিয়ার। গ্যাম্বিটের জবাব আরেক গ্যাম্বিট। | ফাল্কবিয়ার কাউন্টারগ্যাম্বিট
+Danish Gambit | ডেনিশ। বোড়ের বদলে দারুণ দৃশ্যওয়ালা দুটো গজ। | ডেনিশ গ্যাম্বিট
+Petrov's Defence: Stafford Gambit | স্ট্যাফোর্ড। চালাকিতে ভরা, তাই দুবার দেখো। | স্ট্যাফোর্ড গ্যাম্বিট
+French Defence: Winawer Variation | ভিনাভার। আগে পিন, প্রশ্ন পরে। | ভিনাভার ভ্যারিয়েশন
+French Defence: Advance Variation | অ্যাডভান্স। এখন থেকে বোড়েরাই পথ দেখাবে। | অ্যাডভান্স ভ্যারিয়েশন
+French Defence: Exchange Variation | এক্সচেঞ্জ। সোজা লাইন আর খোলা হাওয়া। | এক্সচেঞ্জ ভ্যারিয়েশন
+French Defence: Tarrasch Variation | টারাশ। কড়া মতের এক ডাক্তারের নামে নাম। | টারাশ ভ্যারিয়েশন
+Caro-Kann Defence: Advance Variation | অ্যাডভান্স। সাদা জায়গা নেয়, কালো তাতে তাক করে। | অ্যাডভান্স ভ্যারিয়েশন
+Caro-Kann Defence: Panov Attack | পানভ। এবার খেলাটা কুইন্স গ্যাম্বিটের মতো হয়ে গেল। | পানভ অ্যাটাক
+Queen's Gambit Accepted | ওরা নিয়েই নিল। বোড়েটা ধরে রাখা কিন্তু কঠিন। | কুইন্স গ্যাম্বিট অ্যাকসেপ্টেড
+Queen's Gambit Declined | ভদ্রভাবে না বলা হলো। কালো শক্ত মাটিতে ঘর তোলে। | কুইন্স গ্যাম্বিট ডিক্লাইন্ড
+Queen's Gambit Declined: Tarrasch Defence | টারাশ। কড়া মতের এক ডাক্তারের নামে নাম। | টারাশ ডিফেন্স
+Semi-Slav Defence: Meran Variation | মেরান। একটা শহরের নামে নাম, তবে শহরের চেয়েও জমজমাট। | মেরান ভ্যারিয়েশন
+King's Indian Defence: Four Pawns Attack | পাশাপাশি চারটে বোড়ে! ওরা আরও এগোতে চাইবে। | ফোর পনস অ্যাটাক
+King's Indian Defence: Sämisch Variation | জেমিশ। f3-এর বোড়ে মাঝখানের জন্য একটা ছাদ। | জেমিশ ভ্যারিয়েশন
+Benko Gambit | বেনকো। দুটো খোলা ফাইলের দাম এক বোড়ে। | বেনকো গ্যাম্বিট
+Dutch Defence: Leningrad Variation | লেনিনগ্রাদ। লম্বা রাস্তায় গজ বসানো এক ডাচ। | লেনিনগ্রাদ ভ্যারিয়েশন
+Dutch Defence: Stonewall Variation | স্টোনওয়াল। ইটের মতো বোড়ে, আর তাদের পেছনে নিঃসঙ্গ এক গজ। | স্টোনওয়াল ভ্যারিয়েশন

@@ -30,6 +30,7 @@ import com.chessforge.board.LocalMoveNotation
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
+import com.chessforge.coach.spokenOpening
 import com.chessforge.data.Note
 import com.chessforge.data.RepertoireLine
 import com.chessforge.design.ActionCard
@@ -81,7 +82,11 @@ fun OpeningsScreen(state: OpeningsUi?, actions: OpeningsActions, modifier: Modif
         if (found != null) {
             if (found.isEmpty()) item(key = "nothing") { Quiet(stringResource(R.string.lab_nothing), Modifier.padding(horizontal = 4.dp)) }
             items(found, key = { opening -> opening.moves.joinToString("") { it.uci } }) { opening ->
-                ActionCard(Art.BOOKS, opening.eco, opening.name, remember(opening, notation) { notation.line(Position.START, opening.moves) }, { actions.open(opening.moves) })
+                ActionCard(
+                    Art.BOOKS, opening.eco, spokenOpening(opening.name),
+                    remember(opening, notation) { notation.line(Position.START, opening.moves) },
+                    { actions.open(opening.moves) },
+                )
             }
             return@LazyColumn
         }
@@ -105,6 +110,7 @@ private fun Repertoire(state: OpeningsUi, actions: OpeningsActions) = SectionCar
     val notation = LocalMoveNotation.current
     Column {
         for (kept in lines) Row(verticalAlignment = Alignment.CenterVertically) {
+            val name = spokenOpening(kept.line.name)
             val status = when {
                 kept.studied?.isLearned != true -> stringResource(R.string.lab_line_new)
                 kept.isDue -> stringResource(R.string.lab_line_due)
@@ -113,13 +119,13 @@ private fun Repertoire(state: OpeningsUi, actions: OpeningsActions) = SectionCar
             }
             ListRow(
                 if (kept.line.side == Side.WHITE) Art.PAWN else Art.SHIELD,
-                stringResource(if (kept.line.side == Side.WHITE) R.string.lab_line_white else R.string.lab_line_black, kept.line.name),
+                stringResource(if (kept.line.side == Side.WHITE) R.string.lab_line_white else R.string.lab_line_black, name),
                 remember(kept.line, notation) { notation.line(Position.START, kept.line.moves) },
                 status,
                 Modifier.weight(1f),
                 onClick = { actions.open(kept.line.moves) },
             )
-            Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, kept.line.name), { actions.drop(kept.line) }) }
+            Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, name), { actions.drop(kept.line) }) }
         }
     }
 }

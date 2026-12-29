@@ -52,6 +52,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Side
+import com.chessforge.coach.spokenOpening
 import com.chessforge.data.TwinState
 import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
@@ -266,7 +267,7 @@ private fun OpeningChoice(openings: List<OpeningGuide>, chosen: String?, lineNam
     ActionCard(
         Art.BOOKS,
         null,
-        lineName ?: openings.firstOrNull { it.id == chosen }?.name ?: stringResource(R.string.play_setup_opening_any),
+        lineName?.let { spokenOpening(it) } ?: openings.firstOrNull { it.id == chosen }?.name ?: stringResource(R.string.play_setup_opening_any),
         stringResource(R.string.play_setup_opening_detail),
         { isOpen = true },
     )

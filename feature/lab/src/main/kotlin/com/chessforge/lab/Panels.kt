@@ -58,6 +58,7 @@ import com.chessforge.chess.Position
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.coach.rememberCoachWriter
+import com.chessforge.coach.spokenOpening
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
@@ -271,7 +272,7 @@ internal fun OpeningPanel(ui: LabUi, actions: LabActions, modifier: Modifier) = 
     }
     var showsMore by rememberSaveable(opening.name?.name) { mutableStateOf(false) }
     opening.name?.let { name ->
-        Text(name.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        Text(spokenOpening(name.name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Quiet(name.eco + if (opening.isNamed) "" else " · " + stringResource(R.string.lab_left_book), style = MaterialTheme.typography.labelMedium)
     }
     opening.why?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -302,7 +303,7 @@ internal fun OpeningPanel(ui: LabUi, actions: LabActions, modifier: Modifier) = 
     }
     for (each in opening.continuations.take(MOST)) ContinuationRow(
         notation.line(ui.position, listOf(each.move)),
-        each.opening?.name?.takeIf { it != opening.name?.name },
+        each.opening?.name?.takeIf { it != opening.name?.name }?.let { spokenOpening(it) },
         pluralStringResource(R.plurals.lab_lines, each.lines, each.lines),
         opening.own[each.move],
     ) { actions.play(each.move) }

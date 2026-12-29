@@ -12,15 +12,12 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,16 +67,20 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun waitForText(text: String) =
-        compose.waitUntil("“$text”", 20_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    private val translated by lazy { Translated(compose.activity) }
+    private fun says(text: String, substring: Boolean = false) = translated.says(text, substring)
+    private fun describes(text: String) = translated.describes(text)
 
-    private fun openTab(name: String) = compose.onNode(hasText(name) and isSelectable()).performClick()
+    private fun waitForText(text: String) =
+        compose.waitUntil("“$text”", 20_000) { compose.onAllNodes(says(text)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun openTab(name: String) = compose.onNode(says(name) and isSelectable()).performClick()
 
     private fun openSettings() {
-        compose.onNode(hasText("You") and isSelectable()).performClick()
+        compose.onNode(says("You") and isSelectable()).performClick()
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress").performScrollToIndex(0)
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNode(says("Settings")).performClick()
     }
 
     @Test
@@ -117,7 +118,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Unfinished")
         check("games")
 
-        compose.onNodeWithText("Import games").performClick()
+        compose.onNode(says("Import games")).performClick()
         waitForText("Open a file")
         check("import")
         val names = listOf("Ann", "Somebody with rather a long name")
@@ -129,39 +130,39 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         )
         waitForText("8 games found")
         check("import, found")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
 
         openTab("Train")
         waitForText("Puzzle strength")
         check("training")
-        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
-        compose.onNode(hasText("Openings") and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithTag("training").performScrollToNode(says("Laboratory"))
+        compose.onNode(says("Openings") and hasClickAction()).performScrollTo().performClick()
         container.notebook.keep(Side.WHITE, game("e4 e5 Nf3 Nc6 Bc4").moves, "Italian Game")
         container.notebook.keep(Side.BLACK, game("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6").moves, "Sicilian Defence: Najdorf Variation")
         waitForText("Go through 2 lines")
         check("openings")
-        compose.onNodeWithText("Find an opening").performTextInput("najdorf")
+        compose.onNode(says("Find an opening")).performTextInput("najdorf")
         waitForText("Sicilian Defence: Najdorf Variation")
         check("openings, found")
-        compose.onNodeWithContentDescription("Leave").performClick()
+        compose.onNode(describes("Leave")).performClick()
         container.notebook.save("n", "A better plan for Black", MoveTree.of(Position.START, game("e4 c5 Nf3 d6").moves), gameId = null)
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
-        compose.onNode(hasText("What if?") and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithTag("training").performScrollToNode(says("Laboratory"))
+        compose.onNode(says("What if?") and hasClickAction()).performScrollTo().performClick()
         waitForText("An empty sheet")
         // Two ways to begin, and what has been saved.
         compose.waitUntil(60_000) { compose.onNodeWithTag("notes").fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount == 3 }
-        compose.onNodeWithTag("notes").performScrollToNode(hasText("A better plan for Black"))
+        compose.onNodeWithTag("notes").performScrollToNode(says("A better plan for Black"))
         check("saved variations")
-        compose.onNodeWithContentDescription("Leave").performClick()
+        compose.onNode(describes("Leave")).performClick()
 
         for ((row, picture) in listOf("Ambushes" to "ambushes", "Endgames" to "endgames", "Famous games" to "famous games")) {
             compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("training").performScrollToNode(hasText("On the board"))
-            compose.onNode(hasText(row) and hasClickAction()).performScrollTo().performClick()
+            compose.onNodeWithTag("training").performScrollToNode(says("On the board"))
+            compose.onNode(says(row) and hasClickAction()).performScrollTo().performClick()
             compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("list")).fetchSemanticsNodes().isNotEmpty() }
             check(picture)
-            compose.onNodeWithContentDescription("Leave").performClick()
+            compose.onNode(describes("Leave")).performClick()
         }
 
         openTab("You")
@@ -177,21 +178,21 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Practise 2 positions")
         check("progress")
         for ((heading, name) in listOf("How you play" to "strength", "What to work on" to "mistakes", "Your character" to "character", "Skills" to "skills", "Habits" to "habits")) {
-            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(heading))
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(says(heading))
             check("progress, $name")
         }
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your mistakes"))
-        compose.onNodeWithText("Your mistakes").performClick()
-        compose.waitUntil(60_000) { compose.onAllNodes(hasText("Do it better")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(says("Your mistakes"))
+        compose.onNode(says("Your mistakes")).performClick()
+        compose.waitUntil(60_000) { compose.onAllNodes(says("Do it better")).fetchSemanticsNodes().isNotEmpty() }
         check("mistakes")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         val mistake = "Losing ground in the opening"
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mistake))
-        compose.onNodeWithText(mistake).performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(says(mistake))
+        compose.onNode(says(mistake)).performClick()
         waitForText("These moves are what this is based on, the latest first. Open one to see it in its game.")
         check("evidence")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
 
         // Half a year of games, getting better, and something written.
         val now = System.currentTimeMillis()
@@ -209,48 +210,47 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         journal.rate("The club’s own rating list", 1450)
         container.study.note("tactics:1", "forks", Outcome.ALONE, 30_000, Confidence.CERTAIN)
         container.study.finish("forks", listOf(Outcome.ALONE))
-        compose.onNodeWithTag("progress").performScrollToNode(hasText("Look back"))
+        compose.onNodeWithTag("progress").performScrollToNode(says("Look back"))
         check("progress, way")
         for (span in listOf("Week", "Month")) {
-            compose.onNodeWithTag("progress").performScrollToNode(hasText("Your plan"))
+            compose.onNodeWithTag("progress").performScrollToNode(says("Your plan"))
             openTab(span)
             compose.waitForIdle()
             check("progress, ${span.lowercase()}")
         }
-        compose.onNodeWithTag("progress").performScrollToNode(hasText("Look back"))
-        compose.onNodeWithText("Look back").performClick()
+        compose.onNodeWithTag("progress").performScrollToNode(says("Look back"))
+        compose.onNode(says("Look back")).performClick()
         waitForText("This week")
         check("record")
         for ((heading, name) in listOf("Month by month" to "months", "What you can do alone" to "understanding", "How sure are you?" to "sure", "Ratings from elsewhere" to "ratings")) {
-            compose.onNodeWithTag("record").performScrollToNode(hasText(heading))
+            compose.onNodeWithTag("record").performScrollToNode(says(heading))
             check("record, $name")
         }
-        compose.onNodeWithText("Add a rating").performScrollTo().performClick()
+        compose.onNode(says("Add a rating")).performScrollTo().performClick()
         waitForText("Where from")
         check("record, add a rating")
-        compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(says("Cancel")).performClick()
+        compose.onNode(describes("Back")).performClick()
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("progress").performScrollToNode(hasText("Journal"))
-        compose.onNodeWithText("Journal").performClick()
+        compose.onNodeWithTag("progress").performScrollToNode(says("Journal"))
+        compose.onNode(says("Journal")).performClick()
         waitForText("Only for you. It stays on this device.")
         check("journal")
-        compose.onNodeWithTag("journal").performScrollToNode(hasText("Put a knight on d5", substring = true))
-        compose.onNodeWithText("Put a knight on d5", substring = true).performClick()
+        compose.onNodeWithTag("journal").performScrollToNode(says("Put a knight on d5", substring = true))
+        compose.onNode(says("Put a knight on d5", substring = true)).performClick()
         waitForText("Try it out")
         check("journal, entry")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
         waitForText("Journal")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
 
         openTab("Play")
         waitForText("Practise your mistakes")
         check("home, with practice")
-        compose.onNodeWithText("Practise your mistakes").performScrollTo().performClick()
-        // How many there are depends on the games above.
-        compose.waitUntil(60_000) { compose.onAllNodes(hasText("Position 1 of", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(says("Practise your mistakes")).performScrollTo().performClick()
+        waitForText("You went wrong here")
         check("practice")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
 
         val study = container.study
         study.reach("board", 3)
@@ -261,49 +261,49 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         waitForText("Go on")
         check("academy")
         val courses = compose.onNodeWithTag("courses")
-        courses.performScrollToNode(hasText("Tactics"))
-        compose.onNodeWithText("Tactics").performClick()
+        courses.performScrollToNode(says("Tactics"))
+        compose.onNode(says("Tactics")).performClick()
         waitForText("Forks")
 
         check("academy, course")
-        compose.onNodeWithText("Forks").performScrollTo().performClick()
+        compose.onNode(says("Forks")).performScrollTo().performClick()
         waitForText("Have a look")
         check("lesson")
-        compose.onNodeWithContentDescription("Leave").performClick()
+        compose.onNode(describes("Leave")).performClick()
 
         openSettings()
         waitForText("Colour theme")
         check("settings")
-        compose.onNodeWithText("Tournament").performScrollTo().performClick()
+        compose.onNode(says("Tournament")).performScrollTo().performClick()
         check("settings, boards")
-        compose.onNodeWithText("Your own").performScrollTo().performClick()
+        compose.onNode(says("Your own")).performScrollTo().performClick()
         waitForText("Light squares")
         check("settings, own colours")
-        compose.onNodeWithText("Expert").performScrollTo().performClick()
+        compose.onNode(says("Expert")).performScrollTo().performClick()
         waitForText("Whole variations with numbers, also for the other moves.")
         check("settings, coach")
-        compose.onNodeWithText("Open-source licences").performScrollTo().performClick()
+        compose.onNode(says("Open-source licences")).performScrollTo().performClick()
         compose.waitForIdle()
         check("licences")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
 
         openTab("Play")
         waitForText("Play the computer")
-        compose.onNodeWithText("Play the computer").performScrollTo().performClick()
+        compose.onNode(says("Play the computer")).performScrollTo().performClick()
         waitForText("Choose an opponent")
         check("new computer game")
-        compose.onNodeWithText("Whatever comes").performScrollTo().performClick()
+        compose.onNode(says("Whatever comes")).performScrollTo().performClick()
         waitForText("White chooses it")
         check("new computer game, openings")
-        compose.onNodeWithTag("openings").performScrollToNode(hasText("Evans Gambit"))
-        compose.onNodeWithText("Evans Gambit").performClick()
+        compose.onNodeWithTag("openings").performScrollToNode(says("Evans Gambit"))
+        compose.onNode(says("Evans Gambit")).performClick()
         compose.waitForIdle()
         check("new computer game, opening chosen")
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNode(describes("Back")).performClick()
         waitForText("Play a friend")
-        compose.onNodeWithText("Play a friend").performScrollTo().performClick()
+        compose.onNode(says("Play a friend")).performScrollTo().performClick()
         waitForText("White player")
         check("new two-player game")
     }
@@ -371,6 +371,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             arrayOf<Any>("fold open", "w884dp-h796dp-land-mdpi", ThemeMode.DARK, AppColors.PLUM),
             arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT, AppColors.VIOLET),
             arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.VERDIGRIS),
+            arrayOf<Any>("phone, in Bengali", "bn-rBD-w360dp-h780dp-port-xhdpi", ThemeMode.LIGHT, AppColors.VIOLET),
+            arrayOf<Any>("tablet landscape, in Bengali", "bn-rIN-w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.INK),
             arrayOf<Any>("split screen", "w320dp-h500dp-port-xhdpi", ThemeMode.LIGHT, AppColors.MONOCHROME),
         )
     }

@@ -538,7 +538,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val model = viewModel {
                 RecordViewModel(
                     container.games, container.reviews, container.practice, container.study, container.notebook, container.journal,
-                    container::academy, container.endgames, container.clock,
+                    container::academy, container.endgames, container.clock, container.openingWords,
                 )
             }
             val state by model.state.collectAsStateWithLifecycle()
@@ -658,7 +658,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             NotesScreen(notes, actions)
         }
         composable<OpeningsRoute> {
-            val model = viewModel { OpeningsViewModel(container.notebook, container.study, container::openings, container.clock) }
+            val model = viewModel { OpeningsViewModel(container.notebook, container.study, container::openings, container.clock, container.openingWords) }
             val state by model.state.collectAsStateWithLifecycle()
             val leave = dropUnlessResumed { navigator.popBackStack() }
             val actions = remember(navigator, model, leave) {
@@ -680,6 +680,8 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             settings?.let {
                 SettingsScreen(
                     it,
+                    language = Languages.chosen(activity),
+                    onLanguage = { language -> Languages.choose(activity, language) },
                     version = remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() },
                     onChange = model::change,
                     onExportGames = export,
@@ -1019,7 +1021,7 @@ private fun StudyDestination(route: StudyRoute, container: AppContainer, activit
             StudyKind.valueOf(route.kind), route.id, container::academy, container.study, container.analyst, container.clock,
             playing = { container.reviews.player.first().strength },
             asksConfidence = { container.settings.settings.first().askConfidence },
-            repertoire = { container.notebook.repertoire.first() },
+            repertoire = { container.notebook.repertoire.first().map { it.copy(name = container.openingWords.say(it.name)) } },
         )
     }
     LifecycleStartEffect(model) {

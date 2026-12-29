@@ -51,6 +51,13 @@ enum class BoardColors {
 
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
 
+/**
+ * What the app speaks. This is not one of the [Settings]: it is kept where it can be read before anything is shown.
+ *
+ * @property tag as Android names it, or null for the language of the device.
+ */
+enum class AppLanguage(val tag: String?) { SYSTEM(null), ENGLISH("en"), BENGALI("bn") }
+
 /** How the board shows what the opponent takes. */
 enum class CaptureAnimation {
     /** Whichever of the others fits best. */

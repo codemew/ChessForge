@@ -4,15 +4,16 @@ package com.chessforge.knowledge
 data class NamedVariation(val name: String, val remark: String?)
 
 /** Notices when a game enters a variation with a name of its own, and knows something to say about the famous ones. */
-class Variations internal constructor(lines: Sequence<String>) {
+class Variations internal constructor(lines: Sequence<String>, private val words: OpeningWords) {
 
-    private class Famous(val name: String, val remark: String) {
+    /** @property title what it is called in the language of the remark, or null for the name in the books. */
+    private class Famous(val name: String, val remark: String, val title: String?) {
         fun includes(opening: NamedOpening) = opening.name == name || opening.name.startsWith("$name,") || opening.name.startsWith("$name:")
     }
 
     /** The longest names first, as they say the most. */
     private val famous: List<Famous> = lines.filter { it.isNotBlank() && !it.startsWith("#") }
-        .map { line -> line.split(" | ", limit = 2).let { (name, remark) -> Famous(name, remark) } }
+        .map { line -> line.split(" | ").let { Famous(it[0], it[1], it.getOrNull(2)) } }
         .sortedByDescending { it.name.length }.toList()
 
     internal val names: List<String> get() = famous.map { it.name }
@@ -27,10 +28,12 @@ class Variations internal constructor(lines: Sequence<String>) {
         val now = names.lastOrNull() ?: return null
         val before = names.dropLast(1)
         val known = find(now)
-        if (known != null) return if (before.any { it != null && find(it) == known }) null else NamedVariation(known.name.substringAfter(": "), known.remark)
+        if (known != null) {
+            return if (before.any { it != null && find(it) == known }) null else NamedVariation(known.title ?: known.name.substringAfter(": "), known.remark)
+        }
         val label = now.label ?: return null
         if (names.size <= OBVIOUS || before.withIndex().any { (index, name) -> index >= OBVIOUS && name != null && name.label != null }) return null
-        return NamedVariation(label, remark = null)
+        return NamedVariation(words.say(label), remark = null)
     }
 
     private fun find(opening: NamedOpening): Famous? = famous.firstOrNull { it.includes(opening) }
@@ -45,6 +48,6 @@ class Variations internal constructor(lines: Sequence<String>) {
         private val ENDINGS = listOf(" Variation", " Gambit", " Defence", " Attack", " System", " Countergambit", " Counterattack")
 
         /** Takes a moment on a slow phone, so call this off the main thread. */
-        fun load(language: String = "en"): Variations = Variations(readFile("variations.txt", language))
+        fun load(language: String = "en"): Variations = Variations(readFile("variations.txt", language), OpeningWords.of(language))
     }
 }

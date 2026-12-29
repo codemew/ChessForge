@@ -42,6 +42,7 @@ import com.chessforge.design.PrimaryButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SpeechBubble
+import com.chessforge.design.digits
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
 import com.chessforge.knowledge.Trap
@@ -153,7 +154,7 @@ private fun Numbers(ui: GameUiState) = ForgeCard(Modifier.fillMaxWidth().padding
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(playerName(ui.mode, side), Modifier.weight(2f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 for (count in listOf(own.count { it.before.isCapture(it.move) }, own.count { it.after.isCheck })) {
-                    Text("$count", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    Text(digits(count), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
         }

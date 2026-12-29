@@ -36,6 +36,9 @@ internal fun readBlocks(lines: Sequence<String>, kinds: Set<String>): List<Block
     return blocks
 }
 
+/** Everything is written in each of these. */
+internal val LANGUAGES = listOf("en", "bn")
+
 internal fun readFile(name: String, language: String): Sequence<String> {
     val stream = Block::class.java.getResourceAsStream("/knowledge/$language/$name") ?: Block::class.java.getResourceAsStream("/knowledge/en/$name")
     return checkNotNull(stream) { "$name is missing" }.bufferedReader().readLines().asSequence()

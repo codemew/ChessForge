@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -71,6 +72,7 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
     val low = if (form == Form.LINE || form == Form.RANGES) floor(known.minOf { it.from ?: it.value!! } / step) * step else 0f
     val top = (ceil(known.maxOf { it.value!! } / step) * step).coerceAtLeast(low + step).let { if (highest == null) it else minOf(it, maxOf(highest, low + step)) }
     val measurer = rememberTextMeasurer()
+    val locale = LocalConfiguration.current.locales[0]
     val quiet = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val mark = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.forge.card
@@ -102,7 +104,7 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
             fun x(index: Int) = plot.left + slot * (index + 0.5f)
             for (value in listOf(low, (low + top) / 2, top)) {
                 drawLine(line, Offset(plot.left, y(value)), Offset(plot.right, y(value)), 1.dp.toPx())
-                if (value != (low + top) / 2) scale(measurer, "${value.toInt()}$unit", y(value), quiet)
+                if (value != (low + top) / 2) scale(measurer, "%d%s".format(locale, value.toInt(), unit), y(value), quiet)
             }
             if (chosen != null) drawRect(mark.copy(alpha = 0.1f), Offset(x(bars.indexOf(shown)) - slot / 2, plot.top), Size(slot, plot.height))
             when (form) {

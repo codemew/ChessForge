@@ -1,5 +1,6 @@
 package com.chessforge.app
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.media.AudioManager
@@ -42,6 +43,11 @@ import kotlinx.coroutines.flow.stateIn
 
 class MainActivity : ComponentActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        Languages.wanted(newBase)?.let(::applyOverrideConfiguration)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -49,6 +55,9 @@ class MainActivity : ComponentActivity() {
         // What the keys at the side change, also while nothing can be heard.
         volumeControlStream = AudioManager.STREAM_MUSIC
         val container = (application as ChessForgeApplication).container
+        // What the pages hold was written in the language they were opened in.
+        val language = Languages.of(this)
+        if (container.pagesIn.also { container.pagesIn = language } !in listOf(null, language)) viewModelStore.clear()
         // After a rotation or a restart the intent is still there, but it has been dealt with.
         if (savedInstanceState == null) receive(intent)
         val settings = container.settings.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)

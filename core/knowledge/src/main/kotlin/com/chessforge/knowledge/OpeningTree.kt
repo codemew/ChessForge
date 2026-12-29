@@ -6,8 +6,12 @@ import com.chessforge.chess.Position
 /** A move that openings go on with, and how many named lines lie behind it. */
 data class Continuation(val move: Move, val lines: Int, val opening: NamedOpening?)
 
-/** The named openings as a tree to walk through, and a list to search. */
-class OpeningTree(private val names: OpeningNames) {
+/**
+ * The named openings as a tree to walk through, and a list to search.
+ *
+ * @param words how the names are said, as people look for an opening by the name they read.
+ */
+class OpeningTree(private val names: OpeningNames, private val words: OpeningWords = OpeningWords.of("en")) {
 
     /** By the moves so far: what follows, and in how many lines. The text is enough for that; setting up every position would take seconds. */
     private val next: Map<String, Map<String, Int>>
@@ -60,16 +64,21 @@ class OpeningTree(private val names: OpeningNames) {
      * since they are what somebody means by a name.
      */
     fun search(text: String, limit: Int = 60): List<NamedOpening> {
-        val words = text.trim()
-        if (words.isEmpty()) return emptyList()
-        val moves = movesOf(words)
+        val wanted = text.trim()
+        if (wanted.isEmpty()) return emptyList()
+        val moves = movesOf(wanted)
         if (moves != null) {
             val prefix = key(moves)
             return names.all.filter { key(it.moves).let { line -> line == prefix || line.startsWith("$prefix ") } }.sortedBy { it.moves.size }.take(limit)
         }
-        val parts = plain(words).split(' ').filter { it.isNotEmpty() }
-        return names.all.filter { opening -> plain("${opening.eco} ${opening.name}").let { name -> parts.all { it in name } } }
-            .sortedWith(compareBy({ it.moves.size }, { it.name })).take(limit)
+        val parts = plain(wanted).split(' ').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return emptyList()
+        return searchable.filterValues { name -> parts.all { it in name } }.keys.sortedWith(compareBy({ it.moves.size }, { it.name })).take(limit)
+    }
+
+    /** Everything an opening can be found by. */
+    private val searchable: Map<NamedOpening, String> by lazy {
+        names.all.associateWith { opening -> plain("${opening.eco} ${opening.name}" + words.say(opening.name).let { if (it == opening.name) "" else " $it" }) }
     }
 
     private fun movesOf(text: String): List<Move>? = try {

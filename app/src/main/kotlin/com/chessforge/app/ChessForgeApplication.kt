@@ -1,6 +1,8 @@
 package com.chessforge.app
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -24,6 +26,13 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
 
     override val updater: Updater? get() = container.updater
     override val reminders: Reminders get() = container.reminders
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Languages.wanted(base)?.let(base::createConfigurationContext) ?: base)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Languages.apply(this)
+    }
 
     override fun onCreate() {
         super.onCreate()
