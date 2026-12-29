@@ -579,7 +579,10 @@ class AppTest {
             waitFor("the turn for $move") { square("${move.from}").fetchSemanticsNode().config.contains(SemanticsActions.OnClick) }
             move("${move.from}", "${move.to}")
             game = game.play(move)
-            if (!game.isOver) game = game.play(runBlocking { container.analyst.evaluate(game.start, game.moves, Effort.LIVE) }.lines.first().move)
+            if (game.isOver) break
+            // Two who ask at once can get two answers that are equally good. So the app asks first, and here its answer is read again.
+            waitFor("the answer to $move") { compose.onAllNodes(hasText("Hint") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            game = game.play(runBlocking { container.analyst.evaluate(game.start, game.moves, Effort.LIVE) }.lines.first().move)
         }
         waitForText("Well done!")
         waitFor("the record") { runBlocking { container.study.lessons.first() }[endgame.lesson]?.isLearned == true }
