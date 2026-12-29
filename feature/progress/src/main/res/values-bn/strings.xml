@@ -23,7 +23,7 @@
         <item quantity="other">তোমার নিজের আরও %dটি পর্যালোচিত চাল পেলে কোচ তোমার খেলা নিয়ে কিছু বলতে পারবেন।</item>
     </plurals>
     <string name="progress_sound">তোমার %1$d%% চাল ভালো ছিল।</string>
-    <string name="progress_counted">%2$s-এর %1$s থেকে হিসাব করা।</string>
+    <string name="progress_counted">হিসাবের ভিত্তি: %2$s, তাতে %1$s।</string>
     <plurals name="progress_count_moves">
         <item quantity="one">%dটি চাল</item>
         <item quantity="other">%dটি চাল</item>
@@ -38,7 +38,7 @@
     </plurals>
     <string name="progress_habits">যা নিয়ে খাটতে হবে</string>
     <string name="progress_no_habits">কোনো ধরনের ভুলই বারবার ফিরে আসছে না।</string>
-    <string name="progress_habit_count">%2$s-এ %1$s, তোমার ভুলের মোট ক্ষতির %3$d%%</string>
+    <string name="progress_habit_count">%2$s, তাতে %1$s। তোমার ভুলের মোট ক্ষতির %3$d%%</string>
     <plurals name="progress_times">
         <item quantity="one">%d বার</item>
         <item quantity="other">%d বার</item>
@@ -71,7 +71,7 @@
     <string name="progress_plan_learn">শেখো: %1$s</string>
     <string name="progress_plan_learned">নতুন কিছু শেখো</string>
     <string name="progress_plan_learned_detail">অ্যাকাডেমির সব পাঠ তুমি শেষ করেছ।</string>
-    <string name="progress_plan_play">%2$s %1$s-এর সঙ্গে খেলো, লেভেল %3$d</string>
+    <string name="progress_plan_play">প্রতিপক্ষ: %2$s %1$s, লেভেল %3$d</string>
     <string name="progress_plan_play_detail">তোমার ফলাফল অনুযায়ী এটা সমানে সমানে হওয়ার কথা।</string>
     <string name="progress_overall">তুমি কেমন খেলো</string>
     <string name="progress_overall_detail">গেম যখনও খোলা ছিল, তখনকার ভুল।</string>

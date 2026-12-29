@@ -158,7 +158,7 @@
     </plurals>
     <string name="play_to_move">চাল দেবে</string>
     <string name="play_resign_title">এই গেমে হার মানবে?</string>
-    <string name="play_resign_computer">বিজয়ী হিসেবে লেখা হবে %1$s-এর নাম।</string>
+    <string name="play_resign_computer">বিজয়ী হিসেবে লেখা হবে: %1$s।</string>
     <string name="play_resign_local">এবার চাল দেওয়ার কথা যার, সেই %1$s হার মেনেছে বলে লেখা হবে।</string>
     <string name="play_draw_title">দুজন খেলোয়াড়ই কি ড্র-তে রাজি?</string>
     <string name="play_draw_body">গেমটি ড্র হিসেবে শেষ হবে।</string>
@@ -178,7 +178,7 @@
     <string name="play_home_strength_open">এখনও তোমাকে চিনছি</string>
     <string name="play_home_strength_detail">কম্পিউটারের সঙ্গে খেলো আর গেমগুলো ফিরে দেখো। এখানকার সবকিছু আসে তোমার নিজের চাল থেকে।</string>
     <string name="play_home_show_progress">কীসের ভিত্তিতে, দেখাও</string>
-    <string name="play_home_sound">তোমার %1$d %% চাল ভালো</string>
+    <string name="play_home_sound">তোমার %1$d%% চাল ভালো</string>
     <plurals name="play_home_needed">
         <item quantity="one">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
         <item quantity="other">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
@@ -220,7 +220,7 @@
         <item quantity="other">%1$dটি চাল দেওয়া হয়েছে</item>
     </plurals>
     <string name="play_setup_opponent">প্রতিপক্ষ বাছো</string>
-    <string name="play_setup_play">%1$s-এর সঙ্গে খেলো</string>
+    <string name="play_setup_play">%1$s বনাম তুমি</string>
     <string name="play_setup_clock">ঘড়ি</string>
     <string name="play_setup_no_clock">ঘড়ি নেই</string>
     <string name="play_setup_no_clock_detail">যত খুশি সময় নাও। চাল ফেরত নেওয়া যাবে।</string>
@@ -373,7 +373,7 @@
     <string name="play_level_2">সহজ খাওয়া দেখে, তবে প্রায়ই বড় ভুল করে</string>
     <string name="play_level_3">নিয়মিত ভুল করে, যার শাস্তি দেওয়া যায়</string>
     <string name="play_level_4">বুঝেশুনে চাল দেয়, মাঝেমধ্যে ভুল হয়</string>
-    <string name="play_level_rated">Stockfish-এর নিজের মাপে প্রায় %1$d Elo</string>
+    <string name="play_level_rated">Stockfish-এর নিজের মাপে প্রায় %1$d ইলো</string>
     <string name="play_level_full">পূর্ণ শক্তি, যে কোনো মানুষের চেয়ে অনেক ওপরে</string>
     <string-array name="play_hello_unfinished">
         <item>এই তো এসে গেছ! আমাদের গেমটা এখনও টেবিলে।</item>

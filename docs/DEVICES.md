@@ -66,6 +66,13 @@ compare the battery for an hour with animations on and off.
 - [ ] Hold the tablet with a thumb on the board and play with the other hand: the board does not tilt by itself.
 - [ ] Play some moves at the lowest angle: the squares at the far edge can still be hit.
 
+**Bengali**
+
+- [ ] Choose বাংলা in the settings: the same page in Bengali, at once. The next reminder and the question about an update are in Bengali, too.
+- [ ] Android 13 or later: the app's page in Android's own settings offers both languages, and both places agree.
+- [ ] Joined letters and vowel signs are whole in the device's own font, also in bold headings and on the smallest cards.
+- [ ] Look for an opening with a Bengali keyboard, and write in the journal.
+
 **Reminders**
 
 - [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.

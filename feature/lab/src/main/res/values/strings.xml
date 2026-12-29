@@ -43,8 +43,8 @@
     </plurals>
     <!-- Number of games, then the share of points in percent. -->
     <plurals name="lab_own">
-        <item quantity="one">In %1$d of your games: %2$d %% of the points</item>
-        <item quantity="other">In %1$d of your games: %2$d %% of the points</item>
+        <item quantity="one">In %1$d of your games: %2$d%% of the points</item>
+        <item quantity="other">In %1$d of your games: %2$d%% of the points</item>
     </plurals>
     <string name="lab_save">Save</string>
     <string name="lab_save_name">Name</string>

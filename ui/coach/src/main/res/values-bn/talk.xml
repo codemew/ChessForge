@@ -17,7 +17,7 @@
     <string name="coach_opening_known">বইয়ে এই অবস্থান এই নামেই পরিচিত।</string>
     <string name="coach_opening_plan">তোমার পরিকল্পনা: %1$s</string>
     <string name="coach_own_title">এবার সব তোমার হাতে</string>
-    <string name="coach_own">%1$s-এর জানা চাল এখানেই শেষ।</string>
+    <string name="coach_own">%1$s: জানা চাল এখানেই শেষ।</string>
     <string name="coach_trap_avoided_title">ফাঁদের গন্ধ পেয়েছিলে</string>
     <string name="coach_trap_avoided">এটা %1$s হয়ে উঠতে পারত। তুমি পাশ কাটিয়ে গেছ।</string>
     <string name="coach_moment_title">সময় নাও</string>

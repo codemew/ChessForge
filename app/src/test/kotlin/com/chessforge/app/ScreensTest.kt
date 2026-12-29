@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -44,6 +45,7 @@ import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
 import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
+import com.chessforge.testing.untranslated
 import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -343,6 +345,9 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
                     .that(minOf(control.touchBoundsInRoot.width, control.touchBoundsInRoot.height)).isAtLeast(least)
             }
         }
+        if (name.endsWith("Bengali") && screen != "licences") {
+            assertWithMessage("$name, $screen: in English").that(untranslated(compose.onAllNodes(isRoot().not(), useUnmergedTree = true).fetchSemanticsNodes(), GIVEN)).isEmpty()
+        }
         // Screen readers jump from heading to heading.
         assertWithMessage("$name, $screen: headings").that(compose.onAllNodes(isHeading()).fetchSemanticsNodes()).isNotEmpty()
         // A dialog has a root of its own.
@@ -362,6 +367,12 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     companion object {
         private const val DAY = 86_400_000L * 20_000
+
+        /** Written by the player, or by whoever wrote down a game. */
+        private val GIVEN = listOf(
+            "Somebody with rather a long name", "Ann", "Ben", "The club’s own rating list", "A better plan for Black", "najdorf",
+            "Put a knight on d5, then see what the bishop on f8 can still do.", "Look at the clock less. I only hurry when I look at it.", "Hurried again, and left the bishop hanging.",
+        )
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

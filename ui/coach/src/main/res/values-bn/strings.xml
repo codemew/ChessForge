@@ -55,7 +55,7 @@
         <item quantity="other">হুমকি হলো %1$s, তারপর %2$s চালে মাত।</item>
     </plurals>
     <plurals name="coach_find_mate">
-        <item quantity="one">তুমি এক চালেই কিস্তিমাত করতে পারো।</item>
+        <item quantity="one">তুমি মাত্র %1$s চালেই কিস্তিমাত করতে পারো।</item>
         <item quantity="other">তুমি %1$s চালে কিস্তিমাত করতে পারো, ঠেকানোর উপায় নেই।</item>
     </plurals>
     <string name="coach_unsafe">এই মুহূর্তে নিরাপদ নয়: %1$s।</string>
@@ -155,7 +155,7 @@
     <string name="coach_warn_middlegame">এতে কার অবস্থান ভালো হয়, তোমার না প্রতিপক্ষের?</string>
     <string name="coach_warn_endgame">এতে কি তোমার রাজা আর বোড়েরা এগোয়?</string>
     <plurals name="coach_missed_mate">
-        <item quantity="one">এক চালেই কিস্তিমাত ছিল।</item>
+        <item quantity="one">মাত্র %1$s চালেই কিস্তিমাত ছিল।</item>
         <item quantity="other">তুমি %1$s চালে কিস্তিমাত করতে পারতে, ঠেকানোর উপায় ছিল না।</item>
     </plurals>
     <string name="coach_missed_something">কিছুই হারায়নি, তবে জেতার মতো কিছু ছিল।</string>

@@ -27,14 +27,15 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
 
     @Test
     fun `every page of a lesson fits`() {
+        val pages = pages(window.language)
         var ui by mutableStateOf(pages.values.first())
         visit(pages, { ui = it }) { StudyScreen(StudyState.Ready(ui), NoStudyActions, hinge = window.hinge) }
     }
 
     companion object {
-        private val academy = Academy.load()
+        private val academies = mutableMapOf<String, Academy>()
 
-        private fun page(id: String, stage: Stage, kind: StudyKind = StudyKind.LESSON, change: (StudyUi) -> StudyUi = { it }, isWanted: (Step) -> Boolean): StudyUi {
+        private fun page(academy: Academy, id: String, stage: Stage, kind: StudyKind = StudyKind.LESSON, change: (StudyUi) -> StudyUi = { it }, isWanted: (Step) -> Boolean): StudyUi {
             val lesson = checkNotNull(academy.find(id))
             val index = lesson.steps.indexOfFirst(isWanted)
             val step = lesson.steps[index]
@@ -42,25 +43,28 @@ class StudyWindowsTest(window: Window) : WindowsTest(window) {
             return change(StudyUi(kind, lesson.name, index + 1, lesson.steps.size, lesson, step, stage, answers = answers))
         }
 
-        private val pages = mapOf(
-            "lesson" to page("forks", Stage.Reading()) { it is Step.Show && it.moves.isNotEmpty() },
-            "lesson, warning" to page("forks", Stage.Reading(told = 1)) { it is Step.Show && it.isWarning },
-            "lesson, exercise" to page("forks", Stage.Thinking(1)) { it is Step.Find && it.isGuided },
-            "lesson, almost" to page("lucena", Stage.AlmostRight(academy.find("lucena")!!.steps.firstNotNullOf { it as? Step.Find }.problem.line.first())) { it is Step.Find },
-            "lesson, not yet" to page("forks", Stage.NotYet(academy.find("forks")!!.steps.firstNotNullOf { it as? Step.Find }.position.legalMoves.first(), null)) { it is Step.Find },
-            "lesson, found" to page("forks", Stage.Done(Outcome.ALONE), change = { it.copy(played = (it.step as Step.Find).problem.line.size, number = 4) }) { it is Step.Find },
-            "lesson, squares" to page("knight", Stage.Thinking(), change = { it.copy(touched = (it.step as Step.Touch).squares.take(3).toSet(), missed = Square.parse("a1")) }) { it is Step.Touch },
-            "lesson, question" to page("forks", Stage.Thinking(), change = { it.copy(ruledOut = setOf(1)) }) { it is Step.Ask },
-            "training, blindfold" to page("forks", Stage.Thinking(), StudyKind.BLINDFOLD, { it.copy(sight = Sight.Blind) }) { it is Step.Find },
-            "training, still" to page("forks", Stage.Thinking(), StudyKind.STILL, { it.copy(sight = Sight.Still(it.step.position, emptyList()), played = 2) }) { it is Step.Find && it.problem.line.size > 2 },
-            "training, placing" to page("forks", Stage.Thinking(), StudyKind.PLACING, { ui ->
-                val place = Step.Place("p", ui.step.position, ui.step.view, isHeardOnce = false)
-                ui.copy(lesson = null, step = place, touched = place.position.pieces.keys.take(4).toSet(), missed = Square.parse("a1"))
-            }) { it is Step.Find },
-            "training, how sure" to page("forks", Stage.Sure(Move.parseUci("f5e7")), StudyKind.PUZZLES, { it.copy(lesson = null, name = "fork") }) { it is Step.Find },
-            "training, answer" to page("forks", Stage.Predicting, StudyKind.CALCULATION, { it.copy(played = 1) }) { it is Step.Find },
-            "examination" to page("lucena", Stage.Thinking(), StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided },
-        )
+        private fun pages(language: String): Map<String, StudyUi> {
+            val academy = academies.getOrPut(language) { Academy.load(language) }
+            return mapOf(
+                "lesson" to page(academy, "forks", Stage.Reading()) { it is Step.Show && it.moves.isNotEmpty() },
+                "lesson, warning" to page(academy, "forks", Stage.Reading(told = 1)) { it is Step.Show && it.isWarning },
+                "lesson, exercise" to page(academy, "forks", Stage.Thinking(1)) { it is Step.Find && it.isGuided },
+                "lesson, almost" to page(academy, "lucena", Stage.AlmostRight(academy.find("lucena")!!.steps.firstNotNullOf { it as? Step.Find }.problem.line.first())) { it is Step.Find },
+                "lesson, not yet" to page(academy, "forks", Stage.NotYet(academy.find("forks")!!.steps.firstNotNullOf { it as? Step.Find }.position.legalMoves.first(), null)) { it is Step.Find },
+                "lesson, found" to page(academy, "forks", Stage.Done(Outcome.ALONE), change = { it.copy(played = (it.step as Step.Find).problem.line.size, number = 4) }) { it is Step.Find },
+                "lesson, squares" to page(academy, "knight", Stage.Thinking(), change = { it.copy(touched = (it.step as Step.Touch).squares.take(3).toSet(), missed = Square.parse("a1")) }) { it is Step.Touch },
+                "lesson, question" to page(academy, "forks", Stage.Thinking(), change = { it.copy(ruledOut = setOf(1)) }) { it is Step.Ask },
+                "training, blindfold" to page(academy, "forks", Stage.Thinking(), StudyKind.BLINDFOLD, { it.copy(sight = Sight.Blind) }) { it is Step.Find },
+                "training, still" to page(academy, "forks", Stage.Thinking(), StudyKind.STILL, { it.copy(sight = Sight.Still(it.step.position, emptyList()), played = 2) }) { it is Step.Find && it.problem.line.size > 2 },
+                "training, placing" to page(academy, "forks", Stage.Thinking(), StudyKind.PLACING, { ui ->
+                    val place = Step.Place("p", ui.step.position, ui.step.view, isHeardOnce = false)
+                    ui.copy(lesson = null, step = place, touched = place.position.pieces.keys.take(4).toSet(), missed = Square.parse("a1"))
+                }) { it is Step.Find },
+                "training, how sure" to page(academy, "forks", Stage.Sure(Move.parseUci("f5e7")), StudyKind.PUZZLES, { it.copy(lesson = null, name = "fork") }) { it is Step.Find },
+                "training, answer" to page(academy, "forks", Stage.Predicting, StudyKind.CALCULATION, { it.copy(played = 1) }) { it is Step.Find },
+                "examination" to page(academy, "lucena", Stage.Thinking(), StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided },
+            )
+        }
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

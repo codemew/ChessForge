@@ -80,6 +80,7 @@ dependencies {
     baselineProfile(projects.benchmark)
 
     testImplementation(projects.core.engine)
+    testImplementation(projects.ui.testing)
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.kotlinx.coroutines.test)
 }

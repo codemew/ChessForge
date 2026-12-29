@@ -1,10 +1,10 @@
 # What Professor Hoot says when a game enters a famous variation: its name in the books, and one sentence.
-Sicilian Defence: Najdorf Variation | নাইডর্ফ! a6-এর ছোট্ট বোড়েটা দেখতে নিরীহ, আসলে কখনোই নয়। | নাইডর্ফ ভ্যারিয়েশন
-Sicilian Defence: Dragon Variation | ড্রাগন! লম্বা কোনাকুনি রেখায় গজের গরম নিঃশ্বাস থেকে সাবধান। | ড্রাগন ভ্যারিয়েশন
+Sicilian Defence: Najdorf Variation | নাইডর্ফ! a6-এর বোড়েটা দেখতে নিরীহ, আসলে নয়। | নাইডর্ফ ভ্যারিয়েশন
+Sicilian Defence: Dragon Variation | ড্রাগন! লম্বা রেখায় গজের গরম নিঃশ্বাস, সাবধান। | ড্রাগন ভ্যারিয়েশন
 Sicilian Defence: Dragon Variation, Yugoslav Attack | যুগোস্লাভ অ্যাটাক। এবার দুপক্ষই রাজার দিকে দৌড়াবে। | ড্রাগনের যুগোস্লাভ অ্যাটাক
 Sicilian Defence: Accelerated Dragon | তাড়াহুড়োর এক ড্রাগন। | অ্যাক্সিলারেটেড ড্রাগন
 Sicilian Defence: Scheveningen Variation | শেভেনিঙ্গেন। দুটো ছোট বোড়ে, একটা বড় দেয়াল। | শেভেনিঙ্গেন ভ্যারিয়েশন
-Sicilian Defence: Lasker-Pelikan Variation | স্ভেশনিকভের পরিবার। d5-এ একটা ফাঁক, আর বদলে অনেক কিছু। | লাস্কার-পেলিকান ভ্যারিয়েশন
+Sicilian Defence: Lasker-Pelikan Variation | স্ভেশনিকভের পরিবার। d5-এ ফাঁক, বদলে অনেক কিছু। | লাস্কার-পেলিকান ভ্যারিয়েশন
 Sicilian Defence: Smith-Morra Gambit | স্মিথ-মোরা। এক বোড়ের দামে অনেকখানি খোলা হাওয়া। | স্মিথ-মোরা গ্যাম্বিট
 Sicilian Defence: Alapin Variation | আলাপিন। c3-এর বোড়েটা একটা মাঝখান গড়তে চায়। | আলাপিন ভ্যারিয়েশন
 Sicilian Defence: Closed | বন্ধ সিসিলিয়ান। এখনই কেউ দরজা খুলছে না। | ক্লোজড সিসিলিয়ান
@@ -16,7 +16,7 @@ Ruy Lopez: Exchange Variation | এক্সচেঞ্জ। ঘুঁটি �
 Ruy Lopez: Morphy Defence | মরফির চাল। গজকে এবার মন ঠিক করতে হবে। | মরফি ডিফেন্স
 Italian Game: Two Knights Defence | এর মধ্যেই দুই ঘোড়া বাইরে। f7-এ চোখ রেখো। | টু নাইটস ডিফেন্স
 Italian Game: Two Knights Defence, Fried Liver Attack | ফ্রায়েড লিভার! এরপর আর কেউ শান্ত থাকে না। | ফ্রায়েড লিভার অ্যাটাক
-Italian Game: Two Knights Defence, Traxler Counterattack | ট্র্যাক্সলার! কালো f7 পুড়তে দেয় আর ছোটে f2-এর দিকে। | ট্র্যাক্সলার কাউন্টারঅ্যাটাক
+Italian Game: Two Knights Defence, Traxler Counterattack | ট্র্যাক্সলার! কালো f7 পুড়তে দিয়ে ছোটে f2-এ। | ট্র্যাক্সলার কাউন্টারঅ্যাটাক
 Italian Game: Evans Gambit | ইভান্স গ্যাম্বিট। ভাবনাটা এক জাহাজের ক্যাপ্টেনের। | ইভান্স গ্যাম্বিট
 Italian Game: Giuoco Piano | জুকো পিয়ানো মানে শান্ত খেলা। দেখাই যাক। | জুকো পিয়ানো
 Scotch Game: Scotch Gambit | স্কচ গ্যাম্বিট। আগে ঘুঁটি, বোড়ে পরে হলেও চলবে। | স্কচ গ্যাম্বিট
@@ -34,9 +34,9 @@ Caro-Kann Defence: Panov Attack | পানভ। এবার খেলাট�
 Queen's Gambit Accepted | ওরা নিয়েই নিল। বোড়েটা ধরে রাখা কিন্তু কঠিন। | কুইন্স গ্যাম্বিট অ্যাকসেপ্টেড
 Queen's Gambit Declined | ভদ্রভাবে না বলা হলো। কালো শক্ত মাটিতে ঘর তোলে। | কুইন্স গ্যাম্বিট ডিক্লাইন্ড
 Queen's Gambit Declined: Tarrasch Defence | টারাশ। কড়া মতের এক ডাক্তারের নামে নাম। | টারাশ ডিফেন্স
-Semi-Slav Defence: Meran Variation | মেরান। একটা শহরের নামে নাম, তবে শহরের চেয়েও জমজমাট। | মেরান ভ্যারিয়েশন
+Semi-Slav Defence: Meran Variation | মেরান। শহরের নামে নাম, তবে আরও জমজমাট। | মেরান ভ্যারিয়েশন
 King's Indian Defence: Four Pawns Attack | পাশাপাশি চারটে বোড়ে! ওরা আরও এগোতে চাইবে। | ফোর পনস অ্যাটাক
 King's Indian Defence: Sämisch Variation | জেমিশ। f3-এর বোড়ে মাঝখানের জন্য একটা ছাদ। | জেমিশ ভ্যারিয়েশন
 Benko Gambit | বেনকো। দুটো খোলা ফাইলের দাম এক বোড়ে। | বেনকো গ্যাম্বিট
 Dutch Defence: Leningrad Variation | লেনিনগ্রাদ। লম্বা রাস্তায় গজ বসানো এক ডাচ। | লেনিনগ্রাদ ভ্যারিয়েশন
-Dutch Defence: Stonewall Variation | স্টোনওয়াল। ইটের মতো বোড়ে, আর তাদের পেছনে নিঃসঙ্গ এক গজ। | স্টোনওয়াল ভ্যারিয়েশন
+Dutch Defence: Stonewall Variation | স্টোনওয়াল। ইটের মতো বোড়ে, পেছনে একলা এক গজ। | স্টোনওয়াল ভ্যারিয়েশন

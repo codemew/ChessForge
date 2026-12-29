@@ -43,8 +43,8 @@
         <item quantity="other">নামওয়ালা %dটি ধারা</item>
     </plurals>
     <plurals name="lab_own">
-        <item quantity="one">তোমার %1$dটি গেমে: %2$d %% পয়েন্ট</item>
-        <item quantity="other">তোমার %1$dটি গেমে: %2$d %% পয়েন্ট</item>
+        <item quantity="one">তোমার %1$dটি গেমে: %2$d%% পয়েন্ট</item>
+        <item quantity="other">তোমার %1$dটি গেমে: %2$d%% পয়েন্ট</item>
     </plurals>
     <string name="lab_save">সংরক্ষণ করো</string>
     <string name="lab_save_name">নাম</string>

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,8 +38,8 @@ import org.junit.Rule
 import org.junit.rules.ExternalResource
 import org.robolectric.RuntimeEnvironment
 
-/** A window of [width] by [height] dp. */
-class Window(val name: String, val width: Int, val height: Int, val dpi: String = "mdpi", val hinge: Hinge? = null) {
+/** A window of [width] by [height] dp, on a device that speaks [language]. */
+class Window(val name: String, val width: Int, val height: Int, val dpi: String = "mdpi", val hinge: Hinge? = null, val language: String = "en") {
     override fun toString() = name
 }
 
@@ -53,7 +54,7 @@ abstract class WindowsTest(protected val window: Window) {
     val display = object : ExternalResource() {
         override fun before() {
             val shape = if (window.width > window.height) "land" else "port"
-            RuntimeEnvironment.setQualifiers("w${window.width}dp-h${window.height}dp-$shape-${window.dpi}")
+            RuntimeEnvironment.setQualifiers("${window.language}-w${window.width}dp-h${window.height}dp-$shape-${window.dpi}")
         }
     }
 
@@ -64,6 +65,9 @@ abstract class WindowsTest(protected val window: Window) {
     private var textScale by mutableStateOf(1f)
     protected var isTilted by mutableStateOf(true)
     private var angle by mutableStateOf(BoardStyle.USUAL_ANGLE)
+
+    /** What this test puts on the page itself, and what is therefore in English everywhere. */
+    protected open val given: Collection<String> = emptyList()
 
     /** Whether the situation is shown in light colours; dark ones are harder to get wrong unnoticed. */
     protected open fun isLight(situation: String) = false
@@ -155,7 +159,12 @@ abstract class WindowsTest(protected val window: Window) {
             assertWithMessage("$where: what is said in passing, ${words.unclippedBounds()}, fits its card, $card").that(card.contains(words.unclippedBounds())).isTrue()
             val layouts = mutableListOf<TextLayoutResult>()
             words.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-            assertWithMessage("$where: all that is said in passing can be read").that(layouts.none { it.hasVisualOverflow }).isTrue()
+            for (layout in layouts) {
+                assertWithMessage("$where: all of “${layout.layoutInput.text}” can be read, ${layout.lineCount} lines in ${layout.layoutInput.constraints}").that(layout.hasVisualOverflow).isFalse()
+            }
+        }
+        if (window.language != "en") {
+            assertWithMessage("$where: in English").that(untranslated(compose.onAllNodes(isRoot().not(), useUnmergedTree = true).fetchSemanticsNodes(), given)).isEmpty()
         }
         for (sheet in compose.onAllNodesWithTag("score sheet").fetchSemanticsNodes()) {
             assertWithMessage("$where: score sheet is usable").that(sheet.size.height).isAtLeast((72 * density).toInt())
@@ -198,7 +207,7 @@ abstract class WindowsTest(protected val window: Window) {
         minOf(right, other.right) - maxOf(left, other.left) > tolerance && minOf(bottom, other.bottom) - maxOf(top, other.top) > tolerance
 }
 
-/** Every window that ChessForge promises to support. */
+/** Every window that ChessForge promises to support, and some of them once more in Bengali. */
 val Windows = listOf(
     // The pixel sizes named in the specification, at one pixel per dp.
     Window("800x1280", 800, 1280),
@@ -228,4 +237,8 @@ val Windows = listOf(
     Window("tablet split half", 634, 800),
     Window("phone split", 411, 440, "420dpi"),
     Window("tiny window", 320, 320),
-)
+).let { all ->
+    // Where there is least room, and one of each arrangement.
+    val tight = listOf("small phone", "1080x2340 phone landscape", "1280x800", "fold book", "fold tabletop", "phone split", "tiny window")
+    all + all.filter { it.name in tight }.map { Window("${it.name} in Bengali", it.width, it.height, it.dpi, it.hinge, "bn") }
+}

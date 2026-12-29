@@ -57,6 +57,7 @@ import com.chessforge.player.change
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import kotlin.math.roundToInt
 import com.chessforge.design.R as DesignR
 
@@ -187,7 +188,7 @@ private fun Months(ui: RecordUi) = SectionCard(stringResource(R.string.progress_
         return@SectionCard
     }
     val locale = LocalConfiguration.current.locales[0]
-    val long = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    val long = DateTimeFormatter.ofPattern("LLLL yyyy", locale).withDecimalStyle(DecimalStyle.of(locale))
     val short = DateTimeFormatter.ofPattern("LLL", locale)
     fun bars(value: (MonthPoint) -> Float?, told: (MonthPoint) -> String, from: (MonthPoint) -> Float? = { null }) = ui.months.map { month ->
         val number = value(month)

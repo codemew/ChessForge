@@ -25,7 +25,7 @@
     <string name="remind_ask_no">না, থাক</string>
     <string name="remind_channel">খেলার কথা মনে করানো</string>
     <string name="remind_channel_detail">কিছুদিন না খেললে প্রফেসর হুটের একটা রসিকতা</string>
-    <string name="remind_unfinished">%1$s-এর বিপক্ষে তোমার গেমটা এখনও টেবিলে পড়ে আছে।</string>
+    <string name="remind_unfinished">তোমার গেমটা এখনও টেবিলে পড়ে আছে। প্রতিপক্ষ: %1$s।</string>
     <plurals name="remind_exercises">
         <item quantity="one">তোমার গেমের %1$dটি অবস্থান আরেকবার দেখতে হবে।</item>
         <item quantity="other">তোমার গেমের %1$dটি অবস্থান আরেকবার দেখতে হবে।</item>

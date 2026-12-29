@@ -129,6 +129,15 @@ left to the optional language model.
 **Exit:** every progress statement shows the numbers it comes from, and those about mistakes open the moves; a test reads the
 source code to make sure that only the updater goes online and that it knows neither games nor journal.
 
+## Bengali (built)
+
+- Every page, lesson, opening, trap, endgame and famous game, the coach and Hoot's jokes, in Bengali as well as in English.
+- Chosen in the settings of the app or of Android; everything open follows at once.
+- 3,900 names of openings, to be read and searched for in Bengali.
+
+**Exit:** no text is missing, no page is partly in English, and no move or square differs between the languages. Lint and tests check
+all three. **Open:** a Bengali chess teacher, or anybody who learned chess in Bengali, reading it.
+
 ## Phase 8: devices (built, but not yet tried on any)
 
 - A pen or a mouse held over a piece shows its moves; the pen's button or the right mouse button draws arrows and rings.

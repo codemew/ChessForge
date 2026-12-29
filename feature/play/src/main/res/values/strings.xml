@@ -197,7 +197,7 @@
     <string name="play_home_strength_open">Still getting to know you</string>
     <string name="play_home_strength_detail">Play the computer and go over your games. Everything here comes from your own moves.</string>
     <string name="play_home_show_progress">Show what this is based on</string>
-    <string name="play_home_sound">%1$d %% of your moves are sound</string>
+    <string name="play_home_sound">%1$d%% of your moves are sound</string>
     <plurals name="play_home_needed">
         <item quantity="one">%1$d more reviewed move until there is something to say</item>
         <item quantity="other">%1$d more reviewed moves until there is something to say</item>

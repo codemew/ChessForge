@@ -32,11 +32,11 @@
     <string name="learn_lesson_begun">পাতা %1$d / %2$d</string>
     <string name="learn_lesson_due">শেখা হয়েছে। এবার ঝালানোর সময়</string>
     <plurals name="learn_lesson_returns">
-        <item quantity="one">শেখা হয়েছে। কাল আবার আসবে</item>
+        <item quantity="one">শেখা হয়েছে। %d দিন পর আবার আসবে</item>
         <item quantity="other">শেখা হয়েছে। %d দিন পর আবার আসবে</item>
     </plurals>
     <plurals name="learn_lesson_kept">
-        <item quantity="one">দিব্যি মনে আছে। কাল আবার আসবে</item>
+        <item quantity="one">দিব্যি মনে আছে। %d দিন পর আবার আসবে</item>
         <item quantity="other">দিব্যি মনে আছে। %d দিন পর আবার আসবে</item>
     </plurals>
     <string name="learn_examination">পরীক্ষা</string>
@@ -96,7 +96,7 @@
     <string name="learn_done_shown">সময় নিয়ে দেখো। এমন কিছু আবার সামনে আসবে।</string>
     <string name="learn_hint_usual">আগে কিস্তিগুলো দেখো, তারপর খাওয়াগুলো, তারপর হুমকিগুলো।</string>
     <plurals name="learn_hint_mate">
-        <item quantity="one">এক চালেই কিস্তিমাত আছে।</item>
+        <item quantity="one">মাত্র %d চালেই কিস্তিমাত আছে।</item>
         <item quantity="other">%d চালে কিস্তিমাত আছে। প্রতিটি চালই কিস্তি, নয়তো পালানোর পথ বন্ধ করে।</item>
     </plurals>
     <string name="learn_hint_fork">একটা ঘুঁটি একসঙ্গে দুটো জিনিস আক্রমণ করতে পারে।</string>

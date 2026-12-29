@@ -70,6 +70,7 @@ import com.chessforge.design.Meaning
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SpeechBubble
+import com.chessforge.design.digits
 import com.chessforge.design.forge
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
@@ -130,7 +131,7 @@ internal fun PlayerRow(ui: GameUiState, side: Side, modifier: Modifier = Modifie
                 captured.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Captured(ui, side)
                     val lead = ui.lead(side)
-                    if (lead > 0) Text("+$lead", color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.labelMedium)
+                    if (lead > 0) Text("+${digits(lead)}", color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.labelMedium)
                 }
                 opponent != null -> Text(
                     if (mode.style == Style.TWIN) stringResource(R.string.play_twin_level) else stringResource(R.string.play_setup_style_value, mode.level.number, stringResource(mode.style.label)),

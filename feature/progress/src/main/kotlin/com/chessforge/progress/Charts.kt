@@ -115,11 +115,13 @@ internal fun MonthChart(title: String, form: Form, bars: List<Bar>, step: Float,
                 }
                 Form.LINE -> curve(bars.mapIndexed { index, bar -> bar.value?.let { Offset(x(index), y(it)) } }, mark, surface)
             }
-            // Every month where they fit, and otherwise every other one, counted from the latest.
-            val every = if (slot >= 30.dp.toPx()) 1 else if (slot >= 16.dp.toPx()) 2 else 3
-            for ((index, bar) in bars.withIndex()) {
+            // Every month where they fit, and otherwise every other one or fewer, counted from the latest. That one may have to move aside.
+            val names = bars.map { measurer.measure(it.short, quiet, maxLines = 1) }
+            val widest = names.maxOf { it.size.width }
+            val needed = widest + ((widest - slot) / 2).coerceAtLeast(0f) + 4.dp.toPx()
+            val every = ceil(needed / slot).toInt()
+            for ((index, text) in names.withIndex()) {
                 if ((bars.lastIndex - index) % every != 0) continue
-                val text = measurer.measure(bar.short, quiet, maxLines = 1)
                 drawText(text, topLeft = Offset((x(index) - text.size.width / 2).coerceIn(plot.left - slot / 2, size.width - text.size.width), size.height - text.size.height))
             }
         }

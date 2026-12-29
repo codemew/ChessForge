@@ -179,7 +179,7 @@ private fun Strength(state: HomeState.Ready, onClick: () -> Unit) {
             Column {
                 Overline(stringResource(R.string.play_home_strength))
                 Text(
-                    estimate?.shown?.let { "${it.first}–${it.last}" } ?: stringResource(R.string.play_home_strength_open),
+                    estimate?.shown?.let { "${digits(it.first)}–${digits(it.last)}" } ?: stringResource(R.string.play_home_strength_open),
                     style = if (estimate == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
                 )
             }

@@ -31,6 +31,7 @@ import com.chessforge.design.Pill
 import com.chessforge.design.PillButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
+import com.chessforge.design.digits
 import com.chessforge.player.Mastery
 import com.chessforge.player.theme
 
@@ -72,12 +73,12 @@ fun MistakesScreen(ui: MistakesUi?, load: suspend (Entry) -> Example?, actions: 
                     if (ui.causes.isNotEmpty()) {
                         FlowRow(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
                             Pill(stringResource(R.string.progress_library_all, ui.causes.values.sum()), ui.mastery == null, { actions.choose(null as Mastery?) })
-                            for ((mastery, count) in ui.masteries.toSortedMap()) Pill("${stringResource(mastery.label)} · $count", ui.mastery == mastery, { actions.choose(mastery) })
+                            for ((mastery, count) in ui.masteries.toSortedMap()) Pill("${stringResource(mastery.label)} · ${digits(count)}", ui.mastery == mastery, { actions.choose(mastery) })
                         }
                         FlowRow(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
                             for ((cause, count) in ui.causes.toList().sortedByDescending { it.second }) {
                                 // A second tap takes the choice back.
-                                Pill("${stringResource(cause.label)} · $count", ui.cause == cause, { actions.choose(cause.takeIf { ui.cause != cause }) })
+                                Pill("${stringResource(cause.label)} · ${digits(count)}", ui.cause == cause, { actions.choose(cause.takeIf { ui.cause != cause }) })
                             }
                         }
                     }

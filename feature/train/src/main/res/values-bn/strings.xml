@@ -18,7 +18,7 @@
     <string name="train_thinking">চিন্তা</string>
     <string name="train_thinking_detail">কিস্তি, অরক্ষিত ঘুঁটি, হুমকি: আগে ঠিক প্রশ্নগুলো করো, তারপর চালটা খোঁজো।</string>
     <string name="train_calculation_detail">চালটা খোঁজো, আর বলো ওরা কী জবাব দেবে।</string>
-    <string name="train_foreseen">জবাবের %d %% আগেই ধরেছ</string>
+    <string name="train_foreseen">জবাবের %d%% আগেই ধরেছ</string>
     <string name="train_confidence">আমি কতটা নিশ্চিত, জিজ্ঞেস করো</string>
     <string name="train_confidence_detail">চালটা ঠিক ছিল কি না বলার আগে। কখন দুবার তাকাতে হয়, এতে তা শেখা যায়।</string>
     <string name="train_overconfident">যে চালে তুমি নিশ্চিত থাকো, তা প্রায়ই ভুল বেরোয়। ওদের সেরা জবাবটা আরেকবার খুঁজে দেখো।</string>
@@ -36,7 +36,7 @@
         <item quantity="one">%dটি অবস্থান</item>
         <item quantity="other">%dটি অবস্থান</item>
     </plurals>
-    <string name="train_theme_share">সাম্প্রতিকগুলোর %d %% মিলেছে</string>
+    <string name="train_theme_share">সাম্প্রতিকগুলোর %d%% মিলেছে</string>
     <string name="train_laboratory">পরীক্ষাগার</string>
     <string name="train_openings">ওপেনিং</string>
     <string name="train_openings_detail">যে কোনো ওপেনিং খোঁজো, তার চালগুলো কেন দেওয়া হয় দেখো, আর নিজের ভান্ডার গড়ো।</string>

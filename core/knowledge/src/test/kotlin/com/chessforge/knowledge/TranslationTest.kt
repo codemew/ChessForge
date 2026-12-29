@@ -114,6 +114,11 @@ class TranslationTest {
         fun entered(name: String) = OpeningNames.instance.all.first { it.name == name }.let { line -> variations.enteredWith(List(5) { null } + line)!! }
         assertThat(entered("Sicilian Defence: Najdorf Variation").name).isEqualTo("নাইডর্ফ ভ্যারিয়েশন")
         assertThat(entered("Sicilian Defence: Najdorf Variation").remark).startsWith("নাইডর্ফ!")
+        for (name in variations.names) {
+            // More does not fit on Hoot's card in large letters on a small phone.
+            val remark = variations.enteredWith(listOf(OpeningNames.instance.all.first { it.name == name || it.name.startsWith("$name,") || it.name.startsWith("$name:") }))!!.remark!!
+            assertWithMessage(remark).that(remark.replace(Regex("\\p{M}"), "").length).isAtMost(36)
+        }
         assertThat(entered("Sicilian Defence: Kan Variation")).isEqualTo(NamedVariation("কান ভ্যারিয়েশন", null))
     }
 

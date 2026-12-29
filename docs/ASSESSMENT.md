@@ -237,7 +237,7 @@ flowchart LR
 - **Journal**: your own words, with the position they are about. Games and the laboratory open it with the position on the
   board, and it saves itself however you leave it.
 - **Practice**: positions from your own games in which you went wrong. Find something better, with hints if you want them.
-- **Settings**: light or dark, colour theme, text size, board on a table or flat, its colours, pieces, notation, how much the
+- **Settings**: language, light or dark, colour theme, text size, board on a table or flat, its colours, pieces, notation, how much the
   coach's explanations take for granted, export, backup, and making the coach forget you.
 
 Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app shows only what works; there are no
@@ -265,6 +265,32 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
 
 The typeface is Figtree. The pieces were modelled and rendered for ChessForge (`tools/pieces.py`); the animals and signs are Microsoft's Fluent
 Emoji.
+
+### Languages
+
+The app speaks English and Bengali. It follows the device unless the player chooses a language in its settings.
+
+- **Where the choice is kept.** From Android 13 on by Android, which offers it in its own settings too (`res/xml/languages.xml`). Before
+  that by the app (`Languages`), which then gives its pages and its application the right texts itself. Notifications follow as well.
+- **When it changes** the open page is made again, in the same place. What the view models hold was written in the old language, so they are
+  made again too, and `AppContainer` fills its shelf of lessons, openings and traps with those of the new one.
+- **What is translated.** All texts in resources, and all of `knowledge/`: 90 lessons, 15 famous games, 33 openings, 24 traps, 16 endgames.
+  A file in `knowledge/bn/` has the same lines as the English one, with other words in them. The English files are the ones that Stockfish
+  judges; `TranslationTest` makes sure that the others show the same positions, moves and squares.
+- **Names of openings.** The books have 3,900, made of 1,370 words. `knowledge/bn/names.txt` says how each word sounds, and
+  `OpeningWords` puts the names together. Games, exports and the repertoire keep the names of the books.
+- **What stays.** Moves, squares, evaluations and results, as in chess books everywhere, and PGN files, which other programs have to read.
+- **Letters.** Figtree has no Bengali, so Android's own font draws it. Lines get a fifth more height for the signs above and below the letters.
+- **The journal** recognises what somebody writes about in both languages, whichever the app speaks.
+
+The words for chess in Bengali: রাজা, মন্ত্রী, নৌকা, গজ, ঘোড়া, বোড়ে; ঘুঁটি (piece), চাল (move), ঘর (square), সারি (rank), কিস্তি (check), কিস্তিমাত
+(checkmate), খাওয়া (to take), পাহারা (to guard), বিসর্জন (sacrifice), ফাঁদ (trap), মুক্ত বোড়ে (passed pawn), ধাঁধা (puzzle), পাঠ (lesson),
+অনুশীলন (training), তোমার যমজ (the Twin). Fork, pin, skewer, castling, opening, endgame, gambit and tempo are said as in English.
+
+**Another language** takes `values-xx/` in every module, `knowledge/xx/`, a line in `res/xml/languages.xml`, an entry in `AppLanguage` and
+`LANGUAGES`, and a window in that language in the tests. Lint and `TranslationTest` name whatever is missing.
+
+The Bengali was written together with the code and has not been read by a Bengali chess teacher yet.
 
 ## 5. Chess engine integration
 
@@ -542,7 +568,7 @@ at every chance a Trader, and so on, but only if it stands out from others of th
 open and closed positions, with kings on opposite wings and without queens is compared in the same way. A bad habit that stood out in
 the 30 games before the last ten and is gone counts as put right.
 
-**The academy.** The curriculum is text, in `core/knowledge/src/main/resources/knowledge/en/academy`, one file for each course.
+**The academy.** The curriculum is text, in `academy/` of `core/knowledge/src/main/resources/knowledge/en` and `bn`, one file for each course.
 A lesson is a list of pages: `show` (look, with a line to play through), `try` (guided), `slip` (a mistake and its
 punishment), `find` (alone), `touch` (point at squares) and `ask` (a question). Every trap makes a lesson too, with one more kind of page: play any sound
 move but the one that falls for it. It closes with two positions from the
@@ -594,7 +620,7 @@ Six days are enough for "a week later", since nobody comes back at the same hour
 **Advice** needs at least ten cases of whatever it is about, brings its numbers, and leads to the training that helps.
 
 **The journal** is read by three things only: its own pages, the review of the game it was written in, and a backup the player asks
-for. What somebody keeps writing about is found by a list of words that anyone can read, in `knowledge/en/journal.txt`, and
+for. What somebody keeps writing about is found by a list of words that anyone can read, in `journal.txt` of each language, and
 each theme opens its entries. Erasing what the coach knows does not touch the journal.
 
 **Planned**
@@ -699,7 +725,8 @@ scope and exit criteria.
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable, with Android's own events for the pen | Touch, drag, mouse, pen, arrows of one's own, keyboard, screen reader |
 | Sounds | Android's own player, imitated; the files themselves | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks |
-| Every page | Six windows from a folded phone to a large tablet | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
+| Every page | Six windows from a folded phone to a large tablet, and two in Bengali | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
+| Languages | Every knowledge file line by line; every page; the choice while the app is in use | The same moves and squares, no text missing or left in English, pages, lessons and notifications follow at once |
 | Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
