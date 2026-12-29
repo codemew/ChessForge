@@ -191,6 +191,10 @@ class PersistenceTest {
         )
         repository.update { changed }
         assertThat(repository.settings.first()).isEqualTo(changed)
+        // Also an answer that has been given can be taken back.
+        repository.update { Settings() }
+        assertThat(repository.settings.first()).isEqualTo(Settings())
+        repository.update { changed }
 
         store.edit { it[stringPreferencesKey("piece_style")] = "REMOVED_STYLE" }
         assertThat(repository.settings.first().pieceStyle).isEqualTo(Settings().pieceStyle)

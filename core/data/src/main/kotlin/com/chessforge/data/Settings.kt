@@ -149,7 +149,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
-            updated.experience?.let { preferences[Keys.experience] = it.name }
+            updated.experience.let { if (it == null) preferences -= Keys.experience else preferences[Keys.experience] = it.name }
             preferences[Keys.dailyMinutes] = updated.dailyMinutes
             preferences[Keys.askConfidence] = updated.askConfidence
             preferences[Keys.reminders] = updated.reminders.name
