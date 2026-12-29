@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as ChessForgeApplication).container
         // What the pages hold was written in the language they were opened in.
         val language = Languages.of(this)
-        if (container.pagesIn.also { container.pagesIn = language } !in listOf(null, language)) viewModelStore.clear()
+        if (container.pagesIn.also { container.pagesIn = language } !in listOf(null, language)) container.retell(viewModelStore::clear)
         // After a rotation or a restart the intent is still there, but it has been dealt with.
         if (savedInstanceState == null) receive(intent)
         val settings = container.settings.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)

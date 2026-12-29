@@ -97,6 +97,21 @@ class LanguagesTest {
         assertThat(Locale.getDefault()).isEqualTo(Locale.UK)
     }
 
+    /** Whatever page is open, as Android's own settings can change the language at any time. */
+    @Test
+    fun `a game nobody has moved in is still there in the other language, and gone once it is left`() {
+        compose.onNodeWithText("Play a friend").performScrollTo().performClick()
+        waitForText("Start game")
+        compose.onNodeWithText("Start game").performClick()
+        waitForText("White to move")
+        compose.runOnUiThread { Languages.choose(compose.activity, AppLanguage.BENGALI) }
+        waitForText("এবার চাল দেবে সাদা")
+        assertThat(runBlocking { application.container.games.loadAll() }).hasSize(1)
+        compose.onNodeWithContentDescription("পেছনে").performClick()
+        waitForText("বন্ধুর সঙ্গে খেলো")
+        assertThat(runBlocking { application.container.games.loadAll() }).isEmpty()
+    }
+
     @Test
     fun `reminders are in the chosen language, also after the device has been turned`() {
         compose.runOnUiThread { Languages.choose(compose.activity, AppLanguage.BENGALI) }

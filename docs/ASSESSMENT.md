@@ -273,7 +273,8 @@ The app speaks English and Bengali. It follows the device unless the player choo
 - **Where the choice is kept.** From Android 13 on by Android, which offers it in its own settings too (`res/xml/languages.xml`). Before
   that by the app (`Languages`), which then gives its pages and its application the right texts itself. Notifications follow as well.
 - **When it changes** the open page is made again, in the same place. What the view models hold was written in the old language, so they are
-  made again too, and `AppContainer` fills its shelf of lessons, openings and traps with those of the new one.
+  made again too, and `AppContainer` fills its shelf of lessons, openings and traps with those of the new one. Games, lessons and what is
+  being written in the journal go on where they were; ideas in the laboratory that have not been saved do not.
 - **What is translated.** All texts in resources, and all of `knowledge/`: 90 lessons, 15 famous games, 33 openings, 24 traps, 16 endgames.
   A file in `knowledge/bn/` has the same lines as the English one, with other words in them. The English files are the ones that Stockfish
   judges; `TranslationTest` makes sure that the others show the same positions, moves and squares.
@@ -727,7 +728,7 @@ scope and exit criteria.
 | Sounds | Android's own player, imitated; the files themselves | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks |
 | Every page | Six windows from a folded phone to a large tablet, and two in Bengali | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
 | Languages | Every knowledge file line by line; every page; the choice while the app is in use | The same moves and squares, no text missing or left in English, pages, lessons and notifications follow at once |
-| Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, and in 7 of them once more in Bengali, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 

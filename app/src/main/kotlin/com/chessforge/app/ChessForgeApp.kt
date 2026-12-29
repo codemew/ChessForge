@@ -722,7 +722,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         GameViewModel(
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
             container::teacherFor, container::setCoaching, container.journal, container::noteAmbush,
-            reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor,
+            reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor, isLeft = { !container.isRetelling },
         )
     }
     LifecycleStartEffect(model) {

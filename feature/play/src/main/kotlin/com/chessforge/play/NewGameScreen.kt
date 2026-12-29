@@ -304,7 +304,7 @@ fun NewTwoPlayerGameScreen(onStart: (GameMode) -> Unit, onLeave: () -> Unit, mod
     var time by rememberSaveable { mutableIntStateOf(TIMES.indexOf(chosen).coerceAtLeast(0)) }
 
     SetupPage(stringResource(R.string.play_home_two), stringResource(R.string.play_setup_start), Art.SWORDS, onLeave, modifier, onStart = {
-        onStart(GameMode.TwoPlayers(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack }, seating, TIMES[time]))
+        onStart(GameMode.TwoPlayers(white.trim().ifEmpty { Side.WHITE.unnamed }, black.trim().ifEmpty { Side.BLACK.unnamed }, seating, TIMES[time]))
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NameField(white, stringResource(R.string.play_setup_white_name), defaultWhite, ImeAction.Next) { white = it }

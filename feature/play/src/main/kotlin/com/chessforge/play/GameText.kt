@@ -19,7 +19,7 @@ import com.chessforge.game.TimeControl
 fun gameTitle(mode: GameMode): String = when (mode) {
     is GameMode.VersusComputer ->
         if (mode.style == Style.TWIN) stringResource(mode.label) else stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
-    is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, mode.whiteName, mode.blackName)
+    is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, playerName(mode, Side.WHITE), playerName(mode, Side.BLACK))
     is GameMode.Imported -> stringResource(R.string.play_title_imported, mode.whiteName, mode.blackName)
 }
 
@@ -44,9 +44,15 @@ internal fun timeText(time: TimeControl): String {
 fun playerName(mode: GameMode, side: Side): String = when (mode) {
     is GameMode.VersusComputer ->
         if (side == mode.humanSide) stringResource(R.string.play_you) else stringResource(mode.label)
-    is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+    is GameMode.TwoPlayers -> (if (side == Side.WHITE) mode.whiteName else mode.blackName).let { if (it == side.unnamed) sideName(side) else it }
     is GameMode.Imported -> if (side == Side.WHITE) mode.whiteName else mode.blackName
 }
+
+/**
+ * What a player is called in the storage who has not given a name. It is the word that other programs expect in a PGN file, and the
+ * page says it in the language of the moment.
+ */
+internal val Side.unnamed: String get() = if (this == Side.WHITE) "White" else "Black"
 
 @Composable
 internal fun sideName(side: Side): String =
@@ -78,7 +84,7 @@ internal fun statusText(ui: GameUiState): String {
         }
         is GameMode.Imported -> stringResource(R.string.play_kind_imported)
         is GameMode.TwoPlayers -> {
-            val name = if (toMove == Side.WHITE) mode.whiteName else mode.blackName
+            val name = playerName(mode, toMove)
             stringResource(if (check) R.string.play_status_to_move_check else R.string.play_status_to_move, name)
         }
     }

@@ -113,6 +113,17 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     /** The language of the pages that are open, or null if there are none yet. */
     var pagesIn: String? = null
 
+    /** While the pages are made again in another language. Nobody has left them. */
+    var isRetelling = false
+        private set
+
+    /** @param forget lets go of everything the open pages have found out, which was written in the old language. */
+    fun retell(forget: () -> Unit) {
+        isRetelling = true
+        forget()
+        isRetelling = false
+    }
+
     /** What the app knows about chess, in one language. */
     private inner class Shelf(val language: String) {
         val openings by lazy { Openings.load(language) }
