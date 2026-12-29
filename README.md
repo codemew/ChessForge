@@ -15,6 +15,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, Professor Hoot looking on, and Stockfish's best moves">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
+  <img src="docs/screenshots/bengali.jpg" width="190" alt="The first page in Bengali: how you play, the opponents of the day, Professor Hoot saying good morning">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>

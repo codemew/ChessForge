@@ -538,7 +538,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val model = viewModel {
                 RecordViewModel(
                     container.games, container.reviews, container.practice, container.study, container.notebook, container.journal,
-                    container::academy, container.endgames, container.clock, container.openingWords,
+                    container::academy, container.endgames, container.clock, words = container.openingWords,
                 )
             }
             val state by model.state.collectAsStateWithLifecycle()

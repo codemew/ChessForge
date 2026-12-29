@@ -97,9 +97,10 @@ class RecordViewModel(
     load: suspend () -> Academy,
     private val endgames: List<Endgame>,
     private val clock: () -> Long,
-    private val words: OpeningWords = OpeningWords.of("en"),
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val firstDay: DayOfWeek = firstDayOfWeek(),
+    /** What the lines of the repertoire are called on the page. */
+    private val words: OpeningWords = OpeningWords.of("en"),
 ) : ViewModel() {
 
     private val shown = MutableStateFlow(Stretch.of(Span.WEEK, clock(), zone, firstDay))

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- "ImpliedQuantity" is ignored where the number stands beside the word. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="progress_kind">তোমার গেম যা বলে</string>
     <string name="progress_title">তুমি</string>
     <string name="progress_settings">সেটিংস</string>
@@ -9,7 +10,7 @@
         <item quantity="one">শেষ হওয়া %dটি গেম এখনও পর্যালোচনা হয়নি।</item>
         <item quantity="other">শেষ হওয়া %dটি গেম এখনও পর্যালোচনা হয়নি।</item>
     </plurals>
-    <plurals name="progress_review_all">
+    <plurals name="progress_review_all" tools:ignore="ImpliedQuantity">
         <item quantity="one">পর্যালোচনা করো</item>
         <item quantity="other">সবগুলো পর্যালোচনা করো</item>
     </plurals>
@@ -306,15 +307,15 @@
     <string name="progress_month_before">আগের মাসে</string>
     <string name="progress_nothing">এখানে কিছু নেই। বিরতিও শেখার অংশ।</string>
     <string name="progress_nothing_yet">এখনও কিছু নেই। সময় আছে।</string>
-    <plurals name="progress_days">
+    <plurals name="progress_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">দিন</item>
         <item quantity="other">দিন</item>
     </plurals>
-    <plurals name="progress_games">
+    <plurals name="progress_games" tools:ignore="ImpliedQuantity">
         <item quantity="one">গেম</item>
         <item quantity="other">গেম</item>
     </plurals>
-    <plurals name="progress_tasks">
+    <plurals name="progress_tasks" tools:ignore="ImpliedQuantity">
         <item quantity="one">কাজ</item>
         <item quantity="other">কাজ</item>
     </plurals>

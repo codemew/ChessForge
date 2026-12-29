@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- "ImpliedQuantity" is ignored where the number stands beside the word. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="play_you">তুমি</string>
     <string name="play_white">সাদা</string>
     <string name="play_black">কালো</string>
@@ -183,7 +184,7 @@
         <item quantity="one">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
         <item quantity="other">কিছু বলতে আরও %1$dটি পর্যালোচিত চাল লাগবে</item>
     </plurals>
-    <plurals name="play_home_games">
+    <plurals name="play_home_games" tools:ignore="ImpliedQuantity">
         <item quantity="one">গেম</item>
         <item quantity="other">গেম</item>
     </plurals>
