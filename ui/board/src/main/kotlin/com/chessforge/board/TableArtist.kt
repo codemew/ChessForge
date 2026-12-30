@@ -19,8 +19,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toArgb
@@ -40,6 +40,10 @@ import androidx.compose.ui.graphics.lerp as mix
 @Stable
 internal class TableArtist(private val view: TiltedView, private val palette: BoardPalette, private val pieces: CarvedSet, private val surface: BoardArtist) {
     private val unit = view.flat.squareSize.toFloat()
+
+    /** Shadows on the board: a deeper tone of its own colour, as black would only make it grey. */
+    private val shade = mix(palette.edge, Color.Black, 0.6f)
+    private val inShade = ColorFilter.tint(shade)
 
     /** A piece somewhere on the board: [at] is where its foot stands, in flat pixels. */
     class Standing(
@@ -77,14 +81,17 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         val reach = unit * SHADOW_REACH
         val scale = SHADOW_WIDTH / (view.size.width + reach * 2)
         val bitmap = createBitmap(SHADOW_WIDTH, ((view.size.height + reach * 2) * scale).roundToInt())
-        val paint = Paint().apply {
-            color = Color(0xFF141031).copy(alpha = 0.45f).toArgb()
-            maskFilter = BlurMaskFilter(unit * 0.55f * scale, BlurMaskFilter.Blur.NORMAL)
+        fun paint(strength: Float, blur: Float) = Paint().apply {
+            color = Dark.copy(alpha = strength).toArgb()
+            maskFilter = BlurMaskFilter(unit * blur * scale, BlurMaskFilter.Blur.NORMAL)
         }
         AndroidCanvas(bitmap).run {
             scale(scale, scale)
-            translate(reach, reach + view.thickness * 1.6f)
-            drawPath(top.asAndroidPath(), paint)
+            translate(reach + unit * 0.1f, reach + view.thickness * 1.7f)
+            drawPath(top.asAndroidPath(), paint(0.45f, 0.6f))
+            // Right below the edge hardly any light gets in.
+            translate(-unit * 0.05f, -view.thickness * 0.55f)
+            drawPath(top.asAndroidPath(), paint(0.5f, 0.16f))
         }
         bitmap.asImageBitmap()
     }
@@ -98,15 +105,30 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     }
 
     fun DrawScope.board() {
-        drawPath(side, Brush.verticalGradient(listOf(palette.edge, mix(palette.edge, Color.Black, 0.25f)), view.size.height * 0.8f, view.size.height.toFloat()))
+        drawPath(side, Brush.verticalGradient(listOf(palette.edge, mix(palette.edge, Color.Black, 0.42f)), view.size.height * 0.8f, view.size.height.toFloat()))
         drawPath(top, Brush.verticalGradient(listOf(mix(palette.frame, Color.White, 0.1f), palette.frame)))
+        // The edge between the two catches the light.
+        drawPath(top, Brush.verticalGradient(0.8f to Color.Transparent, 1f to Color.White.copy(alpha = 0.35f)), style = Stroke(unit * 0.03f))
     }
 
-    /** Light from the upper left, which makes a painted surface look like a real one. */
+    /** Light from the upper left, which makes a painted surface look like a real one. The squares lie a little lower than the frame. */
     fun DrawScope.sheen() {
         val board = view.flat.boardSize.toFloat()
-        val light = Brush.linearGradient(0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.09f), start = Offset.Zero, end = Offset(board, board))
-        withTransform({ transform(view.matrix) }) { drawRect(light, size = Size(board, board)) }
+        val light = Brush.linearGradient(0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.12f), start = Offset.Zero, end = Offset(board, board))
+        withTransform({ transform(view.matrix) }) {
+            drawRect(light, size = Size(board, board))
+            fun edge(strength: Float, from: Offset, to: Offset, size: Size) {
+                val dark = Brush.linearGradient(0f to shade.copy(alpha = strength), 0.35f to shade.copy(alpha = strength * 0.35f), 1f to shade.copy(alpha = 0f), start = from, end = to)
+                drawRect(dark, Offset(minOf(from.x, to.x), minOf(from.y, to.y)), size)
+            }
+            val reach = unit * 0.3f
+            // Two sides lie in the shadow of the frame, and at the others only less light gets into the corner.
+            edge(0.34f, Offset.Zero, Offset(0f, reach), Size(board, reach))
+            edge(0.34f, Offset.Zero, Offset(reach, 0f), Size(reach, board))
+            edge(0.16f, Offset(board, 0f), Offset(board - reach, 0f), Size(reach, board))
+            edge(0.16f, Offset(0f, board), Offset(0f, board - reach), Size(board, reach))
+            drawRect(shade.copy(alpha = 0.4f), size = Size(board, board), style = Stroke(unit * 0.02f))
+        }
     }
 
     /** A rectangle on the board with round corners, clockwise from the right one at the far side. Edges stay straight in perspective. */
@@ -152,12 +174,27 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         }
     }
 
+    /** What a piece in the light throws to the side, and how dark it is close to its foot. A piece in the air only does the first. */
     private fun DrawScope.shadow(standing: Standing) {
-        val strength = 0.42f * (1 - standing.fall) * (1 - standing.lift).coerceIn(0.35f, 1f) * standing.alpha
-        val radius = unit * 0.44f * (1 + standing.lift * 0.5f)
-        val center = standing.at + Offset(unit * (0.17f + standing.lift * 0.5f), unit * (0.02f + standing.lift * 0.2f))
-        val brush = Brush.radialGradient(0f to Color.Black.copy(alpha = strength), 0.45f to Color.Black.copy(alpha = strength * 0.7f), 1f to Color.Transparent, center = center, radius = radius)
-        scale(1.35f, 0.9f, center) { drawCircle(brush, radius, center) }
+        val there = (1 - standing.fall) * standing.alpha
+        val type = standing.piece.type
+        val high = PieceShadows.Fall * (standing.lift * 1.6f)
+        patch(PieceShadows.castBy(type), standing.at + high * unit, standing.scale * (1 + standing.lift * 0.4f), CAST * there * (1 - standing.lift).coerceIn(0.4f, 1f))
+        patch(PieceShadows.contact, standing.at + Offset(unit * 0.025f, 0f), standing.scale * PieceShadows.footOf(type), CONTACT * there * (1 - standing.lift * 6).coerceAtLeast(0f))
+    }
+
+    private fun DrawScope.patch(patch: Patch, foot: Offset, scale: Float, strength: Float) {
+        if (strength <= 0) return
+        val corner = foot - patch.foot * (scale * unit)
+        val size = (patch.width * scale * unit).roundToInt()
+        drawImage(
+            patch.picture,
+            dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
+            dstSize = IntSize(size, size),
+            alpha = strength,
+            colorFilter = inShade,
+            filterQuality = FilterQuality.Low,
+        )
     }
 
     fun DrawScope.piece(standing: Standing) {
@@ -184,6 +221,8 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         private const val SHADOW_REACH = 1.4f
         private const val SHADOW_WIDTH = 240
         private const val CORNER_STEPS = 12
+        private const val CAST = 0.5f
+        private const val CONTACT = 0.5f
         const val PIECE_SIZE = 1.04f
     }
 }

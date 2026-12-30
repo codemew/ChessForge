@@ -220,7 +220,8 @@ PIECES = {'pawn': pawn, 'knight': knight, 'bishop': bishop, 'rook': rook, 'queen
 
 # --- Rendering ---
 
-def material(name, color, roughness, coat, specular=0.5):
+def material(name, color, roughness, coat, specular=0.5, depth=0.0):
+    """depth: how much darker it gets where little light finds its way in, such as in grooves and under collars."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     shader = m.node_tree.nodes['Principled BSDF']
@@ -229,8 +230,33 @@ def material(name, color, roughness, coat, specular=0.5):
     shader.inputs['Coat Weight'].default_value = coat
     shader.inputs['Coat Roughness'].default_value = 0.12
     shader.inputs['Specular IOR Level'].default_value = specular
+    if depth:
+        tree = m.node_tree
+        around = tree.nodes.new('ShaderNodeAmbientOcclusion')
+        around.samples = 24
+        around.inputs['Distance'].default_value = REACH
+        # The share of open sky, made steeper: open surfaces keep their colour, and only the hollows get deeper and warmer.
+        steep = tree.nodes.new('ShaderNodeMath')
+        steep.operation = 'POWER'
+        steep.inputs[1].default_value = 1.7
+        shade = tree.nodes.new('ShaderNodeMix')
+        shade.data_type = 'RGBA'
+        dark, light = [socket for socket in shade.inputs if socket.type == 'RGBA'][:2]
+        dark.default_value = (*[channel * (1 - depth) ** power for channel, power in zip(color, (1, 1.24, 1.55))], 1)
+        light.default_value = (*color, 1)
+        tree.links.new(around.outputs['AO'], steep.inputs[0])
+        tree.links.new(steep.outputs[0], shade.inputs[0])
+        tree.links.new([socket for socket in shade.outputs if socket.type == 'RGBA'][0], shader.inputs['Base Color'])
+        # Nothing bright is mirrored in a hollow either. On black that is most of what can be seen.
+        for name, full in (('Coat Weight', coat), ('Specular IOR Level', specular)):
+            less = tree.nodes.new('ShaderNodeMath')
+            less.operation = 'MULTIPLY'
+            less.inputs[1].default_value = full
+            tree.links.new(steep.outputs[0], less.inputs[0])
+            tree.links.new(less.outputs[0], shader.inputs[name])
     return m
 
+REACH = 0.3   # how near something has to be to take light away, in squares
 TALL = 1.9    # height of a picture for its width, which is that of a square
 FOOT = 0.34   # height of the middle of the foot above the lower edge
 
@@ -276,7 +302,8 @@ def scene(angle):
     ground.visible_camera = False
     ground.location.z = -0.002
 
-COLORS = {'white': ((0.9, 0.77, 0.57), 0.34, 0.4), 'black': ((0.036, 0.019, 0.013), 0.36, 0.35)}
+# Colour, roughness, coat, sheen and depth. Black has less colour to lose.
+COLORS = {'white': ((0.9, 0.77, 0.57), 0.34, 0.4, 0.5, 0.62), 'black': ((0.036, 0.019, 0.013), 0.36, 0.35, 0.5, 0.7)}
 
 with tempfile.TemporaryDirectory() as folder:
     for number in SETS:
