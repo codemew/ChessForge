@@ -2,6 +2,7 @@ package com.chessforge.board
 
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
@@ -16,11 +17,11 @@ import kotlin.math.sqrt
  *
  * @property foot where the middle of the piece's foot is, from the corner of the [picture].
  */
-internal class Patch(val picture: ImageBitmap, val width: Float, val foot: Offset)
+internal class Patch(val picture: ImageBitmap, val size: Size, val foot: Offset)
 
 /**
- * What the pieces take away from the light on the board. Worked out once from their outlines and in small, as it is soft anyway, so
- * a shadow costs no more to draw than a picture.
+ * What the pieces take away from the light on the board. Worked out once from their outlines and in small, as it is soft anyway. Nothing
+ * of a picture is empty, since drawing many of them costs time by their size.
  */
 internal object PieceShadows {
     /** How far the shadow of something one square high reaches. The lamp stands high, in front on the left, as for the pictures of the pieces. */
@@ -38,59 +39,84 @@ internal object PieceShadows {
 
     fun footOf(type: PieceType): Float = Outlines.getValue(type).first().second
 
-    /** The shadow each kind of piece throws: sharp at its foot, and softer and paler the higher the part that throws it. */
-    private val cast: Map<PieceType, Patch> by lazy { Outlines.mapValues { (_, outline) -> cast(outline) } }
-
-    fun castBy(type: PieceType): Patch = cast.getValue(type)
-
-    /** Round a foot of the radius 1, where hardly any light gets in between the piece and the board. */
-    val contact: Patch by lazy {
-        patch(width = CONTACT_WIDTH, foot = Offset(CONTACT_WIDTH / 2, CONTACT_WIDTH / 2)) { x, y ->
-            val gap = hypot(x, y) - 0.96f
-            if (gap <= 0) 1f else exp(-gap * 5.5f) * (1 - gap / (CONTACT_WIDTH / 2 - 0.96f)).coerceAtLeast(0f)
+    /** Of a piece that stands: what it throws to the side, and the dark ring close to its foot. */
+    private val standing: Map<PieceType, Patch> by lazy {
+        Outlines.mapValues { (type, outline) ->
+            val foot = footOf(type)
+            patch(outline) { x, y, thrown -> 1 - (1 - CAST * thrown) * (1 - CONTACT * ring((x - 0.02f) / foot, y / foot)) }
         }
     }
 
-    private fun cast(outline: List<Pair<Float, Float>>): Patch {
+    /** Of a piece in the air, which only throws a shadow. */
+    private val flying: Map<PieceType, Patch> by lazy { Outlines.mapValues { (_, outline) -> patch(outline) { _, _, thrown -> CAST * thrown } } }
+
+    /** The dark ring alone, of a foot with the radius 1, for a piece that is just leaving the board. */
+    val ring: Patch by lazy { patch(Size(RING * 2, RING * 2), Offset(RING, RING)) { x, y -> CONTACT * ring(x, y) } }
+
+    fun under(type: PieceType): Patch = standing.getValue(type)
+    fun below(type: PieceType): Patch = flying.getValue(type)
+
+    /** Hardly any light gets in between a round foot and the board. */
+    private fun ring(x: Float, y: Float): Float {
+        val gap = hypot(x, y) - 0.96f
+        return if (gap <= 0) 1f else exp(-gap * 5.5f) * (1 - gap / (RING - 0.96f)).coerceAtLeast(0f)
+    }
+
+    /** A part of a piece, and how blurred its shadow is: sharp at the foot, and softer and paler the higher the part that throws it. */
+    private class Slice(val height: Float, val radius: Float) {
+        val soft = 0.06f + 0.14f * height
+        val reach = radius + soft
+        val middle = Fall * height
+
+        fun darkness(x: Float, y: Float): Float {
+            val across = x - middle.x
+            val down = y - middle.y
+            val distance = across * across + down * down
+            return if (distance >= reach * reach) 0f else smooth((reach - sqrt(distance)) / (2 * soft)) * (1 - 0.34f * height)
+        }
+    }
+
+    /** As large as the shadow is that a piece with this [outline] throws. */
+    private fun patch(outline: List<Pair<Float, Float>>, darkness: (x: Float, y: Float, thrown: Float) -> Float): Patch {
         val top = outline.last().first
         val slices = List(SLICES) { step ->
             val height = top * step / (SLICES - 1)
             val next = outline.indexOfFirst { it.first >= height }.coerceAtLeast(1)
             val (from, to) = outline[next - 1] to outline[next]
             // A thin neck lets light past on both sides, so its shadow is as wide and only paler.
-            height to maxOf(NECK, from.second + (to.second - from.second) * ((height - from.first) / (to.first - from.first)))
+            Slice(height, maxOf(NECK, from.second + (to.second - from.second) * ((height - from.first) / (to.first - from.first))))
         }
-        return patch(CAST_WIDTH, CAST_FOOT) { x, y ->
-            // The darkest of all slices, not their sum: one lamp can be hidden only once.
-            slices.maxOf { (height, radius) ->
-                val soft = 0.06f + 0.14f * height
-                val reach = radius + soft
-                val across = x - Fall.x * height
-                val down = y - Fall.y * height
-                val distance = across * across + down * down
-                if (distance >= reach * reach) 0f else smooth((reach - sqrt(distance)) / (2 * soft)) * (1 - 0.34f * height)
-            }
-        }
+        val foot = Offset(slices.maxOf { it.reach - it.middle.x }, slices.maxOf { it.reach - it.middle.y }) + Offset(EDGE, EDGE)
+        val rest = Size(slices.maxOf { it.reach + it.middle.x }, slices.maxOf { it.reach + it.middle.y })
+        // The darkest of all slices, not their sum: one lamp can be hidden only once.
+        return patch(Size(foot.x + rest.width, foot.y + rest.height + EDGE), foot) { x, y -> darkness(x, y, slices.maxOf { it.darkness(x, y) }) }
     }
 
     private fun smooth(share: Float) = share.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
     /** @param darkness by the way from the [foot]. */
-    private fun patch(width: Float, foot: Offset, darkness: (Float, Float) -> Float): Patch {
-        val pixels = IntArray(PIXELS * PIXELS) { index ->
-            val x = (index % PIXELS + 0.5f) / PIXELS * width - foot.x
-            val y = (index / PIXELS + 0.5f) / PIXELS * width - foot.y
-            (darkness(x, y).coerceIn(0f, 1f) * 255).roundToInt() shl 24
+    private fun patch(size: Size, foot: Offset, darkness: (Float, Float) -> Float): Patch {
+        val (width, height) = (size.width * PIXELS).roundToInt() to (size.height * PIXELS).roundToInt()
+        val pixels = IntArray(width * height) { index ->
+            val x = (index % width + 0.5f) / width * size.width
+            val y = (index / width + 0.5f) / height * size.height
+            // It fades out before its picture ends.
+            val rest = smooth(minOf(x, y, size.width - x, size.height - y) / EDGE)
+            (rest * darkness(x - foot.x, y - foot.y).coerceIn(0f, 1f) * 255).roundToInt() shl 24
         }
-        val bitmap = createBitmap(PIXELS, PIXELS, Bitmap.Config.ARGB_8888)
-        bitmap.setPixels(pixels, 0, PIXELS, 0, 0, PIXELS, PIXELS)
-        return Patch(bitmap.asImageBitmap(), width, foot)
+        val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+        return Patch(bitmap.asImageBitmap(), size, foot)
     }
 
-    private const val PIXELS = 72
+    /** How dark each of the two is at most. */
+    private const val CAST = 0.5f
+    private const val CONTACT = 0.5f
+
+    /** For each square. */
+    private const val PIXELS = 44
+    private const val EDGE = 0.08f
+    private const val RING = 1.6f
     private const val SLICES = 16
     private const val NECK = 0.17f
-    private const val CONTACT_WIDTH = 3.2f
-    private const val CAST_WIDTH = 1.8f
-    private val CAST_FOOT = Offset(0.52f, 0.85f)
 }

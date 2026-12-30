@@ -174,23 +174,23 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         }
     }
 
-    /** What a piece in the light throws to the side, and how dark it is close to its foot. A piece in the air only does the first. */
     private fun DrawScope.shadow(standing: Standing) {
         val there = (1 - standing.fall) * standing.alpha
         val type = standing.piece.type
-        val high = PieceShadows.Fall * (standing.lift * 1.6f)
-        patch(PieceShadows.castBy(type), standing.at + high * unit, standing.scale * (1 + standing.lift * 0.4f), CAST * there * (1 - standing.lift).coerceIn(0.4f, 1f))
-        patch(PieceShadows.contact, standing.at + Offset(unit * 0.025f, 0f), standing.scale * PieceShadows.footOf(type), CONTACT * there * (1 - standing.lift * 6).coerceAtLeast(0f))
+        if (standing.lift == 0f) return patch(PieceShadows.under(type), standing.at, standing.scale, there)
+        val at = standing.at + PieceShadows.Fall * (standing.lift * 1.6f * unit)
+        patch(PieceShadows.below(type), at, standing.scale * (1 + standing.lift * 0.4f), there * (1 - standing.lift).coerceIn(0.4f, 1f))
+        // Gone as soon as it has left the board.
+        patch(PieceShadows.ring, standing.at, standing.scale * PieceShadows.footOf(type), there * (1 - standing.lift * 6))
     }
 
     private fun DrawScope.patch(patch: Patch, foot: Offset, scale: Float, strength: Float) {
         if (strength <= 0) return
         val corner = foot - patch.foot * (scale * unit)
-        val size = (patch.width * scale * unit).roundToInt()
         drawImage(
             patch.picture,
             dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
-            dstSize = IntSize(size, size),
+            dstSize = IntSize((patch.size.width * scale * unit).roundToInt(), (patch.size.height * scale * unit).roundToInt()),
             alpha = strength,
             colorFilter = inShade,
             filterQuality = FilterQuality.Low,
@@ -221,8 +221,6 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
         private const val SHADOW_REACH = 1.4f
         private const val SHADOW_WIDTH = 240
         private const val CORNER_STEPS = 12
-        private const val CAST = 0.5f
-        private const val CONTACT = 0.5f
         const val PIECE_SIZE = 1.04f
     }
 }

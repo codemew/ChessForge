@@ -33,18 +33,18 @@ class PieceShadowsTest {
     /** How dark the patch is at a point, given in squares from the middle of the foot. */
     private fun Patch.at(x: Float, y: Float): Float {
         val pixels = picture.toPixelMap()
-        fun pixel(way: Float) = (way / width * pixels.width).toInt()
-        return pixels[pixel(foot.x + x), pixel(foot.y + y)].alpha
+        val (across, down) = (foot.x + x) / size.width to (foot.y + y) / size.height
+        return if (across !in 0f..<1f || down !in 0f..<1f) 0f else pixels[(across * pixels.width).toInt(), (down * pixels.height).toInt()].alpha
     }
 
     @Test
     fun `a shadow falls to the right, is darkest at the foot, and reaches further from a taller piece`() {
-        fun reach(type: PieceType) = (0..125).last { PieceShadows.castBy(type).at(it / 100f, 0f) > 0.1f }
+        fun reach(type: PieceType) = (0..107).last { PieceShadows.under(type).at(it / 100f, 0f) > 0.05f }
         for (type in PieceType.entries) {
-            val shadow = PieceShadows.castBy(type)
-            assertWithMessage("$type, under its foot").that(shadow.at(0f, 0f)).isGreaterThan(0.9f)
-            assertWithMessage("$type, to the left").that(shadow.at(-0.45f, 0f)).isLessThan(0.05f)
-            assertWithMessage("$type, to the right").that(shadow.at(0.45f, 0f)).isGreaterThan(0.25f)
+            val shadow = PieceShadows.under(type)
+            assertWithMessage("$type, under its foot").that(shadow.at(0f, 0f)).isGreaterThan(0.7f)
+            assertWithMessage("$type, to the left").that(shadow.at(-0.48f, 0f)).isLessThan(0.1f)
+            assertWithMessage("$type, to the right").that(shadow.at(0.48f, 0f)).isGreaterThan(0.15f)
             // It hangs together, from the foot to the head.
             val along = (0..reach(type)).map { shadow.at(it / 100f, 0f) }
             assertWithMessage("$type, on its way").that(along.zipWithNext().all { (near, far) -> far <= near + 0.06f }).isTrue()
@@ -54,10 +54,11 @@ class PieceShadowsTest {
 
     @Test
     fun `no shadow ends at the edge of its picture`() {
-        for (patch in PieceType.entries.map(PieceShadows::castBy) + PieceShadows.contact) {
+        for (patch in PieceType.entries.flatMap { listOf(PieceShadows.under(it), PieceShadows.below(it)) } + PieceShadows.ring) {
             val pixels = patch.picture.toPixelMap()
-            val last = pixels.width - 1
-            for (i in 0..last) for ((x, y) in listOf(i to 0, i to last, 0 to i, last to i)) assertThat(pixels[x, y].alpha).isAtMost(0.02f)
+            val (right, bottom) = pixels.width - 1 to pixels.height - 1
+            val edge = (0..right).flatMap { listOf(it to 0, it to bottom) } + (0..bottom).flatMap { listOf(0 to it, right to it) }
+            for ((x, y) in edge) assertThat(pixels[x, y].alpha).isAtMost(0.02f)
         }
     }
 

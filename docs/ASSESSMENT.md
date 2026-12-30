@@ -256,7 +256,9 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
 - **Light.** One lamp, high up in front on the left, for the pictures of the pieces and for the board. Each piece throws a shadow with its own
   outline, sharp at the foot and softer the higher the part that throws it, and it is darker close to a foot, where little light gets in. A
   piece in the air loses that dark ring at once, which shows that it has left the board. The shadows (`PieceShadows`) are worked out once and
-  in small, so they cost no more than pictures, and they are a deeper tone of the board and not black. The squares lie a little lower than the frame.
+  in small, and they are a deeper tone of the board and not black. On the computer that runs the tests, drawing those of 32 pieces takes 6 ms,
+  besides 10 ms for the pieces; the plain round patches before them took 3 ms. On a phone's graphics chip this has not been measured. The squares
+  lie a little lower than the frame.
   In the pictures of the pieces, grooves and collars are darker because `tools/pieces.py` asks how much of the sky each point can see.
 - **Colour.** Backgrounds are quiet, pale lavender or deep navy. Purple marks the main button. The others mean something:
   green is good, amber careful, red a mistake, magenta a trap, gold something learned. On the board each comes with its own
