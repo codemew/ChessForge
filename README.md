@@ -7,7 +7,7 @@ and every evaluation comes from Stockfish.
 <p>
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
-  <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Hey! That was ours.">
+  <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Feathers everywhere.">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
