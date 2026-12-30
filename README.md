@@ -7,7 +7,7 @@ and every evaluation comes from Stockfish.
 <p>
   <img src="docs/screenshots/home.jpg" width="190" alt="The first page on a phone: how you play, the game you left, today's exercises">
   <img src="docs/screenshots/phone.jpg" width="190" alt="Professor Hoot shows with a red arrow what a move overlooked">
-  <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Hey! That was ours.">
+  <img src="docs/screenshots/every-turn.jpg" width="190" alt="Professor Hoot winces when a rook is taken: Feathers everywhere.">
   <img src="docs/screenshots/lesson.jpg" width="190" alt="Professor Hoot teaches the Italian Game: a green arrow shows the bishop's move, the card says why">
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
@@ -32,7 +32,7 @@ and every evaluation comes from Stockfish.
   there to be played once it knows ten finished games, your own or imported ones, and it tells you how often it picks your
   very move. How well that works is [measured](docs/PLAYER_MODEL.md#the-twin-as-an-opponent).
 - **Play a friend** on the same device, with or without clocks.
-- **A board on a table**, in perspective with carved pieces, or flat: a switch marked 2D and 3D slides between them.
+- **A board on a table**, in perspective, with carved pieces and the shadows they throw, or flat: a switch marked 2D and 3D slides between them.
   Two fingers tilt it, as on a map, and so does a slider in the settings and in the menu of a game; the angle is remembered.
 - **You see what you lose**: when the opponent takes a piece it is played out for a second and a half, in one of five ways: spotlight,
   leap, arrow, duel or carried off. The app picks what fits, or you do in the settings.

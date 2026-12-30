@@ -65,6 +65,7 @@ compare the battery for an hour with animations on and off.
 - [ ] Tilt the board with two fingers, slowly and quickly: it follows without jerking, and the pieces do not visibly jump between their pictures.
 - [ ] Hold the tablet with a thumb on the board and play with the other hand: the board does not tilt by itself.
 - [ ] Play some moves at the lowest angle: the squares at the far edge can still be hit.
+- [ ] Look at the shadows in bright daylight and in the dark: pieces stand on the board, and no square looks chosen or dirty because of them.
 
 **Bengali**
 
