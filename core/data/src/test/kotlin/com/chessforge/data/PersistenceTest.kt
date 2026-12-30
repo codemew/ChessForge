@@ -170,6 +170,7 @@ class PersistenceTest {
             customLightSquare = 1,
             customDarkSquare = 2,
             pieceStyle = PieceStyle.SOFT,
+            carvedStyle = CarvedStyle.JADE,
             notation = Notation.FIGURINES,
             showCoordinates = false,
             showLegalMoves = false,

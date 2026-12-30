@@ -64,6 +64,7 @@ import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CarvedStyle
 import com.chessforge.data.EntryKind
 import com.chessforge.data.JournalEntry
 import com.chessforge.data.Settings
@@ -1012,10 +1013,11 @@ class AppTest {
         openSettings()
         waitForText("Ink").performScrollTo().performClick()
         waitForText("Slate").performScrollTo().performClick()
+        waitForText("Club plastic").performScrollTo().performClick()
         waitForText("Largest").performScrollTo().performClick()
         waitFor("the settings to be stored") {
             val stored = runBlocking { container.settings.settings.first() }
-            stored.appColors == AppColors.INK && stored.boardColors == BoardColors.SLATE && stored.textScale == 1.3f
+            stored.appColors == AppColors.INK && stored.boardColors == BoardColors.SLATE && stored.carvedStyle == CarvedStyle.CLUB && stored.textScale == 1.3f
         }
         fun angle() = runBlocking { container.settings.settings.first() }.boardAngle
         compose.onNodeWithContentDescription("Angle of view").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(66f) }

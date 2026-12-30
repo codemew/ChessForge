@@ -17,6 +17,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
   <img src="docs/screenshots/bengali.jpg" width="190" alt="The first page in Bengali: how you play, the opponents of the day, Professor Hoot saying good morning">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
+  <img src="docs/screenshots/materials.jpg" width="560" alt="Nine boards with pieces of the same material: wood, silver, gold, marble, granite, jade, porcelain, clear and frosted glass">
   <img src="docs/screenshots/foldable-tabletop.jpg" width="310" alt="A half-folded phone on a table: the board on the upper half, the coach and the buttons on the lower half">
 </p>
 
@@ -34,6 +35,9 @@ and every evaluation comes from Stockfish.
 - **Play a friend** on the same device, with or without clocks.
 - **A board on a table**, in perspective, with carved pieces and the shadows they throw, or flat: a switch marked 2D and 3D slides between them.
   Two fingers tilt it, as on a map, and so does a slider in the settings and in the menu of a game; the angle is remembered.
+- **Eleven sets of carved pieces and 21 boards**: wood, silver, gold, marble, granite, jade, porcelain, clear and frosted glass for both, ivory
+  and club plastic for the pieces, and ten painted boards besides, or one in your own two colours. Dark edges part every piece from every
+  square, which a test checks.
 - **You see what you lose**: when the opponent takes a piece it is played out for a second and a half, in one of five ways: spotlight,
   leap, arrow, duel or carried off. The app picks what fits, or you do in the settings.
 - **Sounds of its own**, 34 of them: wood on wood for the pieces, bells for what you got right, a calm "not yet", a ticking clock, and
@@ -89,7 +93,7 @@ and every evaluation comes from Stockfish.
   it. Say later, and it does so by itself while it is put away, or only when you say so.
 - **In English and Bengali (বাংলা)**: every page, lesson, opening and trap, and Hoot's jokes, which were made anew where a pun cannot be
   translated. The app follows the device, or the language chosen in its settings. Moves keep their international letters.
-- **Your look**: 7 colour themes in light and dark, 14 boards and your own colours, 4 sets of pieces for the flat board.
+- **Your look**: 7 colour themes in light and dark, 21 boards and your own colours, 11 sets of carved pieces and 4 flat ones.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the
 [player model](docs/PLAYER_MODEL.md) for what the Twin counts, and the [roadmap](docs/ROADMAP.md) for the order.

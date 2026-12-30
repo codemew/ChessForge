@@ -1,32 +1,31 @@
 #!/usr/bin/env python3
-"""Models the carved pieces of the board on a table and renders them from every angle it can be seen from.
+"""Models the carved pieces of the board on a table and renders them in every material, from every angle they can be seen from.
 
     pip install bpy numpy scipy pillow
-    tools/pieces.py                      renders all of them into ui/board, which takes some minutes
-    tools/pieces.py white_king,pawn 4    renders only some, and only the fourth angle
+    tools/pieces.py                          renders everything that is missing, and packs it into ui/board
+    tools/pieces.py wood,gold king,pawn 4    renders only some: materials, pieces and an angle, or "all"
+    tools/pieces.py pack                     only packs what has been rendered
 
+What is rendered stays in build/pieces, so that the outlines can be changed without rendering again. All of it takes about an hour.
 The pieces are ChessForge's own work. bpy is Blender as a Python module, https://pypi.org/project/bpy/.
 """
 import math
 import os
 import sys
-import tempfile
 
-import bpy
 import numpy as np
-from mathutils import Vector
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../ui/board/src/main/res/drawable-nodpi')
-ONLY = sys.argv[1].split(',') if len(sys.argv) > 1 else None
+HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OUT = os.path.join(HOME, 'ui/board/src/main/res/drawable-nodpi')
+RAW = os.path.join(HOME, 'build/pieces')
 
 # How far above the table the eye is, in degrees, for each set of pictures. The same as in CarvedPieces. The board itself is seen
 # from further above than its pieces, which would look squat otherwise.
 ANGLES = (28, 31.5, 35, 38, 44.5, 51, 58)
-SETS = [int(sys.argv[2])] if len(sys.argv) > 2 else range(1, len(ANGLES) + 1)
-WIDTH, SAMPLES = 320, 40
+WIDTH, SAMPLES = 320, 28
 
 # --- Turned pieces: radius and height, in units of one square ---
 
@@ -216,73 +215,160 @@ def knight():
     base = lathe('base', foot(0.35) + [(0.235, 0.3), (0.225, 0.33, S), (0, 0.33)])
     return [base, head]
 
+# In the order of PieceType.
 PIECES = {'pawn': pawn, 'knight': knight, 'bishop': bishop, 'rook': rook, 'queen': queen, 'king': king}
+
+# --- Materials ---
+
+class Look:
+    """What one side of a set is made of. Colours are linear. grain and vein are patterns with a second colour, crystals are a dark and a
+    light one strewn over the first, and glass says how much of the light the inside keeps on its way through one square."""
+    def __init__(self, color, rough, coat=0.0, shine=0.5, depth=0.62, metal=0.0, grain=None, vein=None, glow=0.0, glass=None, crystals=None):
+        self.color, self.rough, self.coat, self.shine, self.depth = color, rough, coat, shine, depth
+        self.metal, self.grain, self.vein, self.glow, self.glass, self.crystals = metal, grain, vein, glow, glass, crystals
+
+# Light and dark of every set are far apart in brightness, and never only in colour.
+LOOKS = {
+    'ivory': (Look((0.9, 0.77, 0.57), 0.34, 0.4), Look((0.036, 0.019, 0.013), 0.36, 0.35, depth=0.7)),
+    'wood': (Look((0.93, 0.68, 0.38), 0.42, 0.25, grain=(0.72, 0.42, 0.17)), Look((0.085, 0.032, 0.013), 0.4, 0.3, depth=0.7, grain=(0.028, 0.009, 0.004))),
+    'silver': (Look((0.9, 0.91, 0.94), 0.2, metal=1.0), Look((0.11, 0.115, 0.135), 0.3, metal=1.0)),
+    'gold': (Look((1.0, 0.72, 0.27), 0.2, metal=1.0), Look((0.17, 0.075, 0.04), 0.3, metal=1.0)),
+    'marble': (Look((0.86, 0.86, 0.85), 0.16, 0.6, vein=(0.3, 0.31, 0.34)), Look((0.016, 0.017, 0.02), 0.14, 0.6, depth=0.6, vein=(0.42, 0.42, 0.4))),
+    'granite': (Look((0.62, 0.6, 0.575), 0.24, 0.5, crystals=((0.13, 0.13, 0.14), (0.9, 0.89, 0.87))), Look((0.03, 0.03, 0.033), 0.2, 0.5, crystals=((0.006, 0.006, 0.007), (0.17, 0.165, 0.16)))),
+    'jade': (Look((0.55, 0.78, 0.58), 0.22, 0.6, vein=(0.78, 0.9, 0.78), glow=0.25), Look((0.008, 0.075, 0.045), 0.2, 0.6, vein=(0.002, 0.025, 0.018), glow=0.1)),
+    'porcelain': (Look((0.88, 0.89, 0.92), 0.1, 1.0), Look((0.006, 0.022, 0.17), 0.1, 1.0)),
+    'club': (Look((0.87, 0.86, 0.83), 0.5), Look((0.02, 0.02, 0.022), 0.46, depth=0.7)),
+    'glass': (Look((0.8, 0.93, 1.0), 0.0, glass=0.5), Look((0.12, 0.12, 0.14), 0.0, glass=2.4)),
+    'frost': (Look((0.86, 0.95, 1.0), 0.42, glass=1.6), Look((0.012, 0.07, 0.36), 0.42, glass=4.6)),
+}
+SIDES = ('white', 'black')
+REACH = 0.3   # how near something has to be to take light away, in squares
+
+def glass(look):
+    """Clear or frosted. Its colour comes from what is lost on the way through, so thick parts are deeper than thin ones."""
+    m = bpy.data.materials.new('glass')
+    m.use_nodes = True
+    tree, shader = m.node_tree, m.node_tree.nodes['Principled BSDF']
+    shader.inputs['Base Color'].default_value = (1, 1, 1, 1)
+    shader.inputs['Roughness'].default_value = look.rough
+    shader.inputs['IOR'].default_value = 1.46
+    shader.inputs['Transmission Weight'].default_value = 1.0
+    inside = tree.nodes.new('ShaderNodeVolumeAbsorption')
+    inside.inputs['Color'].default_value = (*look.color, 1)
+    inside.inputs['Density'].default_value = look.glass
+    tree.links.new(inside.outputs[0], tree.nodes['Material Output'].inputs['Volume'])
+    return m
+
+def material(look):
+    if look.glass:
+        return glass(look)
+    m = bpy.data.materials.new('look')
+    m.use_nodes = True
+    tree, shader = m.node_tree, m.node_tree.nodes['Principled BSDF']
+
+    def node(kind, inputs=(), **settings):
+        n = tree.nodes.new(kind)
+        for name, value in settings.items():
+            setattr(n, name, value)
+        for socket, value in dict(inputs).items():
+            if hasattr(value, 'is_output'):
+                tree.links.new(value, n.inputs[socket])
+            else:
+                n.inputs[socket].default_value = value
+        return n
+
+    def math_of(operation, a, b):
+        return node('ShaderNodeMath', {0: a, 1: b}, operation=operation).outputs[0]
+
+    def between(share, low, high):
+        """low where the share is 0, and high where it is 1."""
+        n = node('ShaderNodeMix', data_type='RGBA')
+        sockets = [socket for socket in n.inputs if socket.type == 'RGBA'][:2]
+        for socket, value in zip(sockets, (low, high)):
+            if hasattr(value, 'is_output'):
+                tree.links.new(value, socket)
+            else:
+                socket.default_value = (*value, 1)
+        if hasattr(share, 'is_output'):
+            tree.links.new(share, n.inputs[0])
+        else:
+            n.inputs[0].default_value = share
+        return [socket for socket in n.outputs if socket.type == 'RGBA'][0]
+
+    def steps(value, low, high):
+        return node('ShaderNodeMapRange', {'Value': value, 'From Min': low, 'From Max': high}, interpolation_type='SMOOTHSTEP').outputs[0]
+
+    place = node('ShaderNodeTexCoord').outputs['Object']
+    color = look.color
+    if look.grain:
+        # Fibres run up the piece, and the rings of the tree lie beside its middle.
+        fibres = node('ShaderNodeMapping', {'Vector': place, 'Scale': (34, 34, 2.2)}).outputs[0]
+        fine = node('ShaderNodeTexNoise', {'Vector': fibres, 'Scale': 1.0, 'Detail': 4.0, 'Roughness': 0.6}).outputs[0]
+        moved = node('ShaderNodeMapping', {'Vector': place, 'Location': (0.9, 0.35, 0), 'Scale': (1, 1, 0.16)}).outputs[0]
+        rings = node('ShaderNodeTexWave', {'Vector': moved, 'Scale': 5.2, 'Distortion': 2.6, 'Detail': 2.0, 'Detail Scale': 1.2}, wave_type='RINGS', rings_direction='Z').outputs[1]
+        share = math_of('ADD', math_of('MULTIPLY', steps(rings, 0.35, 0.95), 0.62), math_of('MULTIPLY', steps(fine, 0.42, 0.72), 0.45))
+        color = between(node('ShaderNodeClamp', {'Value': share}).outputs[0], look.color, look.grain)
+    if look.vein:
+        bent = node('ShaderNodeTexNoise', {'Vector': place, 'Scale': 2.4, 'Detail': 5.0, 'Roughness': 0.62, 'Distortion': 1.1}).outputs[0]
+        # A vein is where the noise passes its middle.
+        near = math_of('ABSOLUTE', math_of('SUBTRACT', bent, 0.5), 0)
+        thin = math_of('SUBTRACT', 1.0, steps(near, 0.001, 0.017))
+        cloud = steps(node('ShaderNodeTexNoise', {'Vector': place, 'Scale': 3.1, 'Detail': 3.0}).outputs[0], 0.4, 0.75)
+        color = between(math_of('MULTIPLY', thin, math_of('ADD', math_of('MULTIPLY', cloud, 0.75), 0.1)), color, look.vein)
+
+    if look.crystals:
+        # Grains of two sizes. Each has a shade of its own, and only the darkest and the lightest stand out.
+        for scale, dark, light in ((44, 0.13, 0.8), (90, 0.17, 0.86)):
+            grains = node('ShaderNodeTexVoronoi', {'Vector': place, 'Scale': scale}, feature='F1').outputs['Color']
+            shade = node('ShaderNodeSeparateColor', {'Color': grains}).outputs[0]
+            color = between(math_of('MULTIPLY', math_of('LESS_THAN', shade, dark), 0.85), color, look.crystals[0])
+            color = between(math_of('MULTIPLY', math_of('GREATER_THAN', shade, light), 0.8), color, look.crystals[1])
+
+    # The share of open sky, made steeper: open surfaces keep their colour, and only the hollows get deeper and warmer.
+    sky = node('ShaderNodeAmbientOcclusion', {'Distance': REACH}, samples=8).outputs['AO']
+    steep = math_of('POWER', sky, 1.7)
+    kept = 1 - look.depth
+    darker = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY')
+    parts = [socket for socket in darker.inputs if socket.type == 'RGBA'][:2]
+    darker.inputs[0].default_value = 1.0
+    if hasattr(color, 'is_output'):
+        tree.links.new(color, parts[0])
+    else:
+        parts[0].default_value = (*color, 1)
+    parts[1].default_value = (*(kept ** power for power in (1, 1.24, 1.55)), 1)
+    deep = [socket for socket in darker.outputs if socket.type == 'RGBA'][0]
+    tree.links.new(between(steep, deep, color), shader.inputs['Base Color'])
+    # Nothing bright is mirrored in a hollow either. On black that is most of what can be seen.
+    for name, full in (('Coat Weight', look.coat), ('Specular IOR Level', look.shine)):
+        tree.links.new(math_of('MULTIPLY', steep, full), shader.inputs[name])
+    shader.inputs['Roughness'].default_value = look.rough
+    shader.inputs['Coat Roughness'].default_value = 0.12
+    shader.inputs['Metallic'].default_value = look.metal
+    if look.glow:
+        shader.inputs['Subsurface Weight'].default_value = look.glow
+        shader.inputs['Subsurface Radius'].default_value = (0.1, 0.16, 0.1)
+        shader.inputs['Subsurface Scale'].default_value = 0.4
+    return m
 
 # --- Rendering ---
 
-def material(name, color, roughness, coat, specular=0.5, depth=0.0):
-    """depth: how much darker it gets where little light finds its way in, such as in grooves and under collars."""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    shader = m.node_tree.nodes['Principled BSDF']
-    shader.inputs['Base Color'].default_value = (*color, 1)
-    shader.inputs['Roughness'].default_value = roughness
-    shader.inputs['Coat Weight'].default_value = coat
-    shader.inputs['Coat Roughness'].default_value = 0.12
-    shader.inputs['Specular IOR Level'].default_value = specular
-    if depth:
-        tree = m.node_tree
-        around = tree.nodes.new('ShaderNodeAmbientOcclusion')
-        around.samples = 24
-        around.inputs['Distance'].default_value = REACH
-        # The share of open sky, made steeper: open surfaces keep their colour, and only the hollows get deeper and warmer.
-        steep = tree.nodes.new('ShaderNodeMath')
-        steep.operation = 'POWER'
-        steep.inputs[1].default_value = 1.7
-        shade = tree.nodes.new('ShaderNodeMix')
-        shade.data_type = 'RGBA'
-        dark, light = [socket for socket in shade.inputs if socket.type == 'RGBA'][:2]
-        dark.default_value = (*[channel * (1 - depth) ** power for channel, power in zip(color, (1, 1.24, 1.55))], 1)
-        light.default_value = (*color, 1)
-        tree.links.new(around.outputs['AO'], steep.inputs[0])
-        tree.links.new(steep.outputs[0], shade.inputs[0])
-        tree.links.new([socket for socket in shade.outputs if socket.type == 'RGBA'][0], shader.inputs['Base Color'])
-        # Nothing bright is mirrored in a hollow either. On black that is most of what can be seen.
-        for name, full in (('Coat Weight', coat), ('Specular IOR Level', specular)):
-            less = tree.nodes.new('ShaderNodeMath')
-            less.operation = 'MULTIPLY'
-            less.inputs[1].default_value = full
-            tree.links.new(steep.outputs[0], less.inputs[0])
-            tree.links.new(less.outputs[0], shader.inputs[name])
-    return m
-
-REACH = 0.3   # how near something has to be to take light away, in squares
 TALL = 1.9    # height of a picture for its width, which is that of a square
 FOOT = 0.34   # height of the middle of the foot above the lower edge
 
-def scene(angle):
+def scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
     s.cycles.samples, s.cycles.use_denoising, s.cycles.device = SAMPLES, True, 'CPU'
     s.render.film_transparent = True
+    s.render.use_persistent_data = True
     s.render.resolution_x, s.render.resolution_y = WIDTH, round(WIDTH * TALL)
     s.view_settings.view_transform = 'Standard'
     s.render.image_settings.file_format, s.render.image_settings.color_mode = 'PNG', 'RGBA'
-    world = bpy.data.worlds.new('w')
-    s.world = world
-    world.use_nodes = True
-    world.node_tree.nodes['Background'].inputs[0].default_value = (0.75, 0.8, 1.0, 1)
-    world.node_tree.nodes['Background'].inputs[1].default_value = 0.36
     camera = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     s.collection.objects.link(camera)
     s.camera = camera
     camera.data.type, camera.data.ortho_scale = 'ORTHO', TALL
-    up = TALL / 2 - FOOT
-    look = np.array([0, up * math.sin(angle), up * math.cos(angle)])
-    back = np.array([0, -math.cos(angle), math.sin(angle)]) * 6
-    camera.location = tuple(look + back)
-    camera.rotation_euler = (math.pi / 2 - angle, 0, 0)
 
     def light(name, energy, size, location, color=(1, 1, 1)):
         data = bpy.data.lights.new(name, 'AREA')
@@ -298,24 +384,157 @@ def scene(angle):
     # The board, which only throws light back up at the piece.
     bpy.ops.mesh.primitive_plane_add(size=8)
     ground = bpy.context.object
-    ground.data.materials.append(material('ground', (0.55, 0.42, 0.3), 0.8, 0))
+    table = bpy.data.materials.new('table')
+    table.use_nodes = True
+    table.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.8
+    ground.data.materials.append(table)
+    ground.name = 'table'
     ground.visible_camera = False
     ground.location.z = -0.002
+    return s, camera
 
-# Colour, roughness, coat, sheen and depth. Black has less colour to lose.
-COLORS = {'white': ((0.9, 0.77, 0.57), 0.34, 0.4, 0.5, 0.62), 'black': ((0.036, 0.019, 0.013), 0.36, 0.35, 0.5, 0.7)}
+def sky(metal, grey):
+    """An even sky, or for metal, which shows nothing but its surroundings, a room with bright windows and dark walls."""
+    # Metal mirrors the table as well. Silver must not look as if every board were brown, but gold turns green over grey.
+    table = bpy.data.materials['table'].node_tree.nodes['Principled BSDF']
+    table.inputs['Base Color'].default_value = (0.42, 0.41, 0.4, 1) if grey else (0.55, 0.42, 0.3, 1)
+    world = bpy.data.worlds.new('sky')
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    tree = world.node_tree
+    background = tree.nodes['Background']
+    if not metal:
+        background.inputs[0].default_value, background.inputs[1].default_value = (0.75, 0.8, 1.0, 1), 0.36
+        return
+    direction = tree.nodes.new('ShaderNodeTexCoord').outputs['Generated']
+    wave = tree.nodes.new('ShaderNodeTexWave')
+    wave.wave_type, wave.bands_direction = 'BANDS', 'X'
+    wave.inputs['Scale'].default_value, wave.inputs['Distortion'].default_value = 0.62, 1.4
+    wave.inputs['Phase Offset'].default_value = 0.6
+    tree.links.new(direction, wave.inputs['Vector'])
+    ramp = tree.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (0.05, 0.055, 0.07, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.72, (1, 0.98, 0.95, 1)
+    tree.links.new(wave.outputs[1], ramp.inputs[0])
+    tree.links.new(ramp.outputs[0], background.inputs[0])
+    background.inputs[1].default_value = 1.05
 
-with tempfile.TemporaryDirectory() as folder:
-    for number in SETS:
-        for name, build in PIECES.items():
-            for side, look in COLORS.items():
-                if ONLY and name not in ONLY and f'{side}_{name}' not in ONLY:
-                    continue
-                scene(math.radians(ANGLES[number - 1]))
-                skin = material(side, *look)
-                for obj in build():
-                    obj.data.materials.clear()
-                    obj.data.materials.append(skin)
-                bpy.context.scene.render.filepath = picture = os.path.join(folder, 'piece.png')
+def look_from(camera, angle):
+    up = TALL / 2 - FOOT
+    look = np.array([0, up * math.sin(angle), up * math.cos(angle)])
+    back = np.array([0, -math.cos(angle), math.sin(angle)]) * 6
+    camera.location = tuple(look + back)
+    camera.rotation_euler = (math.pi / 2 - angle, 0, 0)
+
+def raw(kind, side, piece, number):
+    return os.path.join(RAW, f'{kind}_{side}_{piece}_{number}.png')
+
+def render(kinds, pieces, numbers):
+    os.makedirs(RAW, exist_ok=True)
+    for piece in pieces:
+        wanted = [(kind, side, number) for kind in kinds for side in SIDES for number in numbers if not os.path.exists(raw(kind, side, piece, number))]
+        if not wanted:
+            continue
+        s, camera = scene()
+        parts = PIECES[piece]()
+        for kind, side in dict.fromkeys((kind, side) for kind, side, _ in wanted):
+            look = LOOKS[kind][SIDES.index(side)]
+            sky(look.metal or look.glass, grey=kind != 'gold' and bool(look.metal or look.glass))
+            # Through glass the board of the app is to be seen, and not the table here.
+            bpy.data.objects['table'].visible_transmission = not look.glass
+            s.cycles.film_transparent_glass, s.cycles.film_transparent_roughness = bool(look.glass), 1.0
+            s.cycles.samples = SAMPLES * 3 if look.glass else SAMPLES
+            s.cycles.max_bounces = s.cycles.transmission_bounces = 16
+            skin = material(look)
+            for obj in parts:
+                obj.data.materials.clear()
+                obj.data.materials.append(skin)
+            for number in [n for k, d, n in wanted if (k, d) == (kind, side)]:
+                look_from(camera, math.radians(ANGLES[number - 1]))
+                s.render.filepath = raw(kind, side, piece, number)
                 bpy.ops.render.render(write_still=True)
-                Image.open(picture).save(os.path.join(OUT, f'piece_carved_{side}_{name}_{number}.webp'), quality=88, method=6)
+
+# --- Outlines and sheets ---
+
+# How bright the edge of a piece is, how much of it is covered there, and how wide the edge is as a share of the picture. Without dark
+# edges, light pieces are lost on light squares, and what dark ones mirror at their edges is lost on dark squares.
+EDGES = {'white': (0.025, 0.96, 0.012), 'black': (0.006, 0.85, 0.01)}
+LUMINANCE = np.array([0.2126, 0.7152, 0.0722])
+VEILS = {
+    ('glass', 'white'): ((0.86, 0.95, 1.0), 0.3, 0), ('glass', 'black'): ((0.01, 0.011, 0.016), 0.55, 0),
+    ('frost', 'white'): ((0.86, 0.95, 1.0), 0.48, 2), ('frost', 'black'): ((0.003, 0.014, 0.075), 0.72, 2),
+}
+
+def linear(color):
+    return np.where(color <= 0.04045, color / 12.92, ((color + 0.055) / 1.055) ** 2.4)
+
+def encoded(color):
+    return np.where(color <= 0.0031308, color * 12.92, 1.055 * np.maximum(color, 1e-9) ** (1 / 2.4) - 0.055)
+
+def outlined(picture, side, veil=None):
+    """
+    Draws the edge in a tone of the piece itself, softly, as if it turned away from the light there.
+
+    veil: for glass, a colour, how much of it lies behind what the glass mirrors, and how far to smooth its transparency, which is
+    grainy in frosted glass. Without the colour a clear piece could be of either side.
+    """
+    pixels = np.asarray(picture, float) / 255
+    alpha, color = pixels[..., 3], linear(pixels[..., :3])
+    solid = ndimage.binary_fill_holes(alpha > (0.04 if veil else 0.5))
+    if veil:
+        tint, amount, smooth = veil
+        if smooth:
+            shape = solid.astype(float)
+            alpha = ndimage.gaussian_filter(alpha * shape, smooth) / np.maximum(ndimage.gaussian_filter(shape, smooth), 1e-6) * shape
+        # The same as solid, with a smooth edge.
+        whole = np.clip(ndimage.gaussian_filter(solid.astype(float), 0.7) * 2 - 0.5, 0, 1)
+        behind = amount * whole * (1 - alpha)
+        own, color = np.array(tint), color * alpha[..., None] + np.array(tint) * behind[..., None]
+        alpha = alpha + behind
+        color = color / np.maximum(alpha, 1e-6)[..., None]
+    else:
+        own = np.median(color[solid], 0)
+    bright, cover, width = EDGES[side]
+    tone = np.clip(own / (own @ LUMINANCE) * bright, 0, 1)
+    inwards = ndimage.distance_transform_edt(solid)
+    share = cover * np.exp(-(np.maximum(inwards - 1, 0) / (width * WIDTH)) ** 2) * solid
+    if veil:
+        # The edge covers what can be seen through the piece as well.
+        share = share * whole
+        total = share + alpha * (1 - share)
+        color = (tone * share[..., None] + color * (alpha * (1 - share))[..., None]) / np.maximum(total, 1e-6)[..., None]
+        alpha = total
+    else:
+        color = color * (1 - share[..., None]) + tone * share[..., None]
+    return Image.fromarray((np.dstack([encoded(color), alpha]).clip(0, 1) * 255).round().astype('uint8'), 'RGBA')
+
+def pack(kinds, numbers):
+    """One sheet for each material and angle: white above, black below, in the order of PieceType."""
+    height = round(WIDTH * TALL)
+    for kind in kinds:
+        for number in numbers:
+            names = [(row, column, raw(kind, side, piece, number)) for row, side in enumerate(SIDES) for column, piece in enumerate(PIECES)]
+            if not all(os.path.exists(name) for _, _, name in names):
+                print('not complete:', kind, number)
+                continue
+            sheet = Image.new('RGBA', (WIDTH * len(PIECES), height * len(SIDES)))
+            for row, column, name in names:
+                sheet.paste(outlined(Image.open(name).convert('RGBA'), SIDES[row], VEILS.get((kind, SIDES[row]))), (column * WIDTH, row * height))
+            # Transparency is stored without loss otherwise, which is most of a sheet of glass.
+            kept = 60 if LOOKS[kind][0].glass else 100
+            sheet.save(os.path.join(OUT, f'pieces_{kind}_{number}.webp'), quality=82, alpha_quality=kept, method=6)
+
+def chosen(position, everything):
+    return [each for each in everything if len(sys.argv) <= position or sys.argv[position] == 'all' or str(each) in sys.argv[position].split(',')]
+
+if __name__ == '__main__':
+    numbers = range(1, len(ANGLES) + 1)
+    if sys.argv[1:] == ['pack']:
+        pack(LOOKS, numbers)
+    else:
+        import bpy
+        from mathutils import Vector
+        kinds = chosen(1, LOOKS)
+        render(kinds, chosen(2, PIECES), chosen(3, numbers))
+        if len(sys.argv) <= 2:
+            pack(kinds, numbers)

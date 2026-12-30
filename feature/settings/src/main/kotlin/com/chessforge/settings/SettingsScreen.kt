@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,8 +50,10 @@ import androidx.compose.ui.unit.dp
 import com.chessforge.board.AngleSlider
 import com.chessforge.board.BoardDiagram
 import com.chessforge.board.BoardPalette
+import com.chessforge.board.BoardSample
 import com.chessforge.board.BoardStyle
 import com.chessforge.board.CapturePreview
+import com.chessforge.board.MaterialSample
 import com.chessforge.board.piecePainter
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
@@ -59,6 +62,7 @@ import com.chessforge.data.AppColors
 import com.chessforge.data.AppLanguage
 import com.chessforge.data.BoardColors
 import com.chessforge.data.CaptureAnimation
+import com.chessforge.data.CarvedStyle
 import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
@@ -229,27 +233,12 @@ private fun BoardSection(settings: Settings, showsAngle: Boolean, onChange: ((Se
         if (it) R.string.settings_board_table else R.string.settings_board_flat
     })
     if (settings.tiltedBoard) Angle(settings, showsAngle, onChange)
+    // One choice in two groups: a board is painted or made of something.
+    val (made, painted) = BoardColors.entries.partition { it != BoardColors.VARIED && settings.palette(it).texture != null }
+    Part(R.string.settings_board_materials)
+    Boards(made, settings, onChange)
     Part(R.string.settings_board_colors)
-    Options(BoardColors.entries, settings.boardColors, { colors -> onChange { it.copy(boardColors = colors) } }, {
-        when (it) {
-            BoardColors.VARIED -> R.string.settings_board_varied
-            BoardColors.BOXWOOD -> R.string.settings_board_boxwood
-            BoardColors.WALNUT -> R.string.settings_board_walnut
-            BoardColors.ROSEWOOD -> R.string.settings_board_rosewood
-            BoardColors.DUNE -> R.string.settings_board_dune
-            BoardColors.TOURNAMENT -> R.string.settings_board_tournament
-            BoardColors.SAGE -> R.string.settings_board_sage
-            BoardColors.OCEAN -> R.string.settings_board_ocean
-            BoardColors.ROYAL -> R.string.settings_board_royal
-            BoardColors.SLATE -> R.string.settings_board_slate
-            BoardColors.HEATHER -> R.string.settings_board_heather
-            BoardColors.CANDY -> R.string.settings_board_candy
-            BoardColors.MARBLE -> R.string.settings_board_marble
-            BoardColors.MIDNIGHT -> R.string.settings_board_midnight
-            BoardColors.HIGH_CONTRAST -> R.string.settings_board_contrast
-            BoardColors.CUSTOM -> R.string.settings_board_custom
-        }
-    }) { if (it == BoardColors.VARIED) ArtImage(Art.DIE, 28.dp) else PaletteSample(settings.palette(it)) }
+    Boards(painted, settings, onChange)
     if (settings.boardColors == BoardColors.CUSTOM) {
         Swatches(R.string.settings_board_light_squares, LightSwatches, settings.customLightSquare) { color ->
             onChange { it.copy(customLightSquare = color) }
@@ -258,7 +247,22 @@ private fun BoardSection(settings: Settings, showsAngle: Boolean, onChange: ((Se
             onChange { it.copy(customDarkSquare = color) }
         }
     }
-    // The table always has its carved pieces.
+    Part(R.string.settings_carved)
+    Options(CarvedStyle.entries, settings.carvedStyle, { style -> onChange { it.copy(carvedStyle = style) } }, {
+        when (it) {
+            CarvedStyle.IVORY -> R.string.settings_carved_ivory
+            CarvedStyle.WOOD -> R.string.settings_carved_wood
+            CarvedStyle.SILVER -> R.string.settings_silver
+            CarvedStyle.GOLD -> R.string.settings_gold
+            CarvedStyle.MARBLE -> R.string.settings_marble
+            CarvedStyle.GRANITE -> R.string.settings_granite
+            CarvedStyle.JADE -> R.string.settings_jade
+            CarvedStyle.PORCELAIN -> R.string.settings_porcelain
+            CarvedStyle.GLASS -> R.string.settings_glass
+            CarvedStyle.FROST -> R.string.settings_frost
+            CarvedStyle.CLUB -> R.string.settings_carved_club
+        }
+    }) { MaterialSample(it.toMaterial(), Modifier.height(48.dp)) }
     Part(R.string.settings_pieces)
     Options(PieceStyle.entries, settings.pieceStyle, { style -> onChange { it.copy(pieceStyle = style) } }, {
         when (it) {
@@ -281,6 +285,38 @@ private fun BoardSection(settings: Settings, showsAngle: Boolean, onChange: ((Se
     }
     if (settings.animateMoves) Captures(settings, onChange)
 }
+
+@Composable
+private fun Boards(boards: List<BoardColors>, settings: Settings, onChange: ((Settings) -> Settings) -> Unit) =
+    Options(boards, settings.boardColors, { colors -> onChange { it.copy(boardColors = colors) } }, {
+        when (it) {
+            BoardColors.VARIED -> R.string.settings_board_varied
+            BoardColors.BOXWOOD -> R.string.settings_board_boxwood
+            BoardColors.WALNUT -> R.string.settings_board_walnut
+            BoardColors.ROSEWOOD -> R.string.settings_board_rosewood
+            BoardColors.DUNE -> R.string.settings_board_dune
+            BoardColors.TOURNAMENT -> R.string.settings_board_tournament
+            BoardColors.SAGE -> R.string.settings_board_sage
+            BoardColors.OCEAN -> R.string.settings_board_ocean
+            BoardColors.ROYAL -> R.string.settings_board_royal
+            BoardColors.SLATE -> R.string.settings_board_slate
+            BoardColors.HEATHER -> R.string.settings_board_heather
+            BoardColors.CANDY -> R.string.settings_board_candy
+            BoardColors.MARBLE -> R.string.settings_marble
+            BoardColors.MIDNIGHT -> R.string.settings_board_midnight
+            BoardColors.HIGH_CONTRAST -> R.string.settings_board_contrast
+            BoardColors.GRANITE -> R.string.settings_granite
+            BoardColors.JADE -> R.string.settings_jade
+            BoardColors.PORCELAIN -> R.string.settings_porcelain
+            BoardColors.SILVER -> R.string.settings_silver
+            BoardColors.GOLD -> R.string.settings_gold
+            BoardColors.GLASS -> R.string.settings_glass
+            BoardColors.FROST -> R.string.settings_frost
+            BoardColors.CUSTOM -> R.string.settings_board_custom
+        }
+    }) {
+        if (it == BoardColors.VARIED) ArtImage(Art.DIE, 32.dp) else BoardSample(settings.palette(it), Modifier.size(32.dp).clip(MaterialTheme.shapes.extraSmall))
+    }
 
 /**
  * The angle that the board on the table is seen from.
@@ -460,17 +496,6 @@ private fun Toggle(label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
         }
     }
 }
-
-@Composable
-private fun PaletteSample(palette: BoardPalette) {
-    Column(Modifier.clip(MaterialTheme.shapes.extraSmall)) {
-        Row { Cell(palette.light); Cell(palette.dark) }
-        Row { Cell(palette.dark); Cell(palette.light) }
-    }
-}
-
-@Composable
-private fun Cell(color: Color) = Box(Modifier.size(14.dp).background(color))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -11,15 +11,7 @@ import kotlin.math.sqrt
 /** Every board has to show the game: its squares, its highlights and the pieces on it. */
 class BoardPaletteTest {
 
-    private val palettes = with(BoardPalette) {
-        mapOf(
-            "boxwood" to Boxwood, "walnut" to Walnut, "rosewood" to Rosewood, "dune" to Dune, "tournament" to Tournament,
-            "sage" to Sage, "ocean" to Ocean, "slate" to Slate, "heather" to Heather, "marble" to Marble,
-            "midnight" to Midnight, "high contrast" to HighContrast, "royal" to Royal, "candy" to Candy,
-        )
-    }
-
-    private fun forEach(check: (name: String, palette: BoardPalette) -> Unit) = palettes.forEach { (name, palette) -> check(name, palette) }
+    private fun forEach(check: (name: String, palette: BoardPalette) -> Unit) = AllBoards.forEach { (name, palette) -> check(name, palette) }
 
     @Test
     fun `light and dark squares differ`() = forEach { name, it ->

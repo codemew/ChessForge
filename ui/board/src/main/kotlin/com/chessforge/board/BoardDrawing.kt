@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -21,6 +22,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.chessforge.chess.Piece
 import com.chessforge.chess.Side
@@ -38,14 +41,32 @@ internal class BoardArtist(
     private val painters: List<Painter>,
     /** File letters then rank digits, or null when coordinates are hidden. */
     private val labels: List<TextLayoutResult>?,
+    /** Null if the board is painted. */
+    val surface: BoardSurface?,
 ) {
     private val cell = Size(geometry.squareSize.toFloat(), geometry.squareSize.toFloat())
 
     private fun colorOf(square: Square) = if (square.isLight) palette.light else palette.dark
 
     fun DrawScope.squares() {
-        drawRect(palette.dark, size = Size(geometry.boardSize.toFloat(), geometry.boardSize.toFloat()))
-        for (square in Square.all) if (square.isLight) tint(square, palette.light)
+        val board = geometry.boardSize.toFloat()
+        drawRect(palette.dark, size = Size(board, board))
+        if (surface == null) {
+            for (square in Square.all) if (square.isLight) tint(square, palette.light)
+            return
+        }
+        val size = IntSize(geometry.squareSize, geometry.squareSize)
+        for (square in Square.all) {
+            val corner = geometry.topLeft(square)
+            drawImage(surface.sheet, surface.corner(square), surface.cell, IntOffset(corner.x.toInt(), corner.y.toInt()), size, filterQuality = FilterQuality.Medium)
+        }
+        // Squares that were set into a board one by one have a joint between them.
+        val joint = palette.edge.copy(alpha = 0.45f)
+        for (line in 1..7) {
+            val at = line * cell.width
+            drawLine(joint, Offset(at, 0f), Offset(at, board), cell.width * 0.012f)
+            drawLine(joint, Offset(0f, at), Offset(board, at), cell.width * 0.012f)
+        }
     }
 
     fun DrawScope.coordinates() {
@@ -214,7 +235,8 @@ internal fun rememberBoardArtist(geometry: BoardGeometry, style: BoardStyle): Bo
         val textStyle = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = fontSize)
         (('a'..'h') + ('1'..'8')).map { measurer.measure(it.toString(), textStyle) }
     }
-    return remember(geometry, style.palette, style.pieces, painters, labels) {
-        BoardArtist(geometry, style.palette, painters, labels)
+    val surface = rememberBoardSurface(style.palette.texture, geometry.squareSize)
+    return remember(geometry, style.palette, style.pieces, painters, labels, surface) {
+        BoardArtist(geometry, style.palette, painters, labels, surface)
     }
 }

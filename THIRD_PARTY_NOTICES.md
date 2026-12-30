@@ -24,8 +24,8 @@ Vendored Stockfish is the `sf_19` tag (commit `edb0d9db6731067ec50ce619ff372b463
 `src/universal/`, which ChessForge does not use. The piece drawings were converted from SVG to Android vector drawables.
 The Fluent Emoji pictures were made smaller and saved as WebP.
 
-The carved pieces (`piece_carved_*`) and the two pictures made from them are ChessForge's own work, modelled and
-rendered for it.
+The carved pieces (`pieces_*`), the two pictures made from them and the surfaces of the boards (`board_*`) are
+ChessForge's own work, modelled, rendered and computed for it.
 
 ## What Stockfish's licence means for ChessForge
 

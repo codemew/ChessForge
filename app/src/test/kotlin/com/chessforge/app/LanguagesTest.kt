@@ -100,6 +100,8 @@ class LanguagesTest {
     /** Whatever page is open, as Android's own settings can change the language at any time. */
     @Test
     fun `a game nobody has moved in is still there in the other language, and gone once it is left`() {
+        // The bar is there at once, but the first page asks for the last games before it shows anything.
+        waitForText("Play a friend")
         compose.onNodeWithText("Play a friend").performScrollTo().performClick()
         waitForText("Start game")
         compose.onNodeWithText("Start game").performClick()

@@ -31,6 +31,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
 import com.chessforge.data.BoardColors
+import com.chessforge.data.CarvedStyle
 import com.chessforge.data.Settings
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.settings.toBoardStyle
@@ -41,9 +42,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Draws every board with a last move, a chosen piece, its targets, a check and marks, for someone to look at. */
+/** Draws every board and every set of carved pieces with a last move, a chosen piece, its targets, a check and marks, for someone to look at. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w1400dp-h1480dp-port-mdpi")
+@Config(qualifiers = "w1400dp-h2200dp-port-mdpi")
 class BoardGalleryTest {
 
     @get:Rule val compose = createComposeRule()
@@ -51,13 +52,28 @@ class BoardGalleryTest {
     private val boards = BoardColors.entries - BoardColors.CUSTOM - BoardColors.VARIED
 
     @Test
-    fun `every flat board can be drawn`() = draw(isTilted = false, "boards")
+    fun `every flat board can be drawn`() = draw("boards", boards.map { it.name to Settings(tiltedBoard = false, boardColors = it) })
 
     @Test
-    fun `every board on a table can be drawn`() = draw(isTilted = true, "boards on a table")
+    fun `every board on a table can be drawn`() = draw("boards on a table", boards.map { it.name to Settings(tiltedBoard = true, boardColors = it) })
+
+    @Test
+    fun `carved pieces of every material can be drawn`() = draw(
+        "materials",
+        CarvedStyle.entries.map { style ->
+            val board = when (style) {
+                CarvedStyle.IVORY -> BoardColors.BOXWOOD
+                CarvedStyle.WOOD -> BoardColors.WALNUT
+                CarvedStyle.CLUB -> BoardColors.TOURNAMENT
+                // The others have a board of their own.
+                else -> BoardColors.valueOf(style.name)
+            }
+            style.name to Settings(tiltedBoard = true, boardColors = board, carvedStyle = style)
+        },
+    )
 
     @OptIn(ExperimentalLayoutApi::class)
-    private fun draw(isTilted: Boolean, name: String) {
+    private fun draw(name: String, samples: List<Pair<String, Settings>>) {
         val position = Fen.parse("r1b1k2r/pp1p1ppp/2n1p3/8/1b1NP2q/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 1")
         compose.setContent {
             ChessForgeTheme(darkTheme = true) {
@@ -66,13 +82,13 @@ class BoardGalleryTest {
                     Arrangement.spacedBy(14.dp),
                     Arrangement.spacedBy(8.dp),
                 ) {
-                    for (board in boards) Column {
-                        Text(board.name, color = MaterialTheme.colorScheme.onBackground)
+                    for ((title, settings) in samples) Column {
+                        Text(title, color = MaterialTheme.colorScheme.onBackground)
                         Chessboard(
                             position,
                             Side.WHITE,
                             Modifier.size(330.dp),
-                            Settings(tiltedBoard = isTilted, boardColors = board).toBoardStyle(),
+                            settings.toBoardStyle(),
                             lastMove = Move.parseUci("d8h4"),
                             marks = BoardMarks(
                                 rings = mapOf(Square.parse("c3") to Mark.DANGER, Square.parse("e4") to Mark.FOCUS, Square.parse("c6") to Mark.GOOD),
@@ -84,10 +100,10 @@ class BoardGalleryTest {
                 }
             }
         }
-        for (index in boards.indices) compose.onAllNodesWithTag("square:d4")[index].performTouchInput { click() }
+        for (index in samples.indices) compose.onAllNodesWithTag("square:d4")[index].performTouchInput { click() }
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("d4, white knight") and isSelected())
-            .assertCountEquals(boards.size)
+            .assertCountEquals(samples.size)
         val file = File("build/screenshots/$name.jpg")
         file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }

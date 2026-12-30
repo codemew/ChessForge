@@ -46,10 +46,15 @@ enum class AppColors { VIOLET, VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
 enum class BoardColors {
     /** Another one of five for each game. */
     VARIED,
-    BOXWOOD, WALNUT, ROSEWOOD, DUNE, TOURNAMENT, SAGE, OCEAN, ROYAL, SLATE, HEATHER, CANDY, MARBLE, MIDNIGHT, HIGH_CONTRAST, CUSTOM
+    BOXWOOD, WALNUT, ROSEWOOD, DUNE, TOURNAMENT, SAGE, OCEAN, ROYAL, SLATE, HEATHER, CANDY, MARBLE, MIDNIGHT, HIGH_CONTRAST,
+    GRANITE, JADE, PORCELAIN, SILVER, GOLD, GLASS, FROST, CUSTOM
 }
 
+/** The pieces on the flat board. */
 enum class PieceStyle { STAUNTON, CLASSIC, PRINT, SOFT }
+
+/** What the pieces on the table are made of. */
+enum class CarvedStyle { IVORY, WOOD, SILVER, GOLD, MARBLE, GRANITE, JADE, PORCELAIN, GLASS, FROST, CLUB }
 
 /**
  * What the app speaks. This is not one of the [Settings]: it is kept where it can be read before anything is shown.
@@ -84,6 +89,7 @@ data class Settings(
     val customLightSquare: Int = 0xFFE8D3AE.toInt(),
     val customDarkSquare: Int = 0xFFA9784F.toInt(),
     val pieceStyle: PieceStyle = PieceStyle.STAUNTON,
+    val carvedStyle: CarvedStyle = CarvedStyle.IVORY,
     val notation: Notation = Notation.LETTERS,
     val showCoordinates: Boolean = true,
     val showLegalMoves: Boolean = true,
@@ -138,6 +144,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.customLight] = updated.customLightSquare
             preferences[Keys.customDark] = updated.customDarkSquare
             preferences[Keys.pieceStyle] = updated.pieceStyle.name
+            preferences[Keys.carvedStyle] = updated.carvedStyle.name
             preferences[Keys.notation] = updated.notation.name
             preferences[Keys.coordinates] = updated.showCoordinates
             preferences[Keys.legalMoves] = updated.showLegalMoves
@@ -203,6 +210,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             customLightSquare = preferences[Keys.customLight] ?: defaults.customLightSquare,
             customDarkSquare = preferences[Keys.customDark] ?: defaults.customDarkSquare,
             pieceStyle = preferences.enum(Keys.pieceStyle, defaults.pieceStyle),
+            carvedStyle = preferences.enum(Keys.carvedStyle, defaults.carvedStyle),
             notation = preferences.enum(Keys.notation, defaults.notation),
             showCoordinates = preferences[Keys.coordinates] ?: defaults.showCoordinates,
             showLegalMoves = preferences[Keys.legalMoves] ?: defaults.showLegalMoves,
@@ -240,6 +248,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val customLight = intPreferencesKey("custom_light_square")
         val customDark = intPreferencesKey("custom_dark_square")
         val pieceStyle = stringPreferencesKey("piece_style")
+        val carvedStyle = stringPreferencesKey("carved_style")
         val notation = stringPreferencesKey("notation")
         val coordinates = booleanPreferencesKey("show_coordinates")
         val legalMoves = booleanPreferencesKey("show_legal_moves")
