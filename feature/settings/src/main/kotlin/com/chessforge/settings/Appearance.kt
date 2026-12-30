@@ -5,11 +5,13 @@ import com.chessforge.board.BoardPalette
 import com.chessforge.board.BoardStyle
 import com.chessforge.board.CaptureStyle
 import com.chessforge.board.MoveNotation
+import com.chessforge.board.PieceMaterial
 import com.chessforge.board.PieceSet
 import com.chessforge.coach.Detail
 import com.chessforge.data.AppColors
 import com.chessforge.data.BoardColors
 import com.chessforge.data.CaptureAnimation
+import com.chessforge.data.CarvedStyle
 import com.chessforge.data.CoachDetail
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
@@ -21,6 +23,7 @@ import com.chessforge.player.Level
 fun Settings.toBoardStyle(): BoardStyle = BoardStyle(
     palette = palette(boardColors),
     pieces = pieceStyle.toPieceSet(),
+    material = carvedStyle.toMaterial(),
     showCoordinates = showCoordinates,
     showLegalMoves = showLegalMoves,
     animateMoves = animateMoves,
@@ -61,6 +64,13 @@ internal fun Settings.palette(colors: BoardColors): BoardPalette = when (colors)
     BoardColors.MARBLE -> BoardPalette.Marble
     BoardColors.MIDNIGHT -> BoardPalette.Midnight
     BoardColors.HIGH_CONTRAST -> BoardPalette.HighContrast
+    BoardColors.GRANITE -> BoardPalette.Granite
+    BoardColors.JADE -> BoardPalette.Jade
+    BoardColors.PORCELAIN -> BoardPalette.Porcelain
+    BoardColors.SILVER -> BoardPalette.Silver
+    BoardColors.GOLD -> BoardPalette.Gold
+    BoardColors.GLASS -> BoardPalette.Glass
+    BoardColors.FROST -> BoardPalette.Frost
     BoardColors.CUSTOM -> BoardPalette(Color(customLightSquare), Color(customDarkSquare))
 }
 
@@ -93,4 +103,18 @@ internal fun PieceStyle.toPieceSet(): PieceSet = when (this) {
     PieceStyle.CLASSIC -> PieceSet.CLASSIC
     PieceStyle.PRINT -> PieceSet.PRINT
     PieceStyle.SOFT -> PieceSet.SOFT
+}
+
+internal fun CarvedStyle.toMaterial(): PieceMaterial = when (this) {
+    CarvedStyle.IVORY -> PieceMaterial.IVORY
+    CarvedStyle.WOOD -> PieceMaterial.WOOD
+    CarvedStyle.SILVER -> PieceMaterial.SILVER
+    CarvedStyle.GOLD -> PieceMaterial.GOLD
+    CarvedStyle.MARBLE -> PieceMaterial.MARBLE
+    CarvedStyle.GRANITE -> PieceMaterial.GRANITE
+    CarvedStyle.JADE -> PieceMaterial.JADE
+    CarvedStyle.PORCELAIN -> PieceMaterial.PORCELAIN
+    CarvedStyle.GLASS -> PieceMaterial.GLASS
+    CarvedStyle.FROST -> PieceMaterial.FROST
+    CarvedStyle.CLUB -> PieceMaterial.CLUB
 }

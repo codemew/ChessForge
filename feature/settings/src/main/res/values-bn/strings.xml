@@ -27,6 +27,7 @@
     <string name="settings_board_table">টেবিলের ওপর (3D)</string>
     <string name="settings_board_flat">সমতল (2D)</string>
     <string name="settings_board_usual_angle">আগের কোণে ফেরো</string>
+    <string name="settings_board_materials">উপাদান</string>
     <string name="settings_board_colors">রং</string>
     <string name="settings_board_varied">প্রতি গেমে নতুন</string>
     <string name="settings_board_boxwood">বক্সউড</string>
@@ -40,13 +41,25 @@
     <string name="settings_board_slate">স্লেট</string>
     <string name="settings_board_heather">হেদার</string>
     <string name="settings_board_candy">ক্যান্ডি</string>
-    <string name="settings_board_marble">মার্বেল</string>
     <string name="settings_board_midnight">মধ্যরাত</string>
     <string name="settings_board_contrast">গাঢ় পার্থক্য</string>
     <string name="settings_board_custom">নিজের মতো</string>
     <string name="settings_board_light_squares">হালকা ঘর</string>
     <string name="settings_board_dark_squares">গাঢ় ঘর</string>
     <string name="settings_swatch">%1$s, রং %2$d</string>
+    <!-- Materials of boards and pieces -->
+    <string name="settings_silver">রুপা ও ইস্পাত</string>
+    <string name="settings_gold">সোনা ও ব্রোঞ্জ</string>
+    <string name="settings_marble">মার্বেল</string>
+    <string name="settings_granite">গ্রানাইট</string>
+    <string name="settings_jade">জেড</string>
+    <string name="settings_porcelain">চীনামাটি</string>
+    <string name="settings_glass">স্বচ্ছ কাচ</string>
+    <string name="settings_frost">ঘষা কাচ</string>
+    <string name="settings_carved">টেবিলের ওপরের ঘুঁটি</string>
+    <string name="settings_carved_ivory">আইভরি ও আবলুস</string>
+    <string name="settings_carved_wood">ম্যাপল ও আখরোট</string>
+    <string name="settings_carved_club">ক্লাবের প্লাস্টিক</string>
     <string name="settings_pieces">সমতল বোর্ডের ঘুঁটি</string>
     <string name="settings_pieces_staunton">স্টন্টন</string>
     <string name="settings_pieces_classic">ক্লাসিক</string>

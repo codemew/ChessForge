@@ -94,15 +94,18 @@ class TiltedBoardTest {
     @Test
     fun `the pieces are as tall in their pictures as they are taken to be`() {
         val resources = ApplicationProvider.getApplicationContext<Context>().resources
-        for (angle in 40..75) assertThat(abs(CarvedPieces.get(resources, CarvedPieces.nearest(CarvedPieces.eye(angle.toFloat()))).eye - CarvedPieces.eye(angle.toFloat()))).isAtMost(3.6f)
-        for (number in 0..6) {
-            val set = CarvedPieces.get(resources, number)
-            for ((piece, picture) in Piece.entries.zip(set.pictures)) {
-                val pixels = picture.toPixelMap()
-                val rows = (0 until picture.height).filter { y -> (0 until picture.width).any { x -> pixels[x, y].alpha > 0.5f } }
-                val tall = (CarvedPieces.foot.y * picture.height - rows.first()) / picture.width
-                assertWithMessage("$piece from ${set.eye}").that(tall).isWithin(0.04f).of(piece.type.tallness(set.eye))
-                assertWithMessage("$piece from ${set.eye} is all in its picture").that(rows.first() > 0 && rows.last() < picture.height - 1).isTrue()
+        for (angle in 40..75) assertThat(abs(CarvedPieces.get(resources, CarvedPieces.view(PieceMaterial.IVORY, CarvedPieces.eye(angle.toFloat()), 40f)).eye - CarvedPieces.eye(angle.toFloat()))).isAtMost(3.6f)
+        for (material in PieceMaterial.entries) for (number in 0..6) {
+            val set = CarvedPieces.get(resources, CarvedView(material, number))
+            val pixels = set.sheet.toPixelMap()
+            val (width, height) = set.cell
+            for (piece in Piece.entries) {
+                val corner = set.corner(piece)
+                val rows = (0 until height).filter { y -> (0 until width).any { x -> pixels[corner.x + x, corner.y + y].alpha > 0.5f } }
+                val tall = (CarvedPieces.foot.y * height - rows.first()) / width
+                assertWithMessage("$piece of $material from ${set.eye}").that(tall).isWithin(0.04f).of(piece.type.tallness(set.eye))
+                // Small versions of the sheet mix neighbouring pixels, and no piece may get anything of another.
+                assertWithMessage("$piece of $material from ${set.eye} is all in its picture").that(rows.first() >= 8 && rows.last() < height - 8).isTrue()
             }
         }
     }

@@ -260,6 +260,20 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
   besides 10 ms for the pieces; the plain round patches before them took 3 ms. On a phone's graphics chip this has not been measured. The squares
   lie a little lower than the frame.
   In the pictures of the pieces, grooves and collars are darker because `tools/pieces.py` asks how much of the sky each point can see.
+- **Materials.** The pieces on the table come in eleven: ivory and ebony, maple and walnut, silver and steel, gold and bronze, marble, granite,
+  jade, porcelain, clear glass, frosted glass, and the matt plastic of a club. Metal mirrors a room with bright windows, since an even sky
+  would leave it grey. Glass is transparent in its picture too: the squares behind it show through, and it throws a weaker shadow. They do
+  not bend behind it, as each piece is one picture for every square. The pictures of a set lie on one sheet for each angle, 10 MB for all
+  sets together, and the app reads a sheet no larger than it is drawn (`Sheets`), which on a phone takes a quarter of the memory.
+- **Boards** are painted in ten ways, or of three woods, marble, granite, jade, porcelain, silver, gold, clear or frosted glass. `tools/boards.py` computes
+  a picture for each of the 64 squares, all cut from different places, and a strip for the frame. A board of glass is a picture as well and
+  hides the page behind it, because the pieces have to stand out on any page.
+- **Outlines.** Every piece must be seen at a glance on every square. Before, on the light squares of an average board, less than half of the
+  outline of an ivory piece had a contrast of 1.5 to 1 with the square, and on the worst a fifth. Now `tools/pieces.py` darkens the edges in a
+  tone of the piece itself. `PieceContrastTest` looks at every piece of every material, from all seven angles, on both squares of all 21
+  boards, and wants 95% of each outline to have that contrast. For boards that are not painted it takes their average colours, and
+  `BoardSurfaceTest` checks that these are right and that no grain or vein makes a dark square look light. Glass pieces also get a tint, or
+  nobody could tell white from black.
 - **Colour.** Backgrounds are quiet, pale lavender or deep navy. Purple marks the main button. The others mean something:
   green is good, amber careful, red a mistake, magenta a trap, gold something learned. On the board each comes with its own
   shape, so no meaning rests on colour alone. The other colour themes turn the quiet colours and leave the meanings.
@@ -270,7 +284,7 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
   switched off in Android everything simply appears.
 - **Play with a friend** shows the board, clocks, captured pieces and a draw button. No teacher, no hints, no engine.
 
-The typeface is Figtree. The pieces were modelled and rendered for ChessForge (`tools/pieces.py`); the animals and signs are Microsoft's Fluent
+The typeface is Figtree. The pieces and the surfaces of the boards were made for ChessForge (`tools/pieces.py`, `tools/boards.py`); the animals and signs are Microsoft's Fluent
 Emoji.
 
 ### Languages

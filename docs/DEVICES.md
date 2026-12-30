@@ -66,6 +66,9 @@ compare the battery for an hour with animations on and off.
 - [ ] Hold the tablet with a thumb on the board and play with the other hand: the board does not tilt by itself.
 - [ ] Play some moves at the lowest angle: the squares at the far edge can still be hit.
 - [ ] Look at the shadows in bright daylight and in the dark: pieces stand on the board, and no square looks chosen or dirty because of them.
+- [ ] Play with each of the eleven sets of pieces, on a board of the same material and also in the sun: you see at a glance what stands where, and
+  which side it belongs to. Look twice at clear glass.
+- [ ] Tilt the board with pieces of glass on it: it is no slower than with the others.
 
 **Bengali**
 

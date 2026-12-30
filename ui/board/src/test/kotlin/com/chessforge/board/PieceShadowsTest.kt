@@ -1,5 +1,6 @@
 package com.chessforge.board
 
+import android.content.Context
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.chess.Fen
 import com.chessforge.chess.PieceType
@@ -69,6 +71,8 @@ class PieceShadowsTest {
         val square = Square.parse("d4")
         for ((palette, angle) in listOf(BoardPalette.Boxwood to 57f, BoardPalette.Tournament to 40f, BoardPalette.Ocean to 75f, BoardPalette.Midnight to 57f)) {
             val view = TiltedView.fitting(800, 800, Side.WHITE, angle)
+            // Read in advance. The board would still show the pieces of the angle before while it reads those of this one.
+            CarvedPieces.get(ApplicationProvider.getApplicationContext<Context>().resources, CarvedPieces.view(PieceMaterial.IVORY, view.eye, view.flat.squareSize * TableArtist.PIECE_SIZE))
             val corner = Offset((800 - view.size.width) / 2f, (800 - view.size.height) / 2f)
             fun light(pixels: PixelMap, away: Offset): Float {
                 val point = corner + view.toScreen(view.flat.center(square) + away * view.flat.squareSize.toFloat())

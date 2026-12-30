@@ -13,6 +13,22 @@ import kotlin.math.pow
 /** In shadow a colour gets deeper, not greyer. */
 private fun Float.shaded(): Float = pow(2f) * 0.92f
 
+/** What a board is made of. The pictures come from `tools/boards.py`. */
+@Immutable
+enum class BoardTexture(@DrawableRes internal val sheet: Int) {
+    BOXWOOD(R.drawable.board_boxwood),
+    WALNUT(R.drawable.board_walnut),
+    ROSEWOOD(R.drawable.board_rosewood),
+    MARBLE(R.drawable.board_marble),
+    GRANITE(R.drawable.board_granite),
+    JADE(R.drawable.board_jade),
+    PORCELAIN(R.drawable.board_porcelain),
+    SILVER(R.drawable.board_silver),
+    GOLD(R.drawable.board_gold),
+    GLASS(R.drawable.board_glass),
+    FROST(R.drawable.board_frost),
+}
+
 /** Colours of the board itself. They do not change with the app's light or dark theme. */
 @Immutable
 data class BoardPalette(
@@ -27,6 +43,8 @@ data class BoardPalette(
     val check: Color = Color(0xFFD23B26),
     /** The rim around the squares when the board is seen as a thing of its own. */
     val frame: Color = lerp(light, dark, 0.3f),
+    /** What the board is made of, or null if it is painted. [light], [dark] and [frame] are its average colours then. */
+    val texture: BoardTexture? = null,
 ) {
     /** The side of the board that faces the player. */
     val edge: Color = Color(frame.red.shaded(), frame.green.shaded(), frame.blue.shaded())
@@ -45,15 +63,16 @@ data class BoardPalette(
         private val Green = Color(0xA63FA36B)
         private val Amber = Color(0x99E5B032)
 
-        val Boxwood = BoardPalette(Color(0xFFF1E1C1), Color(0xFFB7875B), lastMove = Color(0x8CD9BA2B), frame = Color(0xFFE6CD9D))
+        val Boxwood = BoardPalette(Color(0xFFF1E1C1), Color(0xFFB7875B), lastMove = Color(0x8CD9BA2B), frame = Color(0xFFE6CD9D), texture = BoardTexture.BOXWOOD)
         val Walnut = BoardPalette(
             light = Color(0xFFE3CBA6),
             dark = Color(0xFF8F6246),
             lastMove = Color(0x80D9BA2B),
             target = Color(0x66122B24),
+            texture = BoardTexture.WALNUT,
         )
         val Dune = BoardPalette(Color(0xFFF5EAD4), Color(0xFFCDAA7A), lastMove = Color(0xA6E3B505))
-        val Rosewood = BoardPalette(Color(0xFFEDD7C9), Color(0xFFA9685A))
+        val Rosewood = BoardPalette(Color(0xFFEDD7C9), Color(0xFFA9685A), texture = BoardTexture.ROSEWOOD)
         val Tournament = BoardPalette(Color(0xFFEDEBD3), Color(0xFF6A9460), selected = Blue, frame = Color(0xFF4F7A4B))
         val Sage = BoardPalette(Color(0xFFE6E9DA), Color(0xFF7D9A7B), selected = Blue)
         val Ocean =
@@ -75,7 +94,65 @@ data class BoardPalette(
         )
         val Slate = BoardPalette(Color(0xFFDDE3E7), Color(0xFF7F95A5), lastMove = Amber, selected = Green)
         val Heather = BoardPalette(Color(0xFFE9E3EE), Color(0xFF9381AB), lastMove = Amber, selected = Green)
-        val Marble = BoardPalette(Color(0xFFEFEDE9), Color(0xFFA3A09B), selected = Color(0xB3489C83))
+        val Marble = BoardPalette(Color(0xFFEFEDE9), Color(0xFFA3A09B), selected = Color(0xB3489C83), texture = BoardTexture.MARBLE)
+        val Granite = BoardPalette(
+            light = Color(0xFFDAD8D4),
+            dark = Color(0xFF84827F),
+            lastMove = Amber,
+            selected = Green,
+            frame = Color(0xFFB2B0AC),
+            texture = BoardTexture.GRANITE,
+        )
+        val Jade = BoardPalette(
+            light = Color(0xFFDCEBDD),
+            dark = Color(0xFF6A9F82),
+            lastMove = Amber,
+            selected = Blue,
+            frame = Color(0xFF8FB89E),
+            texture = BoardTexture.JADE,
+        )
+        val Porcelain = BoardPalette(
+            light = Color(0xFFF3F5F9),
+            dark = Color(0xFF6F8FC6),
+            lastMove = Amber,
+            selected = Color(0xB32E9E57),
+            frame = Color(0xFFE4E9F2),
+            texture = BoardTexture.PORCELAIN,
+        )
+        val Silver = BoardPalette(
+            light = Color(0xFFE1E4E8),
+            dark = Color(0xFF8E959F),
+            lastMove = Amber,
+            selected = Green,
+            frame = Color(0xFFC3C8CE),
+            texture = BoardTexture.SILVER,
+        )
+
+        /** Yellow says nothing on gold, so the last move is blue. */
+        val Gold = BoardPalette(
+            light = Color(0xFFF8E19A),
+            dark = Color(0xFFC39330),
+            lastMove = Blue,
+            selected = Green,
+            frame = Color(0xFFE2B94C),
+            texture = BoardTexture.GOLD,
+        )
+        val Glass = BoardPalette(
+            light = Color(0xFFDDF0EE),
+            dark = Color(0xFF74A8AC),
+            lastMove = Amber,
+            selected = Color(0xB32E9E57),
+            frame = Color(0xFFBFE0DD),
+            texture = BoardTexture.GLASS,
+        )
+        val Frost = BoardPalette(
+            light = Color(0xFFE8F0F6),
+            dark = Color(0xFF8FA9C4),
+            lastMove = Amber,
+            selected = Green,
+            frame = Color(0xFFCFDDE9),
+            texture = BoardTexture.FROST,
+        )
 
         /** Dim squares for playing in the dark. */
         val Midnight = BoardPalette(
@@ -147,11 +224,91 @@ enum class PieceSet(private val drawables: IntArray) {
     internal fun drawable(piece: Piece): Int = drawables[piece.ordinal]
 }
 
+/**
+ * What the carved pieces on the table are made of. Light and dark of each are far apart, and dark edges part both from every square.
+ *
+ * @property shadow how much light the pieces keep from the board, from 0 to 1.
+ */
+@Immutable
+enum class PieceMaterial(internal val sheets: IntArray, internal val shadow: Float = 1f) {
+    IVORY(
+        intArrayOf(
+            R.drawable.pieces_ivory_1, R.drawable.pieces_ivory_2, R.drawable.pieces_ivory_3, R.drawable.pieces_ivory_4,
+            R.drawable.pieces_ivory_5, R.drawable.pieces_ivory_6, R.drawable.pieces_ivory_7,
+        ),
+    ),
+    WOOD(
+        intArrayOf(
+            R.drawable.pieces_wood_1, R.drawable.pieces_wood_2, R.drawable.pieces_wood_3, R.drawable.pieces_wood_4,
+            R.drawable.pieces_wood_5, R.drawable.pieces_wood_6, R.drawable.pieces_wood_7,
+        ),
+    ),
+    SILVER(
+        intArrayOf(
+            R.drawable.pieces_silver_1, R.drawable.pieces_silver_2, R.drawable.pieces_silver_3, R.drawable.pieces_silver_4,
+            R.drawable.pieces_silver_5, R.drawable.pieces_silver_6, R.drawable.pieces_silver_7,
+        ),
+    ),
+    GOLD(
+        intArrayOf(
+            R.drawable.pieces_gold_1, R.drawable.pieces_gold_2, R.drawable.pieces_gold_3, R.drawable.pieces_gold_4,
+            R.drawable.pieces_gold_5, R.drawable.pieces_gold_6, R.drawable.pieces_gold_7,
+        ),
+    ),
+    MARBLE(
+        intArrayOf(
+            R.drawable.pieces_marble_1, R.drawable.pieces_marble_2, R.drawable.pieces_marble_3, R.drawable.pieces_marble_4,
+            R.drawable.pieces_marble_5, R.drawable.pieces_marble_6, R.drawable.pieces_marble_7,
+        ),
+    ),
+    GRANITE(
+        intArrayOf(
+            R.drawable.pieces_granite_1, R.drawable.pieces_granite_2, R.drawable.pieces_granite_3, R.drawable.pieces_granite_4,
+            R.drawable.pieces_granite_5, R.drawable.pieces_granite_6, R.drawable.pieces_granite_7,
+        ),
+    ),
+    JADE(
+        intArrayOf(
+            R.drawable.pieces_jade_1, R.drawable.pieces_jade_2, R.drawable.pieces_jade_3, R.drawable.pieces_jade_4,
+            R.drawable.pieces_jade_5, R.drawable.pieces_jade_6, R.drawable.pieces_jade_7,
+        ),
+    ),
+    PORCELAIN(
+        intArrayOf(
+            R.drawable.pieces_porcelain_1, R.drawable.pieces_porcelain_2, R.drawable.pieces_porcelain_3, R.drawable.pieces_porcelain_4,
+            R.drawable.pieces_porcelain_5, R.drawable.pieces_porcelain_6, R.drawable.pieces_porcelain_7,
+        ),
+    ),
+    GLASS(
+        intArrayOf(
+            R.drawable.pieces_glass_1, R.drawable.pieces_glass_2, R.drawable.pieces_glass_3, R.drawable.pieces_glass_4,
+            R.drawable.pieces_glass_5, R.drawable.pieces_glass_6, R.drawable.pieces_glass_7,
+        ),
+        shadow = 0.45f,
+    ),
+    FROST(
+        intArrayOf(
+            R.drawable.pieces_frost_1, R.drawable.pieces_frost_2, R.drawable.pieces_frost_3, R.drawable.pieces_frost_4,
+            R.drawable.pieces_frost_5, R.drawable.pieces_frost_6, R.drawable.pieces_frost_7,
+        ),
+        shadow = 0.65f,
+    ),
+    CLUB(
+        intArrayOf(
+            R.drawable.pieces_club_1, R.drawable.pieces_club_2, R.drawable.pieces_club_3, R.drawable.pieces_club_4,
+            R.drawable.pieces_club_5, R.drawable.pieces_club_6, R.drawable.pieces_club_7,
+        ),
+    ),
+}
+
 /** @property varied boards to choose from, a different one for each game; empty to stay with [palette]. */
 @Immutable
 data class BoardStyle(
     val palette: BoardPalette = BoardPalette.Boxwood,
+    /** The pieces on a flat board. */
     val pieces: PieceSet = PieceSet.STAUNTON,
+    /** What the pieces on the table are made of. */
+    val material: PieceMaterial = PieceMaterial.IVORY,
     val showCoordinates: Boolean = true,
     val showLegalMoves: Boolean = true,
     val animateMoves: Boolean = true,

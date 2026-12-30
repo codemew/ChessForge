@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -107,8 +108,25 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     fun DrawScope.board() {
         drawPath(side, Brush.verticalGradient(listOf(palette.edge, mix(palette.edge, Color.Black, 0.42f)), view.size.height * 0.8f, view.size.height.toFloat()))
         drawPath(top, Brush.verticalGradient(listOf(mix(palette.frame, Color.White, 0.1f), palette.frame)))
+        surface.surface?.let { frame(it) }
         // The edge between the two catches the light.
         drawPath(top, Brush.verticalGradient(0.8f to Color.Transparent, 1f to Color.White.copy(alpha = 0.35f)), style = Stroke(unit * 0.03f))
+    }
+
+    /** Four strips around the squares, which cover their inner edges. */
+    private fun DrawScope.frame(material: BoardSurface) = clipPath(top) {
+        withTransform({ transform(view.matrix) }) {
+            val width = view.frame.roundToInt()
+            val far = view.flat.boardSize
+            fun strip(y: Int) = drawImage(material.sheet, material.strip, material.stripSize, IntOffset(-width, y), IntSize(far + width * 2, width + 1), filterQuality = FilterQuality.Medium)
+            strip(-width)
+            strip(far)
+            // What was across now leads down, and the left side is above.
+            rotate(90f, Offset.Zero) {
+                strip(0)
+                strip(-far - width)
+            }
+        }
     }
 
     /** Light from the upper left, which makes a painted surface look like a real one. The squares lie a little lower than the frame. */
@@ -175,7 +193,7 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     }
 
     private fun DrawScope.shadow(standing: Standing) {
-        val there = (1 - standing.fall) * standing.alpha
+        val there = (1 - standing.fall) * standing.alpha * pieces.view.material.shadow
         val type = standing.piece.type
         if (standing.lift == 0f) return patch(PieceShadows.under(type), standing.at, standing.scale, there)
         val at = standing.at + PieceShadows.Fall * (standing.lift * 1.6f * unit)
@@ -198,16 +216,17 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
     }
 
     fun DrawScope.piece(standing: Standing) {
-        val image = pieces.pictures[standing.piece.ordinal]
         val foot = view.toScreen(standing.at)
         val width = unit * view.scaleAt(standing.at.y) * standing.scale * PIECE_SIZE
         // The pictures were taken from a few angles only. Between them, pieces are a little shorter or taller than in their picture.
-        val size = Size(width, width * image.height / image.width * cos(view.eye.toRadians()) / cos(pieces.eye.toRadians()))
+        val size = Size(width, width * pieces.cell.height / pieces.cell.width * cos(view.eye.toRadians()) / cos(pieces.eye.toRadians()))
         val lift = standing.lift * unit * view.rise
         val corner = foot - Offset(size.width * CarvedPieces.foot.x, size.height * CarvedPieces.foot.y + lift)
         rotate(78f * standing.fall * standing.fall + standing.turn, foot - Offset(0f, lift)) {
             drawImage(
-                image,
+                pieces.sheet,
+                srcOffset = pieces.corner(standing.piece),
+                srcSize = pieces.cell,
                 dstOffset = IntOffset(corner.x.roundToInt(), corner.y.roundToInt()),
                 dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
                 alpha = (1 - ((standing.fall - 0.5f) * 2).coerceIn(0f, 1f)) * standing.alpha,
@@ -226,7 +245,8 @@ internal class TableArtist(private val view: TiltedView, private val palette: Bo
 }
 
 @Composable
-internal fun rememberTableArtist(view: TiltedView, palette: BoardPalette, surface: BoardArtist): TableArtist {
-    val pieces = rememberCarvedPieces(view.eye)
+internal fun rememberTableArtist(view: TiltedView, style: BoardStyle, surface: BoardArtist): TableArtist {
+    val pieces = rememberCarvedPieces(style.material, view.eye, view.flat.squareSize * TableArtist.PIECE_SIZE)
+    val palette = style.palette
     return remember(view, palette, surface, pieces) { TableArtist(view, palette, pieces, surface) }
 }

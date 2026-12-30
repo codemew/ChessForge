@@ -278,6 +278,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("settings")
         compose.onNode(says("Tournament")).performScrollTo().performClick()
         check("settings, boards")
+        compose.onNode(says("Club plastic")).performScrollTo().performClick()
+        check("settings, carved pieces")
         compose.onNode(says("Your own")).performScrollTo().performClick()
         waitForText("Light squares")
         check("settings, own colours")

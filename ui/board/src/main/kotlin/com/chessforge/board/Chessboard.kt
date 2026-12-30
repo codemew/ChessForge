@@ -198,7 +198,7 @@ fun Chessboard(
         val currentUse = rememberUpdatedState { square: Square -> use(square) }
 
         val artist = rememberBoardArtist(geometry, style)
-        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
+        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style, artist) }
         // A separate painter keeps the resting pieces' cached bitmaps from being redrawn at drag size.
         val liftedPainter = piecePainter(input.selected?.let(position::pieceAt) ?: Piece.WHITE_PAWN, style.pieces)
         var liftScale by remember { mutableFloatStateOf(1f) }
@@ -647,7 +647,7 @@ fun BoardDiagram(
         val view = boardView(constraints, orientation, style.isTilted, LocalBoardTilt.current?.trial ?: style.angle)
         if (view.flat.squareSize == 0) return@BoxWithConstraints
         val artist = rememberBoardArtist(view.flat, style)
-        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style.palette, artist) }
+        val table = (view as? TiltedView)?.let { rememberTableArtist(it, style, artist) }
         Canvas(
             Modifier
                 .size(with(LocalDensity.current) { DpSize(view.size.width.toDp(), view.size.height.toDp()) })
