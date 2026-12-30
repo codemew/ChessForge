@@ -24,6 +24,9 @@ internal object Sheets {
     fun get(resources: Resources, id: Int, sample: Int): ImageBitmap =
         decoded[id to sample] ?: decode(resources, id, sample).also { decoded.put(id to sample, it) }
 
+    /** The same if it is there already, or null. */
+    fun ready(id: Int, sample: Int): ImageBitmap? = decoded[id to sample]
+
     /** The same, without keeping it. */
     fun decode(resources: Resources, id: Int, sample: Int): ImageBitmap =
         BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inScaled = false; inSampleSize = sample })

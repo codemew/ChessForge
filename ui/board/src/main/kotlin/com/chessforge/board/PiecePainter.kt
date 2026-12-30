@@ -90,6 +90,9 @@ internal object CarvedPieces {
 
     fun get(resources: Resources, view: CarvedView) = CarvedSet(view, Eyes[view.number], Sheets.get(resources, view.material.sheets[view.number], view.sample))
 
+    /** The same if no time is needed to read them, or null. */
+    fun ready(view: CarvedView): CarvedSet? = Sheets.ready(view.material.sheets[view.number], view.sample)?.let { CarvedSet(view, Eyes[view.number], it) }
+
     /** Small pictures of [material] to choose by, from the usual view. */
     fun sample(resources: Resources, material: PieceMaterial): CarvedSet =
         CarvedView(material, nearest(eye(BoardStyle.USUAL_ANGLE)), sample = 4).let { CarvedSet(it, Eyes[it.number], Sheets.decode(resources, material.sheets[it.number], it.sample)) }
@@ -106,7 +109,7 @@ internal fun rememberCarvedPieces(material: PieceMaterial, eye: Float, width: Fl
     var shown by remember(resources) { mutableStateOf(CarvedPieces.get(resources, wanted)) }
     // Reading them takes longer than a frame. While the board is being tilted, those from before will do until then.
     LaunchedEffect(resources, wanted) {
-        if (shown.view != wanted) shown = withContext(Dispatchers.Default) { CarvedPieces.get(resources, wanted) }
+        if (shown.view != wanted) shown = CarvedPieces.ready(wanted) ?: withContext(Dispatchers.Default) { CarvedPieces.get(resources, wanted) }
     }
     return shown
 }

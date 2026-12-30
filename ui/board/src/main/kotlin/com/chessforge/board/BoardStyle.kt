@@ -130,11 +130,11 @@ data class BoardPalette(
 
         /** Yellow says nothing on gold, so the last move is blue. */
         val Gold = BoardPalette(
-            light = Color(0xFFF4E0A8),
-            dark = Color(0xFFBA8D45),
+            light = Color(0xFFF8E19A),
+            dark = Color(0xFFC39330),
             lastMove = Blue,
             selected = Green,
-            frame = Color(0xFFDDB968),
+            frame = Color(0xFFE2B94C),
             texture = BoardTexture.GOLD,
         )
         val Glass = BoardPalette(

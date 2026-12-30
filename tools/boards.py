@@ -86,11 +86,13 @@ def jade(random, shape, strength):
 def brushed(random, shape, strength, upright):
     """Metal brushed in one direction shines across it, and somewhere else on each square."""
     down, across = coordinates(shape)
-    size = (90, 1.1) if upright else (1.1, 90)
-    lines = clouds(random, shape, size, 2)
-    along = (across / shape[1] if upright else down / shape[0]) - random.uniform(0.25, 0.75)
-    glare = np.exp(-(along / 0.3) ** 2)
-    return 1 + strength * (0.045 * lines + 0.26 * (glare - 0.55))
+    # Fine lines only: with coarse ones gold would look like oak.
+    size = (110, 0.6) if upright else (0.6, 110)
+    lines = clouds(random, shape, size, 1)
+    along = (across / shape[1] if upright else down / shape[0]) + (down / shape[0] if upright else across / shape[1]) * 0.18 - random.uniform(0.35, 0.85)
+    glare = 0.3 * np.exp(-(along / 0.34) ** 2) + 0.2 * np.exp(-(along / 0.09) ** 2)
+    value = 1 + strength * (0.014 * lines + glare)
+    return value / value.mean()
 
 def polished(random, shape, strength, _):
     """Nothing but a mirrored window, slanted, and at another place on each square."""
@@ -112,8 +114,8 @@ BOARDS = {
     'granite': ('DAD8D4', '84827F', 'B2B0AC', granite, 0.75, 1.0),
     'jade': ('DCEBDD', '6A9F82', '8FB89E', jade, 0.7, 1.1),
     'porcelain': ('F3F5F9', '6F8FC6', 'E4E9F2', polished, 0.45, 1.3),
-    'silver': ('E1E4E8', '8E959F', 'C3C8CE', brushed, 0.7, 1.1),
-    'gold': ('F4E0A8', 'BA8D45', 'DDB968', brushed, 0.7, 1.1),
+    'silver': ('E1E4E8', '8E959F', 'C3C8CE', brushed, 0.8, 1.5),
+    'gold': ('F8E19A', 'C39330', 'E2B94C', brushed, 1.0, 1.5),
     'glass': ('DDF0EE', '74A8AC', 'BFE0DD', polished, 0.8, 1.6),
     'frost': ('E8F0F6', '8FA9C4', 'CFDDE9', frosted, 0.8, 1.3),
 }
