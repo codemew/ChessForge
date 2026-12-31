@@ -66,9 +66,6 @@ abstract class WindowsTest(protected val window: Window) {
     protected var isTilted by mutableStateOf(true)
     private var angle by mutableStateOf(BoardStyle.USUAL_ANGLE)
 
-    /** What this test puts on the page itself, and what is therefore in English everywhere. */
-    protected open val given: Collection<String> = emptyList()
-
     /** Whether the situation is shown in light colours; dark ones are harder to get wrong unnoticed. */
     protected open fun isLight(situation: String) = false
 
@@ -163,9 +160,6 @@ abstract class WindowsTest(protected val window: Window) {
                 assertWithMessage("$where: all of “${layout.layoutInput.text}” can be read, ${layout.lineCount} lines in ${layout.layoutInput.constraints}").that(layout.hasVisualOverflow).isFalse()
             }
         }
-        if (window.language != "en") {
-            assertWithMessage("$where: in English").that(untranslated(compose.onAllNodes(isRoot().not(), useUnmergedTree = true).fetchSemanticsNodes(), given)).isEmpty()
-        }
         for (sheet in compose.onAllNodesWithTag("score sheet").fetchSemanticsNodes()) {
             assertWithMessage("$where: score sheet is usable").that(sheet.size.height).isAtLeast((72 * density).toInt())
             assertWithMessage("$where: score sheet inside window").that(root.contains(sheet.unclippedBounds())).isTrue()
@@ -207,7 +201,7 @@ abstract class WindowsTest(protected val window: Window) {
         minOf(right, other.right) - maxOf(left, other.left) > tolerance && minOf(bottom, other.bottom) - maxOf(top, other.top) > tolerance
 }
 
-/** Every window that ChessForge promises to support, and some of them once more in Bengali. */
+/** Every window that ChessForge promises to support. */
 val Windows = listOf(
     // The pixel sizes named in the specification, at one pixel per dp.
     Window("800x1280", 800, 1280),
@@ -237,8 +231,4 @@ val Windows = listOf(
     Window("tablet split half", 634, 800),
     Window("phone split", 411, 440, "420dpi"),
     Window("tiny window", 320, 320),
-).let { all ->
-    // Where there is least room, and one of each arrangement.
-    val tight = listOf("small phone", "1080x2340 phone landscape", "1280x800", "fold book", "fold tabletop", "phone split", "tiny window")
-    all + all.filter { it.name in tight }.map { Window("${it.name} in Bengali", it.width, it.height, it.dpi, it.hinge, "bn") }
-}
+)

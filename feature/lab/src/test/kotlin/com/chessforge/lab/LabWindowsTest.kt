@@ -31,7 +31,6 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class LabWindowsTest(window: Window) : WindowsTest(window) {
 
-    override val given = listOf(COMMENT, WHITE, BLACK)
     override fun isLight(situation: String) = "opening" in situation || "set up" in situation
     override fun isPictured(situation: String) = !situation.endsWith("text") && !situation.endsWith("board")
 

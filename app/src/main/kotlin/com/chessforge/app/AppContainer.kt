@@ -110,48 +110,28 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     /** A game or a file that another app has sent, until it has been read. */
     val received = MutableStateFlow<Intent?>(null)
 
-    /** The language of the pages that are open, or null if there are none yet. */
-    var pagesIn: String? = null
-
-    /** While the pages are made again in another language. Nobody has left them. */
-    var isRetelling = false
-        private set
-
-    /** @param forget lets go of everything the open pages have found out, which was written in the old language. */
-    fun retell(forget: () -> Unit) {
-        isRetelling = true
-        forget()
-        isRetelling = false
-    }
-
-    /** What the app knows about chess, in one language. */
-    private inner class Shelf(val language: String) {
-        val openings by lazy { Openings.load(language) }
-        val traps by lazy { Traps.load(language) }
+    /** What the app knows about chess. */
+    private val shelf = object {
+        val openings by lazy { Openings.load() }
+        val traps by lazy { Traps.load() }
 
         /** The famous ones, with a remark about each. */
-        val variations by lazy { Variations.load(language) }
-        val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load(language) }
+        val variations by lazy { Variations.load() }
+        val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load() }
         val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
-        val endgames by lazy { Endgame.all(language) }
+        val endgames by lazy { Endgame.all() }
     }
-
-    private var filled: Shelf? = null
-
-    /** Filled anew when the player has chosen another language. */
-    private val shelf: Shelf
-        @Synchronized get() = Languages.of(context).let { language -> filled?.takeIf { it.language == language } ?: Shelf(language).also { filled = it } }
 
     val variations: Variations get() = shelf.variations
 
     /** What openings are called. */
-    val openingWords: OpeningWords get() = OpeningWords.of(shelf.language)
+    val openingWords: OpeningWords get() = OpeningWords.of("en")
 
     /** The openings that can be asked for. */
     suspend fun openings(): List<OpeningGuide> = withContext(Dispatchers.Default) { shelf.openings.guides }
 
     /** What people keep writing about in their journals. */
-    fun journalThemes(): List<JournalTheme> = JournalTheme.all(shelf.language)
+    fun journalThemes(): List<JournalTheme> = JournalTheme.all()
 
     private val ambushes by lazy { Ambushes.load() }
 

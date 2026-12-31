@@ -680,8 +680,6 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             settings?.let {
                 SettingsScreen(
                     it,
-                    language = Languages.chosen(activity),
-                    onLanguage = { language -> Languages.choose(activity, language) },
                     version = remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() },
                     onChange = model::change,
                     onExportGames = export,
@@ -722,7 +720,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
         GameViewModel(
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
             container::teacherFor, container::setCoaching, container.journal, container::noteAmbush,
-            reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor, isLeft = { !container.isRetelling },
+            reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor,
         )
     }
     LifecycleStartEffect(model) {

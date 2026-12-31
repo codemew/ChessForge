@@ -10,8 +10,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
@@ -45,7 +47,6 @@ import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
 import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
-import com.chessforge.testing.untranslated
 import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -69,9 +70,8 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
 
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
-    private val translated by lazy { Translated(compose.activity) }
-    private fun says(text: String, substring: Boolean = false) = translated.says(text, substring)
-    private fun describes(text: String) = translated.describes(text)
+    private fun says(text: String, substring: Boolean = false) = hasText(text, substring)
+    private fun describes(text: String) = hasContentDescription(text)
 
     private fun waitForText(text: String) =
         compose.waitUntil("“$text”", 20_000) { compose.onAllNodes(says(text)).fetchSemanticsNodes().isNotEmpty() }
@@ -347,9 +347,6 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
                     .that(minOf(control.touchBoundsInRoot.width, control.touchBoundsInRoot.height)).isAtLeast(least)
             }
         }
-        if (name.endsWith("Bengali") && screen != "licences") {
-            assertWithMessage("$name, $screen: in English").that(untranslated(compose.onAllNodes(isRoot().not(), useUnmergedTree = true).fetchSemanticsNodes(), GIVEN)).isEmpty()
-        }
         // Screen readers jump from heading to heading.
         assertWithMessage("$name, $screen: headings").that(compose.onAllNodes(isHeading()).fetchSemanticsNodes()).isNotEmpty()
         // A dialog has a root of its own.
@@ -370,12 +367,6 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
     companion object {
         private const val DAY = 86_400_000L * 20_000
 
-        /** Written by the player, or by whoever wrote down a game. */
-        private val GIVEN = listOf(
-            "Somebody with rather a long name", "Ann", "Ben", "The club’s own rating list", "A better plan for Black", "najdorf",
-            "Put a knight on d5, then see what the bishop on f8 can still do.", "Look at the clock less. I only hurry when I look at it.", "Hurried again, and left the bishop hanging.",
-        )
-
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun windows() = listOf(
@@ -384,8 +375,6 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
             arrayOf<Any>("fold open", "w884dp-h796dp-land-mdpi", ThemeMode.DARK, AppColors.PLUM),
             arrayOf<Any>("tablet portrait", "w800dp-h1280dp-port-mdpi", ThemeMode.LIGHT, AppColors.VIOLET),
             arrayOf<Any>("tablet landscape", "w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.VERDIGRIS),
-            arrayOf<Any>("phone, in Bengali", "bn-rBD-w360dp-h780dp-port-xhdpi", ThemeMode.LIGHT, AppColors.VIOLET),
-            arrayOf<Any>("tablet landscape, in Bengali", "bn-rIN-w1280dp-h800dp-land-mdpi", ThemeMode.DARK, AppColors.INK),
             arrayOf<Any>("split screen", "w320dp-h500dp-port-xhdpi", ThemeMode.LIGHT, AppColors.MONOCHROME),
         )
     }
