@@ -55,11 +55,13 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.Stars
+import com.chessforge.design.sentences
 import com.chessforge.knowledge.Lesson
 import com.chessforge.knowledge.Sight
 import com.chessforge.knowledge.Step
 import com.chessforge.player.Confidence
 import com.chessforge.player.Outcome
+import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
 import com.chessforge.study.CardChoice
@@ -457,27 +459,30 @@ private fun Finished(state: StudyState.Finished, actions: StudyActions) {
                     state.outcomes.isEmpty() || alone * 2 >= state.outcomes.size -> listOf(Mood.CELEBRATING)
                     else -> listOf(Mood.PLEASED, Mood.PROUD)
                 }
-                HootsVoice("finished", acts, wait = if (hasPassed) 1_600 else 1_000)
-                Hoot(acts, 148.dp)
+                val headline = stringResource(
+                    when {
+                        state.kind == StudyKind.LESSON -> R.string.learn_lesson_over
+                        state.kind == StudyKind.GAME -> R.string.learn_game_over
+                        state.isPassed -> R.string.learn_examination_passed
+                        state.kind == StudyKind.EXAMINATION -> R.string.learn_examination_over
+                        state.kind.isTraining -> R.string.learn_training_over
+                        isGood -> R.string.learn_revision_over
+                        else -> R.string.learn_revision_faded
+                    },
+                )
+                val result = if (state.outcomes.isEmpty()) null else pluralStringResource(R.plurals.learn_result, state.outcomes.size, alone, state.outcomes.size)
+                val sounds = LocalSounds.current
+                HootsVoice("finished", acts, wait = if (hasPassed) 1_600 else 1_000) { sentences(headline, result, state.results.singleOrNull()?.lesson?.pun) }
+                Hoot(acts, 148.dp, isTalking = { sounds.isTalking })
                 Text(
-                    stringResource(
-                        when {
-                            state.kind == StudyKind.LESSON -> R.string.learn_lesson_over
-                            state.kind == StudyKind.GAME -> R.string.learn_game_over
-                            state.isPassed -> R.string.learn_examination_passed
-                            state.kind == StudyKind.EXAMINATION -> R.string.learn_examination_over
-                            state.kind.isTraining -> R.string.learn_training_over
-                            isGood -> R.string.learn_revision_over
-                            else -> R.string.learn_revision_faded
-                        },
-                    ),
+                    headline,
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center,
                 )
                 Text(studyName(state.kind, state.name), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                if (state.outcomes.isNotEmpty()) Text(
-                    pluralStringResource(R.plurals.learn_result, state.outcomes.size, alone, state.outcomes.size),
+                if (result != null) Text(
+                    result,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )

@@ -6,8 +6,6 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Looper
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -25,8 +23,10 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chessforge.data.CaptureAnimation
+import com.chessforge.data.HootStyle
 import com.chessforge.data.Settings
 import com.chessforge.data.SoundMode
+import com.chessforge.data.TalkingPace
 import com.chessforge.sound.R
 import com.google.common.truth.Truth.assertThat
 import java.io.File
@@ -137,11 +137,18 @@ class SoundsInAppTest {
         button("All").performClick()
         waitForSound(R.raw.sound_start)
         // He says hello as soon as he may.
-        val voice = compose.onNode(hasText("Professor Hoot’s voice") and isToggleable()).performScrollTo()
-        voice.assertIsOn().performClick()
-        waitFor("him to be silent") { !settings.hootsVoice }
-        voice.assertIsOff().performClick()
+        button("Silent").performClick()
+        waitFor("him to be silent") { settings.hootsVoice == HootStyle.SILENT }
+        button("Only hoots").performClick()
         waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
+        button("Tiny owl").performClick()
+        waitFor("a tiny owl") { settings.hootsVoice == HootStyle.TINY }
+        button("Quickly").performClick()
+        waitFor("a quick one") { settings.talkingPace == TalkingPace.QUICK }
+        // This phone has no voice to lend him, and he says so.
+        waitForText("Voices on this phone")
+        compose.onNodeWithText("Voices on this phone").performScrollTo()
+        picture("settings, voices")
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSound(R.raw.sound_back)
     }

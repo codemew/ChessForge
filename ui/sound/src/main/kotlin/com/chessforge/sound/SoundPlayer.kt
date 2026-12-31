@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -22,10 +23,12 @@ import androidx.core.content.getSystemService
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Plays the app's sounds as loud as games and music are, beside whatever else is playing, and not at all while the phone is
@@ -36,12 +39,16 @@ import kotlinx.coroutines.sync.withLock
  * @param random decides which of Professor Hoot's calls for a mood comes next.
  * @param allows what the player wants to hear.
  * @param speaks whether the player wants to hear Professor Hoot.
+ * @param throat how he talks, or null if he only hoots.
+ * @param pace how fast he talks, compared with his usual way.
  */
 class SoundPlayer(
     private val context: Context,
     private val scope: CoroutineScope,
     private val random: Random,
     private val speaks: () -> Boolean,
+    private val throat: () -> Throat? = { null },
+    private val pace: () -> Float = { 1f },
     private val allows: (Sound) -> Boolean,
 ) : Sounds {
 
@@ -77,6 +84,11 @@ class SoundPlayer(
     /** Reads the sounds, so that the first one does not come late. Hoot's calls are read when they are wanted, as nobody hears all of them. */
     fun prepare() {
         scope.launch(stage) { Sound.entries.forEach(::read) }
+        scope.launch(Dispatchers.Main) {
+            // The first page comes first. By then it is also known whether he may talk.
+            delay(WAKING_MILLIS)
+            if (throat() != null && speaks()) mouth.prepare()
+        }
     }
 
     override fun play(sound: Sound) {
@@ -96,9 +108,65 @@ class SoundPlayer(
         scope.launch(stage) { pool.play(read(sound), 1f, 1f, 1, 0, pitch) }
     }
 
+    /** To be changed only by tests. */
+    internal var mouth = Mouth(PhoneReader(context), PhoneLoudspeaker)
+
+    private val aloud = Aloud(context.resources)
+
+    /** While he is getting ready to talk, and while he does. */
+    private var talk: Job? = null
+
+    override var isTalking by mutableStateOf(false)
+        private set
+
+    override var canTalk by mutableStateOf(true)
+        private set
+
+    /** When it turned out that the phone has no voice, by the clock that never stops. Somebody may install one. */
+    private var failedAt = 0L
+
+    // Two voices at once are one too many.
+    private val isHeard: Boolean get() = speaks() && !context.isHushed && !context.isReadAloud
+
+    override fun say(words: String, before: Call?, after: Call?): Boolean {
+        val throat = throat()
+        if (words.isBlank() || throat == null || !isHeard) return false
+        if (!canTalk && SystemClock.elapsedRealtime() - failedAt < TRY_AGAIN_MILLIS) return false
+        hush()
+        val hoot = before?.let(::hoot)
+        val pace = pace()
+        val asked = SystemClock.elapsedRealtime()
+        talk = scope.launch(Dispatchers.Main) {
+            try {
+                canTalk = mouth.prepare()
+                if (!canTalk) failedAt = SystemClock.elapsedRealtime()
+                val hasTalked = canTalk && mouth.say(aloud.of(words), throat, pace) {
+                    withContext(Dispatchers.Main) {
+                        delay(asked + (hoot?.let(::lasting) ?: 0) - SystemClock.elapsedRealtime())
+                        // Much later nobody knows any more what he is talking about.
+                        isTalking = SystemClock.elapsedRealtime() - asked < LATEST_MILLIS
+                        isTalking
+                    }
+                }
+                // Without words he can still hoot, if he has not yet.
+                (if (hasTalked) after else Call.SAYING.takeIf { before == null })?.let(::hoot)
+            } finally {
+                isTalking = false
+            }
+        }
+        return true
+    }
+
+    /** Milliseconds that a call takes. All of them are of the same kind: 16,000 numbers of two bytes in a second. */
+    private fun lasting(file: Int): Long = context.resources.openRawResourceFd(file).use { it.length } / 32
+
     override fun call(call: Call) {
-        // Two voices at once are one too many.
-        if (!speaks() || context.isHushed || context.isReadAloud) return
+        if (!isHeard) return
+        talk?.cancel()
+        hoot(call)
+    }
+
+    private fun hoot(call: Call): Int {
         val file = nextOf(call)
         val pitch = PITCHES[played++ % PITCHES.size]
         scope.launch(stage) {
@@ -109,9 +177,11 @@ class SoundPlayer(
                 if (known in ready) begin(known)
             }
         }
+        return file
     }
 
     override fun hush() {
+        talk?.cancel()
         scope.launch(stage) { beak.withLock { fadeOut() } }
     }
 
@@ -154,7 +224,9 @@ class SoundPlayer(
 
     private companion object {
         const val MOST_AT_ONCE = 5
-        val FADING = floatArrayOf(0.6f, 0.3f, 0.1f)
+        const val TRY_AGAIN_MILLIS = 60_000L
+        const val LATEST_MILLIS = 5_000L
+        const val WAKING_MILLIS = 400L
         val PITCHES = floatArrayOf(1f, 1.03f, 0.975f, 1.015f, 0.96f)
     }
 }

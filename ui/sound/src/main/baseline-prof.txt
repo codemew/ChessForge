@@ -1,0 +1,5 @@
+# The voice is computed, and the first words of a day should not come late.
+HSPLcom/chessforge/sound/Throat*;->**(**)**
+HSPLcom/chessforge/sound/Melody*;->**(**)**
+Lcom/chessforge/sound/Throat*;
+Lcom/chessforge/sound/Melody*;

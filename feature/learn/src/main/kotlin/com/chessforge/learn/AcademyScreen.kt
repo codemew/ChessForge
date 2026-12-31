@@ -48,10 +48,12 @@ import com.chessforge.design.ProgressLine
 import com.chessforge.design.Quiet
 import com.chessforge.design.SectionCard
 import com.chessforge.design.forge
+import com.chessforge.design.sentences
 import com.chessforge.knowledge.Course
 import com.chessforge.knowledge.Lesson
 import com.chessforge.player.Mastery
 import com.chessforge.player.NextLesson
+import com.chessforge.sound.LocalSounds
 import kotlinx.coroutines.launch
 import com.chessforge.design.R as DesignR
 
@@ -134,8 +136,10 @@ private fun Next(next: NextLesson?, actions: AcademyActions) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val acts = if (next is NextLesson.Revise) listOf(Mood.CURIOUS, Mood.WATCHING) else listOf(Mood.WAVING, Mood.SPEAKING, Mood.WATCHING)
-                HootsVoice(next.lesson.id, acts, letters = next.lesson.goal.length)
-                Hoot(acts, 84.dp)
+                val invitation = sentences(stringResource(next.title), next.lesson.name, next.lesson.goal)
+                val sounds = LocalSounds.current
+                HootsVoice(next.lesson.id, acts, letters = next.lesson.goal.length) { invitation }
+                Hoot(acts, 84.dp, isTalking = { sounds.isTalking })
                 Column {
                     Overline(stringResource(next.title))
                     Text(next.lesson.name, style = MaterialTheme.typography.headlineSmall)

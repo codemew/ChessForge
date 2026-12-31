@@ -45,6 +45,7 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.Stars
 import com.chessforge.player.Outcome
 import com.chessforge.player.theme
+import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
 import com.chessforge.study.CardContent
@@ -190,10 +191,12 @@ private fun Finished(state: PracticeState.Finished, actions: PracticeActions) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 460.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 val acts = if (alone > 0) listOf(Mood.CELEBRATING) else if (outcomes.isEmpty()) listOf(Mood.WAVING, Mood.WATCHING) else listOf(Mood.COMFORTING)
-                HootsVoice("finished", acts, wait = if (outcomes.isEmpty()) 500 else 1_600)
-                Hoot(acts, 148.dp)
+                val headline = stringResource(if (outcomes.isEmpty()) R.string.play_practice_nothing else R.string.play_practice_done)
+                val sounds = LocalSounds.current
+                HootsVoice("finished", acts, wait = if (outcomes.isEmpty()) 500 else 1_600) { headline }
+                Hoot(acts, 148.dp, isTalking = { sounds.isTalking })
                 Text(
-                    stringResource(if (outcomes.isEmpty()) R.string.play_practice_nothing else R.string.play_practice_done),
+                    headline,
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center,

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.chessforge.analysis.CoachState
 import com.chessforge.chess.San
@@ -36,7 +37,10 @@ class GameSoundsTest {
     private val sounds = object : Sounds {
         override fun play(sound: Sound) { heard += sound }
         override fun call(call: Call) { said += call }
+        override fun say(words: String, before: Call?, after: Call?): Boolean = talks.also { if (it) spoken += words }
     }
+    private var talks = false
+    private val spoken = mutableListOf<String>()
     private var ui by mutableStateOf(TestGames.ui())
 
     private fun show(first: GameUiState) {
@@ -90,6 +94,27 @@ class GameSoundsTest {
         val before = TestGames.opera.run { upTo(plies.size - 1) }
         show(TestGames.ui(before))
         assertThat(next(TestGames.ui(TestGames.opera))).containsExactly(Sound.MATE, Sound.WON).inOrder()
+    }
+
+    @Test
+    fun `he says what is on his card, and how the game has ended, but nothing where he is not wanted`() {
+        talks = true
+        val warned = TestGames.warning(1)
+        show(warned.copy(coach = CoachState.Silent))
+        spoken.clear()
+        next(warned)
+        val words = spoken.single()
+        compose.onAllNodes(hasText(words.substringBefore('.').substringBefore('?').substringBefore('!'), substring = true)).fetchSemanticsNodes().let { assertThat(it).isNotEmpty() }
+        // Only after the fanfare.
+        next(warned.copy(coach = CoachState.Silent))
+        next(TestGames.ui(moves.resign(Side.BLACK), warned.mode))
+        pass()
+        assertThat(spoken.last()).startsWith("You won")
+        // Two people have no professor, whatever happens.
+        spoken.clear()
+        next(TestGames.ui(moves, TestGames.local()))
+        next(TestGames.ui(moves.resign(Side.WHITE), TestGames.local()))
+        assertThat(spoken).isEmpty()
     }
 
     @Test

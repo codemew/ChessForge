@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.chessforge.design.Mood.CELEBRATING
 import com.chessforge.design.Mood.COMFORTING
 import com.chessforge.design.Mood.CURIOUS
+import com.chessforge.design.Mood.LAUGHING
+import com.chessforge.design.Mood.PLEASED
 import com.chessforge.design.Mood.SHOCKED
 import com.chessforge.design.Mood.SPEAKING
 import com.chessforge.design.Mood.THINKING
@@ -37,13 +39,20 @@ class VoiceTest {
         override fun play(sound: Sound) = Unit
         override fun call(call: Call) { said += call }
         override fun hush() { said += null }
+        override fun say(words: String, before: Call?, after: Call?): Boolean {
+            if (talks) spoken += Triple(before, words, after)
+            return talks
+        }
     }
+    private var talks = false
+    private val spoken = mutableListOf<Triple<Call?, String, Call?>>()
+    private var words: String? = null
     private var occasion by mutableStateOf<String?>("one")
     private var acts by mutableStateOf(listOf(WINCING, COMFORTING))
     private var isBrief by mutableStateOf(false)
     private var isHere by mutableStateOf(true)
 
-    private fun show() = compose.setContent { WithSounds(sounds) { if (isHere) HootsVoice(occasion, acts, isBrief = isBrief) } }
+    private fun show() = compose.setContent { WithSounds(sounds) { if (isHere) HootsVoice(occasion, acts, isBrief = isBrief) { words } } }
 
     private fun pass(millis: Long) {
         compose.waitForIdle()
@@ -133,5 +142,47 @@ class VoiceTest {
         } finally {
             ReflectionHelpers.callStaticMethod<Unit>(ValueAnimator::class.java, "setDurationScale", ClassParameter.from(Float::class.javaPrimitiveType, 1f))
         }
+    }
+
+    @Test
+    fun `he feels before he talks, laughs when he has told a joke, and does neither without need`() {
+        talks = true
+        words = "Oh dear."
+        show()
+        pass(5_000)
+        // What he feels later on is only to be seen, or he would talk over himself.
+        assertThat(spoken).containsExactly(Triple(Call.WINCING, "Oh dear.", null))
+        assertThat(said.filterNotNull()).isEmpty()
+        words = "A pun."
+        acts = listOf(PLEASED, LAUGHING, WATCHING)
+        occasion = "two"
+        pass(5_000)
+        assertThat(spoken.last()).isEqualTo(Triple(Call.PLEASED, "A pun.", Call.LAUGHING))
+        words = "The bishop looks at f7."
+        acts = listOf(SPEAKING, WATCHING)
+        occasion = "three"
+        pass(5_000)
+        assertThat(spoken.last()).isEqualTo(Triple(null, "The bishop looks at f7.", null))
+        // Without words he hoots as ever.
+        words = null
+        acts = listOf(CURIOUS)
+        occasion = "four"
+        pass(5_000)
+        assertThat(spoken).hasSize(3)
+        assertThat(said.filterNotNull()).containsExactly(Call.CURIOUS)
+    }
+
+    @Test
+    fun `where he may not talk, or cannot, he hoots`() {
+        words = "Oh dear."
+        show()
+        pass(5_000)
+        assertThat(said.filterNotNull()).containsExactly(Call.WINCING, Call.COMFORTING).inOrder()
+    }
+
+    @Test
+    fun `every part of what he says is a sentence`() {
+        assertThat(sentences("The Italian Game", null, "Which move?", " ", "Look at f7")).isEqualTo("The Italian Game. Which move? Look at f7.")
+        assertThat(sentences(null)).isEmpty()
     }
 }

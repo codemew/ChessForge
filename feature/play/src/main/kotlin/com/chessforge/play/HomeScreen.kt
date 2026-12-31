@@ -64,6 +64,7 @@ import com.chessforge.game.TimeControl
 import com.chessforge.learn.title
 import com.chessforge.player.Challenge
 import com.chessforge.player.NextLesson
+import com.chessforge.sound.LocalSounds
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.roundToInt
@@ -157,13 +158,15 @@ private fun Welcome(state: HomeState.Ready) {
             SpeechBubble(words, maxLines = 3)
         }
         val joke = stringResource(StudyR.string.study_joke)
+        val sounds = LocalSounds.current
         val acts = if (jokes > 0) listOf(Mood.LAUGHING, Mood.WATCHING) else listOf(Mood.WAVING, Mood.PLEASED, Mood.WATCHING)
-        HootsVoice("hello $jokes", acts, isBrief = true, wait = if (jokes > 0) 150 else 700)
+        HootsVoice("hello $jokes", acts, isBrief = true, wait = if (jokes > 0) 150 else 700) { words }
         Hoot(
             acts,
             112.dp,
             Modifier.clip(MaterialTheme.shapes.large).clickable(onClickLabel = joke, role = Role.Button) { jokes++ }.semantics { contentDescription = joke },
             beat = jokes,
+            isTalking = { sounds.isTalking },
         )
     }
 }

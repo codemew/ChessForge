@@ -1,260 +1,281 @@
 # Graph Report - ChessForge (2026-12-31)
 
 ## Corpus Check
-- 420 files · ~372,471 words
+- 428 files · ~379,701 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 110 file(s) not represented in the graph (top: .xml 92, .ttf 5, .tsv 4)
+- Unclassified: 112 file(s) not represented in the graph (top: .xml 94, .ttf 5, .tsv 4)
 
 ## Summary
-- 7062 nodes · 22920 edges · 412 communities (161 shown, 251 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1196 edges (avg confidence: 0.84)
+- 7205 nodes · 23331 edges · 432 communities (174 shown, 258 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1218 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `01e8f5e2`
+- Built from commit: `20b37788`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - GamePanels.kt
-- Components.kt
-- Move
-- Game
-- ChessForgeApp.kt
-- Charts.kt
-- GameMode
-- Count
-- AppTest
-- Side
-- ProgressScreen.kt
-- PracticeViewModel.kt
-- Lesson
-- Measure
-- Chessboard.kt
-- GameActions
 - SearchRequest
-- Cause
-- Panels.kt
-- UciEngine
-- Step
-- Piece
-- sounds.py
-- Appearance.kt
-- Style
-- Updater
-- ReviewRepository
-- Art
-- Twin
-- ReviewDao
-- EndgameViewModel.kt
-- ChessboardTest.kt
-- Square
-- CoachCard.kt
 - AppContainer.kt
-- pieces.py
-- TiltedView
-- Cue
-- Backups.kt
-- ProgressViewModel.kt
-- GameViewModel
-- Expressions.kt
-- ChessEngine
-- Chessboard
-- planToday
-- CoachWriter
-- PiecePainter.kt
-- TipFinder
-- Endgame
+- Game
+- Move
+- EngineLine
+- Side
+- GameActions
+- Components.kt
+- LabViewModel.kt
+- getvalue
+- PracticeViewModelTest
 - Sound
-- Benchmarks.kt
-- PieceType
-- GameRecord
-- TwinRepository.kt
-- .describe
-- ListRow
-- RetoldTest.kt
-- Trap
-- PlayWindowsTest.kt
-- Line
-- GameSessionTest
-- Take
-- ComputerLevel
+- Quiet
+- Chessboard.kt
+- Art
+- Step
+- CoachCard.kt
+- BoardDrawing.kt
+- ChessForgeApp.kt
+- GameViewModel
+- sounds.py
+- AppTest
+- LabActions
+- Ability
+- PgnGame
+- Progress
+- EndgameViewModel
+- Storage
+- Cue
 - SettingsScreen.kt
-- MainActivity.kt
-- ScreensTest
-- Settings.kt
-- TwinState
-- RemindersTest.kt
-- Deed
-- Choice
-- PositionTest
-- GameEntity.kt
-- StudyRepository
-- UpdaterTest
-- OpeningsViewModel.kt
-- TwinLab.kt
-- GameSession
-- CoachTest
-- BoardTiltTest.kt
-- EnglishTest.kt
-- GameRepository
-- StyledCharacterTest
-- LabViewModel
-- HootArtist
-- SoundPlayerTest.kt
-- StudyActions
-- Mood
-- CaptureScene.kt
-- Rig
-- Call
-- Advice
-- NotebookRepository
-- StudyViewModelTest.kt
-- Version
+- Scene
+- ReviewDao
+- .leave
+- ScreensTest.kt
+- pieces.py
+- PieceType
+- OpeningGuide
+- Screens
 - JournalEntry
-- Reminders.kt
-- CoachWriter.kt
-- JournalRepository
-- CoachPanel.kt
-- GameUiState
-- boards.py
-- Variations
-- HomeScreen
-- Strategy
-- Installer.kt
-- CoachWriterTest
-- ChessForgeApplication.kt
-- GameFiles.kt
-- .parse
-- .new
-- BoardColors
-- GameSoundsTest.kt
-- EndgameActions
-- TableArtist
-- BuildHostEngine
-- MoveTree
-- PracticeEntities.kt
-- NamedOpening
-- Trait
-- .ui
-- steps
-- .read
-- PlayerModelTest
-- GameDrop.kt
-- CaptureSceneTest.kt
-- sample_people.py
-- Reading.kt
-- TeachingRepository.kt
-- LabUi
-- GameScreen
-- RecordTest
-- steps
-- WithSounds
-- ReminderUi.kt
+- TiltedView
+- CoachWriter
+- Square
+- planToday
+- GameRecord
+- Measure
+- .describe
+- Lesson
+- Expressions.kt
+- PlayWindowsTest.kt
+- ReviewRepository
 - ProgressActions
-- BoardSurface.kt
-- Measuring.kt
+- BackupFiles.kt
+- HomeScreen
+- .runTest
+- RecordViewModel
+- Take
+- Strategy
+- Piece
+- StudyRepository
+- TrainScreen.kt
+- Updater
+- GameFiles.kt
+- Reminders.kt
+- .new
+- SettingsRepository
+- Installer.kt
+- UpdaterTest
+- PiecePainter.kt
+- Deed
+- PositionTest
+- CoachTest
+- TimeControl
+- GameUiState
+- CaptureScene.kt
+- Call
+- SoundsInAppTest.kt
+- Analyst
 - .parseUci
-- LabViewModelTest
+- Twin
+- PieceShadows.kt
+- ChessboardTest
+- EnglishTest.kt
+- JournalRepository
+- Outcome
+- TwinRepository
+- Trait
+- BoardStyle.kt
+- Rig
+- AppTest.kt
+- SoundPlayerTest.kt
+- BoardInput
+- UpdateSettings
+- Style
+- Try
+- Mood
+- Release
+- UpdatesTest.kt
+- RemindersTest.kt
+- GameSoundsTest.kt
+- StudyActions
+- boards.py
+- Updates.kt
+- .`a backup brings everything to another device`
+- LibraryScreen.kt
+- PlayerModel
+- CoachWriterTest
+- EndgameActions
+- Cause
+- MainActivity.kt
+- Throat.kt
+- RetoldTest.kt
+- Charts.kt
+- Phase
+- .parse
+- BoardColors
+- .ui
+- CoachPanel.kt
+- BoardTiltTest
+- GameDrop.kt
+- TalkTest.kt
+- Chessboard
+- TeachingRepository.kt
+- UciEngineTest
+- HootArtist
+- steps
+- ProgressActions
+- ChessForgeApplication.kt
+- RemindersInAppTest.kt
+- Settings.kt
+- BuildHostEngine
+- Reading.kt
+- PlayerModelTest
 - SoundPlayer
-- Remark
-- SoundsInAppTest
-- README.md
-- UpdateUi.kt
-- Example
-- UciMessage
+- MistakesScreen
+- BoardSurface.kt
+- GameScreen
+- steps
+- .parse
 - LabWindowsTest
+- Study.kt
+- .read
+- LabViewModelTest
+- checks.yml
+- Phrasebook
+- PhoneReader.kt
+- Count
+- CoachWriter.kt
 - knowledge.yml
 - release.yml
-- Coaching
-- PieceShadows.kt
-- WindowsTest
-- HootAliveTest.kt
-- MoveReview
-- BoardSurfaceTest.kt
-- TestGames
-- MistakesActions
 - NewGameTest.kt
-- StudySoundsTest.kt
-- checks.yml
-- Updates.kt
-- RemindersInAppTest
-- BoardGalleryTest.kt
-- Phrasebook
-- Storage
-- Meaning
-- .game
-- ImportViewModel.kt
-- .`a backup brings everything to another device`
-- Reminders
-- TalkWriterTest
-- PersistenceTest.kt
-- Ground
-- Note
-- SoundPlayer.kt
-- BoardPaletteTest.kt
-- .parse
+- Benchmarks.kt
+- HootAliveTest.kt
+- NotebookRepository.kt
+- UciMessage
+- CaptureSceneTest
+- MoveSoundTest
+- Remark
+- Aloud
+- WindowsTest
+- .of
+- Journey.kt
+- sample_people.py
+- BoardSurfaceTest.kt
+- StyledCharacterTest
 - ReviewTest
-- GameText.kt
-- OwnMarks.kt
-- UpdatesTest
+- LevelTest.kt
+- Appearance.kt
+- StudySoundsTest.kt
+- Meaning
+- TwinState
+- StockfishIntegrationTest
+- Challenge
+- solve
+- TalkWriterTest
+- SoundPlayer.kt
+- .load
+- Look
+- StudyUi
 - UpdateJob.kt
+- Reaction
 - BoardFactsTest
-- TwinStorageTest
-- Level
-- ProfileTest
-- ChessForge: assessment and plan
+- .parse
+- Reminders
 - StudyWindowsTest.kt
-- Opponent
+- Look.kt
+- NewGameViewModel.kt
+- StudyKind
+- OwnMarks.kt
+- ThroatTest
+- README.md
+- LapseFinder
+- TwinStorageTest
+- Made
+- Studied
+- ProfileTest
 - EndgameWindowsTest.kt
 - steps
 - ColorThemesTest
 - VoiceTest
-- .leave
-- GameLayout
 - PuzzleScore.kt
-- AmbushCardTest.kt
+- Question
 - CarvedStyle
-- PieceShadowsTest.kt
+- EngineTransport.kt
+- reactionTo
+- PieceMaterial
 - .layout
-- findTips
+- .draw
 - .lapse
-- .read
 - OpeningsTest
+- ChessForge: assessment and plan
+- GameText.kt
 - .game
-- ChartsTest.kt
-- TiltedBoardTest.kt
-- JournalTheme
-- JournalActions
+- BoardPaletteTest.kt
+- StorytellerTest
 - Portrait.kt
+- GameLayout
+- PieceContrastTest.kt
+- StrategyTest
+- PerftTest
 - .load
 - Milestone
 - Roadmap
-- .of
-- CastlingRights
-- MoveTreeTest
-- PerftTest
+- LibraryViewModel
+- Loudspeaker.kt
+- .tasks
 - .traits
-- createcomposerule
 - The player model
+- ColorTheme
+- .of
 - WarmUpTest
 - CaptureAnimation
-- .import
-- .tasks
+- TrapsTest
 - include
+- ChessForge
+- CaptureStyle
+- HootStyle
+- Character
 - LabPanel
+- passages
 - TaskTextTest.kt
+- sin
 - material
 - DragAndDropTarget
 - hooks/knowledge.sh
-- CoachDetail
-- JournalThemesTest
-- FakeDevice
+- Degree
+- ReminderTime
+- .game
+- UpdateActions
 - PrivacyTest.kt
-- Persona
+- PieceStyle
 - Temper
+- TalkingPace
+- Goal
+- Reason
 - Question
 - AmbushStage
+- SideChoice
+- MeasureText.kt
+- Reader
 - LabDialog
 
 ## God Nodes (most connected - your core abstractions)
@@ -264,7 +285,7 @@
 4. `Square` - 188 edges
 5. `Game` - 160 edges
 6. `GameMode` - 101 edges
-7. `Quiet()` - 92 edges
+7. `Quiet()` - 93 edges
 8. `Art` - 91 edges
 9. `Sound` - 88 edges
 10. `EngineLine` - 87 edges
@@ -276,679 +297,731 @@
   docs/PLAYER_MODEL.md → core/player/src/main/kotlin/com/chessforge/player/Reading.kt
 - `The idea` --references--> `readGame()`  [INFERRED]
   docs/PLAYER_MODEL.md → core/player/src/main/kotlin/com/chessforge/player/Reading.kt
-- `3. Technology and dependencies` --references--> `nextReminder()`  [INFERRED]
-  docs/ASSESSMENT.md → core/player/src/main/kotlin/com/chessforge/player/Reminder.kt
 - `Does it hold up?` --references--> `PlayerModelTest`  [INFERRED]
   docs/PLAYER_MODEL.md → core/player/src/test/kotlin/com/chessforge/player/PlayerModelTest.kt
+- `Prepared: language-model text` --references--> `Findings`  [INFERRED]
+  docs/ASSESSMENT.md → ui/coach/src/main/kotlin/com/chessforge/coach/Storyteller.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (412 total, 251 thin omitted)
+## Communities (432 total, 258 thin omitted)
 
 ### Community 0 - "GamePanels.kt"
-Cohesion: 0.08
-Nodes (7): LicencesScreen(), AmbushUi, forge(), ForgeBackground(), AngleSheet(), canTiltBoard(), GameMetrics
+Cohesion: 0.06
+Nodes (20): LabScreen(), LicencesScreen(), buttons(), cardContent(), EndgameScreen(), goalText(), write(), rememberCoachWriter() (+12 more)
 
-### Community 1 - "Components.kt"
-Cohesion: 0.05
-Nodes (61): item(), NotesScreen(), OpeningsScreen(), Page(), Repertoire(), Found(), ImportScreen(), problem() (+53 more)
+### Community 1 - "SearchRequest"
+Cohesion: 0.03
+Nodes (48): BundledEngineTest, WinChance, PonderTest, Counting, Indifferent, ChessEngine, EngineException, EngineStrength (+40 more)
 
-### Community 2 - "Move"
-Cohesion: 0.05
-Nodes (27): Witness, captured(), Exchange, Structure, IllegalMoveException, Move, Position, TerminalState (+19 more)
+### Community 2 - "AppContainer.kt"
+Cohesion: 0.04
+Nodes (16): GameRepository, NotebookRepository, RepertoireLine, GameStore, Turn, Academy, Endgame, startOfDay() (+8 more)
 
 ### Community 3 - "Game"
 Cohesion: 0.04
-Nodes (27): Analyst, Key, Effort, LIVE, REVIEW, THREAT, Coach, ComputerOpponent (+19 more)
+Nodes (31): Coach, ComputerOpponent, Log, CoachState, Failed, Hint, Silent, Talk (+23 more)
 
-### Community 4 - "ChessForgeApp.kt"
+### Community 4 - "Move"
 Cohesion: 0.04
-Nodes (51): actions(), UpdateActions, AmbushesRoute, BottomTabs(), ChessForgeApp(), EditorRoute, EndgameDestination(), EndgameRoute (+43 more)
+Nodes (38): Exchange, findTips(), IllegalMoveException, Move, MoveTree, Branch, Position, Ply (+30 more)
 
-### Community 5 - "Charts.kt"
+### Community 5 - "EngineLine"
 Cohesion: 0.04
-Nodes (28): Working here, Language, Bar, column(), curve(), Form, COLUMNS, LINE (+20 more)
+Nodes (55): Advice, Alternative, Threat, captureBefore(), Quality, BEST, BLUNDER, GOOD (+47 more)
 
-### Community 6 - "GameMode"
-Cohesion: 0.06
-Nodes (16): Evaluated, JournalTest, NotebookTest, StudyStorageTest, TeachingStorageTest, EngineLine, Score, Centipawns (+8 more)
-
-### Community 7 - "Count"
+### Community 6 - "Side"
 Cohesion: 0.05
-Nodes (52): Problems, Entry, Advice, LessHelp, LookAhead, LookTwice, Revise, SlowDown (+44 more)
+Nodes (15): Random, CastlingRights, Fen, Side, BLACK, WHITE, TerminalState, Checkmate (+7 more)
 
-### Community 9 - "Side"
-Cohesion: 0.05
-Nodes (14): Random, Fen, Side, BLACK, WHITE, San, Imported, Repertoire (+6 more)
-
-### Community 10 - "ProgressScreen.kt"
-Cohesion: 0.07
-Nodes (46): RecordActions, Rating, LookBack, CharacterCard(), tasteNumbers(), Abilities(), AdviceCard(), Ahead() (+38 more)
-
-### Community 11 - "PracticeViewModel.kt"
-Cohesion: 0.06
-Nodes (22): buttons(), cardContent(), PracticeActions, PracticeHeader(), PracticeScreen(), remark(), PracticeState, Finished (+14 more)
-
-### Community 12 - "Lesson"
-Cohesion: 0.06
-Nodes (43): AcademyActions, Academy, Course, Lesson, Ability, CALCULATION, DECISIONS, DEFENCE (+35 more)
-
-### Community 13 - "Measure"
-Cohesion: 0.04
-Nodes (52): Baseline, Estimate, Measure, DEFENCE, EARLY_ATTACK, EARLY_QUEEN, EDGE_PAWNS, ENDGAME (+44 more)
-
-### Community 14 - "Chessboard.kt"
-Cohesion: 0.04
-Nodes (8): Finished(), AngleSlider(), CapturePreview(), Shown, Gaze, Hoot(), towards(), call()
-
-### Community 15 - "GameActions"
+### Community 7 - "GameActions"
 Cohesion: 0.04
 Nodes (4): GameActions, handleShortcut(), GameActions, NoActions
 
-### Community 16 - "SearchRequest"
-Cohesion: 0.06
-Nodes (21): BundledEngineTest, captureBefore(), WinChance, EngineException, EngineStrength, Full, Limited, SearchLimits (+13 more)
+### Community 8 - "Components.kt"
+Cohesion: 0.05
+Nodes (46): PgnProblem, EditorScreen(), Palette(), PaletteTile(), Next(), reason(), Found(), ImportScreen() (+38 more)
 
-### Community 17 - "Cause"
-Cohesion: 0.06
-Nodes (37): Cause, ALLOWED_MATE, ALLOWED_TACTIC, ENDGAME_CHOICE, LEFT_LOOSE, MIDDLEGAME_CHOICE, MISSED_MATE, MISSED_TACTIC (+29 more)
+### Community 9 - "LabViewModel.kt"
+Cohesion: 0.05
+Nodes (27): NamedOpening, OpeningNames, positionKey(), Openings, Continuation, OpeningTree, OpeningWords, readTraps() (+19 more)
 
-### Community 19 - "Panels.kt"
+### Community 10 - "getvalue"
+Cohesion: 0.06
+Nodes (5): ThemeGalleryTest, ChartsTest, CapturePreview(), Shown, CapturePreviewTest
+
+### Community 11 - "PracticeViewModelTest"
+Cohesion: 0.05
+Nodes (22): hintActs(), buttons(), cardContent(), PracticeActions, PracticeHeader(), PracticeScreen(), remark(), PracticeState (+14 more)
+
+### Community 12 - "Sound"
+Cohesion: 0.04
+Nodes (43): clockSound(), Finished(), ComponentSoundsTest, Sound, ANSWER, BACK, CAPTURE, CAREFUL (+35 more)
+
+### Community 13 - "Quiet"
 Cohesion: 0.07
-Nodes (40): EditorScreen(), LabActions, LabHeader(), LabMenu(), LabScreen(), title(), color(), ContinuationRow() (+32 more)
+Nodes (38): RecordActions, Working here, Rating, Language, item(), LabHeader(), LabMenu(), title() (+30 more)
 
-### Community 20 - "UciEngine"
-Cohesion: 0.08
-Nodes (12): UciEngine, StockfishIntegrationTest, UciEngineTest, EngineTransport, Launcher, ScriptedEngine, main(), Finished (+4 more)
+### Community 14 - "Chessboard.kt"
+Cohesion: 0.04
+Nodes (6): AngleSlider(), Gaze, Hoot(), isTested(), towards(), style()
 
-### Community 21 - "Step"
+### Community 15 - "Art"
+Cohesion: 0.04
+Nodes (55): Fallen(), GameOver(), Numbers(), pun(), resultArt(), View, FRIENDS, OPPONENTS (+47 more)
+
+### Community 16 - "Step"
+Cohesion: 0.06
+Nodes (36): TrapIdea, TrapNear, TrapSprung, Pointers, readCourse(), readPointers(), readStep(), readSteps() (+28 more)
+
+### Community 17 - "CoachCard.kt"
+Cohesion: 0.07
+Nodes (22): Company(), Confetti(), isCalm(), Paper, Stars(), rememberSpeech(), Speech, SpokenText() (+14 more)
+
+### Community 18 - "BoardDrawing.kt"
+Cohesion: 0.06
+Nodes (15): arrows(), checkGlow(), colorOf(), contrastTo(), coordinates(), ground(), outline(), piece() (+7 more)
+
+### Community 19 - "ChessForgeApp.kt"
 Cohesion: 0.05
-Nodes (36): Look, Asleep, Castling, Centre, Checks, Exchange, Forcing, Idle (+28 more)
+Nodes (29): AmbushesRoute, EndgamesRoute, EntryRoute, follow(), GamesRoute, GreatGamesRoute, HomeRoute, ImportRoute (+21 more)
 
-### Community 22 - "Piece"
-Cohesion: 0.05
-Nodes (42): Piece, BLACK_BISHOP, BLACK_KING, BLACK_KNIGHT, BLACK_PAWN, BLACK_QUEEN, BLACK_ROOK, WHITE_BISHOP (+34 more)
+### Community 20 - "GameViewModel"
+Cohesion: 0.06
+Nodes (8): GameSession, GameScreenState, Loading, Ready, Unavailable, GameViewModel, CoachLog, Viewing
 
-### Community 23 - "sounds.py"
+### Community 21 - "sounds.py"
 Cohesion: 0.06
 Nodes (37): answer(), back(), capture(), careful(), castle(), check(), choose(), drawn() (+29 more)
 
-### Community 24 - "Appearance.kt"
-Cohesion: 0.05
-Nodes (47): Notation, FIGURINES, LETTERS, palette(), toBoardStyle(), toCaptureStyle(), toMaterial(), toPieceSet() (+39 more)
-
-### Community 25 - "Style"
-Cohesion: 0.08
-Nodes (27): Style, ATTACKER, COUNTERATTACKER, DEFENDER, ENDGAME, GAMBITEER, HUNTER, INITIATIVE (+19 more)
-
-### Community 26 - "Updater"
-Cohesion: 0.09
-Nodes (18): Release, ReleaseFeed, Surroundings, UpdateProblem, DAMAGED, NO_SPACE, OFFLINE, OTHER_KEY (+10 more)
-
-### Community 27 - "ReviewRepository"
+### Community 23 - "LabActions"
 Cohesion: 0.07
-Nodes (20): Quality, BEST, BLUNDER, GOOD, INACCURACY, MISTAKE, GameReview, decodeLines() (+12 more)
+Nodes (11): LabActions, color(), ContinuationRow(), EnginePanel(), EngineRow(), line(), MovesPanel(), MoveToken() (+3 more)
 
-### Community 28 - "Art"
-Cohesion: 0.04
-Nodes (48): View, FRIENDS, OPPONENTS, TODAY, Art, BACK, BOOKS, BOX (+40 more)
+### Community 24 - "Ability"
+Cohesion: 0.07
+Nodes (32): Estimate, Level, ADVANCED, BEGINNER, DEVELOPING, EXPERT, INTERMEDIATE, Norm (+24 more)
 
-### Community 29 - "Twin"
-Cohesion: 0.12
-Nodes (18): Phase, ENDGAME, MIDDLEGAME, OPENING, Evidence, leanings(), Lesson, likeliest() (+10 more)
+### Community 25 - "PgnGame"
+Cohesion: 0.09
+Nodes (8): PgnGame, PgnReader, Node, Reader, PgnReaderTest, ImportTest, ImportState, ImportViewModel
 
-### Community 30 - "ReviewDao"
-Cohesion: 0.10
-Nodes (9): CountRow, ExampleRow, FindingEntity, HintEntity, ObservationEntity, ReviewDao, ReviewEntity, StoppedRow (+1 more)
+### Community 26 - "Progress"
+Cohesion: 0.11
+Nodes (16): PracticeRepository, Attempt, Exercise, Mastery, LEARNING, MASTERED, NEW, RELIABLE (+8 more)
 
-### Community 31 - "EndgameViewModel.kt"
+### Community 27 - "EndgameViewModel"
 Cohesion: 0.09
 Nodes (13): EndgameStage, Answering, Failed, Reached, Reason, NO_PROGRESS, STALEMATE, THROWN_AWAY (+5 more)
 
-### Community 33 - "Square"
-Cohesion: 0.11
-Nodes (9): Square, BoardChange, Travel, BoardInput, pieceName(), rememberMotion(), SquareNode(), SquareNodes() (+1 more)
-
-### Community 34 - "CoachCard.kt"
-Cohesion: 0.08
-Nodes (12): isTested(), rememberSpeech(), Speech, SpokenText(), Aside(), asideSize(), CardChoice, CoachCard() (+4 more)
-
-### Community 35 - "AppContainer.kt"
+### Community 28 - "Storage"
 Cohesion: 0.07
-Nodes (13): AppContainer, Past, rememberSaveEverything(), Ambushes, Entry, Experience, NEW, OFTEN (+5 more)
+Nodes (4): ChessForgeDatabase, GameDao, GameEntity, Storage
 
-### Community 36 - "pieces.py"
-Cohesion: 0.08
-Nodes (23): bishop(), box(), closed(), cut(), encoded(), foot(), king(), knight() (+15 more)
-
-### Community 37 - "TiltedView"
-Cohesion: 0.11
-Nodes (6): BoardGeometry, BoardView, FlatView, tallness(), TiltedView, boardView()
-
-### Community 38 - "Cue"
+### Community 29 - "Cue"
 Cohesion: 0.05
 Nodes (42): Cue, ACTIVATES, ASSAULTS, BACKWARDS, BEST_AT_A_GLANCE, BEST_DEEPER, BISHOP, CAPTURE (+34 more)
 
-### Community 39 - "Backups.kt"
-Cohesion: 0.06
-Nodes (7): BackupContents, BackupException, Problem, NEWER, UNREADABLE, runOut(), ReminderJob
+### Community 30 - "SettingsScreen.kt"
+Cohesion: 0.14
+Nodes (26): Settings, playTune(), rememberAsking(), ReminderQuestion(), ReminderSettings(), write(), Angle(), Boards() (+18 more)
 
-### Community 40 - "ProgressViewModel.kt"
-Cohesion: 0.08
-Nodes (11): LibraryState, Loading, Ready, LibraryViewModel, Claim, Counted, Mistake, EvidenceViewModel (+3 more)
-
-### Community 41 - "GameViewModel"
-Cohesion: 0.08
-Nodes (7): GameScreenState, Loading, Ready, Unavailable, GameViewModel, CoachLog, Viewing
-
-### Community 42 - "Expressions.kt"
+### Community 31 - "Scene"
 Cohesion: 0.10
-Nodes (9): isHeard(), opening(), toOwnMove(), toTheirMove(), whileWaiting(), react(), Reaction, reactionTo() (+1 more)
+Nodes (6): Witness, Structure, TipFinder, WarmUp, pressure(), Scene
 
-### Community 43 - "ChessEngine"
+### Community 32 - "ReviewDao"
+Cohesion: 0.12
+Nodes (8): ExampleRow, FindingEntity, HintEntity, ObservationEntity, ReviewDao, ReviewEntity, StoppedRow, WarningEntity
+
+### Community 33 - ".leave"
+Cohesion: 0.07
+Nodes (9): EditorRoute, EntryActions, LabRoute, NotesActions, OpeningsActions, Note, NotesActions, OpeningsActions (+1 more)
+
+### Community 34 - "ScreensTest.kt"
+Cohesion: 0.07
+Nodes (13): ScreensTest, AppColors, INK, MONOCHROME, MOSS, PLUM, VERDIGRIS, VIOLET (+5 more)
+
+### Community 35 - "pieces.py"
 Cohesion: 0.08
-Nodes (10): PonderTest, Counting, Indifferent, ChessEngine, EngineSettings, Counter, BundledStockfish, FakeEngine (+2 more)
+Nodes (23): bishop(), box(), closed(), cut(), encoded(), foot(), king(), knight() (+15 more)
 
-### Community 44 - "Chessboard"
-Cohesion: 0.18
-Nodes (4): BoardStyle, Chessboard(), ChessboardTest, ChessForgeTheme()
+### Community 36 - "PieceType"
+Cohesion: 0.09
+Nodes (34): captured(), Capture, Haul, What, Exchange, Mixed, Nothing, Pawns (+26 more)
 
-### Community 45 - "planToday"
+### Community 37 - "OpeningGuide"
+Cohesion: 0.11
+Nodes (17): Memory, Fresh, Teacher, Thought, BeenHere, LessonMove, LessonOver, Moment (+9 more)
+
+### Community 38 - "Screens"
+Cohesion: 0.11
+Nodes (16): AppContainer, Past, actions(), BottomTabs(), ChessForgeApp(), EndgameDestination(), EndgameRoute, EntryDestination() (+8 more)
+
+### Community 39 - "JournalEntry"
+Cohesion: 0.07
+Nodes (14): JournalActions, EntryKind, CANDIDATES, IDEA, LESSON, MISTAKE, OBSERVATION, PLAN (+6 more)
+
+### Community 40 - "TiltedView"
+Cohesion: 0.12
+Nodes (5): BoardGeometry, BoardView, FlatView, tallness(), TiltedView
+
+### Community 42 - "Square"
+Cohesion: 0.15
+Nodes (32): between(), beyond(), checks(), discovery(), findIdeas(), fork(), Idea, BackRankMate (+24 more)
+
+### Community 43 - "planToday"
 Cohesion: 0.10
 Nodes (25): Done, Drill, drill(), ENDGAMES, OPENINGS, PUZZLES, THINKING, Goal (+17 more)
 
-### Community 47 - "PiecePainter.kt"
-Cohesion: 0.12
-Nodes (9): CarvedPieces, CarvedSet, CarvedView, MaterialSample(), PieceDrawings, piecePainter(), rememberCarvedPieces(), PieceContrastTest (+1 more)
-
-### Community 48 - "TipFinder"
-Cohesion: 0.12
-Nodes (5): findLapse(), Lapse, LapseFinder, TipFinder, WarmUp
-
-### Community 49 - "Endgame"
-Cohesion: 0.09
-Nodes (9): Endgame, Goal, DRAW, MATE, QUEEN, EndgamesTest, Judge, RepertoireTest (+1 more)
-
-### Community 50 - "Sound"
-Cohesion: 0.05
-Nodes (36): clockSound(), Sound, ANSWER, BACK, CAPTURE, CAREFUL, CASTLE, CHECK (+28 more)
-
-### Community 51 - "Benchmarks.kt"
-Cohesion: 0.08
-Nodes (9): Benchmarks, playFirstMoves(), square(), tap(), visitTabs(), ProfileGenerator, Numbers, On real devices (+1 more)
-
-### Community 52 - "PieceType"
-Cohesion: 0.09
-Nodes (32): Haul, What, Exchange, Mixed, Nothing, Pawns, Piece, PieceAndPawns (+24 more)
-
-### Community 53 - "GameRecord"
-Cohesion: 0.18
+### Community 44 - "GameRecord"
+Cohesion: 0.15
 Nodes (3): encodeLines(), ReviewStorageTest, GameRecord
 
-### Community 54 - "TwinRepository.kt"
-Cohesion: 0.13
-Nodes (6): StorageQueue, LooksEntity, SeenRow, TwinDao, TwinEntity, TwinRepository
+### Community 45 - "Measure"
+Cohesion: 0.05
+Nodes (36): CountRow, Measure, DEFENCE, EARLY_ATTACK, EARLY_QUEEN, EDGE_PAWNS, ENDGAME, FORESIGHT (+28 more)
 
-### Community 55 - ".describe"
+### Community 46 - ".describe"
 Cohesion: 0.12
-Nodes (7): change(), Diary, Span, MONTH, WEEK, Stretch, LookBackTest
+Nodes (9): change(), depth(), Diary, LookBack, Span, MONTH, WEEK, Stretch (+1 more)
 
-### Community 56 - "ListRow"
-Cohesion: 0.11
-Nodes (15): TrainActions, AcademyScreen(), CourseCard(), Lessons(), Next(), reason(), status(), InTheHead() (+7 more)
+### Community 47 - "Lesson"
+Cohesion: 0.12
+Nodes (18): AcademyActions, Course, Lesson, NextLesson, CatchUp, Continue, Helps, Learn (+10 more)
 
-### Community 57 - "RetoldTest.kt"
-Cohesion: 0.10
-Nodes (10): RetoldTest, Storyteller, claims(), Findings, isFaithful(), retold(), Storyteller, tell() (+2 more)
-
-### Community 58 - "Trap"
+### Community 49 - "PlayWindowsTest.kt"
 Cohesion: 0.13
-Nodes (19): TrapAvoided, Pointers, readCourse(), readPointers(), readStep(), readSteps(), readTold(), Show (+11 more)
+Nodes (8): DrawOffer, PlayWindowsTest, WindowsCoachTest, WindowsGameTest, WindowsPracticeTest, WindowsResultTest, WindowsReviewTest, WindowsTalkTest
 
-### Community 59 - "PlayWindowsTest.kt"
-Cohesion: 0.14
-Nodes (8): TimeControl, PlayWindowsTest, WindowsCoachTest, WindowsGameTest, WindowsPracticeTest, WindowsResultTest, WindowsReviewTest, WindowsTalkTest
+### Community 50 - "ReviewRepository"
+Cohesion: 0.12
+Nodes (11): decodeLines(), Example, movesText(), readable(), ReviewRepository, toEntity(), StorageQueue, GameDecisions (+3 more)
 
-### Community 60 - "Line"
-Cohesion: 0.16
-Nodes (31): between(), beyond(), checks(), discovery(), findIdeas(), fork(), Idea, BackRankMate (+23 more)
+### Community 51 - "ProgressActions"
+Cohesion: 0.15
+Nodes (23): CharacterCard(), tasteNumbers(), Abilities(), AdviceCard(), Ahead(), evidence(), Habits(), numbers() (+15 more)
 
-### Community 61 - "GameSessionTest"
-Cohesion: 0.23
-Nodes (4): ComputerOpponent, GameSessionTest, Negotiator, SlowOpponent
+### Community 52 - "BackupFiles.kt"
+Cohesion: 0.07
+Nodes (6): rememberSaveEverything(), BackupContents, BackupException, Problem, NEWER, UNREADABLE
 
-### Community 62 - "Take"
+### Community 53 - "HomeScreen"
+Cohesion: 0.12
+Nodes (15): NewTwoPlayerGameRoute, HomeActions, ChallengeCard(), Friends(), HomeActions, HomeScreen(), Opponents(), Today() (+7 more)
+
+### Community 54 - ".runTest"
+Cohesion: 0.26
+Nodes (3): GameSessionTest, Negotiator, SlowOpponent
+
+### Community 55 - "RecordViewModel"
+Cohesion: 0.09
+Nodes (7): readFile(), diary(), Knowledge, MonthPoint, RecordViewModel, Everything, RecordTest
+
+### Community 56 - "Take"
 Cohesion: 0.09
 Nodes (3): main(), reminder(), Take
 
-### Community 63 - "ComputerLevel"
-Cohesion: 0.09
-Nodes (16): TeacherTest, Memory, ComputerLevel, LEVEL_1, LEVEL_10, LEVEL_2, LEVEL_3, LEVEL_4 (+8 more)
+### Community 57 - "Strategy"
+Cohesion: 0.07
+Nodes (28): Strategy, BACK_RANK, BAD_BISHOP, BISHOP_PAIR, BRING_OUT_PIECES, CASTLE, DOUBLED_PAWNS, EARLY_QUEEN (+20 more)
 
-### Community 64 - "SettingsScreen.kt"
-Cohesion: 0.20
-Nodes (25): Settings, Angle(), Boards(), BoardSection(), Captures(), Choices(), CoachSection(), ForgetPlayer() (+17 more)
-
-### Community 65 - "MainActivity.kt"
+### Community 58 - "Piece"
 Cohesion: 0.08
-Nodes (10): MainActivity, toColorTheme(), ColorTheme, INK, MONOCHROME, MOSS, PLUM, VERDIGRIS (+2 more)
+Nodes (20): Piece, BLACK_BISHOP, BLACK_KING, BLACK_KNIGHT, BLACK_PAWN, BLACK_QUEEN, BLACK_ROOK, WHITE_BISHOP (+12 more)
 
-### Community 66 - "ScreensTest"
-Cohesion: 0.09
-Nodes (13): ScreensTest, AppColors, INK, MONOCHROME, MOSS, PLUM, VERDIGRIS, VIOLET (+5 more)
+### Community 59 - "StudyRepository"
+Cohesion: 0.14
+Nodes (5): LessonEntity, Seen, StudyDao, StudyRepository, TryEntity
 
-### Community 67 - "Settings.kt"
-Cohesion: 0.08
-Nodes (11): PieceStyle, CLASSIC, PRINT, SOFT, STAUNTON, SettingsRepository, Keys, SoundMode (+3 more)
+### Community 60 - "TrainScreen.kt"
+Cohesion: 0.14
+Nodes (12): TrainActions, InTheHead(), percent(), Puzzles(), Themes(), Thinking(), TrainActions, TrainScreen() (+4 more)
 
-### Community 68 - "TwinState"
-Cohesion: 0.12
-Nodes (3): TwinState, TwinCardTest, ComponentSoundsTest
-
-### Community 69 - "RemindersTest.kt"
+### Community 61 - "Updater"
 Cohesion: 0.13
-Nodes (8): ReminderTime, AFTERNOON, EVENING, MORNING, NOON, USUAL, OnTheTable, RemindersTest
+Nodes (5): ReleaseFeed, Updater, Available, Failed, None
 
-### Community 70 - "Deed"
+### Community 63 - "Reminders.kt"
+Cohesion: 0.12
+Nodes (10): daysInARow(), isLastReminder(), isStillTimely(), nextReminder(), ReminderMode, DAILY, NOW_AND_THEN, OFF (+2 more)
+
+### Community 64 - ".new"
+Cohesion: 0.18
+Nodes (12): beginning(), `a corrupted game fails to load without blocking the others`(), `games are still there after the database is reopened`(), `games survive a round trip, including moves taken back and declared results`(), memory(), played(), repository(), `summaries list the latest game first without replaying it`() (+4 more)
+
+### Community 65 - "SettingsRepository"
+Cohesion: 0.09
+Nodes (9): SettingsRepository, Keys, ProgressViewModel, Work, Failed, None, Running, SettingsViewModel (+1 more)
+
+### Community 66 - "Installer.kt"
+Cohesion: 0.09
+Nodes (14): AndroidInstaller, InstallAnswer, Confirm, Declined, Failed, Installer, InstallReceiver, UpdateProblem (+6 more)
+
+### Community 68 - "PiecePainter.kt"
+Cohesion: 0.14
+Nodes (7): CarvedPieces, CarvedSet, CarvedView, MaterialSample(), PieceDrawings, piecePainter(), rememberCarvedPieces()
+
+### Community 69 - "Deed"
 Cohesion: 0.06
 Nodes (31): Deed, ALMOST_A_QUEEN, ATTACK, CAPTURE, CASTLING, CENTRE, CHECK, DEVELOPMENT (+23 more)
 
-### Community 71 - "Choice"
-Cohesion: 0.10
-Nodes (13): material(), Habits, Situation, EXCHANGE, PHASE, PLAN, POSITION, REPLY (+5 more)
-
-### Community 73 - "GameEntity.kt"
-Cohesion: 0.09
-Nodes (25): GameEntity, mode(), PlayedMoves, result(), timeControl(), toEntity(), toRecord(), toSummary() (+17 more)
-
-### Community 74 - "StudyRepository"
-Cohesion: 0.16
-Nodes (5): LessonEntity, Seen, StudyDao, StudyRepository, TryEntity
-
-### Community 76 - "OpeningsViewModel.kt"
-Cohesion: 0.11
-Nodes (7): OpeningsActions, RepertoireLine, OpeningWords, OpeningsActions, KeptLine, OpeningsUi, OpeningsViewModel
-
-### Community 77 - "TwinLab.kt"
-Cohesion: 0.14
-Nodes (15): EngineLauncher, EngineTransport, ProcessLauncher, ProcessTransport, check(), learn(), look(), main() (+7 more)
-
-### Community 78 - "GameSession"
-Cohesion: 0.14
-Nodes (8): ComputerStatus, FAILED, IDLE, THINKING, DrawOffer, GameSession, SessionState, Turn
-
-### Community 79 - "CoachTest"
+### Community 71 - "CoachTest"
 Cohesion: 0.21
 Nodes (5): CoachTest, FakeEngine, Log, Memory, game()
 
-### Community 80 - "BoardTiltTest.kt"
-Cohesion: 0.15
-Nodes (3): BoardTilt, tiltedByTwoFingers(), BoardTiltTest
+### Community 72 - "TimeControl"
+Cohesion: 0.09
+Nodes (25): mode(), PlayedMoves, result(), timeControl(), toEntity(), toRecord(), toSummary(), words() (+17 more)
 
-### Community 81 - "EnglishTest.kt"
-Cohesion: 0.12
-Nodes (3): Languages, EnglishTest, firstDayOfWeek()
+### Community 73 - "GameUiState"
+Cohesion: 0.17
+Nodes (23): BrowseControls(), Captured(), ClockFace(), clockText(), drawOffer(), FriendCard(), gameButtons(), GameHeader() (+15 more)
 
-### Community 82 - "GameRepository"
-Cohesion: 0.11
-Nodes (4): GameDao, GameRepository, played(), GameStore
+### Community 74 - "CaptureScene.kt"
+Cohesion: 0.18
+Nodes (14): Actor, Capture, CaptureShow, ARROW, CARRIED_OFF, DUEL, LEAP, SPOTLIGHT (+6 more)
 
-### Community 83 - "StyledCharacterTest"
-Cohesion: 0.14
-Nodes (3): AmbushTest, openingOf(), StyledCharacterTest
-
-### Community 84 - "LabViewModel"
-Cohesion: 0.12
-Nodes (5): LabSource, Played, Saved, Setup, LabViewModel
-
-### Community 85 - "HootArtist"
-Cohesion: 0.14
-Nodes (7): scale(), HootArtist, aim(), fading(), hop(), Pose, wave()
-
-### Community 88 - "Mood"
-Cohesion: 0.07
-Nodes (28): hintActs(), resultActs(), reviewActs(), Mood, ALERT, ASLEEP, BREATHLESS, CELEBRATING (+20 more)
-
-### Community 89 - "CaptureScene.kt"
-Cohesion: 0.20
-Nodes (13): Actor, Capture, CaptureShow, ARROW, CARRIED_OFF, DUEL, LEAP, SPOTLIGHT (+5 more)
-
-### Community 91 - "Call"
+### Community 75 - "Call"
 Cohesion: 0.07
 Nodes (26): Call, ALERT, ASLEEP, BREATHLESS, CELEBRATING, COMFORTING, CURIOUS, DELIGHTED (+18 more)
 
-### Community 92 - "Advice"
-Cohesion: 0.18
-Nodes (16): Advice, Alternative, Threat, Teacher, Thought, BeenHere, Moment, Nudge (+8 more)
+### Community 77 - "Analyst"
+Cohesion: 0.12
+Nodes (9): Analyst, Key, Effort, LIVE, REVIEW, THREAT, TeacherTest, Memory (+1 more)
 
-### Community 93 - "NotebookRepository"
-Cohesion: 0.18
-Nodes (4): NotebookDao, NotebookRepository, NoteEntity, RepertoireEntity
-
-### Community 94 - "StudyViewModelTest.kt"
-Cohesion: 0.22
-Nodes (19): Topic, `a lesson goes on where it was left, and going back changes nothing`(), `a revision settles when the lesson comes back`(), `a wrong move is explained, a good one only turned down, and only the former counts`(), await(), `every lesson can be gone through from the first page to the last`(), `falling for a trap shows how it works, and any sound move walks past it`(), finished() (+11 more)
-
-### Community 95 - "Version"
-Cohesion: 0.14
-Nodes (5): objects(), readReleases(), textOrNull(), Version, ReleaseTest
-
-### Community 96 - "JournalEntry"
-Cohesion: 0.14
-Nodes (12): EntryKind, CANDIDATES, IDEA, LESSON, MISTAKE, OBSERVATION, PLAN, JournalEntry (+4 more)
-
-### Community 97 - "Reminders.kt"
-Cohesion: 0.14
-Nodes (9): isLastReminder(), isStillTimely(), nextReminder(), ReminderMode, DAILY, NOW_AND_THEN, OFF, usualTime() (+1 more)
-
-### Community 98 - "CoachWriter.kt"
-Cohesion: 0.08
-Nodes (19): Question, CASTLE, CENTRE, DEVELOP, FIND_THE_WIN, IN_CHECK, KING_ACTIVITY, KING_IN_DANGER (+11 more)
-
-### Community 99 - "JournalRepository"
+### Community 78 - ".parseUci"
 Cohesion: 0.19
+Nodes (4): MoveTreeTest, StockfishOpponentTest, Fan, FixedEngine
+
+### Community 79 - "Twin"
+Cohesion: 0.13
+Nodes (9): Habits, Situation, EXCHANGE, PHASE, PLAN, POSITION, REPLY, Choice (+1 more)
+
+### Community 80 - "PieceShadows.kt"
+Cohesion: 0.12
+Nodes (4): Patch, PieceShadows, Slice, PieceShadowsTest
+
+### Community 82 - "EnglishTest.kt"
+Cohesion: 0.13
+Nodes (3): Languages, EnglishTest, firstDayOfWeek()
+
+### Community 83 - "JournalRepository"
+Cohesion: 0.17
 Nodes (4): JournalDao, JournalEntity, JournalRepository, RatingEntity
 
-### Community 100 - "CoachPanel.kt"
-Cohesion: 0.20
-Nodes (18): ambushContent(), aside(), coachContent(), currentMarks(), currentRemark(), greeting(), openingLine(), overviewText() (+10 more)
+### Community 84 - "Outcome"
+Cohesion: 0.15
+Nodes (8): AttemptEntity, ExerciseRow, PracticeDao, PracticeEntity, Outcome, ALONE, SHOWN, WITH_HELP
 
-### Community 101 - "GameUiState"
-Cohesion: 0.20
-Nodes (19): BrowseControls(), Captured(), ClockFace(), clockText(), FriendCard(), gameButtons(), MoveCell(), MoveRow() (+11 more)
+### Community 85 - "TwinRepository"
+Cohesion: 0.15
+Nodes (5): LooksEntity, SeenRow, TwinDao, TwinEntity, TwinRepository
 
-### Community 102 - "boards.py"
+### Community 86 - "Trait"
+Cohesion: 0.08
+Nodes (24): Persona, Trait, ACTIVE_KING, ACTIVITY, ASSAULT, BAIT, CASTLING, CHECK (+16 more)
+
+### Community 87 - "BoardStyle.kt"
+Cohesion: 0.09
+Nodes (19): BoardPalette, BoardTexture, BOXWOOD, FROST, GLASS, GOLD, GRANITE, JADE (+11 more)
+
+### Community 92 - "UpdateSettings"
+Cohesion: 0.13
+Nodes (20): UpdateMode, AUTOMATIC, OFF, TELL, UpdateState, Checking, Downloading, Installing (+12 more)
+
+### Community 93 - "Style"
+Cohesion: 0.08
+Nodes (25): Style, ATTACKER, COUNTERATTACKER, DEFENDER, ENDGAME, GAMBITEER, HUNTER, INITIATIVE (+17 more)
+
+### Community 94 - "Try"
+Cohesion: 0.15
+Nodes (19): Try, accuracy(), calibration(), Confidence, CERTAIN, FAIRLY, GUESSING, Judgement (+11 more)
+
+### Community 95 - "Mood"
+Cohesion: 0.07
+Nodes (27): overviewActs(), resultActs(), Mood, ALERT, ASLEEP, BREATHLESS, CELEBRATING, COMFORTING (+19 more)
+
+### Community 96 - "Release"
+Cohesion: 0.15
+Nodes (7): objects(), readReleases(), Release, textOrNull(), Version, Ready, ReleaseTest
+
+### Community 101 - "boards.py"
 Cohesion: 0.16
 Nodes (15): brushed(), clouds(), coordinates(), encoded(), frosted(), granite(), jade(), linear() (+7 more)
 
-### Community 103 - "Variations"
+### Community 102 - "Updates.kt"
+Cohesion: 0.13
+Nodes (4): Updates, Device, Surroundings, FakeDevice
+
+### Community 103 - ".`a backup brings everything to another device`"
+Cohesion: 0.13
+Nodes (3): BackupTest, Device, NotebookTest
+
+### Community 104 - "LibraryScreen.kt"
+Cohesion: 0.15
+Nodes (12): GameSummary, draggable(), GameCard(), LibraryScreen(), outcomeArt(), gameTitle(), resultText(), Unfinished() (+4 more)
+
+### Community 105 - "PlayerModel"
+Cohesion: 0.20
+Nodes (8): Baseline, Habit, PlayerModel, Skill, Trend, BETTER, WORSE, Weakness
+
+### Community 107 - "EndgameActions"
+Cohesion: 0.13
+Nodes (3): EndgameActions, EndgameActions, NoActions
+
+### Community 108 - "Cause"
+Cohesion: 0.10
+Nodes (21): Ground, BISHOP_PAIR, CASTLING_LOST, DEVELOPMENT, DOUBLED_PAWNS, KING_SHIELD, KING_UNDER_FIRE, LONELY_PAWN (+13 more)
+
+### Community 110 - "Throat.kt"
+Cohesion: 0.19
+Nodes (7): evened(), hooting(), Melody, periods(), Recording, say(), smoothed()
+
+### Community 111 - "RetoldTest.kt"
 Cohesion: 0.16
-Nodes (8): NamedVariation, Variations, Famous, OwnOpenings, Tally, OwnOpeningsTest, Lore, Noticed
+Nodes (8): RetoldTest, Storyteller, claims(), Findings, isFaithful(), retold(), Storyteller, tell()
 
-### Community 104 - "HomeScreen"
-Cohesion: 0.18
-Nodes (12): NewTwoPlayerGameRoute, HomeActions, ChallengeCard(), Friends(), HomeActions, HomeScreen(), Opponents(), Today() (+4 more)
+### Community 112 - "Charts.kt"
+Cohesion: 0.13
+Nodes (9): Bar, column(), curve(), Form, COLUMNS, LINE, RANGES, MonthChart() (+1 more)
 
-### Community 105 - "Strategy"
-Cohesion: 0.08
-Nodes (25): Strategy, BACK_RANK, BAD_BISHOP, BISHOP_PAIR, BRING_OUT_PIECES, CASTLE, DOUBLED_PAWNS, EARLY_QUEEN (+17 more)
+### Community 113 - "Phase"
+Cohesion: 0.19
+Nodes (17): Phase, ENDGAME, MIDDLEGAME, OPENING, Evidence, leanings(), Lesson, likeliest() (+9 more)
 
-### Community 106 - "Installer.kt"
-Cohesion: 0.11
-Nodes (7): AndroidInstaller, InstallAnswer, Confirm, Declined, Failed, Installer, InstallReceiver
-
-### Community 108 - "ChessForgeApplication.kt"
-Cohesion: 0.12
-Nodes (9): ChessForgeApplication, DefaultLifecycleObserver, UpdatingApplication, UpdateMode, AUTOMATIC, OFF, TELL, ReminderOwner (+1 more)
-
-### Community 111 - ".new"
-Cohesion: 0.26
-Nodes (5): beginning(), GameResult, toRecord(), GameTest, play()
-
-### Community 112 - "BoardColors"
+### Community 115 - "BoardColors"
 Cohesion: 0.08
 Nodes (24): BoardColors, BOXWOOD, CANDY, CUSTOM, DUNE, FROST, GLASS, GOLD (+16 more)
 
-### Community 114 - "EndgameActions"
-Cohesion: 0.14
-Nodes (3): EndgameActions, EndgameActions, NoActions
+### Community 117 - "CoachPanel.kt"
+Cohesion: 0.22
+Nodes (18): ambushContent(), aside(), coachContent(), currentMarks(), currentRemark(), greeting(), openingLine(), overviewText() (+10 more)
 
-### Community 115 - "TableArtist"
-Cohesion: 0.14
-Nodes (4): ground(), rememberTableArtist(), TableArtist, Standing
+### Community 118 - "BoardTiltTest"
+Cohesion: 0.20
+Nodes (3): BoardTilt, tiltedByTwoFingers(), BoardTiltTest
 
-### Community 117 - "MoveTree"
+### Community 119 - "GameDrop.kt"
+Cohesion: 0.13
+Nodes (7): GameDrop(), mayBeGames(), toIntent(), colors(), ColorThemeSample(), Tint, turned()
+
+### Community 121 - "Chessboard"
 Cohesion: 0.17
-Nodes (3): MoveTree, Pgn, Branch
+Nodes (5): BoardStyle, boardView(), Chessboard(), TiltedBoardTest, ChessForgeTheme()
 
-### Community 118 - "PracticeEntities.kt"
-Cohesion: 0.19
-Nodes (4): AttemptEntity, ExerciseRow, PracticeDao, PracticeEntity
-
-### Community 119 - "NamedOpening"
+### Community 122 - "TeachingRepository.kt"
 Cohesion: 0.17
-Nodes (7): NamedOpening, OpeningNames, positionKey(), OpeningTree, TrapStage, main(), OpeningTreeTest
+Nodes (4): TeachingRepository, Stored, TopicDao, TopicEntity
 
-### Community 120 - "Trait"
-Cohesion: 0.09
-Nodes (23): Trait, ACTIVE_KING, ACTIVITY, ASSAULT, BAIT, CASTLING, CHECK, COUNTER (+15 more)
+### Community 123 - "UciEngineTest"
+Cohesion: 0.23
+Nodes (4): UciEngineTest, EngineTransport, Launcher, ScriptedEngine
 
-### Community 122 - "steps"
+### Community 124 - "HootArtist"
+Cohesion: 0.17
+Nodes (3): scale(), HootArtist, Pose
+
+### Community 125 - "steps"
 Cohesion: 0.10
 Nodes (23): FOLDERS, TASK, jobs, map, tests, name, runs-on, steps (+15 more)
 
-### Community 125 - "GameDrop.kt"
-Cohesion: 0.15
-Nodes (7): GameDrop(), mayBeGames(), toIntent(), colors(), ColorThemeSample(), Tint, turned()
+### Community 127 - "ChessForgeApplication.kt"
+Cohesion: 0.14
+Nodes (5): ChessForgeApplication, DefaultLifecycleObserver, UpdatingApplication, ReminderOwner, UpdaterOwner
 
-### Community 127 - "sample_people.py"
+### Community 129 - "Settings.kt"
+Cohesion: 0.09
+Nodes (13): CoachDetail, ADVANCED, AUTOMATIC, EXPERT, SIMPLE, STANDARD, Notation, FIGURINES (+5 more)
+
+### Community 131 - "Reading.kt"
+Cohesion: 0.20
+Nodes (19): isMated(), isMating(), Observation, advanced(), Decision, earlyQueen(), hasShieldedKing(), isEvenTrade() (+11 more)
+
+### Community 133 - "SoundPlayer"
 Cohesion: 0.16
-Nodes (5): games(), main(), main(), row(), seconds()
+Nodes (8): 3. Technology and dependencies, Mouth, SoundPlayer, Throat, EXCITED, HOOTING, TINY, WOBBLY
 
-### Community 128 - "Reading.kt"
-Cohesion: 0.21
-Nodes (17): isMated(), isMating(), Observation, advanced(), Decision, earlyQueen(), hasShieldedKing(), isForcing() (+9 more)
+### Community 134 - "MistakesScreen"
+Cohesion: 0.16
+Nodes (5): PracticeRoute, MistakesActions, EntryCard(), MistakesActions, MistakesScreen()
 
-### Community 129 - "TeachingRepository.kt"
-Cohesion: 0.20
-Nodes (4): TeachingRepository, Stored, TopicDao, TopicEntity
-
-### Community 130 - "LabUi"
-Cohesion: 0.20
-Nodes (6): Company(), reactionTo(), EngineUi, LabUi, CompanyTest, asideContent()
-
-### Community 131 - "GameScreen"
-Cohesion: 0.31
-Nodes (6): GameHeader(), GameMenu(), GameParts, GameScreen(), rememberResultShown(), settledOrientation()
-
-### Community 133 - "steps"
-Cohesion: 0.10
-Nodes (21): GH_REPO, GH_TOKEN, KEYSTORE_BASE64, KEYSTORE_PASSWORD, VERSION, jobs, release, env (+13 more)
-
-### Community 134 - "WithSounds"
-Cohesion: 0.18
-Nodes (3): CapturePreviewTest, WithSounds(), SoundsTest
-
-### Community 135 - "ReminderUi.kt"
-Cohesion: 0.15
-Nodes (5): playTune(), rememberAsking(), ReminderQuestion(), ReminderSettings(), write()
-
-### Community 137 - "BoardSurface.kt"
+### Community 135 - "BoardSurface.kt"
 Cohesion: 0.18
 Nodes (4): BoardSample(), BoardSurface, rememberBoardSurface(), Sheets
 
-### Community 138 - "Measuring.kt"
-Cohesion: 0.18
-Nodes (13): `every lesson explains, shows, lets the player try, warns, asks and comes back`(), `every revision has tasks the player has not seen`(), `the curriculum leaves nothing out`(), check(), decisions(), decode(), lapses(), main() (+5 more)
+### Community 136 - "GameScreen"
+Cohesion: 0.30
+Nodes (4): GameParts, GameScreen(), rememberResultShown(), settledOrientation()
 
-### Community 139 - ".parseUci"
-Cohesion: 0.29
-Nodes (3): StockfishOpponentTest, Fan, FixedEngine
+### Community 137 - "steps"
+Cohesion: 0.10
+Nodes (21): GH_REPO, GH_TOKEN, KEYSTORE_BASE64, KEYSTORE_PASSWORD, VERSION, jobs, release, env (+13 more)
 
-### Community 141 - "SoundPlayer"
-Cohesion: 0.16
-Nodes (3): SoundPlayer, Press, Sounds
-
-### Community 142 - "Remark"
-Cohesion: 0.27
-Nodes (3): Remark, Puns, TalkWriter
-
-### Community 144 - "README.md"
-Cohesion: 0.13
-Nodes (12): ChessForge, The knowledge base must always fit the code, Build, ChessForge, Knowledge base, Languages, Layout, Licences (+4 more)
-
-### Community 145 - "UpdateUi.kt"
-Cohesion: 0.22
-Nodes (8): permissionScreen(), reason(), Update(), UpdateActions, UpdateNotice(), UpdateActions, UpdateQuestion(), UpdateSettings()
-
-### Community 146 - "Example"
+### Community 140 - "Study.kt"
 Cohesion: 0.19
-Nodes (13): GameSummary, Example, draggable(), GameCard(), LibraryScreen(), outcomeArt(), gameTitle(), Unfinished() (+5 more)
+Nodes (6): JournalThemesTest, afterExamination(), afterLesson(), nextLesson(), overall(), StudyTest
 
-### Community 147 - "UciMessage"
+### Community 143 - "checks.yml"
+Cohesion: 0.10
+Nodes (15): concurrency, cancel-in-progress, group, defaults, run, name, on, pull_request (+7 more)
+
+### Community 144 - "Phrasebook"
 Cohesion: 0.18
-Nodes (8): UciMessage, BestMove, Info, Name, Other, ReadyOk, UciOk, UciMessageTest
+Nodes (4): Phrasebook, Deck, PhrasebookTest, asideContent()
 
-### Community 149 - "knowledge.yml"
+### Community 145 - "PhoneReader.kt"
+Cohesion: 0.18
+Nodes (3): PhoneReader, UtteranceProgressListener, Reader
+
+### Community 146 - "Count"
+Cohesion: 0.24
+Nodes (11): Advice, LessHelp, LookAhead, LookTwice, Revise, SlowDown, Strengthen, TrustYourself (+3 more)
+
+### Community 147 - "CoachWriter.kt"
+Cohesion: 0.13
+Nodes (6): BoardMarks, Mark, DANGER, FOCUS, GOOD, OWN
+
+### Community 148 - "knowledge.yml"
 Cohesion: 0.12
 Nodes (16): concurrency, cancel-in-progress, group, defaults, run, name, on, push (+8 more)
 
-### Community 150 - "release.yml"
+### Community 149 - "release.yml"
 Cohesion: 0.12
 Nodes (14): concurrency, defaults, run, version, name, on, workflow_dispatch, permissions (+6 more)
 
-### Community 151 - "Coaching"
-Cohesion: 0.13
-Nodes (11): Coaching, EVERYTHING, HINTS, LIVELY, MISTAKES, OFF, TwoPlayers, Seating (+3 more)
-
-### Community 152 - "PieceShadows.kt"
-Cohesion: 0.22
-Nodes (3): Patch, PieceShadows, Slice
-
-### Community 155 - "MoveReview"
-Cohesion: 0.17
-Nodes (8): MoveReview, rings(), BoardMarks, Mark, DANGER, FOCUS, GOOD, OWN
-
-### Community 161 - "checks.yml"
-Cohesion: 0.12
-Nodes (15): concurrency, cancel-in-progress, group, defaults, run, name, on, pull_request (+7 more)
-
-### Community 165 - "Phrasebook"
+### Community 153 - "NotebookRepository.kt"
 Cohesion: 0.24
-Nodes (3): Phrasebook, Deck, PhrasebookTest
+Nodes (3): NotebookDao, NoteEntity, RepertoireEntity
 
-### Community 167 - "Meaning"
-Cohesion: 0.21
+### Community 154 - "UciMessage"
+Cohesion: 0.19
+Nodes (8): UciMessage, BestMove, Info, Name, Other, ReadyOk, UciOk, UciMessageTest
+
+### Community 161 - "Journey.kt"
+Cohesion: 0.18
+Nodes (5): playFirstMoves(), square(), tap(), visitTabs(), ProfileGenerator
+
+### Community 162 - "sample_people.py"
+Cohesion: 0.22
+Nodes (5): games(), main(), main(), row(), seconds()
+
+### Community 167 - "Appearance.kt"
+Cohesion: 0.16
+Nodes (16): taskWords(), palette(), toBoardStyle(), toCaptureStyle(), toDetail(), toMaterial(), toMoveNotation(), toPieceSet() (+8 more)
+
+### Community 169 - "Meaning"
+Cohesion: 0.19
 Nodes (9): ForgeColors, Meaning, CAREFUL, GOOD, LEARNED, MISTAKE, PLAIN, TRAP (+1 more)
 
-### Community 168 - ".game"
-Cohesion: 0.26
-Nodes (4): PgnProblem, PgnReader, Node, Reader
+### Community 172 - "Challenge"
+Cohesion: 0.36
+Nodes (4): Challenge, nextChallenge(), Played, ChallengeTest
 
-### Community 169 - "ImportViewModel.kt"
-Cohesion: 0.28
-Nodes (3): PgnGame, ImportState, ImportViewModel
+### Community 173 - "solve"
+Cohesion: 0.38
+Nodes (15): `a lesson goes on where it was left, and going back changes nothing`(), `a revision settles when the lesson comes back`(), `a wrong move is explained, a good one only turned down, and only the former counts`(), await(), `every lesson can be gone through from the first page to the last`(), `falling for a trap shows how it works, and any sound move walks past it`(), finished(), `help comes step by step and ends with the solution`() (+7 more)
 
-### Community 173 - "PersistenceTest.kt"
-Cohesion: 0.30
-Nodes (8): `a corrupted game fails to load without blocking the others`(), `games are still there after the database is reopened`(), `games survive a round trip, including moves taken back and declared results`(), memory(), played(), repository(), `summaries list the latest game first without replaying it`(), `the last of several quick saves wins and deleting removes the game`()
+### Community 177 - "Look"
+Cohesion: 0.13
+Nodes (15): Look, Asleep, Castling, Centre, Checks, Exchange, Forcing, Idle (+7 more)
 
-### Community 174 - "Ground"
-Cohesion: 0.16
-Nodes (11): Ground, BISHOP_PAIR, CASTLING_LOST, DEVELOPMENT, DOUBLED_PAWNS, KING_SHIELD, KING_UNDER_FIRE, LONELY_PAWN (+3 more)
+### Community 178 - "StudyUi"
+Cohesion: 0.22
+Nodes (12): buttons(), helpLabel(), marks(), StudyHeader(), studyName(), StudyScreen(), Result, StudyState (+4 more)
 
-### Community 175 - "Note"
-Cohesion: 0.23
-Nodes (3): NotesActions, Note, NotesActions
+### Community 180 - "Reaction"
+Cohesion: 0.31
+Nodes (12): material(), opening(), toOwnMove(), toTheirMove(), whileWaiting(), isThirdInARow(), milestoneAt(), minors() (+4 more)
 
-### Community 180 - "GameText.kt"
+### Community 185 - "Look.kt"
+Cohesion: 0.24
+Nodes (4): choices(), decisionsOf(), Look, lookThrough()
+
+### Community 186 - "NewGameViewModel.kt"
+Cohesion: 0.24
+Nodes (9): beatenStyles(), Experience, NEW, OFTEN, RULES, SOMETIMES, startLevel(), NewGameState (+1 more)
+
+### Community 187 - "StudyKind"
+Cohesion: 0.14
+Nodes (14): StudyKind, BLINDFOLD, CALCULATION, EXAMINATION, FOLLOWING, GAME, LESSON, PLACING (+6 more)
+
+### Community 190 - "README.md"
+Cohesion: 0.22
+Nodes (6): ChessForge, The knowledge base must always fit the code, On real devices, Things to try, Third-party notices, What Stockfish's licence means for ChessForge
+
+### Community 191 - "LapseFinder"
 Cohesion: 0.32
-Nodes (12): drawOffer(), notice(), coachingText(), gameKind(), levelDescription(), moveNumber(), outcomeText(), playerName() (+4 more)
+Nodes (3): findLapse(), Lapse, LapseFinder
 
-### Community 186 - "Level"
-Cohesion: 0.15
-Nodes (12): Level, ADVANCED, BEGINNER, DEVELOPING, EXPERT, INTERMEDIATE, toDetail(), Detail (+4 more)
+### Community 194 - "Studied"
+Cohesion: 0.31
+Nodes (9): dueLessons(), Studied, AmbushesScreen(), AmbushUi, art(), EndgamesScreen(), GreatGamesScreen(), ListPage() (+1 more)
 
-### Community 188 - "ChessForge: assessment and plan"
-Cohesion: 0.15
-Nodes (13): 10. Testing strategy, 1. Repository assessment, 2. Application architecture, 3. Technology and dependencies, 4. Screens and navigation, 5. Chess engine integration, 7. Player data model, 8. Responsive design (+5 more)
-
-### Community 190 - "Opponent"
-Cohesion: 0.17
-Nodes (11): Opponent, ASH, BRAMBLE, CLOVER, MISO, PIP, REYNARD, SABER (+3 more)
-
-### Community 192 - "steps"
+### Community 197 - "steps"
 Cohesion: 0.15
 Nodes (13): if, runs-on, steps, timeout-minutes, GH_TOKEN, jobs, draw, env (+5 more)
 
-### Community 196 - "GameLayout"
-Cohesion: 0.36
-Nodes (7): chooseGameLayout(), GameLayout, Book, Scrolling, SideBySide, Stacked, Tabletop
-
-### Community 197 - "PuzzleScore.kt"
+### Community 200 - "PuzzleScore.kt"
 Cohesion: 0.24
 Nodes (5): PuzzleAgreementTest, Agreement, main(), Puzzle, score()
 
-### Community 198 - "AmbushCardTest.kt"
-Cohesion: 0.29
-Nodes (3): Tip, Advise, AmbushCardTest
+### Community 201 - "Question"
+Cohesion: 0.17
+Nodes (12): Question, CASTLE, CENTRE, DEVELOP, FIND_THE_WIN, IN_CHECK, KING_ACTIVITY, KING_IN_DANGER (+4 more)
 
-### Community 199 - "CarvedStyle"
+### Community 202 - "CarvedStyle"
 Cohesion: 0.17
 Nodes (12): CarvedStyle, CLUB, FROST, GLASS, GOLD, GRANITE, IVORY, JADE (+4 more)
 
-### Community 213 - "Milestone"
+### Community 203 - "EngineTransport.kt"
+Cohesion: 0.27
+Nodes (3): EngineLauncher, EngineTransport, ProcessTransport
+
+### Community 205 - "PieceMaterial"
+Cohesion: 0.17
+Nodes (12): PieceMaterial, CLUB, FROST, GLASS, GOLD, GRANITE, IVORY, JADE (+4 more)
+
+### Community 210 - "ChessForge: assessment and plan"
+Cohesion: 0.18
+Nodes (11): 10. Testing strategy, 1. Repository assessment, 4. Screens and navigation, 5. Chess engine integration, 7. Player data model, 8. Responsive design, 9. Development milestones, Backup (+3 more)
+
+### Community 211 - "GameText.kt"
+Cohesion: 0.44
+Nodes (9): coachingText(), gameKind(), levelDescription(), moveNumber(), outcomeText(), playerName(), sideName(), statusText() (+1 more)
+
+### Community 216 - "GameLayout"
+Cohesion: 0.49
+Nodes (7): chooseGameLayout(), GameLayout, Book, Scrolling, SideBySide, Stacked, Tabletop
+
+### Community 221 - "Milestone"
 Cohesion: 0.20
 Nodes (10): 6. AI coaching architecture, Built, Prepared: language-model text, Milestone, ALL_OUT, COMEBACK, ENDGAME, FLYER (+2 more)
 
-### Community 214 - "Roadmap"
+### Community 222 - "Roadmap"
 Cohesion: 0.20
 Nodes (10): Bengali (paused), Phase 1: play (built), Phase 2: the coach (built), Phase 3: the player model (built), Phase 4: academy (built), Phase 5: opponents with character (built), Phase 6: training (built), Phase 7: development (built) (+2 more)
 
-### Community 221 - "The player model"
+### Community 223 - "LibraryViewModel"
+Cohesion: 0.27
+Nodes (4): LibraryState, Loading, Ready, LibraryViewModel
+
+### Community 227 - "The player model"
 Cohesion: 0.22
 Nodes (9): Does it hold up?, From counts to statements, Repeating the measurement, The idea, The player model, The Twin as an opponent, What is counted, What is usual (+1 more)
 
-### Community 223 - "CaptureAnimation"
+### Community 228 - "ColorTheme"
+Cohesion: 0.22
+Nodes (9): toColorTheme(), ColorTheme, INK, MONOCHROME, MOSS, PLUM, VERDIGRIS, VIOLET (+1 more)
+
+### Community 231 - "CaptureAnimation"
 Cohesion: 0.25
 Nodes (8): CaptureAnimation, ARROW, AUTOMATIC, CARRIED_OFF, DUEL, LEAP, QUICK, SPOTLIGHT
 
-### Community 226 - "include"
+### Community 233 - "include"
 Cohesion: 0.25
 Nodes (8): folders, key, part, task, include, fail-fast, matrix, strategy
 
-### Community 228 - "LabPanel"
+### Community 234 - "ChessForge"
+Cohesion: 0.25
+Nodes (8): Build, ChessForge, Knowledge base, Languages, Layout, Licences, Release, Test
+
+### Community 235 - "CaptureStyle"
+Cohesion: 0.25
+Nodes (8): CaptureStyle, ARROW, AUTOMATIC, CARRIED_OFF, DUEL, LEAP, QUICK, SPOTLIGHT
+
+### Community 237 - "HootStyle"
+Cohesion: 0.29
+Nodes (7): HootStyle, EXCITED, HOOTING, HOOTS, SILENT, TINY, WOBBLY
+
+### Community 238 - "Character"
+Cohesion: 0.29
+Nodes (7): Character, FIGHTER, GUARDIAN, KEEPER, PATIENT, SPRINTER, TRADER
+
+### Community 239 - "LabPanel"
 Cohesion: 0.33
 Nodes (4): LabPanel, ENGINE, MOVES, OPENING
 
-### Community 230 - "material"
+### Community 240 - "passages"
+Cohesion: 0.33
+Nodes (7): Origin, ENGINE, GAME, OWN, Passage, passages(), Token
+
+### Community 242 - "sin"
+Cohesion: 0.48
+Nodes (4): aim(), fading(), hop(), wave()
+
+### Community 243 - "material"
 Cohesion: 0.43
 Nodes (6): glass(), material(), between(), math_of(), node(), steps()
 
-### Community 232 - "hooks/knowledge.sh"
+### Community 245 - "hooks/knowledge.sh"
 Cohesion: 0.67
 Nodes (5): runs_git(), searches_code(), knowledge.sh script, tell(), update()
 
-### Community 233 - "CoachDetail"
+### Community 246 - "Degree"
 Cohesion: 0.33
-Nodes (6): CoachDetail, ADVANCED, AUTOMATIC, EXPERT, SIMPLE, STANDARD
+Nodes (6): Degree, CLEAR, EVEN, MATING, SLIGHT, WINNING
 
-### Community 239 - "Temper"
+### Community 247 - "ReminderTime"
+Cohesion: 0.33
+Nodes (6): ReminderTime, AFTERNOON, EVENING, MORNING, NOON, USUAL
+
+### Community 252 - "PieceStyle"
+Cohesion: 0.40
+Nodes (5): PieceStyle, CLASSIC, PRINT, SOFT, STAUNTON
+
+### Community 253 - "Temper"
 Cohesion: 0.40
 Nodes (5): Temper, BOLD, BUILDING, CAREFUL, GREEDY
 
-### Community 241 - "Question"
+### Community 254 - "TalkingPace"
+Cohesion: 0.50
+Nodes (4): TalkingPace, QUICK, SLOW, USUAL
+
+### Community 255 - "Goal"
+Cohesion: 0.50
+Nodes (4): Goal, DRAW, MATE, QUEEN
+
+### Community 256 - "Reason"
+Cohesion: 0.50
+Nodes (4): Reason, NEXT, STRONGER, WEAKNESS
+
+### Community 257 - "Question"
 Cohesion: 0.50
 Nodes (4): Question, COACHING, DRAW, RESIGN
 
-### Community 242 - "AmbushStage"
+### Community 258 - "AmbushStage"
 Cohesion: 0.50
 Nodes (4): AmbushStage, AVOIDED, LURKING, SPRUNG
 
-### Community 243 - "LabDialog"
+### Community 259 - "SideChoice"
+Cohesion: 0.50
+Nodes (4): SideChoice, BLACK, RANDOM, WHITE
+
+### Community 262 - "LabDialog"
 Cohesion: 0.67
 Nodes (3): LabDialog, COMMENT, SAVE
 
 ## Knowledge Gaps
-- **722 isolated node(s):** `PLAY`, `LEARN`, `TRAIN`, `GAMES`, `YOU` (+717 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1490 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **251 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **735 isolated node(s):** `PLAY`, `LEARN`, `TRAIN`, `GAMES`, `YOU` (+730 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1516 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **258 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Position` connect `Move` to `GamePanels.kt`, `Game`, `ChessForgeApp.kt`, `GameMode`, `Side`, `PracticeViewModel.kt`, `Chessboard.kt`, `SearchRequest`, `Cause`, `AppTest.kt`, `Panels.kt`, `UciEngine`, `Step`, `Piece`, `ReviewRepository`, `ChessboardTest.kt`, `Square`, `AppContainer.kt`, `Backups.kt`, `ChessEngine`, `Chessboard`, `CoachWriter`, `TipFinder`, `Endgame`, `PieceType`, `RetoldTest.kt`, `Trap`, `Line`, `SettingsScreen.kt`, `Choice`, `GameEntity.kt`, `TwinLab.kt`, `CoachTest`, `BoardTiltTest.kt`, `GameRepository`, `StyledCharacterTest`, `CaptureScene.kt`, `Advice`, `StudyViewModelTest.kt`, `JournalEntry`, `CoachWriter.kt`, `JournalRepository`, `CoachPanel.kt`, `GameUiState`, `Variations`, `CoachWriterTest`, `.parse`, `.new`, `MoveTree`, `NamedOpening`, `CaptureSceneTest.kt`, `LabUi`, `Example`, `UciMessage`, `LabWindowsTest`, `MoveReview`, `TestGames`, `.game`, `ImportViewModel.kt`, `ReviewTest`, `findTips`, `.lapse`, `TiltedBoardTest.kt`, `.load`, `CastlingRights`?**
+- **Why does `Move` connect `Move` to `GamePanels.kt`, `SearchRequest`, `AppContainer.kt`, `Game`, `EngineLine`, `Side`, `GameActions`, `Components.kt`, `LabViewModel.kt`, `getvalue`, `PracticeViewModelTest`, `Chessboard.kt`, `Step`, `ChessForgeApp.kt`, `GameViewModel`, `LabActions`, `PgnGame`, `EndgameViewModel`, `Scene`, `.leave`, `PieceType`, `OpeningGuide`, `CoachWriter`, `Square`, `ReviewRepository`, `GameFiles.kt`, `.new`, `TimeControl`, `GameUiState`, `CaptureScene.kt`, `Analyst`, `.parseUci`, `Twin`, `AppTest.kt`, `BoardInput`, `StudyActions`, `.`a backup brings everything to another device``, `EndgameActions`, `Chessboard`, `Reading.kt`, `.parse`, `LabWindowsTest`, `CoachWriter.kt`, `NotebookRepository.kt`, `CaptureSceneTest`, `.of`, `Look`, `StudyUi`, `.parse`, `StudyWindowsTest.kt`, `Look.kt`, `OwnMarks.kt`, `Made`, `EndgameWindowsTest.kt`, `PuzzleScore.kt`, `reactionTo`, `.lapse`, `passages`?**
   _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **What connects `PLAY`, `LEARN`, `TRAIN` to the rest of the system?**
-  _722 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _735 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `GamePanels.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.07750138197899392 - nodes in this community are weakly interconnected._
-- **Why does `Move` connect `Move` to `GamePanels.kt`, `Components.kt`, `Game`, `ChessForgeApp.kt`, `GameMode`, `AppTest`, `Side`, `PracticeViewModel.kt`, `Chessboard.kt`, `SearchRequest`, `AppTest.kt`, `Panels.kt`, `Step`, `Piece`, `Style`, `ReviewRepository`, `Twin`, `EndgameViewModel.kt`, `ChessboardTest.kt`, `Square`, `AppContainer.kt`, `Backups.kt`, `GameViewModel`, `ChessEngine`, `Chessboard`, `CoachWriter`, `TipFinder`, `Endgame`, `PieceType`, `TwinRepository.kt`, `Trap`, `Line`, `Choice`, `GameEntity.kt`, `OpeningsViewModel.kt`, `TwinLab.kt`, `GameSession`, `BoardTiltTest.kt`, `StyledCharacterTest`, `LabViewModel`, `StudyActions`, `CaptureScene.kt`, `Advice`, `NotebookRepository`, `StudyViewModelTest.kt`, `CoachWriter.kt`, `CoachPanel.kt`, `GameUiState`, `Variations`, `.new`, `EndgameActions`, `MoveTree`, `NamedOpening`, `.read`, `CaptureSceneTest.kt`, `Reading.kt`, `LabUi`, `Measuring.kt`, `.parseUci`, `LabWindowsTest`, `MoveReview`, `BoardGalleryTest.kt`, `.game`, `ImportViewModel.kt`, `PersistenceTest.kt`, `.parse`, `OwnMarks.kt`, `StudyWindowsTest.kt`, `EndgameWindowsTest.kt`, `PuzzleScore.kt`, `findTips`, `.lapse`, `TiltedBoardTest.kt`, `MoveTreeTest`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
-- **Should `Components.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.047136422136422135 - nodes in this community are weakly interconnected._
-- **Why does `Side` connect `Side` to `GamePanels.kt`, `Move`, `Game`, `ChessForgeApp.kt`, `Charts.kt`, `GameMode`, `AppTest`, `PracticeViewModel.kt`, `Chessboard.kt`, `SearchRequest`, `AppTest.kt`, `Panels.kt`, `UciEngine`, `Step`, `Piece`, `ReviewRepository`, `ChessboardTest.kt`, `AppContainer.kt`, `TiltedView`, `Backups.kt`, `Expressions.kt`, `ChessEngine`, `Chessboard`, `CoachWriter`, `PiecePainter.kt`, `TipFinder`, `Endgame`, `PieceType`, `Trap`, `PlayWindowsTest.kt`, `Line`, `GameSessionTest`, `ComputerLevel`, `SettingsScreen.kt`, `Choice`, `GameEntity.kt`, `OpeningsViewModel.kt`, `TwinLab.kt`, `GameSession`, `CoachTest`, `BoardTiltTest.kt`, `GameRepository`, `Mood`, `CaptureScene.kt`, `Advice`, `NotebookRepository`, `CoachWriter.kt`, `CoachPanel.kt`, `GameUiState`, `Variations`, `GameFiles.kt`, `.parse`, `.new`, `GameSoundsTest.kt`, `BuildHostEngine`, `.ui`, `.read`, `CaptureSceneTest.kt`, `Reading.kt`, `LabUi`, `GameScreen`, `Measuring.kt`, `LabViewModelTest`, `Remark`, `Coaching`, `MoveReview`, `BoardGalleryTest.kt`, `ImportViewModel.kt`, `PersistenceTest.kt`, `GameText.kt`, `PieceShadowsTest.kt`, `findTips`, `TiltedBoardTest.kt`, `CastlingRights`, `.import`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
-- **Should `Move` be split into smaller, more focused modules?**
-  _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06102484472049689 - nodes in this community are weakly interconnected._
+- **Why does `Side` connect `Side` to `GamePanels.kt`, `SearchRequest`, `AppContainer.kt`, `Game`, `Move`, `EngineLine`, `LabViewModel.kt`, `getvalue`, `PracticeViewModelTest`, `Chessboard.kt`, `Step`, `BoardDrawing.kt`, `ChessForgeApp.kt`, `GameViewModel`, `LabActions`, `PgnGame`, `Storage`, `SettingsScreen.kt`, `Scene`, `ScreensTest.kt`, `PieceType`, `OpeningGuide`, `TiltedView`, `CoachWriter`, `Square`, `Expressions.kt`, `PlayWindowsTest.kt`, `.runTest`, `Piece`, `GameFiles.kt`, `.new`, `PiecePainter.kt`, `CoachTest`, `TimeControl`, `GameUiState`, `CaptureScene.kt`, `Analyst`, `ChessboardTest`, `AppTest.kt`, `Mood`, `GameSoundsTest.kt`, `LibraryScreen.kt`, `.parse`, `.ui`, `CoachPanel.kt`, `Chessboard`, `RemindersInAppTest.kt`, `Reading.kt`, `GameScreen`, `.read`, `LabViewModelTest`, `CoachWriter.kt`, `NotebookRepository.kt`, `Remark`, `Look`, `Reaction`, `Look.kt`, `LapseFinder`, `Made`, `GameText.kt`, `StrategyTest`, `SideChoice`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Should `SearchRequest` be split into smaller, more focused modules?**
+  _Cohesion score 0.0342911877394636 - nodes in this community are weakly interconnected._
+- **Why does `Position` connect `Move` to `GamePanels.kt`, `SearchRequest`, `AppContainer.kt`, `Game`, `EngineLine`, `Side`, `Components.kt`, `LabViewModel.kt`, `getvalue`, `PracticeViewModelTest`, `Chessboard.kt`, `Step`, `ChessForgeApp.kt`, `LabActions`, `PgnGame`, `Progress`, `SettingsScreen.kt`, `Scene`, `ScreensTest.kt`, `PieceType`, `OpeningGuide`, `JournalEntry`, `CoachWriter`, `Square`, `GameRecord`, `Piece`, `GameFiles.kt`, `.new`, `CoachTest`, `TimeControl`, `GameUiState`, `CaptureScene.kt`, `Analyst`, `Twin`, `ChessboardTest`, `JournalRepository`, `BoardInput`, `.`a backup brings everything to another device``, `LibraryScreen.kt`, `CoachWriterTest`, `RetoldTest.kt`, `.parse`, `Chessboard`, `.parse`, `LabWindowsTest`, `CoachWriter.kt`, `CaptureSceneTest`, `MoveSoundTest`, `.of`, `StyledCharacterTest`, `ReviewTest`, `StockfishIntegrationTest`, `StudyUi`, `Reaction`, `Look.kt`, `LapseFinder`, `Made`, `.lapse`, `PerftTest`, `TrapsTest`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Should `AppContainer.kt` be split into smaller, more focused modules?**
+  _Cohesion score 0.04286553141514973 - nodes in this community are weakly interconnected._

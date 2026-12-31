@@ -45,6 +45,9 @@ compare the battery for an hour with animations on and off.
 
 **Sounds**
 
+- [ ] Listen to all four voices of Professor Hoot in the settings: every word can be understood, and he begins within a second.
+- [ ] Read a lesson with him, and go on in the middle of a sentence: he stops without a crack and says the new card.
+- [ ] Play a game on "lively": he is company and not a nuisance. If he is, say where.
 - [ ] Play a game at your usual volume: the pieces lead, the buttons are quiet, and nothing is shrill or late.
 - [ ] Capture, castle, give check: each can be told from the others with closed eyes.
 - [ ] Set the phone to vibrate, then to silent: nothing is heard, and the settings say why.

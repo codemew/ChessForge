@@ -41,6 +41,17 @@ enum class SoundMode {
     OFF,
 }
 
+/** How Professor Hoot is heard. In the first four ways he talks, as one kind of professor or another. */
+enum class HootStyle {
+    EXCITED, HOOTING, TINY, WOBBLY,
+
+    /** Without words. */
+    HOOTS,
+    SILENT,
+}
+
+enum class TalkingPace { SLOW, USUAL, QUICK }
+
 enum class AppColors { VIOLET, VERDIGRIS, INK, WALNUT, MOSS, PLUM, MONOCHROME }
 
 enum class BoardColors {
@@ -91,8 +102,9 @@ data class Settings(
     val captures: CaptureAnimation = CaptureAnimation.AUTOMATIC,
     val hapticFeedback: Boolean = true,
     val sounds: SoundMode = SoundMode.ALL,
-    /** Whether Professor Hoot is heard, if [sounds] are. */
-    val hootsVoice: Boolean = true,
+    /** How Professor Hoot is heard, if [sounds] are. */
+    val hootsVoice: HootStyle = HootStyle.HOOTING,
+    val talkingPace: TalkingPace = TalkingPace.USUAL,
     /** Multiplies the system font size. */
     val textScale: Float = 1f,
     val coachDetail: CoachDetail = CoachDetail.AUTOMATIC,
@@ -145,7 +157,10 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.captures] = updated.captures.name
             preferences[Keys.haptics] = updated.hapticFeedback
             preferences[Keys.sounds] = updated.sounds.name
-            preferences[Keys.hootsVoice] = updated.hootsVoice
+            preferences[Keys.hootsVoice] = updated.hootsVoice.name
+            preferences[Keys.talkingPace] = updated.talkingPace.name
+            // How it was kept until 0.10.0.
+            preferences.remove(Keys.isHootHeard)
             preferences[Keys.textScale] = updated.textScale
             preferences[Keys.coachDetail] = updated.coachDetail.name
             preferences[Keys.coaching] = updated.coaching.name
@@ -211,7 +226,8 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             captures = preferences.enum(Keys.captures, defaults.captures),
             hapticFeedback = preferences[Keys.haptics] ?: defaults.hapticFeedback,
             sounds = preferences.enum(Keys.sounds, defaults.sounds),
-            hootsVoice = preferences[Keys.hootsVoice] ?: defaults.hootsVoice,
+            hootsVoice = preferences.enum(Keys.hootsVoice, if (preferences[Keys.isHootHeard] == false) HootStyle.SILENT else defaults.hootsVoice),
+            talkingPace = preferences.enum(Keys.talkingPace, defaults.talkingPace),
             textScale = preferences[Keys.textScale] ?: defaults.textScale,
             coachDetail = preferences.enum(Keys.coachDetail, defaults.coachDetail),
             coaching = preferences.enum(Keys.coaching, defaults.coaching),
@@ -249,7 +265,9 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val captures = stringPreferencesKey("captures")
         val haptics = booleanPreferencesKey("haptic_feedback")
         val sounds = stringPreferencesKey("sounds")
-        val hootsVoice = booleanPreferencesKey("hoots_voice")
+        val isHootHeard = booleanPreferencesKey("hoots_voice")
+        val hootsVoice = stringPreferencesKey("hoots_way_of_talking")
+        val talkingPace = stringPreferencesKey("talking_pace")
         val textScale = floatPreferencesKey("text_scale")
         val coachDetail = stringPreferencesKey("coach_detail")
         val coaching = stringPreferencesKey("coaching")

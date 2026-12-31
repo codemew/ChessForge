@@ -11,10 +11,12 @@ import com.chessforge.analysis.Memory
 import com.chessforge.analysis.Teacher
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
+import com.chessforge.data.HootStyle
 import com.chessforge.data.Settings
 import com.chessforge.data.SettingsRepository
 import com.chessforge.data.SoundMode
 import com.chessforge.data.Storage
+import com.chessforge.data.TalkingPace
 import com.chessforge.data.TwinState
 import com.chessforge.data.played
 import com.chessforge.engine.ChessEngine
@@ -62,6 +64,7 @@ import com.chessforge.player.startOfDay
 import com.chessforge.remind.OnTheTable
 import com.chessforge.remind.Reminders
 import com.chessforge.sound.SoundPlayer
+import com.chessforge.sound.Throat
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.time.Instant
@@ -215,10 +218,31 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     val reminders = Reminders(context, settings, ::onTheTable, { playedAt() }, clock)
 
     // Silent until it is known what the player wants.
-    private val heard = settings.settings.map { it.sounds to it.hootsVoice }.stateIn(scope, SharingStarted.Eagerly, SoundMode.OFF to false)
+    private val heard = settings.settings.stateIn(scope, SharingStarted.Eagerly, Settings(sounds = SoundMode.OFF))
 
-    val sounds = SoundPlayer(context, scope, random, speaks = { heard.value == SoundMode.ALL to true }) { sound ->
-        when (heard.value.first) {
+    val sounds = SoundPlayer(
+        context,
+        scope,
+        random,
+        speaks = { heard.value.run { sounds == SoundMode.ALL && hootsVoice != HootStyle.SILENT } },
+        throat = {
+            when (heard.value.hootsVoice) {
+                HootStyle.EXCITED -> Throat.EXCITED
+                HootStyle.HOOTING -> Throat.HOOTING
+                HootStyle.TINY -> Throat.TINY
+                HootStyle.WOBBLY -> Throat.WOBBLY
+                HootStyle.HOOTS, HootStyle.SILENT -> null
+            }
+        },
+        pace = {
+            when (heard.value.talkingPace) {
+                TalkingPace.SLOW -> 0.85f
+                TalkingPace.USUAL -> 1f
+                TalkingPace.QUICK -> 1.2f
+            }
+        },
+    ) { sound ->
+        when (heard.value.sounds) {
             SoundMode.ALL -> true
             SoundMode.GAME -> sound.isOfTheGame
             SoundMode.OFF -> false
