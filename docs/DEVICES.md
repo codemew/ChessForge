@@ -70,13 +70,6 @@ compare the battery for an hour with animations on and off.
   which side it belongs to. Look twice at clear glass.
 - [ ] Tilt the board with pieces of glass on it: it is no slower than with the others.
 
-**Bengali**
-
-- [ ] Choose বাংলা in the settings: the same page in Bengali, at once. The next reminder and the question about an update are in Bengali, too.
-- [ ] Android 13 or later: the app's page in Android's own settings offers both languages, and both places agree.
-- [ ] Joined letters and vowel signs are whole in the device's own font, also in bold headings and on the smallest cards.
-- [ ] Look for an opening with a Bengali keyboard, and write in the journal.
-
 **Reminders**
 
 - [ ] Turn on "Every day" in the settings and stay away for a day: one pun, the owl's tune, no buzzing.

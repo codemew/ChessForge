@@ -287,32 +287,12 @@ Tabs sit at the bottom of narrow windows and at the side from 600 dp. The app sh
 The typeface is Figtree. The pieces and the surfaces of the boards were made for ChessForge (`tools/pieces.py`, `tools/boards.py`); the animals and signs are Microsoft's Fluent
 Emoji.
 
-### Languages
+### Language
 
-The app speaks English and Bengali. It follows the device unless the player chooses a language in its settings.
-
-- **Where the choice is kept.** From Android 13 on by Android, which offers it in its own settings too (`res/xml/languages.xml`). Before
-  that by the app (`Languages`), which then gives its pages and its application the right texts itself. Notifications follow as well.
-- **When it changes** the open page is made again, in the same place. What the view models hold was written in the old language, so they are
-  made again too, and `AppContainer` fills its shelf of lessons, openings and traps with those of the new one. Games, lessons and what is
-  being written in the journal go on where they were; ideas in the laboratory that have not been saved do not.
-- **What is translated.** All texts in resources, and all of `knowledge/`: 90 lessons, 15 famous games, 33 openings, 24 traps, 16 endgames.
-  A file in `knowledge/bn/` has the same lines as the English one, with other words in them. The English files are the ones that Stockfish
-  judges; `TranslationTest` makes sure that the others show the same positions, moves and squares.
-- **Names of openings.** The books have 3,900, made of 1,370 words. `knowledge/bn/names.txt` says how each word sounds, and
-  `OpeningWords` puts the names together. Games, exports and the repertoire keep the names of the books.
-- **What stays.** Moves, squares, evaluations and results, as in chess books everywhere, and PGN files, which other programs have to read.
-- **Letters.** Figtree has no Bengali, so Android's own font draws it. Lines get a fifth more height for the signs above and below the letters.
-- **The journal** recognises what somebody writes about in both languages, whichever the app speaks.
-
-The words for chess in Bengali: রাজা, মন্ত্রী, নৌকা, গজ, ঘোড়া, বোড়ে; ঘুঁটি (piece), চাল (move), ঘর (square), সারি (rank), কিস্তি (check), কিস্তিমাত
-(checkmate), খাওয়া (to take), পাহারা (to guard), বিসর্জন (sacrifice), ফাঁদ (trap), মুক্ত বোড়ে (passed pawn), ধাঁধা (puzzle), পাঠ (lesson),
-অনুশীলন (training), তোমার যমজ (the Twin). Fork, pin, skewer, castling, opening, endgame, gambit and tempo are said as in English.
-
-**Another language** takes `values-xx/` in every module, `knowledge/xx/`, a line in `res/xml/languages.xml`, an entry in `AppLanguage` and
-`LANGUAGES`, and a window in that language in the tests. Lint and `TranslationTest` name whatever is missing.
-
-The Bengali was written together with the code and has not been read by a Bengali chess teacher yet.
+The app is in English, on every phone: `Languages` gives its pages, its notifications and its dates British English, or the English of the
+device. Versions 0.9.0 and 0.10.0 also spoke Bengali. The owner has put that aside; the translation and what belongs to it wait in
+[`paused/bengali`](../paused/bengali/README.md). A number is still shown with `digits()` or a `%d` in a resource, and the name of an opening
+with `spokenOpening()`, so that another language would only take its texts.
 
 ## 5. Chess engine integration
 
@@ -747,9 +727,9 @@ scope and exit criteria.
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable, with Android's own events for the pen | Touch, drag, mouse, pen, arrows of one's own, keyboard, screen reader |
 | Sounds | Android's own player, imitated; the files themselves | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks |
-| Every page | Six windows from a folded phone to a large tablet, and two in Bengali | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
-| Languages | Every knowledge file line by line; every page; the choice while the app is in use | The same moves and squares, no text missing or left in English, pages, lessons and notifications follow at once |
-| Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, and in 7 of them once more in Bengali, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
+| Every page | Six windows from a folded phone to a large tablet | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
+| Language | The whole app on a phone in another language | Texts, numbers and dates in English |
+| Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |
 | App | Whole app with real storage and real Stockfish | Full games, hints, mistakes, review, progress, practice, forgetting, restart, folding, deletion, sharing, export |
 | Device | Instrumented test, run on an emulator | Packaged engine starts and answers |
 

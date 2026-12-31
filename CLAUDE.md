@@ -37,9 +37,8 @@ the player model and the Twin were measured.
   about a player comes from their games. Say what was measured, and on what.
 - `core` modules return data; sentences for people are string resources in the `ui` and `feature` modules, or files in
   `core/knowledge/src/main/resources/knowledge/en/`. British English, one or two plain sentences on a card.
-- **Every text exists in Bengali too**, in `values-bn/` and `knowledge/bn/`, and changes together with the English one. Bengali speaks to the
-  player as তুমি, writes numbers in Bengali digits, and keeps moves and evaluations as they are. In code, show a number with `digits()` or a
-  `%d` in a resource, and the name of an opening with `spokenOpening()`. `docs/ASSESSMENT.md` has the words to use for chess.
+- **English only.** Bengali is paused: new texts are not translated, and `paused/bengali` is neither built nor kept up to date. Show a number with
+  `digits()` or a `%d` in a resource, and the name of an opening with `spokenOpening()`.
 - Games between two people get no engine, coach or review. Games without take-backs get no coach. Moves made after help
   do not count for the player model or the Twin.
 - A change to the database needs a new version, an automatic migration, the exported schema and a migration test.

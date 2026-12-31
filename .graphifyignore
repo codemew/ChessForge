@@ -1,2 +1,4 @@
 # Stockfish is somebody else's code. It would be a third of the map and hide our own.
 engine/native/stockfish/
+# Put aside: neither built nor kept up to date.
+paused/

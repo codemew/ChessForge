@@ -27,7 +27,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
     override val updater: Updater? get() = container.updater
     override val reminders: Reminders get() = container.reminders
 
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(Languages.wanted(base)?.let(base::createConfigurationContext) ?: base)
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Languages.wanted()?.let(base::createConfigurationContext) ?: base)
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -36,6 +36,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
 
     override fun onCreate() {
         super.onCreate()
+        Languages.tell(this)
         container = AppContainer(this, createEngine(), createUpdates(), createRandom())
         // After an update, stored games may have to be read anew.
         container.reviews.refresh()

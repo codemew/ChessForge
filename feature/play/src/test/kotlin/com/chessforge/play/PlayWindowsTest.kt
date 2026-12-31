@@ -38,7 +38,6 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 /** Games and exercises in every window. */
 abstract class PlayWindowsTest(window: Window) : WindowsTest(window) {
 
-    override val given = listOf("Ann", "Ben")
     override fun isLight(situation: String) = situation == "middlegame" || situation.startsWith("hint") || situation.startsWith("review")
 
     override fun isPictured(situation: String) =
