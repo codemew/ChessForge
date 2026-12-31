@@ -171,6 +171,23 @@ for the first time. All versions have their turn before one comes again, never t
 What the player hears says no more than what the player sees. He never talks over himself, fades out when somebody leaves the page, and has
 a switch of his own in the settings.
 
+**Hoot talks**, too: he reads his cards aloud in lessons, exercises, games and reviews, greets the player, tells his jokes and says how a game
+has ended. `Sounds.say` takes the words, a call before them and one after; `CardContent.aloud` decides what of a card is said.
+
+- **Where the voice comes from.** `PhoneReader` has the phone's own speech engine write each sentence into a file. It only takes voices that need
+  no internet, so nothing about a game leaves the phone, and it adds nothing to the size of the app. Without such a voice he hoots, and the
+  settings say where to get one. A speech engine in the app would sound the same on every phone, but the ones that were looked at take
+  about 63 MB for each language and are under the GPL.
+- **What makes it his.** `Throat` measures the pitch every 5 ms, cuts the voice into its periods and sets them down again closer together (PSOLA).
+  So he talks at 255 to 330 Hz, whoever lends him a voice, and his melody swings up to twice as far, while the vowels stay clear. Only 10 to 24%
+  come from playing it faster, which makes his head smaller. There are four of him; one hoots along with his own words.
+- **Can he be understood?** The four voices were made from a synthetic man's voice reading four of his cards, and a speech recogniser (Whisper, base.en)
+  wrote down what it heard. It got every sentence; the only words it mixed up were "locks" for "looks" and "in" for "and". Played faster alone,
+  the same voice became "a porn in the night" for "a pawn and a knight".
+- **The signs of chess.** `Aloud` turns "Nxd5+" into "knight takes D5, check" before anybody reads it.
+- **When not.** The table above holds for words as well. A card in a lesson that has the same title as the one before is read without it, and
+  whatever is new, or leaving the page, ends what he is saying.
+
 **What the opponent takes** used to be gone in a third of a second, often before the player had looked up from the button for playing on. `CaptureScene`
 in `:ui:board` now plays it out in a second and a half, on both boards, and nothing disappears in the first 0.7 seconds of it. There are five
 scenes. Which one is up to the player, or to the board:
@@ -726,7 +743,7 @@ scope and exit criteria.
 | Its words | Every kind of remark at every level of detail | No gaps or leftovers in sentences, no answer given away in the first step |
 | Storage | Real database under Robolectric | Round trip, damaged records, ordering, upgrades from every earlier version, forgetting |
 | Board | Real composable, with Android's own events for the pen | Touch, drag, mouse, pen, arrows of one's own, keyboard, screen reader |
-| Sounds | Android's own player, imitated; the files themselves | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks |
+| Sounds and voice | Android's own player, a lent voice and loudspeaker, imitated; the files themselves; a voice that is computed | Which sound for which move, button and answer, one at a time, silence on a silent phone, nothing given away, no clicks; pitch, melody, vowels and length of all four voices |
 | Every page | Six windows from a folded phone to a large tablet | Nothing outside the window, 48 dp targets, a name for every control, headings, a game with the keyboard alone |
 | Language | The whole app on a phone in another language | Texts, numbers and dates in English |
 | Layout | Real game, practice, lesson, training, laboratory and endgame screens in 23 windows, 63 situations, 2 text sizes, leaning and flat board | Whole board visible, no overlap, 48 dp targets, fold kept clear |

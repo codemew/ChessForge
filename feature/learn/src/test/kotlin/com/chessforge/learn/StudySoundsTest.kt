@@ -31,7 +31,10 @@ class StudySoundsTest {
     private val sounds = object : Sounds {
         override fun play(sound: Sound) { heard += sound }
         override fun call(call: Call) { said += call }
+        override fun say(words: String, before: Call?, after: Call?): Boolean = talks.also { if (it) spoken += words }
     }
+    private var talks = false
+    private val spoken = mutableListOf<String>()
     private var state by mutableStateOf<StudyState>(StudyState.Loading)
 
     private fun page(id: String, stage: Stage = Stage.Thinking(), kind: StudyKind = StudyKind.LESSON, isWanted: (Step) -> Boolean): StudyUi {
@@ -101,13 +104,31 @@ class StudySoundsTest {
     }
 
     @Test
+    fun `he reads a lesson aloud, and says the same title only once`() {
+        talks = true
+        show()
+        val steps = checkNotNull(academy.find("italian-game")).steps
+        val find = page("italian-game") { it is Step.Find }
+        val words = checkNotNull(find.step.words.takeIf { it.isNotEmpty() })
+        between(page("forks") { it is Step.Ask }, find)
+        assertThat(spoken.last()).endsWith(words)
+        assertThat(spoken.last().length).isGreaterThan(words.length)
+        val another = page("italian-game") { it is Step.Find && it != find.step && it.words.isNotEmpty() }
+        assertThat(steps).contains(another.step)
+        between(find, another)
+        assertThat(spoken.last()).isEqualTo(another.step.words)
+        // He was heard with words, and does not hoot besides.
+        assertThat(said).isEmpty()
+    }
+
+    @Test
     fun `an examination does not let on whether an answer was right`() {
         show()
         val task = page("lucena", kind = StudyKind.EXAMINATION) { it is Step.Find && !it.isGuided }
         for (outcome in Outcome.entries) {
             assertThat(between(task, task.copy(stage = Stage.Done(outcome)))).containsExactly(Sound.MARK)
             // Nor does the professor.
-            assertThat(said).isEmpty()
+            assertThat(said + spoken).isEmpty()
         }
     }
 

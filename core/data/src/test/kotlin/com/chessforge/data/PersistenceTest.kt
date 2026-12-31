@@ -2,6 +2,7 @@ package com.chessforge.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.room.Room
@@ -178,7 +179,8 @@ class PersistenceTest {
             captures = CaptureAnimation.DUEL,
             hapticFeedback = false,
             sounds = SoundMode.GAME,
-            hootsVoice = false,
+            hootsVoice = HootStyle.TINY,
+            talkingPace = TalkingPace.QUICK,
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
             coaching = Coaching.HINTS,
@@ -199,5 +201,24 @@ class PersistenceTest {
 
         store.edit { it[stringPreferencesKey("piece_style")] = "REMOVED_STYLE" }
         assertThat(repository.settings.first().pieceStyle).isEqualTo(Settings().pieceStyle)
+    }
+
+    /** Until 0.10.0 he only hooted, or not even that. */
+    @Test
+    fun `whoever wanted no sound from Hoot does not get words from him, and everybody else does`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.root.resolve("old.preferences_pb") }
+        val repository = SettingsRepository(store)
+        for ((wasHeard, style) in listOf(false to HootStyle.SILENT, true to Settings().hootsVoice)) {
+            store.edit { it.clear(); it[booleanPreferencesKey("hoots_voice")] = wasHeard }
+            assertThat(repository.settings.first().hootsVoice).isEqualTo(style)
+            // Any other change keeps that.
+            repository.update { it.copy(showCoordinates = false) }
+            assertThat(repository.settings.first().hootsVoice).isEqualTo(style)
+        }
+        repository.update { it.copy(hootsVoice = HootStyle.HOOTS) }
+        assertThat(repository.settings.first().hootsVoice).isEqualTo(HootStyle.HOOTS)
+        // A backup from then says it in the old way.
+        repository.restore("yes/no hoots_voice false")
+        assertThat(repository.settings.first().hootsVoice).isEqualTo(HootStyle.SILENT)
     }
 }

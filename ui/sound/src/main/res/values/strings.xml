@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the signs of chess are when somebody says them. -->
+<resources>
+    <string-array name="voice_pieces">
+        <item>king</item>
+        <item>queen</item>
+        <item>rook</item>
+        <item>bishop</item>
+        <item>knight</item>
+    </string-array>
+    <!-- A piece and a square: knight to F3 -->
+    <string name="voice_moves">%1$s to %2$s</string>
+    <string name="voice_takes">%1$s takes %2$s</string>
+    <!-- A move that gives check -->
+    <string name="voice_check">%1$s, check</string>
+    <string name="voice_checkmate">%1$s, checkmate</string>
+    <string name="voice_castles_short">castles kingside</string>
+    <string name="voice_castles_long">castles queenside</string>
+    <string name="voice_mate_in">mate in %1$d</string>
+    <string name="voice_plus">plus %1$s</string>
+    <string name="voice_minus">minus %1$s</string>
+    <string name="voice_white_won">White wins</string>
+    <string name="voice_black_won">Black wins</string>
+    <string name="voice_drawn">a draw</string>
+</resources>

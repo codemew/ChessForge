@@ -43,10 +43,12 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SpeechBubble
 import com.chessforge.design.digits
+import com.chessforge.design.sentences
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameResult
 import com.chessforge.knowledge.Trap
 import com.chessforge.learn.THEMES
+import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
 import com.chessforge.coach.R as PunR
@@ -72,8 +74,10 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                 if (ui.hasCoach && mode is GameMode.VersusComputer) {
                     val acts = resultActs(result.winner, mode.humanSide)
                     // After the fanfare, or whatever there is instead.
-                    HootsVoice("${ui.session.record.id} is over", acts, letters = 40, wait = if (isWon) 1_900 else 1_400)
-                    Hoot(acts, 148.dp)
+                    val words = sentences(statusText(ui.copy(viewedPly = null)), pun(ui, isWon))
+                    val sounds = LocalSounds.current
+                    HootsVoice("${ui.session.record.id} is over", acts, letters = 40, wait = if (isWon) 1_900 else 1_400) { words }
+                    Hoot(acts, 148.dp, isTalking = { sounds.isTalking })
                 } else ArtImage(resultArt(mode, result), 104.dp)
                 Text(
                     statusText(ui.copy(viewedPly = null)),
@@ -82,7 +86,7 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                     textAlign = TextAlign.Center,
                 )
                 Quiet(resultText(result), style = MaterialTheme.typography.bodyLarge)
-                if (ui.hasCoach) SaidByHoot(ui, isWon)
+                if (ui.hasCoach) SpeechBubble(pun(ui, isWon), maxLines = 3)
                 Numbers(ui)
                 val trap = ui.trap
                 val ambush = ui.ambush?.takeIf { it.hasSprung(ui.game.moves) && it.theme in THEMES }
@@ -109,13 +113,13 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
 
 /** The teacher's last word. The serious part comes with the review. */
 @Composable
-private fun SaidByHoot(ui: GameUiState, isWon: Boolean) {
+private fun pun(ui: GameUiState, isWon: Boolean): String {
     val list = when {
         isWon -> PunR.array.coach_pun_win
         ui.game.result?.winner == null -> PunR.array.coach_pun_draw
         else -> PunR.array.coach_pun_loss
     }
-    SpeechBubble(Puns(LocalResources.current).pick(list, ui.punSeed), maxLines = 3)
+    return Puns(LocalResources.current).pick(list, ui.punSeed)
 }
 
 /** Somebody who has just been caught is most willing to learn how it was done. */

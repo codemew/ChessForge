@@ -1,5 +1,8 @@
 package com.chessforge.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,10 +67,12 @@ import com.chessforge.data.BoardColors
 import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.CarvedStyle
 import com.chessforge.data.CoachDetail
+import com.chessforge.data.HootStyle
 import com.chessforge.data.Notation
 import com.chessforge.data.PieceStyle
 import com.chessforge.data.Settings
 import com.chessforge.data.SoundMode
+import com.chessforge.data.TalkingPace
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
@@ -80,6 +86,7 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
 import com.chessforge.game.Coaching
+import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOf
 import com.chessforge.sound.Sounding
@@ -350,6 +357,55 @@ private fun ColumnScope.Captures(settings: Settings, onChange: ((Settings) -> Se
     if (settings.captures != CaptureAnimation.QUICK) Quiet(stringResource(R.string.settings_captures_clock))
 }
 
+/** How Professor Hoot is heard. He says hello in every voice. */
+@Composable
+private fun HootStyles(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    val style = settings.hootsVoice
+    Part(R.string.settings_hoot)
+    Options(HootStyle.entries, style, { chosen -> onChange { it.copy(hootsVoice = chosen) } }, {
+        when (it) {
+            HootStyle.EXCITED -> R.string.settings_hoot_excited
+            HootStyle.HOOTING -> R.string.settings_hoot_hooting
+            HootStyle.TINY -> R.string.settings_hoot_tiny
+            HootStyle.WOBBLY -> R.string.settings_hoot_wobbly
+            HootStyle.HOOTS -> R.string.settings_hoot_hoots
+            HootStyle.SILENT -> R.string.settings_hoot_silent
+        }
+    })
+    val talks = style != HootStyle.HOOTS && style != HootStyle.SILENT
+    if (talks) {
+        Part(R.string.settings_hoot_pace)
+        Options(TalkingPace.entries, settings.talkingPace, { pace -> onChange { it.copy(talkingPace = pace) } }, {
+            when (it) {
+                TalkingPace.SLOW -> R.string.settings_hoot_slow
+                TalkingPace.USUAL -> R.string.settings_hoot_usual
+                TalkingPace.QUICK -> R.string.settings_hoot_quick
+            }
+        })
+        val sounds = LocalSounds.current
+        if (sounds.canTalk) Quiet(stringResource(R.string.settings_hoot_detail)) else {
+            Quiet(stringResource(R.string.settings_hoot_no_voice))
+            val context = LocalContext.current
+            SecondaryButton(stringResource(R.string.settings_hoot_get_voice), { context.openVoices() })
+        }
+    }
+    val hello = stringResource(R.string.settings_hoot_hello)
+    val occasion = listOf(style, settings.talkingPace)
+    val heard = remember { Heard(occasion.hashCode()) }
+    HootsVoice(occasion, if (style == HootStyle.SILENT) emptyList() else listOf(Mood.WAVING), wait = 300, heard = heard) { hello.takeIf { talks } }
+}
+
+/** Where Android keeps the voices of the phone. Not every phone has such a page. */
+private fun Context.openVoices() {
+    for (page in listOf("com.android.settings.TTS_SETTINGS", android.provider.Settings.ACTION_SETTINGS)) {
+        try {
+            return startActivity(Intent(page))
+        } catch (_: ActivityNotFoundException) {
+            continue
+        }
+    }
+}
+
 /** What is chosen is heard at once. */
 @Composable
 private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_sounds, Art.TRUMPET) {
@@ -373,9 +429,7 @@ private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) 
     }
     Quiet(stringResource(detail))
     if (mode == SoundMode.ALL) {
-        Toggle(R.string.settings_sounds_hoot, settings.hootsVoice) { on -> onChange { it.copy(hootsVoice = on) } }
-        val heard = remember { Heard(settings.hootsVoice.hashCode()) }
-        HootsVoice(settings.hootsVoice, if (settings.hootsVoice) listOf(Mood.WAVING) else emptyList(), heard = heard)
+        HootStyles(settings, onChange)
     }
     if (mode != SoundMode.OFF) Quiet(stringResource(if (isPhoneHushed()) R.string.settings_sounds_hushed else R.string.settings_sounds_volume))
     SoundOf(mode, if (mode == SoundMode.ALL) Sound.START else Sound.MOVE, wait = 300)

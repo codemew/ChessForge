@@ -39,6 +39,9 @@ internal fun Mood.call(letters: Int): Call? = when (this) {
     Mood.ASLEEP -> Call.ASLEEP
 }
 
+/** With these he begins to talk at once. A laugh belongs at the end. */
+private val PLAIN = setOf(Mood.SPEAKING, Mood.LAUGHING, Mood.WATCHING)
+
 /** Milliseconds from the beginning of one call to that of the next, at least. */
 private const val BETWEEN_CALLS = 1_000L
 
@@ -54,15 +57,26 @@ fun rememberHeard(): Heard = rememberSaveable(saver = Saver({ listOfNotNull(it.l
  * @param occasion null if he has nothing to say.
  * @param acts as given to [Hoot]. If he thinks better of it before he opens his beak, that is what is heard.
  * @param letters how much he explains.
+ * @param words what he says, asked when he begins. Null if he only hoots, as he also does where the player wants no words or the phone has no voice.
  * @param isBrief of what follows his first mood only strong feelings are heard.
  * @param isSerious he may smile at his own joke, but nobody should be laughed at who has just made a mistake.
  * @param wait milliseconds until he begins.
  */
 @Composable
-fun HootsVoice(occasion: Any?, acts: List<Mood>, letters: Int = 0, isBrief: Boolean = false, isSerious: Boolean = false, wait: Long = 500, heard: Heard = rememberHeard()) {
+fun HootsVoice(
+    occasion: Any?,
+    acts: List<Mood>,
+    letters: Int = 0,
+    isBrief: Boolean = false,
+    isSerious: Boolean = false,
+    wait: Long = 500,
+    heard: Heard = rememberHeard(),
+    words: () -> String? = { null },
+) {
     val sounds = LocalSounds.current
     val isCalm = isCalm()
     val shown by rememberUpdatedState(acts)
+    val said by rememberUpdatedState(words)
     LaunchedEffect(occasion) {
         // After a silence even the same thing is news.
         val now = occasion?.hashCode()
@@ -72,6 +86,9 @@ fun HootsVoice(occasion: Any?, acts: List<Mood>, letters: Int = 0, isBrief: Bool
         var act = 0
         var passed = wait
         delay(wait)
+        // A feeling comes before the words, and a joke is laughed at when it has been told.
+        val talks = said()?.let { sounds.say(it, before = shown.firstOrNull()?.takeIf { mood -> mood !in PLAIN }?.call(letters), after = Call.LAUGHING.takeIf { Mood.LAUGHING in shown && !isSerious }) } == true
+        if (talks) return@LaunchedEffect
         while (true) {
             val mood = shown.getOrNull(act) ?: break
             val isKept = act > 0 && isBrief && !mood.isStrong || isSerious && mood == Mood.LAUGHING
@@ -86,3 +103,9 @@ fun HootsVoice(occasion: Any?, acts: List<Mood>, letters: Int = 0, isBrief: Bool
     }
     DisposableEffect(sounds) { onDispose(sounds::hush) }
 }
+
+/** All [parts] there are as one text to be said, each a sentence of its own. */
+fun sentences(vararg parts: String?): String = parts.filterNotNull().filter { it.isNotBlank() }.joinToString(" ") { if (it.last() in ENDS) it else "$it." }
+
+/** With one of these a sentence is over. */
+private const val ENDS = ".!?…:"

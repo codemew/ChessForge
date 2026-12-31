@@ -72,6 +72,8 @@ import com.chessforge.design.forge
 import com.chessforge.design.isCalm
 import com.chessforge.design.rememberHeard
 import com.chessforge.design.rememberSpeech
+import com.chessforge.design.sentences
+import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOf
 import com.chessforge.sound.Sounding
@@ -120,6 +122,17 @@ class CardContent(
 ) {
     /** A joke is laughed at, once. */
     val acts: List<Mood> = (acts ?: meaning.acts).let { if (pun == null || Mood.LAUGHING in it) it else listOf(it.first(), Mood.LAUGHING) + it.last() }
+
+    /**
+     * What the professor says aloud, sentence by sentence, or null if this is not worth words.
+     *
+     * @param known the title of the card before. In a lesson many have the same, and nobody wants to hear it again.
+     */
+    fun aloud(known: String?): String? {
+        if (isAside) return title
+        if (text.isEmpty()) return null
+        return sentences(title.takeIf { it != known }, text, next, pun)
+    }
 
     constructor(
         remark: Remark,
@@ -174,6 +187,7 @@ private const val WHEN_TAPPED = 150L
 fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard(), after: Long = 0) {
     SoundOf(card?.beat to card?.sound, card?.sound, AFTER_THE_MOVE + after)
     val said = card?.takeIf { it.isHeard && it.art == null }
+    val title = remember { arrayOfNulls<String>(1) }
     HootsVoice(
         occasion = said?.let { if (it.isAside) listOf(it.beat) else listOf(it.title, it.text, it.next, it.beat) },
         acts = said?.acts.orEmpty(),
@@ -182,6 +196,7 @@ fun SoundOfCard(card: CardContent?, heard: Heard = rememberHeard(), after: Long 
         isSerious = said?.sound == Sound.WRONG || said?.sound == Sound.CAREFUL,
         wait = if (said?.acts?.first() == Mood.LAUGHING) WHEN_TAPPED else after + if (said?.sound != null) AFTER_THE_SOUND else ON_HIS_OWN,
         heard = heard,
+        words = { said?.aloud(title[0]).also { title[0] = said?.title } },
     )
 }
 
@@ -231,6 +246,7 @@ fun CoachCard(content: CardContent, modifier: Modifier = Modifier) = BoxWithCons
 
 @Composable
 private fun Professor(content: CardContent, size: Dp, speech: Speech) {
+    val sounds = LocalSounds.current
     val poke = content.onPoke
     Hoot(
         content.acts,
@@ -239,7 +255,7 @@ private fun Professor(content: CardContent, size: Dp, speech: Speech) {
             .padding(top = 6.dp, bottom = 2.dp)
             .then(if (poke == null) Modifier else Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = poke.first, role = Role.Button, onClick = poke.second).semantics { contentDescription = poke.first }),
         beat = listOf(content.title, content.text, content.beat),
-        isTalking = { !speech.isOver },
+        isTalking = { !speech.isOver || sounds.isTalking },
     )
 }
 

@@ -20,8 +20,21 @@ fun interface Sounds {
     /** Lets Professor Hoot say something. He never talks over himself: what he is saying ends there. */
     fun call(call: Call) = Unit
 
+    /**
+     * Lets him talk: a call [before], then the [words], and another call [after] them.
+     *
+     * @return false if he only hoots, which is then up to whoever asks.
+     */
+    fun say(words: String, before: Call? = null, after: Call? = null): Boolean = false
+
     /** He says no more. */
     fun hush() = Unit
+
+    /** Whether he is saying words at the moment. */
+    val isTalking: Boolean get() = false
+
+    /** Whether the phone has a voice to talk with, as far as is known. */
+    val canTalk: Boolean get() = true
 }
 
 /** Silent, unless there is somebody to play. */
