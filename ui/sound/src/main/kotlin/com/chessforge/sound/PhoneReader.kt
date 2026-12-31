@@ -17,10 +17,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Reads words aloud in an ordinary voice. */
-internal fun interface Reader {
+internal interface Reader {
+    /** Wakes the reader up, which can take seconds. Returns false if the phone has no voice for him. */
+    suspend fun prepare(): Boolean
+
     /**
      * @param rate how fast, compared with the usual.
-     * @return null if there is nobody who can read.
+     * @return null if that did not work out this time.
      */
     suspend fun read(words: String, rate: Float): Recording?
 }
@@ -35,9 +38,11 @@ internal class PhoneReader(private val context: Context) : Reader {
     private val waiting = mutableMapOf<String, CompletableDeferred<Boolean>>()
     private var speech: TextToSpeech? = null
 
+    override suspend fun prepare(): Boolean = turn.withLock { withTimeoutOrNull(WAKING_MILLIS) { speech() } != null }
+
     override suspend fun read(words: String, rate: Float): Recording? = turn.withLock {
-        withTimeoutOrNull(PATIENCE_MILLIS) {
-            val speech = speech() ?: return@withTimeoutOrNull null
+        val speech = speech ?: return@withLock null
+        withTimeoutOrNull(READING_MILLIS) {
             val name = "words ${numbers.incrementAndGet()}"
             val file = File(context.cacheDir, "hoot.wav")
             val done = CompletableDeferred<Boolean>()
@@ -82,7 +87,8 @@ internal class PhoneReader(private val context: Context) : Reader {
     }
 
     internal companion object {
-        private const val PATIENCE_MILLIS = 8_000L
+        private const val WAKING_MILLIS = 20_000L
+        private const val READING_MILLIS = 8_000L
 
         /** British if possible, a man's if it is known which are, and the best of those. */
         fun best(voices: Collection<Voice>): Voice? = voices

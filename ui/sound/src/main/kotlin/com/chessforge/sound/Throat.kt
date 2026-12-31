@@ -166,7 +166,11 @@ private fun periods(spoken: Recording, melody: Melody): List<Int> {
         val period = (if (isVoiced) spoken.rate / melody.pitchAt(second) else spoken.rate * HISS).roundToInt()
         at += period
         if (at >= samples.size) return marks
-        if (isVoiced) at = (max(0, at - period / 4)..min(samples.lastIndex, at + period / 4)).maxBy { abs(samples[it]) }
+        if (isVoiced) {
+            var loudest = max(0, at - period / 4)
+            for (place in loudest..min(samples.lastIndex, at + period / 4)) if (abs(samples[place]) > abs(samples[loudest])) loudest = place
+            at = loudest
+        }
         if (at <= marks.last()) at = marks.last() + period
         if (at >= samples.size) return marks
         marks += at
@@ -196,9 +200,14 @@ private fun FloatArray.stretched(faster: Float) = FloatArray((size / faster).toI
 
 /** As loud as his calls, however loud the phone's voice is, and without a crack where it would be too loud. */
 private fun FloatArray.evened(): FloatArray {
-    val heard = filter { abs(it) > 0.01f }
-    if (heard.isEmpty()) return this
-    val gain = LOUDNESS / sqrt(heard.fold(0f) { sum, it -> sum + it * it } / heard.size)
+    var sum = 0f
+    var count = 0
+    for (sample in this) if (abs(sample) > 0.01f) {
+        sum += sample * sample
+        count++
+    }
+    if (count == 0) return this
+    val gain = LOUDNESS / sqrt(sum / count)
     return FloatArray(size) { tanh(this[it] * gain) }
 }
 

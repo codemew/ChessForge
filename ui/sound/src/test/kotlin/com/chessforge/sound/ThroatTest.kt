@@ -114,6 +114,7 @@ class ThroatTest {
         Throat.HOOTING.say(words)
         val began = System.nanoTime()
         Throat.HOOTING.say(words)
-        assertThat((System.nanoTime() - began) / 1e6).isLessThan(5_000.0)
+        val took = (System.nanoTime() - began) / 1e6
+        assertThat(took).isLessThan(5_000.0)
     }
 }

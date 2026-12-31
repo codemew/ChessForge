@@ -11,6 +11,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.time.Duration
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -20,12 +21,14 @@ import kotlin.random.Random
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowSystemClock
 
 /** Professor Hoot with words, on a phone whose voice and loudspeaker belong to the test. */
 @RunWith(RobolectricTestRunner::class)
@@ -42,6 +45,8 @@ class TalkTest {
     /** What the phone was asked to read, and how fast. */
     private val read = Collections.synchronizedList(mutableListOf<Pair<String, Float>>())
     private var hasVoice = true
+    private var canRead = true
+    private var readingMillis = 0L
 
     /** What has been heard to its end, or was broken off. */
     private val ended = Collections.synchronizedList(mutableListOf<String>())
@@ -51,9 +56,13 @@ class TalkTest {
     fun lendVoice() {
         phone.ringerMode = AudioManager.RINGER_MODE_NORMAL
         player.mouth = Mouth(
-            reader = { words, rate ->
-                read += words to rate
-                if (hasVoice) Recording(FloatArray(8_000) { 0.3f * sin(2 * PI.toFloat() * 120 * it / 16_000) }, 16_000) else null
+            reader = object : Reader {
+                override suspend fun prepare() = hasVoice
+                override suspend fun read(words: String, rate: Float): Recording? {
+                    read += words to rate
+                    delay(readingMillis)
+                    return if (canRead) Recording(FloatArray(8_000) { 0.3f * sin(2 * PI.toFloat() * 120 * it / 16_000) }, 16_000) else null
+                }
             },
             loudspeaker = {
                 val end = CompletableDeferred<Unit>().also { playing = it }
@@ -147,6 +156,25 @@ class TalkTest {
         assertThat(player.say("Hello.")).isTrue()
         hearSentence()
         waitFor("news") { player.canTalk }
+    }
+
+    /** A phone may be busy. That is no reason to say that it has no voice. */
+    @Test
+    fun `what would come too late is not said, and he hoots instead`() {
+        canRead = false
+        assertThat(player.say("Hello.")).isTrue()
+        waitFor("hoot") { hooted(Call.SAYING) == 1 }
+        assertThat(player.canTalk).isTrue()
+        canRead = true
+        readingMillis = 300
+        player.say("Good evening.")
+        // While the phone reads, time goes by on its clock.
+        shadowOf(Looper.getMainLooper()).idle()
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(6))
+        waitFor("hoot") { hooted(Call.SAYING) == 2 }
+        assertThat(ended).isEmpty()
+        assertThat(player.canTalk).isTrue()
+        assertThat(player.isTalking).isFalse()
     }
 
     @Test

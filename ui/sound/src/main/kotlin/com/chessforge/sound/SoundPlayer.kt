@@ -84,6 +84,11 @@ class SoundPlayer(
     /** Reads the sounds, so that the first one does not come late. Hoot's calls are read when they are wanted, as nobody hears all of them. */
     fun prepare() {
         scope.launch(stage) { Sound.entries.forEach(::read) }
+        scope.launch(Dispatchers.Main) {
+            // The first page comes first. By then it is also known whether he may talk.
+            delay(WAKING_MILLIS)
+            if (throat() != null && speaks()) mouth.prepare()
+        }
     }
 
     override fun play(sound: Sound) {
@@ -130,17 +135,19 @@ class SoundPlayer(
         hush()
         val hoot = before?.let(::hoot)
         val pace = pace()
+        val asked = SystemClock.elapsedRealtime()
         talk = scope.launch(Dispatchers.Main) {
             try {
-                val begins = SystemClock.elapsedRealtime() + (hoot?.let(::lasting) ?: 0)
-                val hasTalked = mouth.say(aloud.of(words), throat, pace) {
+                canTalk = mouth.prepare()
+                if (!canTalk) failedAt = SystemClock.elapsedRealtime()
+                val hasTalked = canTalk && mouth.say(aloud.of(words), throat, pace) {
                     withContext(Dispatchers.Main) {
-                        delay(begins - SystemClock.elapsedRealtime())
-                        isTalking = true
+                        delay(asked + (hoot?.let(::lasting) ?: 0) - SystemClock.elapsedRealtime())
+                        // Much later nobody knows any more what he is talking about.
+                        isTalking = SystemClock.elapsedRealtime() - asked < LATEST_MILLIS
+                        isTalking
                     }
                 }
-                canTalk = hasTalked
-                if (!hasTalked) failedAt = SystemClock.elapsedRealtime()
                 // Without words he can still hoot, if he has not yet.
                 (if (hasTalked) after else Call.SAYING.takeIf { before == null })?.let(::hoot)
             } finally {
@@ -218,6 +225,8 @@ class SoundPlayer(
     private companion object {
         const val MOST_AT_ONCE = 5
         const val TRY_AGAIN_MILLIS = 60_000L
+        const val LATEST_MILLIS = 5_000L
+        const val WAKING_MILLIS = 400L
         val PITCHES = floatArrayOf(1f, 1.03f, 0.975f, 1.015f, 0.96f)
     }
 }
