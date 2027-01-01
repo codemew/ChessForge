@@ -6,6 +6,8 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Looper
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -137,17 +139,27 @@ class SoundsInAppTest {
         button("All").performClick()
         waitForSound(R.raw.sound_start)
         // He says hello as soon as he may.
-        button("Silent").performClick()
-        waitFor("him to be silent") { settings.hootsVoice == HootStyle.SILENT }
-        button("Only hoots").performClick()
-        waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
+        val voice = compose.onNode(hasText("Professor Hoot’s voice") and isToggleable()).performScrollTo()
+        voice.assertIsOn().performClick()
+        waitFor("him to be silent") { !settings.hootsVoice }
+        voice.assertIsOff().performClick()
+        waitFor("him again") { settings.hootsVoice }
+        // Words or hoots, with one touch and back. The voice that was chosen stays.
+        val words = compose.onNodeWithContentDescription("Hoots or words").performScrollTo()
         button("Tiny owl").performClick()
-        waitFor("a tiny owl") { settings.hootsVoice == HootStyle.TINY }
+        waitFor("a tiny owl") { settings.hootStyle == HootStyle.TINY }
+        words.performScrollTo().performClick()
+        waitFor("no more words") { !settings.hootTalks }
+        waitForText("He hoots what he feels. What he means is on his cards.")
+        waitFor("him to say hello") { HELLO.any { file -> played("voices") { finishReading(file); wasResourcePlayed(file) } } }
+        picture("settings, hoots")
+        words.performClick()
+        waitFor("words") { settings.hootTalks && settings.hootStyle == HootStyle.TINY }
         button("Quickly").performClick()
         waitFor("a quick one") { settings.talkingPace == TalkingPace.QUICK }
         // This phone has no voice to lend him, and he says so.
         waitForText("Voices on this phone")
-        compose.onNodeWithText("Voices on this phone").performScrollTo()
+        words.performScrollTo()
         picture("settings, voices")
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSound(R.raw.sound_back)

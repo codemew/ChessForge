@@ -85,6 +85,7 @@ import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
 import com.chessforge.design.SecondaryButton
 import com.chessforge.design.SectionCard
+import com.chessforge.design.SlideSwitch
 import com.chessforge.game.Coaching
 import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
@@ -357,42 +358,47 @@ private fun ColumnScope.Captures(settings: Settings, onChange: ((Settings) -> Se
     if (settings.captures != CaptureAnimation.QUICK) Quiet(stringResource(R.string.settings_captures_clock))
 }
 
-/** How Professor Hoot is heard. He says hello in every voice. */
+/** Whether Professor Hoot is heard, with words or without, and in which voice. He says hello in the one that is chosen. */
 @Composable
-private fun HootStyles(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
-    val style = settings.hootsVoice
-    Part(R.string.settings_hoot)
-    Options(HootStyle.entries, style, { chosen -> onChange { it.copy(hootsVoice = chosen) } }, {
+private fun HootSection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    val talks = settings.hootTalks
+    Toggle(R.string.settings_sounds_hoot, settings.hootsVoice) { on -> onChange { it.copy(hootsVoice = on) } }
+    if (settings.hootsVoice) {
+        val (hoots, words) = stringResource(R.string.settings_hoot_hoots) to stringResource(R.string.settings_hoot_talks)
+        SlideSwitch(hoots, words, talks, { on -> onChange { it.copy(hootTalks = on) } }, stringResource(R.string.settings_hoot_way), if (talks) words else hoots, half = 104.dp)
+        if (talks) Voices(settings, onChange) else Quiet(stringResource(R.string.settings_hoot_hoots_detail))
+    }
+    val hello = stringResource(R.string.settings_hoot_hello)
+    val occasion = listOf(settings.hootsVoice, talks, settings.hootStyle, settings.talkingPace)
+    val heard = remember { Heard(occasion.hashCode()) }
+    HootsVoice(occasion, if (settings.hootsVoice) listOf(Mood.WAVING) else emptyList(), wait = 300, heard = heard) { hello.takeIf { talks } }
+}
+
+@Composable
+private fun Voices(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    val sounds = LocalSounds.current
+    if (sounds.canTalk) Quiet(stringResource(R.string.settings_hoot_talks_detail)) else {
+        Quiet(stringResource(R.string.settings_hoot_no_voice))
+        val context = LocalContext.current
+        SecondaryButton(stringResource(R.string.settings_hoot_get_voice), { context.openVoices() })
+    }
+    Part(R.string.settings_hoot_style)
+    Options(HootStyle.entries, settings.hootStyle, { style -> onChange { it.copy(hootStyle = style) } }, {
         when (it) {
             HootStyle.EXCITED -> R.string.settings_hoot_excited
             HootStyle.HOOTING -> R.string.settings_hoot_hooting
             HootStyle.TINY -> R.string.settings_hoot_tiny
             HootStyle.WOBBLY -> R.string.settings_hoot_wobbly
-            HootStyle.HOOTS -> R.string.settings_hoot_hoots
-            HootStyle.SILENT -> R.string.settings_hoot_silent
         }
     })
-    val talks = style != HootStyle.HOOTS && style != HootStyle.SILENT
-    if (talks) {
-        Part(R.string.settings_hoot_pace)
-        Options(TalkingPace.entries, settings.talkingPace, { pace -> onChange { it.copy(talkingPace = pace) } }, {
-            when (it) {
-                TalkingPace.SLOW -> R.string.settings_hoot_slow
-                TalkingPace.USUAL -> R.string.settings_hoot_usual
-                TalkingPace.QUICK -> R.string.settings_hoot_quick
-            }
-        })
-        val sounds = LocalSounds.current
-        if (sounds.canTalk) Quiet(stringResource(R.string.settings_hoot_detail)) else {
-            Quiet(stringResource(R.string.settings_hoot_no_voice))
-            val context = LocalContext.current
-            SecondaryButton(stringResource(R.string.settings_hoot_get_voice), { context.openVoices() })
+    Part(R.string.settings_hoot_pace)
+    Options(TalkingPace.entries, settings.talkingPace, { pace -> onChange { it.copy(talkingPace = pace) } }, {
+        when (it) {
+            TalkingPace.SLOW -> R.string.settings_hoot_slow
+            TalkingPace.USUAL -> R.string.settings_hoot_usual
+            TalkingPace.QUICK -> R.string.settings_hoot_quick
         }
-    }
-    val hello = stringResource(R.string.settings_hoot_hello)
-    val occasion = listOf(style, settings.talkingPace)
-    val heard = remember { Heard(occasion.hashCode()) }
-    HootsVoice(occasion, if (style == HootStyle.SILENT) emptyList() else listOf(Mood.WAVING), wait = 300, heard = heard) { hello.takeIf { talks } }
+    })
 }
 
 /** Where Android keeps the voices of the phone. Not every phone has such a page. */
@@ -428,9 +434,7 @@ private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) 
         SoundMode.OFF -> R.string.settings_sounds_off_detail
     }
     Quiet(stringResource(detail))
-    if (mode == SoundMode.ALL) {
-        HootStyles(settings, onChange)
-    }
+    if (mode == SoundMode.ALL) HootSection(settings, onChange)
     if (mode != SoundMode.OFF) Quiet(stringResource(if (isPhoneHushed()) R.string.settings_sounds_hushed else R.string.settings_sounds_volume))
     SoundOf(mode, if (mode == SoundMode.ALL) Sound.START else Sound.MOVE, wait = 300)
 }

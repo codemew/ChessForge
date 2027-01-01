@@ -28,6 +28,7 @@ import com.chessforge.board.LocalBoardTilt
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.coach.LocalCoachDetail
 import com.chessforge.data.Settings
+import com.chessforge.data.SoundMode
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.design.Gaze
@@ -36,6 +37,8 @@ import com.chessforge.settings.toBoardStyle
 import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toDetail
 import com.chessforge.settings.toMoveNotation
+import com.chessforge.sound.LocalTalking
+import com.chessforge.sound.Talking
 import com.chessforge.sound.WithSounds
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -118,6 +121,9 @@ class MainActivity : ComponentActivity() {
             LocalMoveNotation provides settings.toMoveNotation(),
             LocalCoachDetail provides settings.coachDetail.toDetail(strength),
             LocalGaze provides remember { Gaze() },
+            LocalTalking provides remember(settings.sounds, settings.hootsVoice, settings.hootTalks) {
+                if (settings.sounds != SoundMode.ALL || !settings.hootsVoice) null else Talking(settings.hootTalks) { talks -> container.change { it.copy(hootTalks = talks) } }
+            },
         ) {
             ChessForgeTheme(dark, settings.textScale, settings.appColors.toColorTheme()) { WithSounds(container.sounds) { ChessForgeApp(container, this) } }
         }

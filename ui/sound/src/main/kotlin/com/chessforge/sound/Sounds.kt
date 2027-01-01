@@ -3,6 +3,7 @@ package com.chessforge.sound
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,12 @@ fun interface Sounds {
     /** Whether the phone has a voice to talk with, as far as is known. */
     val canTalk: Boolean get() = true
 }
+
+/** Whether Professor Hoot talks or only hoots, and how a page changes that. */
+class Talking(val isOn: Boolean, val change: (Boolean) -> Unit)
+
+/** Null where he is not heard at all. */
+val LocalTalking = compositionLocalOf<Talking?> { null }
 
 /** Silent, unless there is somebody to play. */
 val LocalSounds = staticCompositionLocalOf { Sounds {} }

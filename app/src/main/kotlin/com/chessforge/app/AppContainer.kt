@@ -224,14 +224,13 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
         context,
         scope,
         random,
-        speaks = { heard.value.run { sounds == SoundMode.ALL && hootsVoice != HootStyle.SILENT } },
+        speaks = { heard.value.run { sounds == SoundMode.ALL && hootsVoice } },
         throat = {
-            when (heard.value.hootsVoice) {
+            if (!heard.value.hootTalks) null else when (heard.value.hootStyle) {
                 HootStyle.EXCITED -> Throat.EXCITED
                 HootStyle.HOOTING -> Throat.HOOTING
                 HootStyle.TINY -> Throat.TINY
                 HootStyle.WOBBLY -> Throat.WOBBLY
-                HootStyle.HOOTS, HootStyle.SILENT -> null
             }
         },
         pace = {
