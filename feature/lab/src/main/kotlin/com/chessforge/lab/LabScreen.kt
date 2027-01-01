@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.chessforge.analysis.MoveReview
 import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.Chessboard
@@ -68,6 +69,9 @@ import com.chessforge.study.R as StudyR
 interface LabActions {
     fun play(move: Move)
     fun follow(line: EngineLine)
+
+    /** Shows what Stockfish would have played instead. */
+    fun showBetter(review: MoveReview)
     fun goTo(path: List<Move>)
     fun back()
     fun forward()
@@ -223,7 +227,9 @@ private fun Panels(ui: LabUi, actions: LabActions, hasTeacher: Boolean, modifier
             for ((panel, label) in PANELS) Pill(stringResource(label), panel == ui.panel, { actions.show(panel) }, Modifier.weight(1f))
         }
         // The opening is explained in words of its own, and the moves need their room more than he does.
-        if (hasTeacher && ui.panel != LabPanel.OPENING && height >= 300.dp) Company(ui, if (height >= 360.dp) 96.dp else 72.dp)
+        // On a phone two boards side by side need it as well.
+        val isCrowded = ui.panel == LabPanel.OPENING || ui.panel == LabPanel.ENGINE && ui.engine.isOn && height < 460.dp
+        if (hasTeacher && !isCrowded && height >= 300.dp) Company(ui, if (height >= 360.dp) 96.dp else 72.dp)
         val room = Modifier.fillMaxWidth().weight(1f)
         when (ui.panel) {
             LabPanel.MOVES -> MovesPanel(ui, actions, room)

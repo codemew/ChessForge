@@ -2,18 +2,23 @@ package com.chessforge.engine
 
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.Piece
+import com.chessforge.chess.PieceType
 import com.chessforge.chess.Position
+import com.chessforge.chess.Side
+import com.chessforge.chess.Square
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import kotlin.random.Random
+import kotlin.time.measureTime
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
-import kotlin.random.Random
-import kotlin.time.measureTime
 
 /** Runs the vendored Stockfish, compiled for this machine by `:engine:native:buildHostEngine`. */
 class StockfishIntegrationTest {
@@ -48,6 +53,28 @@ class StockfishIntegrationTest {
         assertThat(result.lines.map { it.move }).containsNoDuplicates()
         assertThat(result.lines.map { it.score }).isInOrder(Comparator.reverseOrder<Score>())
         assertThat(result.lines.first().move).isEqualTo(result.bestMove)
+    }
+
+    @Test
+    fun `answers about everything that can be set up on a board`() {
+        val crowded = listOf(
+            "qqqqkqqq/nnbbrr2/8/8/8/8/NNBBRR2/QQQQKQQQ w - - 0 1", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+            "4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1", "4k3/8/8/8/8/NNNNNNNN/8/NN2K3 w - - 0 1",
+        ).map(Fen::parse)
+        val random = Random(4)
+        val scattered = generateSequence {
+            val squares = Square.all.shuffled(random)
+            val pieces = listOf(Piece.WHITE_KING, Piece.BLACK_KING) + List(random.nextInt(4, 34)) { Piece.entries.random(random) }.filter { it.type != PieceType.KING }
+            Fen.compose(squares.zip(pieces).toMap(), Side.entries.random(random))
+        }.filter { it.legalMoves.isNotEmpty() }.take(60)
+        for (position in crowded + scattered) {
+            assertThat(Fen.faultOf(position.pieces, position.sideToMove)).isNull()
+            val lines = runBlocking { engine.search(SearchRequest(position, emptyList(), SearchLimits(depth = 4), lines = 3)) }.lines
+            assertWithMessage(position.fen).that(lines).isNotEmpty()
+        }
+        // And this is why there are rules: with a ninth pawn it does not answer, it ends.
+        val impossible = Fen.parse("4k3/8/8/8/8/P7/PPPPPPPP/4K3 w - - 0 1")
+        assertThrows(EngineException::class.java) { runBlocking { engine.search(SearchRequest(impossible, emptyList(), SearchLimits(depth = 4))) } }
     }
 
     @Test

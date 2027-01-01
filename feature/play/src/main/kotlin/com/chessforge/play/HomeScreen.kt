@@ -84,6 +84,9 @@ interface HomeActions {
 
     /** What is known about the player, and the games waiting to be gone over. */
     fun showProgress()
+
+    /** Opens the page on which pieces can be put anywhere, to ask Stockfish about them. */
+    fun setUp()
 }
 
 private enum class View(val label: Int, val art: Art) {
@@ -233,6 +236,13 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         stringResource(R.string.play_home_two),
         stringResource(R.string.play_home_two_detail),
         { actions.playFriend(null) },
+    )
+    ActionCard(
+        Art.FISH,
+        stringResource(R.string.play_home_ask_kind),
+        stringResource(R.string.play_set_up),
+        stringResource(R.string.play_home_ask_detail),
+        actions::setUp,
     )
     // Known a moment later than the rest, so it stands where nothing has to make room for it.
     state.lesson?.let { next ->

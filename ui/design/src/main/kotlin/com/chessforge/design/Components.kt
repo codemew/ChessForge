@@ -544,8 +544,8 @@ fun Stat(art: Art, value: String, label: String, modifier: Modifier = Modifier) 
 
 /** Text in a quieter voice. */
 @Composable
-fun Quiet(words: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyMedium, maxLines: Int = Int.MAX_VALUE) =
-    Text(words, modifier, MaterialTheme.colorScheme.onSurfaceVariant, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+fun Quiet(words: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyMedium, maxLines: Int = Int.MAX_VALUE, textAlign: TextAlign? = null) =
+    Text(words, modifier, MaterialTheme.colorScheme.onSurfaceVariant, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
 
 /** A small thing to press inside a card. */
 @Composable

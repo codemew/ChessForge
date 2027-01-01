@@ -83,7 +83,7 @@ object PgnReader {
             }
             if (at >= text.length && tags.isEmpty()) return null
             val fen = tags["FEN"]
-            val start = if (fen == null) Position.START else Fen.parseOrNull(fen)
+            val start = if (fen == null) Position.START else Fen.parseOrNull(fen)?.takeUnless { Fen.hasTooMany(it.pieces.values) }
             val root = Node(null, null, start ?: Position.START)
             var problem = if (start == null) PgnProblem(null, fen.orEmpty()) else null
             var result = tags["Result"]?.takeIf { it in RESULTS } ?: "*"

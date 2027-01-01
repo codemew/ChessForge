@@ -28,6 +28,7 @@
     <string name="play_ambush_avoided_theme">Something was waiting for the natural move: %1$s. Now win the game.</string>
     <string name="play_ambush_avoided_opening">The trap was set, and you did not touch it. Now win the game.</string>
     <string name="play_what_if">What if?</string>
+    <string name="play_set_up">Set up a position</string>
     <string name="play_write">Write in the journal</string>
     <!-- From the player's own journal. -->
     <string name="play_you_wrote">You wrote: “%1$s”</string>
@@ -234,6 +235,8 @@
         <item quantity="one">%d finished game hasn’t been looked at</item>
         <item quantity="other">%d finished games haven’t been looked at</item>
     </plurals>
+    <string name="play_home_ask_kind">Ask Stockfish</string>
+    <string name="play_home_ask_detail">Put the pieces where you like, say who moves, and see the best move</string>
     <string name="play_home_two_kind">Same device, two people</string>
     <string name="play_home_two">Play a friend</string>
     <string name="play_home_two_detail">With or without clocks. No hints, no engine.</string>

@@ -101,7 +101,8 @@ of the assessment. That people can tell the styles apart is not tested.
 - Seven questions to ask before a move; predicting the other side's answer; how sure are you? Four of the seven were missing at
   first: candidate moves, how an exchange ends, weak squares, and the piece that does nothing.
 - Five trainings in the head, and any game blindfold. Setting up a position from words came later than the others.
-- The laboratory: what if, any position, Stockfish on request, saved variations.
+- The laboratory: what if, any position, Stockfish on request, saved variations. Asking about a position in one step and moves side by
+  side with Stockfish's came later.
 - Openings: search, explanations, own results, a repertoire learned by heart, any line against the computer.
 - 16 endgames against Stockfish, 15 famous games to guess along with.
 - PGN from files, the clipboard and other apps; the decisions of a game once more.

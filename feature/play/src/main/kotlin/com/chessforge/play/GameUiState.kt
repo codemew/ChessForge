@@ -195,6 +195,9 @@ interface GameActions {
     /** Opens the laboratory with a copy of the game, at the move that is shown. */
     fun explore()
 
+    /** Opens the page on which pieces can be put anywhere, beginning with the position that is shown. */
+    fun setUp()
+
     /** Opens the journal for the position that is shown. */
     fun write()
 

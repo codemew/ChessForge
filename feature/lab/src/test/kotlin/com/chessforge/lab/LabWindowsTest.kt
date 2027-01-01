@@ -3,6 +3,7 @@ package com.chessforge.lab
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.chessforge.analysis.Advice
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.MoveReview
 import com.chessforge.chess.ENGINE_MARK
@@ -44,13 +45,14 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
     @Test
     fun `setting up a position fits`() {
         var start by mutableStateOf(Position.START)
-        visit(mapOf("laboratory, set up" to Position.START), { start = it }) { EditorScreen(start, {}, {}, {}, hinge = window.hinge) }
+        visit(mapOf("laboratory, set up" to Position.START), { start = it }) { EditorScreen(start, {}, {}, {}, {}, hinge = window.hinge) }
     }
 
     private object NoActions : LabActions {
         override fun write() = Unit
         override fun play(move: Move) = Unit
         override fun follow(line: EngineLine) = Unit
+        override fun showBetter(review: MoveReview) = Unit
         override fun goTo(path: List<Move>) = Unit
         override fun back() = Unit
         override fun forward() = Unit
@@ -94,11 +96,22 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
             val line = moves("d3 d6 O-O O-O Re1 a6", ui.position)
             val lines = listOf(EngineLine(Score.Centipawns(35), 18, line), EngineLine(Score.Centipawns(20), 18, moves("d4 exd4", ui.position)), EngineLine(Score.Centipawns(-4), 18, moves("O-O", ui.position)))
             val before = Evaluated.of(ui.position, lines)
-            fun review(san: String, score: Int) = moves(san, ui.position).single().let { move ->
-                val after = ui.position.play(move)
-                MoveReview.of(9, move, before, Evaluated.of(after, listOf(EngineLine(Score.Centipawns(-score), 18, listOf(after.legalMoves.first())))), null)
-            }
-            return ui.copy(engine = EngineUi(isOn = true, isWorking = true, lines = lines, ideas = listOf(review("d3", 35), review("d4", 20), review("b4", -160))))
+            return ui.copy(engine = EngineUi(isOn = true, isWorking = true, lines = lines, best = Advice(before, null, null), ideas = listOf(review(before, "d3 d6", 35), review(before, "d4 exd4", 20), review(before, "b4 Bxb4 cxb4 Nxb4", -160))))
+        }
+
+        private fun review(before: Evaluated, line: String, score: Int): MoveReview {
+            val moves = moves(line, before.position)
+            return MoveReview.of(9, moves.first(), before, Evaluated.of(before.position.play(moves.first()), listOf(EngineLine(Score.Centipawns(-score), 18, moves.drop(1)))), null)
+        }
+
+        /** Right after an idea was played. */
+        private fun compared(): LabUi {
+            val asked = engine()
+            val idea = asked.engine.ideas.last()
+            val path = game.take(8) + idea.move
+            val ui = asked.copy(tree = tree.add(game.take(8), idea.move), path = path)
+            val answer = idea.after
+            return ui.copy(engine = EngineUi(isOn = true, lines = answer.lines, best = Advice(answer, null, null), last = idea))
         }
 
         private fun opening(language: String): LabUi {
@@ -115,6 +128,7 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
             "laboratory, moves" to ui(own, LabPanel.MOVES),
             "laboratory, empty" to LabUi(MoveTree(Position.START)),
             "laboratory, engine" to engine(),
+            "laboratory, side by side" to compared(),
             "laboratory, not asked" to ui(game, LabPanel.ENGINE),
             "laboratory, opening" to opening(language),
         )

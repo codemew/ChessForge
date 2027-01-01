@@ -12,7 +12,7 @@ and every evaluation comes from Stockfish.
   <img src="docs/screenshots/academy.jpg" width="190" alt="The academy: the lesson you left, and nine courses from first steps to advanced play">
   <img src="docs/screenshots/result.jpg" width="190" alt="Professor Hoot throws his cap after a win">
   <img src="docs/screenshots/training.jpg" width="190" alt="Training: puzzles at your strength, questions to ask before a move, looking ahead">
-  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A copy of the game on the board, Professor Hoot looking on, and Stockfish's best moves">
+  <img src="docs/screenshots/laboratory.jpg" width="190" alt="What if? A move that was tried beside the one Stockfish prefers, on two small boards">
   <img src="docs/screenshots/look-back.jpg" width="190" alt="Looking back at a week: days, games and tasks, what went well and what cost most">
   <img src="docs/screenshots/journal.jpg" width="190" alt="The journal: a plan with its position, a mistake, a lesson, and what comes up again and again">
   <img src="docs/screenshots/tablet-landscape.jpg" width="560" alt="A hint on a tablet: a green arrow on the leaning board, the explanation beside it">
@@ -77,8 +77,9 @@ and every evaluation comes from Stockfish.
   other side will answer; and playing in your head, from setting up a position from words to solving one you are only told about.
   If you like, Hoot asks how sure you are before he tells you whether you were right.
 - **Endgames** to win or hold against Stockfish at full strength, and **famous games** that stop before their great moves.
-- **What if?** A laboratory in which variations grow beside a copy of your game, with Stockfish when you ask and Hoot looking on. Set up any
-  position, save your ideas, play on from there.
+- **Ask Stockfish** about any position: put the pieces where you like, say who moves, and see the best move with its reason.
+- **What if?** A laboratory in which variations grow beside a copy of your game. Your move and Stockfish's stand side by side on two boards
+  that go on in step. Hoot looks on. Save your ideas, or play on from there.
 - **Openings**: find any of 3,900 by name (in either language), code or moves, see why its moves are played, and learn your own repertoire by heart.
 - **Your games from elsewhere**: import PGN from a file, the clipboard or another app, review it, and make its decisions again.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.

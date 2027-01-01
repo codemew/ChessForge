@@ -109,4 +109,11 @@ class PgnReaderTest {
         val game = PgnReader.read("$shuffle *").single()
         assertThat(game.moves).hasSize(3_000)
     }
+
+    @Test
+    fun `a game with more pieces than there can be is not read`() {
+        val game = PgnReader.read("[FEN \"4k3/8/8/8/8/P7/PPPPPPPP/4K3 w - - 0 1\"]\n\n1. e4 *").single()
+        assertThat(game.problem).isNotNull()
+        assertThat(game.san()).isEmpty()
+    }
 }

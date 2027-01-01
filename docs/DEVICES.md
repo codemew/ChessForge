@@ -102,6 +102,7 @@ compare the battery for an hour with animations on and off.
 
 - [ ] Review ten games in a row. Is the device warm? Does it slow down?
 - [ ] Switch on battery saver: "What if?" stops thinking after a few seconds.
+- [ ] Set up a position and ask Stockfish: how long until the first answer, and can the two small boards be read?
 
 **Updates**
 
