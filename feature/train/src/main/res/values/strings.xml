@@ -125,7 +125,7 @@
     <string name="train_sparring_thinking">My move…</string>
     <!-- A move such as 3…Nf6 -->
     <string name="train_sparring_reply">I play %s</string>
-    <string name="train_sparring_reply_name">I play %1$s, the %2$s</string>
+    <string name="train_sparring_reply_name">I play %1$s: %2$s</string>
     <string name="train_sparring_dubious">It is not the best move, but you will meet it. See how it is answered.</string>
     <plurals name="train_sparring_new">
         <item quantity="one">This is new. There is one good answer. Play it.</item>
