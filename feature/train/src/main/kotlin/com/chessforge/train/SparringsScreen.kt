@@ -86,15 +86,19 @@ fun SparringsScreen(ui: SparringsUi?, onChoose: (Side) -> Unit, onOpen: (Sparrin
             ActionCard(
                 Art.OWL, stringResource(R.string.train_sparring_all),
                 stringResource(if (ui.side == Side.WHITE) R.string.train_sparring_all_white else R.string.train_sparring_all_black),
-                ui.all.known?.let { knownText(it) }.orEmpty(), { onOpen(ui.all, ui.side) },
+                ui.all.known.orSpace(), { onOpen(ui.all, ui.side) },
             )
         }
         for ((isOwn, rows) in ui.rows.groupBy { it.guide?.side == ui.side }.toSortedMap(reverseOrder())) item(key = isOwn) {
             SectionCard(stringResource(if (isOwn) R.string.train_sparring_own else R.string.train_sparring_met), art = if (isOwn) Art.COMPASS else Art.SHIELD) {
-                Column { for (row in rows) row.guide?.let { guide -> ListRow(null, guide.name, guide.idea, row.known?.let { knownText(it) }, onClick = { onOpen(row, ui.side) }) } }
+                Column { for (row in rows) row.guide?.let { guide -> ListRow(null, guide.name, guide.idea, row.known.orSpace(), onClick = { onOpen(row, ui.side) }) } }
             }
         }
     }
+
+/** Until it has been counted there is room for it, or everything would move away from under the finger. */
+@Composable
+private fun Known?.orSpace(): String = if (this == null) "\u00a0" else knownText(this)
 
 @Composable
 internal fun knownText(known: Known): String = pluralStringResource(R.plurals.train_sparring_known, known.all, known.seen, known.all, known.known)
