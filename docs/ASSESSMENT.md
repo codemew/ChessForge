@@ -360,7 +360,7 @@ Stockfish runs as its own process and speaks UCI over standard input and output.
   place: a search that is under way stops, and begins again when the app is back, so no page can forget it. In the background only two small
   jobs are left, a look for updates once a day and the reminder, both planned by Android for when it suits.
   Hoot is drawn 15 times a second while he only breathes, and after 40 seconds without news he only moves to blink. In the third minute of
-  thinking that is about 400 to 750 pictures instead of some 5,000 in most of his moods, counted in a test for a screen with 120 a second. A clock is
+  thinking that is about 720 pictures instead of some 5,050 in most of his moods, the average of 40 tries in a test for a screen with 120 a second. A clock is
   drawn once a second and not ten times. Devices nearby are asked for in the first minute only, as that keeps the radio awake.
 - **Saving battery.** With the phone's battery saver, always or never, as the player likes. Then the screen may turn off, Hoot, captures and
   confetti keep still, the window asks for 60 pictures a second, "What if?" ends after two steps, the Twin learns only while the phone is charging, devices

@@ -32,6 +32,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import kotlin.math.abs
+import kotlin.random.Random
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +45,7 @@ class HootTest {
 
     @get:Rule val compose = createComposeRule()
 
-    private fun rig(mood: Mood, seconds: Float, gaze: Offset = Offset.Zero) = Rig(Mood.WATCHING).also { rig ->
+    private fun rig(mood: Mood, seconds: Float, gaze: Offset = Offset.Zero) = Rig(Mood.WATCHING, Random(1)).also { rig ->
         rig.begin(mood)
         repeat((seconds * 60).toInt()) { rig.advance(1 / 60f, gaze, isTalking = false) }
     }
@@ -76,7 +77,7 @@ class HootTest {
 
     @Test
     fun `no mood looks like another`() {
-        val poses = Mood.entries.associateWith { Rig(it).apply { settle() }.pose.read() }
+        val poses = Mood.entries.associateWith { Rig(it, Random(1)).apply { settle() }.pose.read() }
         for ((mood, pose) in poses) for ((other, its) in poses) if (mood != other) {
             assertWithMessage("$mood and $other").that(pose.zip(its) { a, b -> abs(a - b) }.sum()).isGreaterThan(5f)
         }
@@ -85,7 +86,7 @@ class HootTest {
     @Test
     fun `he is never quite still, and never leaves his place`() {
         for (mood in Mood.entries) {
-            val rig = Rig(mood)
+            val rig = Rig(mood, Random(1))
             var last = rig.pose.read()
             var moved = 0f
             var isBroken = false
@@ -104,7 +105,7 @@ class HootTest {
     @Test
     fun `one mood flows into the next`() {
         for (from in Mood.entries) for (to in Mood.entries) {
-            val rig = Rig(from)
+            val rig = Rig(from, Random(1))
             repeat(40) { rig.advance(1 / 60f, Offset.Zero, isTalking = false) }
             val before = rig.pose.read()
             rig.begin(to)
@@ -118,7 +119,7 @@ class HootTest {
 
     @Test
     fun `he rests between breaths, and not in the middle of a movement`() {
-        val calm = Rig(Mood.WATCHING)
+        val calm = Rig(Mood.WATCHING, Random(1))
         val rests = (1..1200).map { calm.advance(1 / 60f, Offset.Zero, isTalking = false); calm.restMillis }
         assertThat(rests.first()).isEqualTo(0)
         // Most of the time there is nothing to hurry for, but every blink is drawn in full.
@@ -129,7 +130,7 @@ class HootTest {
 
     @Test
     fun `one act follows the other, and the last one stays`() {
-        val rig = Rig(Mood.WATCHING)
+        val rig = Rig(Mood.WATCHING, Random(1))
         rig.begin(listOf(Mood.SHOCKED, Mood.LAUGHING, Mood.COMFORTING))
         val seen = (1..600).map { rig.advance(1 / 60f, Offset.Zero, isTalking = false); rig.mood }
         assertThat(seen.distinct()).containsExactly(Mood.SHOCKED, Mood.LAUGHING, Mood.COMFORTING).inOrder()
@@ -139,13 +140,13 @@ class HootTest {
     @Test
     fun `a second thought changes how he ends, and not how he began`() {
         fun Rig.moods(seconds: Int) = (1..seconds * 60).map { advance(1 / 60f, Offset.Zero, isTalking = false); mood }.distinct()
-        val early = Rig(Mood.WATCHING).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(1) }
+        val early = Rig(Mood.WATCHING, Random(1)).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(1) }
         val time = early.time
         early.goOnWith(listOf(Mood.RELIEVED, Mood.PROUD))
         assertThat(early.time).isEqualTo(time)
         assertThat(early.moods(5)).containsExactly(Mood.RELIEVED, Mood.PROUD).inOrder()
         // Even when the beginning is long over.
-        val late = Rig(Mood.WATCHING).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(8) }
+        val late = Rig(Mood.WATCHING, Random(1)).apply { begin(listOf(Mood.RELIEVED, Mood.WATCHING)); moods(8) }
         late.goOnWith(listOf(Mood.RELIEVED, Mood.PROUD))
         assertThat(late.moods(5)).containsExactly(Mood.PROUD)
         // Something altogether different begins at once.
@@ -160,7 +161,7 @@ class HootTest {
         assertThat(left.pose.lookX).isLessThan(-0.5f)
         assertThat(right.pose.lookX).isGreaterThan(0.5f)
 
-        val rig = Rig(Mood.WATCHING)
+        val rig = Rig(Mood.WATCHING, Random(1))
         val lids = (1..600).map { rig.advance(1 / 60f, Offset.Zero, isTalking = false); rig.pose.openLeft }
         assertThat(lids.min()).isLessThan(0.3f)
         assertThat(lids.max()).isGreaterThan(0.9f)
@@ -183,8 +184,8 @@ class HootTest {
     }
 
     /** How often he is drawn in each minute on a screen with 120 pictures a second, if nothing new happens. */
-    private fun picturesPerMinute(mood: Mood, minutes: Int): List<Int> {
-        val rig = Rig(Mood.WATCHING).apply { begin(mood) }
+    private fun picturesPerMinute(mood: Mood, minutes: Int, seed: Int): List<Int> {
+        val rig = Rig(Mood.WATCHING, Random(seed)).apply { begin(mood) }
         return List(minutes) {
             var passed = 0f
             var pictures = 0
@@ -203,9 +204,10 @@ class HootTest {
     @Test
     fun `while somebody thinks for minutes, he only moves to blink, whatever he felt before`() {
         for (mood in Mood.entries) {
-            val (first, second, third) = picturesPerMinute(mood, 3)
-            assertWithMessage("$mood at first").that(first).isAtLeast(400)
-            assertWithMessage("$mood in the end").that(third).isAtMost(1_000)
+            // He blinks at random, so one try says little.
+            val tries = List(40) { seed -> picturesPerMinute(mood, 3, seed) }
+            assertWithMessage("$mood at first").that(tries.map { it[0] }.average()).isAtLeast(400.0)
+            assertWithMessage("$mood in the end").that(tries.map { it[2] }.average()).isAtMost(800.0)
         }
     }
 

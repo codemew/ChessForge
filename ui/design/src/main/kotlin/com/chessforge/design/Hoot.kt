@@ -128,8 +128,8 @@ private fun towards(way: Offset): Offset {
 }
 
 /** Lets every joint follow its aim like something on a spring, so that no movement ever begins or ends abruptly. */
-internal class Rig(private var acts: List<Mood>) {
-    constructor(mood: Mood) : this(listOf(mood))
+internal class Rig(private var acts: List<Mood>, private val random: Random = Random.Default) {
+    constructor(mood: Mood, random: Random = Random.Default) : this(listOf(mood), random)
 
     private var act = 0
 
@@ -146,7 +146,7 @@ internal class Rig(private var acts: List<Mood>) {
         private set
     var frame by mutableIntStateOf(0)
         private set
-    private var untilBlink = 0.8f + Random.nextFloat() * 3f
+    private var untilBlink = 0.8f + random.nextFloat() * 3f
     private var talkTime = 0f
 
     /** Nothing new has happened for so long that nobody is looking at him any more. */
@@ -239,7 +239,7 @@ internal class Rig(private var acts: List<Mood>) {
             goal[Pose.OPEN_LEFT] = 0f
             goal[Pose.OPEN_RIGHT] = 0f
         }
-        if (untilBlink < -0.1f) untilBlink = if (Random.nextInt(5) == 0) 0.16f else 1.8f + Random.nextFloat() * 3.6f
+        if (untilBlink < -0.1f) untilBlink = if (random.nextInt(5) == 0) 0.16f else 1.8f + random.nextFloat() * 3.6f
     }
 
     companion object {
