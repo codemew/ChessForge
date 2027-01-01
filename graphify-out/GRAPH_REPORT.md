@@ -1,17 +1,17 @@
 # Graph Report - ChessForge (2027-01-01)
 
 ## Corpus Check
-- 440 files · ~392,191 words
+- 440 files · ~392,207 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 114 file(s) not represented in the graph (top: .xml 95, .tsv 5, .ttf 5)
 
 ## Summary
-- 7498 nodes · 24486 edges · 437 communities (169 shown, 268 thin omitted)
+- 7498 nodes · 24487 edges · 437 communities (169 shown, 268 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1277 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6f7841a2`
+- Built from commit: `f0b3c931`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
