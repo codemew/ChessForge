@@ -45,11 +45,40 @@ object Fen {
         null
     }
 
-    /**
-     * The position with exactly these pieces, or null if it cannot be played: a king is missing, a pawn stands on the last
-     * rank, or the side that has just moved is in check. Castling is allowed wherever king and rook are at home.
-     */
-    fun compose(pieces: Map<Square, Piece>, sideToMove: Side): Position? {
+    /** Why pieces that somebody has put on a board are no position of a game. */
+    enum class Fault {
+        /** Each side needs one king. */
+        KINGS,
+        PAWN_ON_LAST_RANK,
+
+        /** More pieces than a game can bring about. Stockfish does not merely refuse them: it stops. */
+        TOO_MANY,
+
+        /** The side that has just moved is in check. */
+        KING_LEFT_IN_CHECK,
+    }
+
+    /** What is wrong with these pieces, or null if they can be played. */
+    fun faultOf(pieces: Map<Square, Piece>, sideToMove: Side): Fault? = when {
+        Side.entries.any { side -> pieces.values.count { it == Piece.of(side, PieceType.KING) } != 1 } -> Fault.KINGS
+        pieces.any { (square, piece) -> piece.type == PieceType.PAWN && square.rank in LAST_RANKS } -> Fault.PAWN_ON_LAST_RANK
+        hasTooMany(pieces.values) -> Fault.TOO_MANY
+        parseOrNull(write(pieces, sideToMove)) == null -> Fault.KING_LEFT_IN_CHECK
+        else -> null
+    }
+
+    /** Every piece beyond those of the start has once been a pawn. */
+    internal fun hasTooMany(pieces: Collection<Piece>): Boolean = Side.entries.any { side ->
+        val own = pieces.filter { it.side == side }.groupingBy { it.type }.eachCount()
+        val pawns = own[PieceType.PAWN] ?: 0
+        val promoted = FULL_SET.entries.sumOf { (type, count) -> ((own[type] ?: 0) - count).coerceAtLeast(0) }
+        pawns + promoted > PAWNS
+    }
+
+    /** The position with exactly these pieces, or null if there is a [Fault]. Castling is allowed wherever king and rook are at home. */
+    fun compose(pieces: Map<Square, Piece>, sideToMove: Side): Position? = if (faultOf(pieces, sideToMove) == null) parse(write(pieces, sideToMove)) else null
+
+    private fun write(pieces: Map<Square, Piece>, sideToMove: Side): String {
         fun at(name: String, piece: Piece) = pieces[Square.parse(name)] == piece
         val castling = buildString {
             if (at("e1", Piece.WHITE_KING) && at("h1", Piece.WHITE_ROOK)) append('K')
@@ -60,7 +89,7 @@ object Fen {
         val board = (7 downTo 0).joinToString("/") { rank ->
             (0..7).joinToString("") { file -> pieces[Square.of(file, rank)]?.fenLetter?.toString() ?: "1" }.replace(Regex("1+")) { "${it.value.length}" }
         }
-        return parseOrNull("$board ${if (sideToMove == Side.WHITE) "w" else "b"} $castling - 0 1")
+        return "$board ${if (sideToMove == Side.WHITE) "w" else "b"} $castling - 0 1"
     }
 
     internal fun format(position: Position): String = buildString {
@@ -148,4 +177,8 @@ object Fen {
     }
 
     private fun fail(reason: String, text: String): Nothing = throw FenException("Invalid FEN ($reason): '$text'")
+
+    private const val PAWNS = 8
+    private val LAST_RANKS = listOf(0, 7)
+    private val FULL_SET = mapOf(PieceType.QUEEN to 1, PieceType.ROOK to 2, PieceType.BISHOP to 2, PieceType.KNIGHT to 2)
 }

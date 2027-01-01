@@ -156,6 +156,33 @@ class LabViewModelTest {
     }
 
     @Test
+    fun `whoever opens it to ask Stockfish gets the best move at once, and every idea beside it`() = runBlocking<Unit> {
+        val lab = LabViewModel(LabSource.Setup(fen = "4k3/8/8/8/8/8/3PP2P/4K3 w - - 0 1"), storage.games, storage.notebook, Analyst(engine), { books }, LabPanel.ENGINE).also { it.setVisible(true) }
+        val asked = lab.await("the best move") { it.engine.best != null && !it.engine.isWorking }
+        assertThat(asked.engine.isOn).isTrue()
+        assertThat(asked.engine.best!!.best.move.to.fileLetter).isEqualTo('d')
+        assertThat(asked.engine.best.position).isEqualTo(asked.position)
+
+        // What if it was another one? Both are there, and Stockfish's can be put in its place.
+        lab.play(move("h2h3"))
+        val tried = lab.await("the comparison") { it.engine.last != null }.engine.last!!
+        assertThat(tried.played.moves.first()).isEqualTo(move("h2h3"))
+        assertThat(tried.better.moves.first().to.fileLetter).isEqualTo('d')
+        assertThat(tried.playedScore).isLessThan(tried.betterScore)
+        lab.showBetter(tried)
+        val instead = lab.await("its move") { it.path != listOf(move("h2h3")) }
+        assertThat(instead.path).isEqualTo(tried.better.moves.take(1))
+        assertThat(instead.isEngineMove).isTrue()
+        assertThat(instead.tree.next(emptyList()).map { it.move }).containsExactly(move("h2h3"), instead.path.single())
+
+        // From the place before it, where the idea is compared as well.
+        lab.back()
+        val idea = lab.await("the idea") { it.engine.ideas.isNotEmpty() }.engine.ideas.single()
+        lab.showBetter(idea)
+        assertThat(lab.state.value!!.path).isEqualTo(instead.path)
+    }
+
+    @Test
     fun `an engine that stops leaves the board alone`() = runBlocking<Unit> {
         engine.isBroken = true
         val lab = open(LabSource.Setup())

@@ -3,9 +3,12 @@ package com.chessforge.lab
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chessforge.analysis.Advice
 import com.chessforge.analysis.Analyst
 import com.chessforge.analysis.Effort
+import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.MoveReview
+import com.chessforge.analysis.captureBefore
 import com.chessforge.chess.Branch
 import com.chessforge.chess.ENGINE_MARK
 import com.chessforge.chess.Fen
@@ -54,6 +57,7 @@ sealed interface LabSource {
     data class Saved(val noteId: String) : LabSource
 }
 
+/** Whoever opens the laboratory on [ENGINE] has asked Stockfish. */
 enum class LabPanel { MOVES, ENGINE, OPENING }
 
 /** What Stockfish says while it is asked. */
@@ -64,6 +68,8 @@ data class EngineUi(
     val hasFailed: Boolean = false,
     /** The best moves here, the best one first. */
     val lines: List<EngineLine> = emptyList(),
+    /** What there is to say about the best of them. */
+    val best: Advice? = null,
     /** The player's own ideas here, judged. */
     val ideas: List<MoveReview> = emptyList(),
     /** The move that led here, judged, if it was the player's own idea. */
@@ -152,7 +158,7 @@ class LabViewModel(
 
     init {
         viewModelScope.launch {
-            mutableState.value = open().copy(panel = startPanel, phrases = Phrasebook(Random.nextInt()))
+            mutableState.value = open().copy(panel = startPanel, engine = EngineUi(isOn = startPanel == LabPanel.ENGINE), phrases = Phrasebook(Random.nextInt()))
             moved()
         }
         viewModelScope.launch {
@@ -199,10 +205,16 @@ class LabViewModel(
     /** Puts the first [count] moves of one of Stockfish's lines on the board, marked as its idea. */
     fun follow(line: EngineLine, count: Int = 1) = add(line.moves.take(count), ENGINE_MARK)
 
-    private fun add(moves: List<Move>, mark: Int?) {
+    /** Puts what Stockfish prefers on the board, in place of the move that was judged. */
+    fun showBetter(review: MoveReview) {
+        val ui = state.value ?: return
+        if (ui.path.size >= review.ply - 1) add(review.better.moves.take(1), ENGINE_MARK, ui.path.take(review.ply - 1))
+    }
+
+    private fun add(moves: List<Move>, mark: Int?, after: List<Move>? = null) {
         val ui = state.value ?: return
         var tree = ui.tree
-        var path = ui.path
+        var path = after ?: ui.path
         try {
             for (move in moves) {
                 tree = tree.add(path, move, mark)
@@ -230,7 +242,7 @@ class LabViewModel(
     fun returnToGame() = state.value?.let { goTo(it.path.take(it.path.size - it.departure)) } ?: Unit
 
     private fun change(ui: LabUi) {
-        mutableState.value = ui.copy(opening = null, engine = ui.engine.copy(lines = emptyList(), ideas = emptyList(), last = null, isWorking = false))
+        mutableState.value = ui.copy(opening = null, engine = ui.engine.copy(lines = emptyList(), best = null, ideas = emptyList(), last = null, isWorking = false))
         moved()
     }
 
@@ -293,7 +305,8 @@ class LabViewModel(
             try {
                 var isFirst = true
                 analyst.ponder(ui.tree.start, ui.path) { lines ->
-                    update { it.copy(lines = lines) }
+                    val best = withContext(Dispatchers.Default) { lines.takeIf { it.isNotEmpty() }?.let { adviceOn(ui, it) } }
+                    update { it.copy(lines = lines, best = best) }
                     // The player's own ideas come before a deeper look at the engine's.
                     if (isFirst) {
                         judgeLast(ui)?.let { last -> update { it.copy(last = last) } }
@@ -307,6 +320,9 @@ class LabViewModel(
             update { it.copy(isWorking = false) }
         }
     }
+
+    private fun adviceOn(ui: LabUi, lines: List<EngineLine>) =
+        Advice(Evaluated.of(ui.position, lines), gameAt(ui)?.captureBefore(ui.path.size + 1), threat = null).also { it.line.ideas }
 
     /** The game as far as the board shows it. Null if it is over, or would have ended before by the rules. */
     private fun gameAt(ui: LabUi): Game? = try {

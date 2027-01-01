@@ -63,4 +63,28 @@ class MoveTreeTest {
         assertThat(Fen.compose(kings + (Square.parse("a8") to Piece.WHITE_PAWN), Side.WHITE)).isNull()
         assertThat(Fen.compose(kings + (Square.parse("h1") to Piece.WHITE_ROOK), Side.WHITE)!!.castlingRights.allows(Side.WHITE, kingSide = true)).isTrue()
     }
+
+    @Test
+    fun `what is wrong with pieces on a board is told apart`() {
+        fun board(vararg pieces: Pair<String, Piece>) = pieces.associate { (at, piece) -> Square.parse(at) to piece }
+        val kings = board("e1" to Piece.WHITE_KING, "e8" to Piece.BLACK_KING)
+        val pawns = "abcdefgh".associate { Square.parse("${it}2") to Piece.WHITE_PAWN }
+        assertThat(Fen.faultOf(kings, Side.WHITE)).isNull()
+        assertThat(Fen.faultOf(emptyMap(), Side.WHITE)).isEqualTo(Fen.Fault.KINGS)
+        assertThat(Fen.faultOf(kings + board("a3" to Piece.WHITE_KING), Side.WHITE)).isEqualTo(Fen.Fault.KINGS)
+        assertThat(Fen.faultOf(kings + board("a1" to Piece.BLACK_PAWN), Side.WHITE)).isEqualTo(Fen.Fault.PAWN_ON_LAST_RANK)
+        val check = kings + board("e4" to Piece.BLACK_ROOK)
+        assertThat(Fen.faultOf(check, Side.BLACK)).isEqualTo(Fen.Fault.KING_LEFT_IN_CHECK)
+        assertThat(Fen.faultOf(check, Side.WHITE)).isNull()
+
+        // Eight pawns and two queens are one too many, seven and two are not.
+        assertThat(Fen.faultOf(kings + pawns + board("d1" to Piece.WHITE_QUEEN), Side.WHITE)).isNull()
+        val twoQueens = kings + pawns + board("d1" to Piece.WHITE_QUEEN, "d4" to Piece.WHITE_QUEEN)
+        assertThat(Fen.faultOf(twoQueens, Side.WHITE)).isEqualTo(Fen.Fault.TOO_MANY)
+        assertThat(Fen.compose(twoQueens, Side.WHITE)).isNull()
+        assertThat(Fen.faultOf(twoQueens - Square.parse("h2"), Side.WHITE)).isNull()
+        assertThat(Fen.faultOf(kings + pawns + board("a3" to Piece.WHITE_PAWN), Side.WHITE)).isEqualTo(Fen.Fault.TOO_MANY)
+        // Black's pieces do not use up White's pawns.
+        assertThat(Fen.faultOf(kings + pawns + board("a7" to Piece.BLACK_QUEEN, "b7" to Piece.BLACK_QUEEN), Side.WHITE)).isNull()
+    }
 }

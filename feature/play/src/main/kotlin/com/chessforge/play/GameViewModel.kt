@@ -213,6 +213,15 @@ class GameViewModel(
         resign(if (mode is GameMode.VersusComputer) mode.humanSide else state.value.game.sideToMove)
     }
 
+    /** The player goes to try things out, or to ask Stockfish. The move that follows is not theirs alone. */
+    fun lookUp() {
+        val ui = (state.value as? GameScreenState.Ready)?.ui ?: return
+        val side = (ui.mode as? GameMode.VersusComputer)?.humanSide ?: return
+        if (ui.game.isOver) return
+        val next = ui.game.plies.size + 1
+        reviews.noteHint(record?.id ?: return, if (ui.game.position.sideToMove == side) next else next + 1, LOOKED_UP)
+    }
+
     fun flipBoard() = viewing.update { it.copy(flipped = !it.flipped) }
     fun changeBlindfold() = viewing.update { it.copy(blindfold = !it.blindfold) }
 
@@ -306,6 +315,9 @@ class GameViewModel(
     private companion object {
         /** In moves of both sides. No opening has a name for longer. */
         const val LONGEST_OPENING = 40
+
+        /** As much help as a hint that shows the move. */
+        const val LOOKED_UP = 3
     }
 
     /** A game nobody has moved in is not worth keeping. */

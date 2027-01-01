@@ -225,6 +225,7 @@ flowchart LR
     Train --> Openings & Lab[What if?]
     Openings --> Lab --> NewComputer
     Lab --> SetUp[Set up a position] --> Lab
+    Play --> SetUp
     Review --> Lab
     Review --> Again[Decide again]
     Games --> Import
@@ -247,7 +248,11 @@ flowchart LR
   endgames against Stockfish, famous games, openings and the laboratory.
 - **Games**: every game, with sharing, deletion that can be undone, and games from elsewhere.
 - **What if?** A tree of variations beside a copy of the game. The game's moves, the player's ideas and Stockfish's have
-  colours of their own, and Stockfish says nothing until it is asked.
+  colours of their own, and Stockfish says nothing until it is asked. Then it names the best move and why, and every move that is tried
+  stands beside it: two boards, two evaluations, and both go on in step. On a phone Hoot's card makes room for them.
+- **Set up a position**, from the first page, the laboratory or the menu of a game: pieces anywhere, either side to move, and one
+  button to ask Stockfish. What no game can bring about is refused with the reason, because Stockfish 19 ends when it is given
+  more than eight pawns, or more pieces than pawns could have become.
 - **You**: the Chess Twin. A plan for today, the week and the month, how strong you play, what to work on, how your skills compare, what you do
   more often than others, and what has stayed with you from practice. Plain sentences with their numbers. Each one
   opens the moves it is based on, and each move opens its game.
@@ -470,7 +475,8 @@ mistake that the given line punishes. Where setting a trap costs something again
 
 **Steps.** A hint first asks a question that fits the position ("What is your opponent threatening?"). The second step
 points at squares and names the threat. Only the third names the move, the line, the best reply and why other moves are
-worse. Moves made after a hint are kept out of the progress figures.
+worse. Moves made after a hint are kept out of the progress figures, and so is the next move of whoever goes to the laboratory
+during a game.
 
 **Detail.** Simple, standard, advanced and expert change what is said and how much, from "it attacks the rook and the
 king" to whole variations with evaluations and pawn structure. Unless the player chooses one, it follows the strength

@@ -207,6 +207,7 @@ internal open class NoActions : GameActions {
     override fun changeBlindfold() = Unit
     override fun decideAgain() = Unit
     override fun explore() = Unit
+    override fun setUp() = Unit
     override fun learnAbout(cause: Cause, ground: Ground?) = Unit
     override fun revealTalk() = Unit
     override fun acceptLesson() = Unit

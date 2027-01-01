@@ -63,6 +63,7 @@ import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
 import com.chessforge.design.ListRow
+import com.chessforge.design.Overline
 import com.chessforge.design.PillButton
 import com.chessforge.design.Quiet
 import com.chessforge.design.forge
@@ -213,29 +214,33 @@ internal fun EnginePanel(ui: LabUi, actions: LabActions, modifier: Modifier) = P
     val side = ui.position.sideToMove
     if (engine.hasFailed) Text(stringResource(R.string.lab_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
     if (ui.position.terminalState != null) Text(stringResource(R.string.lab_over), style = MaterialTheme.typography.bodyMedium)
-    engine.lines.firstOrNull()?.let { best ->
-        val (words, number) = remember(writer, best) { writer.evaluation(best.score, side) }
+    // What was just tried comes first, and then how to go on from it.
+    engine.last?.let { SideBySide(listOf(it), ui, actions) }
+    engine.best?.let { best ->
+        val (words, number) = remember(writer, best) { writer.evaluation(best.best.score, side) }
+        val remark = remember(writer, best) { writer.hint(best, step = 3) }
+        Overline(stringResource(if (side == Side.WHITE) R.string.lab_white_moves else R.string.lab_black_moves))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(number, style = MaterialTheme.typography.headlineSmall)
             Text(words, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         }
+        Text(remark.title, Modifier.semantics { heading() }.testTag("best"), color = MaterialTheme.forge.good.strong, style = MaterialTheme.typography.titleLarge)
+        Text(remark.short, style = MaterialTheme.typography.bodyMedium)
     }
     if (engine.isWorking) LinearProgressIndicator(Modifier.fillMaxWidth())
-    val notation = LocalMoveNotation.current
-    for (line in engine.lines) if (ui.position.isLegal(line.move)) EngineRow(line, remember(line, notation) { notation.line(ui.position, line.moves.take(PLIES)) }, writer.evaluation(line.score, side).second) { actions.follow(line) }
     if (engine.ideas.isNotEmpty()) {
-        Text(stringResource(R.string.lab_ideas), Modifier.padding(top = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-        for (idea in engine.ideas) {
-            val remark = remember(writer, idea) { writer.review(idea) }
-            ListRow(null, remark.title, remark.short, writer.evaluation(idea.playedScore, side).second, onClick = { actions.goTo(ui.path + idea.move) })
-        }
-    } else if (engine.lines.isNotEmpty()) {
+        Text(stringResource(R.string.lab_side_by_side), Modifier.padding(top = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+        SideBySide(engine.ideas, ui, actions)
+    } else if (engine.last == null && engine.lines.isNotEmpty()) {
         Quiet(stringResource(R.string.lab_ideas_none))
     }
+    if (engine.lines.isNotEmpty()) Text(stringResource(R.string.lab_lines_title), Modifier.padding(top = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+    val notation = LocalMoveNotation.current
+    for (line in engine.lines) if (ui.position.isLegal(line.move)) EngineRow(line, remember(line, notation) { notation.line(ui.position, line.moves.take(PLIES)) }, writer.evaluation(line.score, side).second) { actions.follow(line) }
 }
 
 /** Moves shown of a line. What comes later is seldom what will be played. */
-private const val PLIES = 8
+internal const val PLIES = 8
 
 @Composable
 private fun EngineRow(line: EngineLine, words: String, number: String, onClick: () -> Unit) = Row(

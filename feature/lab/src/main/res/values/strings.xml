@@ -22,8 +22,24 @@
     <string name="lab_ask_detail">Make up your own mind first: play the moves you would think about, and go back after each. Then ask, and see how your ideas compare.</string>
     <string name="lab_failed">The engine has stopped. Switch it off and on again.</string>
     <string name="lab_over">The game would be over here.</string>
-    <string name="lab_ideas">Your ideas here</string>
-    <string name="lab_ideas_none">You have not tried a move here yet. Play one, go back, and it will be judged beside the others.</string>
+    <string name="lab_ideas_none">What if? Play any move on the board, and see it side by side with Stockfish’s.</string>
+    <string name="lab_lines_title">How it may go on</string>
+
+    <!-- A move of the player's beside Stockfish's -->
+    <string name="lab_side_by_side">Side by side</string>
+    <string name="lab_side_own">Your move</string>
+    <string name="lab_side_game">In the game</string>
+    <string name="lab_agree">Stockfish would play the same.</string>
+    <!-- Whose board it is, and the moves that led there. For screen readers. -->
+    <string name="lab_board_after">%1$s: the board after %2$s</string>
+    <string name="lab_put_on_board">Put it on the large board</string>
+    <string name="lab_step_back">Both one move back</string>
+    <string name="lab_step_on">Both one move on</string>
+    <plurals name="lab_step">
+        <item quantity="one">After %d move</item>
+        <item quantity="other">After %d moves</item>
+    </plurals>
+
     <string name="lab_no_opening">This does not begin with the usual position, so there is no opening to talk about.</string>
     <string name="lab_left_book">no longer in the books</string>
     <string name="lab_plan_white">White: %s</string>
@@ -61,20 +77,25 @@
     <string name="lab_cancel">Cancel</string>
 
     <!-- Setting up a position -->
-    <string name="lab_clear">Clear the board</string>
-    <string name="lab_use">Use this</string>
+    <string name="lab_clear">Clear</string>
+    <string name="lab_turn">Turn round</string>
+    <string name="lab_use">Try moves</string>
     <string name="lab_usual">Usual position</string>
     <string name="lab_white_moves">White to move</string>
     <string name="lab_black_moves">Black to move</string>
     <string name="lab_take_away">Take pieces away</string>
-    <string name="lab_playable">Choose a piece, then touch a square. This position can be played.</string>
-    <string name="lab_not_playable">This cannot be played yet: each side needs one king, no pawn may stand on the first or last rank, and whoever has just moved must not be in check.</string>
+    <string name="lab_playable">Choose a piece, then touch a square. Say who moves, and ask for the best move.</string>
+    <string name="lab_fault_kings">Each side needs one king, and only one.</string>
+    <string name="lab_fault_pawns">No pawn may stand on the first or last rank.</string>
+    <string name="lab_fault_many">No game can bring about so many pieces. A side has eight pawns, and each further queen, rook, bishop or knight was one of them.</string>
+    <string name="lab_fault_check_white">White is in check, so it has to be White’s move.</string>
+    <string name="lab_fault_check_black">Black is in check, so it has to be Black’s move.</string>
     <string name="lab_castling">Castling is possible where king and rook stand at home.</string>
 
     <!-- What has been saved -->
     <string name="lab_begin">An empty sheet</string>
     <string name="lab_begin_detail">Try out openings and ideas from the usual position</string>
-    <string name="lab_set_up_detail">From a book, a newspaper, or your imagination</string>
+    <string name="lab_set_up_detail">Put the pieces where you like, and ask Stockfish for the best move</string>
     <string name="lab_notes_empty">What you save in the laboratory is kept here. You can also open it from any finished game: “What if?”</string>
     <string name="lab_drop">Delete %s</string>
 

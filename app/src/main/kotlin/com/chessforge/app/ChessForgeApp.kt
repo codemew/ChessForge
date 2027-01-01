@@ -60,6 +60,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Ground
+import com.chessforge.analysis.MoveReview
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
@@ -386,6 +387,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun showProgress() = navigator.open(Tab.YOU)
+                    override fun setUp() = navigator.navigate(EditorRoute()) { launchSingleTop = true }
                 }
             }
             HomeScreen(state, actions, tabPage) {
@@ -637,7 +639,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         composable<EditorRoute> { entry ->
             EditorScreen(
                 start = entry.toRoute<EditorRoute>().fen?.let(Fen::parseOrNull) ?: Position.START,
-                onDone = { position -> navigator.navigate(LabRoute(fen = position.fen)) { popUpTo<EditorRoute> { inclusive = true } } },
+                // The way back leads here, to change something and ask again.
+                onAsk = { position -> navigator.navigate(LabRoute(fen = position.fen, panel = LabPanel.ENGINE.name)) { launchSingleTop = true } },
+                onUse = { position -> navigator.navigate(LabRoute(fen = position.fen)) { launchSingleTop = true } },
                 onChangeView = container::changeView,
                 onLeave = dropUnlessResumed { navigator.popBackStack() },
                 hinge = rememberHinge(activity),
@@ -737,7 +741,15 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             val actions = remember(model, leave) {
                 object : GameActions {
                     override fun changeBlindfold() = model.changeBlindfold()
-                    override fun explore() = navigator.navigate(LabRoute(gameId = route.id, ply = model.shownPly)) { launchSingleTop = true }
+                    override fun explore() {
+                        model.lookUp()
+                        navigator.navigate(LabRoute(gameId = route.id, ply = model.shownPly)) { launchSingleTop = true }
+                    }
+                    override fun setUp() {
+                        val ui = (model.state.value as? GameScreenState.Ready)?.ui ?: return
+                        model.lookUp()
+                        navigator.navigate(EditorRoute(ui.game.positionAt(ui.shownPly).fen)) { launchSingleTop = true }
+                    }
                     override fun write() {
                         val ui = (model.state.value as? GameScreenState.Ready)?.ui ?: return
                         // During the game it is about what to do next, and afterwards about what is to be remembered.
@@ -902,6 +914,7 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
         object : LabActions {
             override fun play(move: Move) = model.play(move)
             override fun follow(line: EngineLine) = model.follow(line)
+            override fun showBetter(review: MoveReview) = model.showBetter(review)
             override fun goTo(path: List<Move>) = model.goTo(path)
             override fun back() = model.back()
             override fun forward() = model.forward()
@@ -926,7 +939,7 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
             }
 
             override fun setUp() {
-                navigator.navigate(EditorRoute(model.state.value?.position?.fen)) { launchSingleTop = true }
+                navigator.navigate(EditorRoute(model.state.value?.position?.fen)) { popUpTo<EditorRoute> { inclusive = true } }
             }
 
             /** From the usual position the opening is played along; from any other the game simply begins there. */

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -473,7 +474,7 @@ class AppTest {
         waitForText("Back").performClick()
         compose.onNode(hasText("Stockfish") and isSelectable()).performClick()
         waitForText("Ask Stockfish").performClick()
-        waitForText("Your ideas here")
+        waitForText("Side by side")
         fromMenu("Save")
         waitForText("OK").performClick()
         waitFor("the note") { runBlocking { container.notebook.notes.first() }.isNotEmpty() }
@@ -489,22 +490,63 @@ class AppTest {
         compose.onNodeWithTag("training").performScrollToNode(hasText("Laboratory"))
         tap("What if?")
         waitForText("Set up a position").performClick()
-        waitForText("Clear the board").performClick()
+        waitForText("Clear").performClick()
         for ((piece, at) in listOf("white king" to "e1", "black king" to "e8", "white pawn" to "e2", "black queen" to "a5")) {
             compose.onNode(hasContentDescription(piece) and isSelectable()).performClick()
             square(at).performSemanticsAction(SemanticsActions.OnClick)
         }
         // In check, so it has to be White's turn; without the queen it does not matter.
         waitForText("Black to move").performClick()
-        waitForText("This cannot be played yet", substring = true)
+        waitForText("White is in check, so it has to be White’s move.")
+        button("Ask Stockfish").assertIsNotEnabled()
         waitForText("White to move").performClick()
-        waitForText("Use this").performClick()
+        waitForText("Try moves").performClick()
         waitForText("Moves")
         fromMenu("Play on against the computer")
         waitForText("Choose an opponent")
         waitForText("Play Clover").performClick()
         waitForText("You are in check")
         assertThat(savedGames().single().game.start.fen).startsWith("4k3/8/8/q7/8/8/4P3/4K3 w")
+    }
+
+    @Test
+    fun `Stockfish is asked about a position that was set up, and a what if stands beside its answer`() {
+        waitForText("Set up a position").performScrollTo().performClick()
+        waitForText("Clear").performClick()
+        for ((piece, at) in listOf("white king" to "g1", "black king" to "g8", "black pawn" to "f7", "black pawn" to "g7", "black pawn" to "h7", "white rook" to "e1", "white pawn" to "a2")) {
+            compose.onNode(hasContentDescription(piece) and isSelectable()).performClick()
+            square(at).performSemanticsAction(SemanticsActions.OnClick)
+        }
+        button("Ask Stockfish").performClick()
+        waitForText("Best: Re8#")
+        // What if the pawn goes first?
+        move("a2", "a4")
+        waitFor("the comparison") { compose.onAllNodes(hasTestTag("own")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Both one move on").performScrollTo().performClick()
+        waitForText("After 2 moves")
+        // Its move takes the place of the pawn's, and ends the game.
+        compose.onNodeWithTag("better").performScrollTo().performClick()
+        waitForText("The game would be over here.")
+        // The way back leads to the pieces, to change something and ask again.
+        compose.onNodeWithContentDescription("Leave").performClick()
+        waitForText("Clear")
+        square("e1").assertContentDescriptionEquals("e1, white rook")
+    }
+
+    @Test
+    fun `a move made after asking Stockfish during a game does not count as the player's own`() {
+        save("looked up", "e4 e5 Qh5 Nc6 Bc4 Nf6")
+        waitForText("Continue").performClick()
+        waitForText("Your move")
+        fromMenu("Set up a position")
+        waitForText("Ask Stockfish").performClick()
+        waitForText("Best: Qxf7#")
+        repeat(2) { compose.onNodeWithContentDescription("Leave").performClick(); compose.waitForIdle() }
+        waitForText("Your move")
+        move("h5", "f7")
+        waitForText("You won")
+        waitForText("Review").performClick()
+        waitFor("the review") { runBlocking { container.reviews.player.first() }.helpedMoves == 1 }
     }
 
     private fun startAmbush(name: String) {

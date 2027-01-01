@@ -72,13 +72,16 @@ private val PiecesSaver = listSaver<Map<Square, Piece>, Int>(
  * Puts pieces wherever they are wanted: choose one, then touch squares. Touching the same piece again takes it away.
  *
  * @param start what is on the board at first.
+ * @param onAsk asks Stockfish about the position, while [onUse] only puts it on the laboratory's board.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier, hinge: Hinge? = null) {
+fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -> Unit, onChangeView: () -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier, hinge: Hinge? = null) {
     var pieces by rememberSaveable(stateSaver = PiecesSaver) { mutableStateOf(start.pieces) }
     var side by rememberSaveable { mutableStateOf(start.sideToMove) }
     // Null for the hand that takes pieces away.
     var chosen by rememberSaveable { mutableStateOf<Piece?>(Piece.WHITE_PAWN) }
+    var orientation by rememberSaveable { mutableStateOf(Side.WHITE) }
     val position = Fen.compose(pieces, side)
     val isPlayable = position != null && position.legalMoves.isNotEmpty()
     StudyPage(
@@ -90,8 +93,8 @@ fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -
             ) { ViewSwitch(onChangeView) }
         },
         listOf(
-            GameButton(stringResource(R.string.lab_clear), Art.BOX) { pieces = emptyMap() },
-            GameButton(stringResource(R.string.lab_use), Art.CHECK, isMain = true, isEnabled = isPlayable) { position?.let(onDone) },
+            GameButton(stringResource(R.string.lab_use), Art.PAWN, isEnabled = isPlayable) { position?.let(onUse) },
+            GameButton(stringResource(R.string.lab_ask), Art.FISH, isMain = true, isEnabled = isPlayable) { position?.let(onAsk) },
         ),
         { room ->
             ForgeCard(room) {
@@ -102,11 +105,15 @@ fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -
                         Pill(stringResource(R.string.lab_black_moves), side == Side.BLACK, { side = Side.BLACK }, Modifier.weight(1f))
                     }
                     Text(
-                        stringResource(if (isPlayable) R.string.lab_playable else if (position == null) R.string.lab_not_playable else R.string.lab_over),
+                        if (isPlayable) stringResource(R.string.lab_playable) else Fen.faultOf(pieces, side)?.let { explanation(it, side) } ?: stringResource(R.string.lab_over),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE })
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                        PillButton(stringResource(R.string.lab_clear), { pieces = emptyMap() })
+                        PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE })
+                        PillButton(stringResource(R.string.lab_turn), { orientation = orientation.opposite })
+                    }
                     Quiet(stringResource(R.string.lab_castling))
                 }
             }
@@ -116,7 +123,7 @@ fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -
     ) { place ->
         Chessboard(
             position = Position.START,
-            orientation = Side.WHITE,
+            orientation = orientation,
             modifier = place,
             style = LocalBoardStyle.current,
             touch = BoardTouch(Square.all.toSet()) { square -> pieces = if (chosen == null || pieces[square] == chosen) pieces - square else pieces + (square to chosen!!) },
@@ -124,6 +131,17 @@ fun EditorScreen(start: Position, onDone: (Position) -> Unit, onChangeView: () -
         )
     }
 }
+
+/** What is missing before this can be played. */
+@Composable
+private fun explanation(fault: Fen.Fault, side: Side): String = stringResource(
+    when (fault) {
+        Fen.Fault.KINGS -> R.string.lab_fault_kings
+        Fen.Fault.PAWN_ON_LAST_RANK -> R.string.lab_fault_pawns
+        Fen.Fault.TOO_MANY -> R.string.lab_fault_many
+        Fen.Fault.KING_LEFT_IN_CHECK -> if (side == Side.WHITE) R.string.lab_fault_check_black else R.string.lab_fault_check_white
+    },
+)
 
 /** All pieces to choose from, and the hand that takes them away. */
 @OptIn(ExperimentalLayoutApi::class)
