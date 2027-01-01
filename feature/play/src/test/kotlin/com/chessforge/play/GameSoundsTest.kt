@@ -295,4 +295,20 @@ class GameSoundsTest {
         assertThat(clockSound(9.seconds, 6.seconds)).isEqualTo(Sound.TICK)
         assertThat(clockSound(25.seconds, 24.seconds)).isNull()
     }
+
+    @Test
+    fun `a clock is drawn once a second, and only in a hurry more often`() {
+        var left = 125.3.seconds
+        var drawn = 0
+        val shown = mutableListOf(clockText(left))
+        while (left > 21.seconds) {
+            left -= untilItChanges(left).milliseconds
+            shown += clockText(left)
+            drawn++
+        }
+        assertThat(drawn).isAtMost(106)
+        // Not one second is left out.
+        assertThat(shown.distinct()).hasSize(shown.size)
+        assertThat(untilItChanges(15.seconds)).isEqualTo(100)
+    }
 }

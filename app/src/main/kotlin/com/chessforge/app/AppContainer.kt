@@ -20,6 +20,7 @@ import com.chessforge.data.TalkingPace
 import com.chessforge.data.TwinState
 import com.chessforge.data.played
 import com.chessforge.engine.ChessEngine
+import com.chessforge.engine.RestingEngine
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.GameMode
@@ -92,8 +93,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The objects that live as long as the app. Small enough to wire by hand. */
-class AppContainer(private val context: Context, val engine: ChessEngine, updates: Updates? = null, val random: Random = Random.Default) {
+class AppContainer(private val context: Context, bundled: ChessEngine, updates: Updates? = null, val random: Random = Random.Default) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val engine = RestingEngine(bundled)
     val clock: () -> Long = System::currentTimeMillis
     private val storage = Storage(context, scope, clock)
     val games = storage.games
@@ -104,16 +106,17 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     val notebook = storage.notebook
     val journal = storage.journal
     val settings = SettingsRepository(context)
+    val saving = PowerSaving(context, settings.settings, scope)
 
     /** How well the player says they play. */
     val experience: Flow<Experience?> = settings.settings.map { it.experience }.distinctUntilChanged()
     val backups = storage.backups(context, settings)
 
     /** The player's other devices. What comes from them may have been reviewed by an earlier version. */
-    val sync = LocalSync(context, backups, scope, clock) { reviews.refresh() }
+    val sync = LocalSync(context, backups, scope, clock, saving.isOn::value) { reviews.refresh() }
     val starter = GameStarter(games, clock)
     private val power = context.getSystemService(PowerManager::class.java)
-    val analyst = Analyst(engine) { power.isPowerSaveMode || Build.VERSION.SDK_INT >= 29 && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE }
+    val analyst = Analyst(engine) { saving.isOn.value || Build.VERSION.SDK_INT >= 29 && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE }
 
     /** A game or a file that another app has sent, until it has been read. */
     val received = MutableStateFlow<Intent?>(null)
@@ -190,7 +193,7 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
 
     /** What the Twin knows. Whoever collects this also has it look through the games that it does not know yet. */
     val twin: Flow<TwinState> = channelFlow {
-        launch { storage.twin.study(engine) }
+        if (saving.hasPlenty) launch { storage.twin.study(engine) }
         storage.twin.state.collect(::send)
     }.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 

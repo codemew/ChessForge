@@ -24,11 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.design.ForgeBackground
+import com.chessforge.design.staysOn
 
 /**
  * A page for one position at a time: board, card and buttons, arranged like a game so that nothing has to be learned
@@ -79,7 +79,7 @@ fun StudyPage(
             val style = LocalBoardStyle.current.forGame(boardId)
             val layout = chooseGameLayout(maxWidth, maxHeight, hinge?.copy(start = hinge.start - shift, end = hinge.end - shift), style.aspect)
             CompositionLocalProvider(LocalBoardStyle provides style) {
-                Arranged(layout, header, panel, buttons, Modifier.keepScreenOn(), below) {
+                Arranged(layout, header, panel, buttons, Modifier.staysOn(), below) {
                     board(Modifier.size(layout.board, layout.board * style.aspect))
                 }
             }

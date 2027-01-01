@@ -210,7 +210,7 @@ private fun ClockFace(ui: GameUiState, side: Side) {
     if (session.runningClock == side) {
         LaunchedEffect(session) {
             while (left > Duration.ZERO) {
-                delay(100)
+                delay(untilItChanges(left))
                 val before = left
                 left = session.timeLeft(side) ?: Duration.ZERO
                 // Nobody has to hurry because of the computer's clock.
@@ -228,6 +228,9 @@ private fun ClockFace(ui: GameUiState, side: Side) {
         maxLines = 1,
     )
 }
+
+/** For how long a clock with [left] on it shows the same. To draw it ten times a second is only worth it when tenths are shown. */
+internal fun untilItChanges(left: Duration): Long = if (left < Hurry + 1.seconds) 100 else left.inWholeMilliseconds % 1000 + 1
 
 /** What a clock says while it runs from [before] to [now]: a warning when time gets short, and every one of the last seconds. */
 internal fun clockSound(before: Duration, now: Duration): Sound? = when {

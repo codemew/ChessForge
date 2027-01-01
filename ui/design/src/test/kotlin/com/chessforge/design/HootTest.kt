@@ -181,4 +181,44 @@ class HootTest {
         val shocked = compose.onNodeWithTag("hoot").captureToImage().asAndroidBitmap()
         assertThat(shocked.sameAs(calm)).isFalse()
     }
+
+    /** How often he is drawn in each minute on a screen with 120 pictures a second, if nothing new happens. */
+    private fun picturesPerMinute(mood: Mood, minutes: Int): List<Int> {
+        val rig = Rig(Mood.WATCHING).apply { begin(mood) }
+        return List(minutes) {
+            var passed = 0f
+            var pictures = 0
+            while (passed < 60f) {
+                val rest = rig.restMillis
+                rig.rested(rest)
+                val seconds = rest / 1000f + 1 / 120f
+                passed += seconds
+                pictures++
+                rig.advance(if (rest > Rig.SHORT_REST) 0.016f else seconds, Offset.Zero, isTalking = false)
+            }
+            pictures
+        }
+    }
+
+    @Test
+    fun `while somebody thinks for minutes, he only moves to blink, whatever he felt before`() {
+        for (mood in Mood.entries) {
+            val (first, second, third) = picturesPerMinute(mood, 3)
+            assertWithMessage("$mood at first").that(first).isAtLeast(400)
+            assertWithMessage("$mood in the end").that(third).isAtMost(1_000)
+        }
+    }
+
+    @Test
+    fun `he goes on where he was after a rest, without a jump`() {
+        val rig = rig(Mood.WATCHING, 90f)
+        repeat(200) {
+            val before = rig.pose.read()
+            val rest = rig.restMillis
+            rig.rested(rest)
+            rig.advance(if (rest > Rig.SHORT_REST) 0.016f else rest / 1000f + 1 / 120f, Offset.Zero, isTalking = false)
+            val after = rig.pose.read()
+            for (joint in 0 until Pose.SIZE) if (joint != Pose.OPEN_LEFT && joint != Pose.OPEN_RIGHT) assertThat(after[joint]).isWithin(3f).of(before[joint])
+        }
+    }
 }

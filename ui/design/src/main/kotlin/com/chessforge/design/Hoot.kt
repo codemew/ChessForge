@@ -33,6 +33,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** A place in the window that is worth looking at, such as the square of the last move. Hoot's eyes follow it. */
 @Stable
@@ -75,7 +76,17 @@ fun Hoot(acts: List<Mood>, size: Dp, modifier: Modifier = Modifier, beat: Any? =
             // Nobody acts for an empty house.
             if (!isSeen) snapshotFlow { isSeen }.first { it }
             // Really asleep in between: to be woken for every frame only to skip it costs nearly as much as to draw it.
-            if (!talks()) delay(rig.restMillis)
+            if (!talks()) {
+                val rest = rig.restMillis
+                // After a while he only moves to blink. If he has something to say, he does not wait for that.
+                if (rest > Rig.SHORT_REST) {
+                    withTimeoutOrNull(rest) { snapshotFlow { talks() || !isSeen }.first { it } }
+                    last = 0L
+                } else {
+                    delay(rest)
+                }
+                rig.rested(rest)
+            }
             withInfiniteAnimationFrameNanos { now ->
                 val passed = if (last == 0L) 0.016f else (now - last) / 1e9f
                 last = now
@@ -138,11 +149,18 @@ internal class Rig(private var acts: List<Mood>) {
     private var untilBlink = 0.8f + Random.nextFloat() * 3f
     private var talkTime = 0f
 
-    /** How long to do nothing before the next picture. Fifteen a second are plenty for somebody who only breathes, but not for the blink of an eye. */
+    /** Nothing new has happened for so long that nobody is looking at him any more. */
+    private val isForgotten: Boolean get() = act == acts.lastIndex && time > PATIENCE
+
+    /**
+     * How long to do nothing before the next picture. Fifteen a second are plenty for somebody who only breathes, but not for the blink
+     * of an eye. People may think for minutes, and then a blink now and then is enough.
+     */
     val restMillis: Long
         get() = when {
             !mood.isQuiet || time < 1.2f || untilBlink < 0.07f || abs(speed[Pose.OPEN_LEFT]) > 0.4f || abs(speed[Pose.TILT]) > 12f || abs(speed[Pose.TURN]) > 0.4f -> 0
-            else -> 66
+            isForgotten && abs(speed[Pose.LEAN]) < 0.5f -> (untilBlink * 1000).toLong().coerceIn(SHORT_REST, LONG_REST)
+            else -> SHORT_REST
         }
 
     init {
@@ -179,8 +197,15 @@ internal class Rig(private var acts: List<Mood>) {
         frame++
     }
 
+    /** Nothing was drawn for [millis]. For him no time has passed but that until he blinks, so he goes on exactly where he was. */
+    fun rested(millis: Long) {
+        if (millis > SHORT_REST) untilBlink -= millis / 1000f
+    }
+
     fun advance(seconds: Float, gaze: Offset, isTalking: Boolean) {
         time += seconds
+        // Nobody can be excited for ever.
+        if (isForgotten && !mood.isQuiet) mood = Mood.WATCHING
         if (act < acts.lastIndex && time > mood.lasting) go(act + 1)
         mood.aim(time, gaze, aim)
         val goal = aim.read()
@@ -217,8 +242,14 @@ internal class Rig(private var acts: List<Mood>) {
         if (untilBlink < -0.1f) untilBlink = if (Random.nextInt(5) == 0) 0.16f else 1.8f + Random.nextFloat() * 3.6f
     }
 
-    private companion object {
+    companion object {
+        const val SHORT_REST = 66L
+        private const val LONG_REST = 6_000L
+
+        /** In seconds. */
+        private const val PATIENCE = 40f
+
         /** By then every mood has found its shape, and none is over. */
-        const val SETTLED = 0.62f
+        private const val SETTLED = 0.62f
     }
 }

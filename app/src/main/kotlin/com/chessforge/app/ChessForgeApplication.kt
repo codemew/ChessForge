@@ -42,6 +42,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
         container.reviews.refresh()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                container.engine.wake()
                 container.sounds.prepare()
                 reminders.onOpen()
                 updater?.onReturn()
@@ -53,7 +54,7 @@ open class ChessForgeApplication : Application(), UpdaterOwner, ReminderOwner {
 
             // The engine holds well over 100 MB. It starts again by itself when next needed.
             override fun onStop(owner: LifecycleOwner) {
-                container.scope.launch { container.engine.release() }
+                container.scope.launch { container.engine.rest() }
                 container.scope.launch { reminders.onLeave() }
                 updater?.onLeave()
             }

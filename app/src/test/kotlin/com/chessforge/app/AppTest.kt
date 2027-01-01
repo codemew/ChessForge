@@ -7,8 +7,10 @@ import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.net.Uri
 import android.os.Looper
+import android.os.PowerManager
 import android.view.DragEvent
 import android.view.KeyboardShortcutGroup
+import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -56,6 +58,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.children
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -68,6 +71,7 @@ import com.chessforge.chess.Move
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
+import com.chessforge.data.BatterySaving
 import com.chessforge.data.BoardColors
 import com.chessforge.data.CarvedStyle
 import com.chessforge.data.EntryKind
@@ -1261,5 +1265,25 @@ class AppTest {
         waitForText("That is no private network. It has to look like 192.168.1 or 10.8.0.5.")
         button("Turn it off").performScrollTo().performClick()
         waitFor("the end of it") { container.sync.state.value.run { username == null && hasAnswered == true } }
+    }
+
+    @Test
+    fun `saving battery lets the screen turn off, and the phone's own battery saver can begin it`() {
+        fun isKeptOn() = compose.activity.window.decorView.let { root -> generateSequence(listOf(root)) { views -> views.flatMap { (it as? ViewGroup)?.children?.toList().orEmpty() }.ifEmpty { null } }.flatten().any { it.keepScreenOn } }
+        startTwoPlayerGame()
+        assertThat(isKeptOn()).isTrue()
+        assertThat(compose.activity.window.attributes.preferredRefreshRate).isEqualTo(0f)
+
+        val power = compose.activity.getSystemService(PowerManager::class.java)
+        shadowOf(power).setIsPowerSaveMode(true)
+        compose.activity.application.sendBroadcast(Intent(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
+        waitFor("the phone's battery saver") { container.saving.isOn.value && !isKeptOn() }
+        assertThat(compose.activity.window.attributes.preferredRefreshRate).isEqualTo(60f)
+        // The player has the last word.
+        container.change { it.copy(batterySaving = BatterySaving.OFF) }
+        waitFor("the player's wish") { !container.saving.isOn.value && isKeptOn() }
+        shadowOf(power).setIsPowerSaveMode(false)
+        container.change { it.copy(batterySaving = BatterySaving.ON) }
+        waitFor("saving at all times") { !isKeptOn() }
     }
 }

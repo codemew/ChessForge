@@ -108,14 +108,17 @@ class LocalSync internal constructor(
     private val random: SecureRandom = SecureRandom(),
     private val usualPort: Int = PORT,
     private val patience: Duration = 20.seconds,
+    /** Whether to do only what the player asks for, and what is worth it when the app is opened. */
+    private val isSaving: () -> Boolean = { false },
     /** Something has come from another device. */
     private val onMerged: (MergeResult) -> Unit,
 ) {
-    constructor(context: Context, backups: Backups, scope: CoroutineScope, clock: () -> Long, onMerged: (MergeResult) -> Unit) : this(
+    constructor(context: Context, backups: Backups, scope: CoroutineScope, clock: () -> Long, isSaving: () -> Boolean, onMerged: (MergeResult) -> Unit) : this(
         SyncStore(context), backups, NetworkFinder(context),
         { Global.getString(context.contentResolver, Global.DEVICE_NAME)?.ifBlank { null } ?: Build.MODEL },
         scope, clock,
         { Build.VERSION.SDK_INT < 37 || context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED },
+        isSaving = isSaving,
         onMerged = onMerged,
     )
 
@@ -235,14 +238,17 @@ class LocalSync internal constructor(
             }
             // Whoever did not answer may have opened the app or chosen the username only now.
             launch {
+                var wait = patience
                 while (isActive) {
-                    delay(patience)
-                    for (place in places.value - addresses.value.values.toSet()) look(place)
+                    delay(wait)
+                    // Whoever has not come by now will hardly come in the next seconds.
+                    wait = (wait * 2).coerceAtMost(AGAIN)
+                    if (!isSaving()) for (place in places.value - addresses.value.values.toSet()) look(place)
                 }
             }
             while (isActive) {
                 delay(AGAIN)
-                syncAll()
+                if (!isSaving()) syncAll()
             }
         }
     }

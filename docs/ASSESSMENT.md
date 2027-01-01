@@ -356,7 +356,16 @@ Stockfish runs as its own process and speaks UCI over standard input and output.
 - **Network.** Stockfish 19 needs one 98.5 MB network. The build downloads it, checks its SHA-256 and embeds it. It is
   not in Git: it sits just under GitHub's 100 MB file limit, and history would keep every update for ever.
 - **Queueing.** Searches run one at a time. Leaving the screen, taking back or resigning cancels the search with `stop`.
-- **Battery.** At most two threads and a 32 MB hash. The engine stops when the app leaves the foreground.
+- **Battery.** At most two threads and a 32 MB hash. The engine stops when the app leaves the foreground. `RestingEngine` sees to that in one
+  place: a search that is under way stops, and begins again when the app is back, so no page can forget it. In the background only two small
+  jobs are left, a look for updates once a day and the reminder, both planned by Android for when it suits.
+  Hoot is drawn 15 times a second while he only breathes, and after 40 seconds without news he only moves to blink. In the third minute of
+  thinking that is about 400 to 750 pictures instead of some 5,000 in most of his moods, counted in a test for a screen with 120 a second. A clock is
+  drawn once a second and not ten times. Devices nearby are asked for in the first minute only, as that keeps the radio awake.
+- **Saving battery.** With the phone's battery saver, always or never, as the player likes. Then the screen may turn off, Hoot, captures and
+  confetti keep still, the window asks for 60 pictures a second, "What if?" ends after two steps, the Twin learns only while the phone is charging, devices
+  sync when the app is opened or when asked, and "same as device" means dark. What is said about chess stays as exact and opponents as strong. How
+  much longer a battery lasts has not been measured: that takes a phone.
 - **Patience.** Starting reads the 100 MB network, so a start may take up to a minute before it counts as failed. Any
   other silence counts after 20 seconds.
 - **Trust.** Moves and variations from the engine are replayed through our rules. Illegal output is cut at the first

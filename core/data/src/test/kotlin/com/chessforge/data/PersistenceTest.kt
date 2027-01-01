@@ -183,6 +183,7 @@ class PersistenceTest {
             hootTalks = false,
             hootStyle = HootStyle.TINY,
             talkingPace = TalkingPace.QUICK,
+            batterySaving = BatterySaving.ON,
             textScale = 1.3f,
             coachDetail = CoachDetail.EXPERT,
             coaching = Coaching.HINTS,

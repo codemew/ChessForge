@@ -148,6 +148,7 @@ positions are saved with a name.
   every page.
 - A profile of the code that is needed first, and benchmarks for start-up, frames and memory.
 - Long searches end early when battery saver is on or the device is hot.
+- Later: a choice when to save battery, and less to draw and nothing to calculate while nobody looks.
 
 **Exit:** measured budgets for start-up, frame time and battery are met on the target devices. **This is open.** It takes devices,
 and people who use TalkBack and Switch Access. [DEVICES.md](DEVICES.md) has the budgets, the commands and a list of things to try.

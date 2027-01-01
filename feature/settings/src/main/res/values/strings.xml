@@ -153,4 +153,12 @@
     <string name="settings_version">ChessForge %1$s</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_back">Back</string>
+    <string name="settings_battery">Battery</string>
+    <string name="settings_battery_phone">When my phone saves</string>
+    <string name="settings_battery_on">Always save</string>
+    <string name="settings_battery_off">Never save</string>
+    <string name="settings_battery_saving">Battery is being saved now.</string>
+    <string name="settings_battery_waiting">It begins when your phone’s battery saver is on.</string>
+    <string name="settings_battery_never">Everything moves, and the screen stays on while you think.</string>
+    <string name="settings_battery_detail">Saving lets the screen turn off while you think, keeps Hoot and the captures still, and draws at most 60 pictures a second. “What if?” stops thinking sooner, and the Twin learns while your phone is charging. If the look is “Same as device”, it becomes dark. Your opponents stay as strong, and reviews as exact.</string>
 </resources>

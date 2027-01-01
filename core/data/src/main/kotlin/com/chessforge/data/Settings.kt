@@ -75,6 +75,9 @@ enum class Notation { LETTERS, FIGURINES }
 /** How much the coach's explanations take for granted. [AUTOMATIC] goes by how strong the player's games are. */
 enum class CoachDetail { AUTOMATIC, SIMPLE, STANDARD, ADVANCED, EXPERT }
 
+/** When the app does without what costs battery and is not needed to play. */
+enum class BatterySaving { WITH_PHONE, ON, OFF }
+
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appColors: AppColors = AppColors.VIOLET,
@@ -118,6 +121,7 @@ data class Settings(
     val reminderTime: ReminderTime = ReminderTime.USUAL,
     /** Whether the player has been asked about that once, whatever they said. */
     val hasAnsweredReminders: Boolean = false,
+    val batterySaving: BatterySaving = BatterySaving.WITH_PHONE,
     val updates: UpdateMode = UpdateMode.AUTOMATIC,
     val updatesOnMobileData: Boolean = false,
 ) {
@@ -167,6 +171,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             preferences[Keys.reminders] = updated.reminders.name
             preferences[Keys.reminderTime] = updated.reminderTime.name
             preferences[Keys.hasAnsweredReminders] = updated.hasAnsweredReminders
+            preferences[Keys.batterySaving] = updated.batterySaving.name
             preferences[Keys.updates] = updated.updates.name
             preferences[Keys.updatesOnMobileData] = updated.updatesOnMobileData
         }
@@ -236,6 +241,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
             reminders = preferences.enum(Keys.reminders, defaults.reminders),
             reminderTime = preferences.enum(Keys.reminderTime, defaults.reminderTime),
             hasAnsweredReminders = preferences[Keys.hasAnsweredReminders] ?: defaults.hasAnsweredReminders,
+            batterySaving = preferences.enum(Keys.batterySaving, defaults.batterySaving),
             updates = preferences.enum(Keys.updates, defaults.updates),
             updatesOnMobileData = preferences[Keys.updatesOnMobileData] ?: defaults.updatesOnMobileData,
         )
@@ -277,6 +283,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val reminders = stringPreferencesKey("reminders")
         val reminderTime = stringPreferencesKey("reminder_time")
         val hasAnsweredReminders = booleanPreferencesKey("has_answered_reminders")
+        val batterySaving = stringPreferencesKey("battery_saving")
         val updates = stringPreferencesKey("updates")
         val updatesOnMobileData = booleanPreferencesKey("updates_on_mobile_data")
     }

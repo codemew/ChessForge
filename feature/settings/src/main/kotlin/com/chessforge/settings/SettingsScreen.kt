@@ -63,6 +63,7 @@ import com.chessforge.chess.Piece
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.data.AppColors
+import com.chessforge.data.BatterySaving
 import com.chessforge.data.BoardColors
 import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.CarvedStyle
@@ -80,6 +81,7 @@ import com.chessforge.design.ChoiceTile
 import com.chessforge.design.ColorThemeSample
 import com.chessforge.design.Heard
 import com.chessforge.design.HootsVoice
+import com.chessforge.design.LocalSaving
 import com.chessforge.design.Mood
 import com.chessforge.design.Quiet
 import com.chessforge.design.ScreenHeader
@@ -157,6 +159,7 @@ private fun Choices(
                 CoachSection(settings, onChange)
                 reminders()
                 Reading(settings, onChange)
+                BatterySection(settings, onChange)
                 devices()
                 Section(R.string.settings_data, Art.BOX) {
                     Quiet(stringResource(R.string.settings_data_detail))
@@ -441,6 +444,20 @@ private fun SoundSection(settings: Settings, onChange: ((Settings) -> Settings) 
     if (mode == SoundMode.ALL) HootSection(settings, onChange)
     if (mode != SoundMode.OFF) Quiet(stringResource(if (isPhoneHushed()) R.string.settings_sounds_hushed else R.string.settings_sounds_volume))
     SoundOf(mode, if (mode == SoundMode.ALL) Sound.START else Sound.MOVE, wait = 300)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BatterySection(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = Section(R.string.settings_battery, Art.HOURGLASS) {
+    Options(BatterySaving.entries, settings.batterySaving, { chosen -> onChange { it.copy(batterySaving = chosen) } }, {
+        when (it) {
+            BatterySaving.WITH_PHONE -> R.string.settings_battery_phone
+            BatterySaving.ON -> R.string.settings_battery_on
+            BatterySaving.OFF -> R.string.settings_battery_off
+        }
+    })
+    Quiet(stringResource(if (LocalSaving.current) R.string.settings_battery_saving else if (settings.batterySaving == BatterySaving.WITH_PHONE) R.string.settings_battery_waiting else R.string.settings_battery_never))
+    Quiet(stringResource(R.string.settings_battery_detail))
 }
 
 @Composable

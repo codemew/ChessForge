@@ -57,7 +57,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +77,7 @@ import com.chessforge.design.Heard
 import com.chessforge.design.TileButton
 import com.chessforge.design.isCalm
 import com.chessforge.design.rememberHeard
+import com.chessforge.design.staysOn
 import com.chessforge.game.GameMode
 import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.LocalTalking
@@ -137,7 +137,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
             modifier
                 .fillMaxSize()
                 // People think for longer than a screen stays on by itself.
-                .then(if (ui.game.isOver && ui.review?.isWorking != true) Modifier else Modifier.keepScreenOn())
+                .then(if (ui.game.isOver && ui.review?.isWorking != true) Modifier else Modifier.staysOn())
                 .onPreviewKeyEvent { handleShortcut(it, ui, actions) }
                 .focusRequester(focus)
                 .focusTarget(),

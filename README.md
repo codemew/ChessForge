@@ -102,6 +102,8 @@ and every evaluation comes from Stockfish.
   button; play a whole game from the keyboard. Drag games in from other windows, and out to them.
 - **Updates** from the releases page of this repository: when it is opened the app looks for a new version and asks whether to install
   it. Say later, and it does so by itself while it is put away, or only when you say so.
+- **Easy on the battery**: nothing is calculated while the app is put away. With the phone's battery saver, or always if you like, the
+  screen turns off while you think and nothing moves that does not have to.
 - **Your look**: 7 colour themes in light and dark, 21 boards and your own colours, 11 sets of carved pieces and 4 flat ones.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the

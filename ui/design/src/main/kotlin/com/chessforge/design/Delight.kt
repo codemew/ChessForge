@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -30,9 +32,20 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Whether the phone is set to do without animations. Then nothing flies. */
+/** Whether battery is being saved: nothing moves that does not have to. */
+val LocalSaving = staticCompositionLocalOf { false }
+
+/** Whether nothing is to fly, because battery is being saved or the phone is set to do without animations. */
 @Composable
-fun isCalm(): Boolean = remember { !ValueAnimator.areAnimatorsEnabled() }
+fun isCalm(): Boolean {
+    val isSaving = LocalSaving.current
+    // Android's own battery saver switches animations off and on again too.
+    return remember(isSaving) { isSaving || !ValueAnimator.areAnimatorsEnabled() }
+}
+
+/** People think for longer than a screen stays on by itself. But nothing takes as much battery as the screen does. */
+@Composable
+fun Modifier.staysOn(): Modifier = if (LocalSaving.current) this else keepScreenOn()
 
 /** How far along something is. [done] runs from 0 to 1. */
 @Composable

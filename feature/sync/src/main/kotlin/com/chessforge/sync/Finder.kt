@@ -6,6 +6,7 @@ import android.net.nsd.NsdServiceInfo
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
@@ -49,6 +50,11 @@ internal class NetworkFinder(context: Context) : Finder {
         runCatching { manager.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, looking) }
         // Android resolves only one at a time.
         launch { for (info in found) if (!info.serviceName.endsWith(id.take(8))) withTimeoutOrNull(RESOLVE_MILLIS) { manager.resolve(info) }?.let { send(it) } }
+        // To ask around keeps the radio awake. Whoever comes later asks themselves, and is then looked at in return.
+        launch {
+            delay(LOOK_MILLIS)
+            runCatching { manager.stopServiceDiscovery(looking) }
+        }
         awaitClose {
             runCatching { manager.stopServiceDiscovery(looking) }
             runCatching { manager.unregisterService(announcing) }
@@ -73,5 +79,6 @@ internal class NetworkFinder(context: Context) : Finder {
         const val TYPE = "_chessforge._tcp"
         const val PREFIX = "ChessForge-"
         const val RESOLVE_MILLIS = 8_000L
+        const val LOOK_MILLIS = 60_000L
     }
 }
