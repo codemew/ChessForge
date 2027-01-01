@@ -87,4 +87,21 @@ class MoveTreeTest {
         // Black's pieces do not use up White's pawns.
         assertThat(Fen.faultOf(kings + pawns + board("a7" to Piece.BLACK_QUEEN, "b7" to Piece.BLACK_QUEEN), Side.WHITE)).isNull()
     }
+
+    @Test
+    fun `castling is allowed from home unless it has been lost`() {
+        val pieces = Position.START.pieces.filterValues { it.type == PieceType.KING || it.type == PieceType.ROOK }
+        fun rights(lost: CastlingRights, without: String? = null) = Fen.compose(pieces.filterKeys { it.toString() != without }, Side.WHITE, lost)!!.castlingRights.toString()
+        assertThat(rights(CastlingRights.NONE)).isEqualTo("KQkq")
+        assertThat(rights(CastlingRights.of(Side.WHITE))).isEqualTo("kq")
+        assertThat(rights(CastlingRights.NONE.with(Side.BLACK, kingSide = true))).isEqualTo("KQq")
+        assertThat(rights(CastlingRights.ALL)).isEqualTo("-")
+        // Nothing comes back where a rook is missing.
+        assertThat(rights(CastlingRights.NONE, without = "h1")).isEqualTo("Qkq")
+        assertThat(Fen.homes(pieces.filterKeys { it.toString() != "e8" })).isEqualTo(CastlingRights.of(Side.WHITE))
+        // A king that has moved and come back.
+        val back = listOf("e1e2", "a8b8", "e2e1", "b8a8").map(Move::parseUci).fold(Fen.compose(pieces, Side.WHITE)!!, Position::play)
+        assertThat((Fen.homes(back.pieces) - back.castlingRights).toString()).isEqualTo("KQq")
+        assertThat(Fen.compose(back.pieces, back.sideToMove, Fen.homes(back.pieces) - back.castlingRights)!!.castlingRights).isEqualTo(back.castlingRights)
+    }
 }

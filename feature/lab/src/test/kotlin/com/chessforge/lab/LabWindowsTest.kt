@@ -7,6 +7,7 @@ import com.chessforge.analysis.Advice
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.MoveReview
 import com.chessforge.chess.ENGINE_MARK
+import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
 import com.chessforge.chess.MoveTree
 import com.chessforge.chess.Position
@@ -45,7 +46,8 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
     @Test
     fun `setting up a position fits`() {
         var start by mutableStateOf(Position.START)
-        visit(mapOf("laboratory, set up" to Position.START), { start = it }) { EditorScreen(start, {}, {}, {}, {}, hinge = window.hinge) }
+        val check = Fen.parse("4k2r/8/8/8/4r3/8/8/R3K2R w KQk - 0 1")
+        visit(mapOf("laboratory, set up" to Position.START, "laboratory, set up in check" to check), { start = it }) { EditorScreen(start, {}, {}, {}, {}, hinge = window.hinge) }
     }
 
     private object NoActions : LabActions {

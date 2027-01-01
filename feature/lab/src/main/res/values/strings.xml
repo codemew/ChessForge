@@ -91,7 +91,11 @@
     <string name="lab_fault_many">No game can bring about so many pieces. A side has eight pawns, and each further queen, rook, bishop or knight was one of them.</string>
     <string name="lab_fault_check_white">White is in check, so it has to be White’s move.</string>
     <string name="lab_fault_check_black">Black is in check, so it has to be Black’s move.</string>
-    <string name="lab_castling">Castling is possible where king and rook stand at home.</string>
+    <string name="lab_castling_white">White may castle</string>
+    <string name="lab_castling_black">Black may castle</string>
+    <string name="lab_castling">Switch it off if the king or the rook has moved before. Stockfish does not think of castling then.</string>
+    <string name="lab_castling_check_white">White is in check. It has to get out of it, and cannot castle on this move.</string>
+    <string name="lab_castling_check_black">Black is in check. It has to get out of it, and cannot castle on this move.</string>
 
     <!-- What has been saved -->
     <string name="lab_begin">An empty sheet</string>

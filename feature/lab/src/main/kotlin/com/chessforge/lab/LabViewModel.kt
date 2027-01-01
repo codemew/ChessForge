@@ -44,6 +44,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -252,11 +253,11 @@ class LabViewModel(
     }
 
     fun show(panel: LabPanel) {
-        mutableState.value = state.value?.copy(panel = panel)
+        mutableState.update { it?.copy(panel = panel) }
     }
 
     fun flip() {
-        mutableState.value = state.value?.let { it.copy(orientation = it.orientation.opposite) }
+        mutableState.update { it?.copy(orientation = it.orientation.opposite) }
     }
 
     // --- Tending the tree ---
@@ -288,7 +289,7 @@ class LabViewModel(
     // --- Stockfish ---
 
     fun ask(isWanted: Boolean) {
-        mutableState.value = state.value?.let { it.copy(engine = EngineUi(isOn = isWanted)) }
+        mutableState.update { it?.copy(engine = EngineUi(isOn = isWanted)) }
         think()
     }
 
@@ -297,9 +298,8 @@ class LabViewModel(
         thinking?.cancel()
         val ui = state.value ?: return
         if (!ui.engine.isOn || !visible) return
-        fun update(change: (EngineUi) -> EngineUi) {
-            mutableState.value = state.value?.let { it.copy(engine = change(it.engine)) }
-        }
+        // What is said about one position never changes another.
+        fun update(change: (EngineUi) -> EngineUi) = mutableState.update { now -> if (now?.path == ui.path) now.copy(engine = change(now.engine)) else now }
         update { it.copy(isWorking = true, hasFailed = false) }
         thinking = viewModelScope.launch {
             try {
@@ -356,7 +356,7 @@ class LabViewModel(
         if (ui.tree.start != Position.START) return
         reading = viewModelScope.launch {
             val found = withContext(Dispatchers.Default) { describe(ui, openings, traps, tree) }
-            mutableState.value = state.value?.takeIf { it.path == ui.path }?.copy(opening = found) ?: return@launch
+            mutableState.update { now -> if (now?.path == ui.path) now.copy(opening = found) else now }
         }
     }
 

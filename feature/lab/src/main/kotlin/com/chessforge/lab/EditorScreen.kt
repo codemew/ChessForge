@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,8 +18,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +45,7 @@ import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.pieceName
 import com.chessforge.board.piecePainter
+import com.chessforge.chess.CastlingRights
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Piece
 import com.chessforge.chess.PieceType
@@ -57,6 +61,7 @@ import com.chessforge.design.ScreenHeader
 import com.chessforge.design.forge
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
+import com.chessforge.sound.Switching
 import com.chessforge.study.GameButton
 import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
@@ -66,6 +71,11 @@ import com.chessforge.study.ViewSwitch
 private val PiecesSaver = listSaver<Map<Square, Piece>, Int>(
     { pieces -> pieces.flatMap { (square, piece) -> listOf(square.index, piece.ordinal) } },
     { values -> values.chunked(2).associate { (square, piece) -> Square(square) to Piece.entries[piece] } },
+)
+
+private val CastlingSaver = listSaver<CastlingRights, Boolean>(
+    { rights -> Side.entries.flatMap { side -> listOf(rights.allows(side, kingSide = true), rights.allows(side, kingSide = false)) } },
+    { values -> Side.entries.fold(CastlingRights.NONE) { rights, side -> listOf(true, false).fold(rights) { sum, kingSide -> if (values[side.ordinal * 2 + if (kingSide) 0 else 1]) sum.with(side, kingSide) else sum } } },
 )
 
 /**
@@ -82,7 +92,9 @@ fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -
     // Null for the hand that takes pieces away.
     var chosen by rememberSaveable { mutableStateOf<Piece?>(Piece.WHITE_PAWN) }
     var orientation by rememberSaveable { mutableStateOf(Side.WHITE) }
-    val position = Fen.compose(pieces, side)
+    // A game knows that a king or a rook has moved before, even if it is back at home.
+    var lost by rememberSaveable(stateSaver = CastlingSaver) { mutableStateOf(Fen.homes(start.pieces) - start.castlingRights) }
+    val position = Fen.compose(pieces, side, lost)
     val isPlayable = position != null && position.legalMoves.isNotEmpty()
     StudyPage(
         "lab",
@@ -105,16 +117,20 @@ fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -
                         Pill(stringResource(R.string.lab_black_moves), side == Side.BLACK, { side = Side.BLACK }, Modifier.weight(1f))
                     }
                     Text(
-                        if (isPlayable) stringResource(R.string.lab_playable) else Fen.faultOf(pieces, side)?.let { explanation(it, side) } ?: stringResource(R.string.lab_over),
+                        when {
+                            !isPlayable -> Fen.faultOf(pieces, side)?.let { explanation(it, side) } ?: stringResource(R.string.lab_over)
+                            position.isCheck && position.castlingRights.allows(side) -> stringResource(if (side == Side.WHITE) R.string.lab_castling_check_white else R.string.lab_castling_check_black)
+                            else -> stringResource(R.string.lab_playable)
+                        },
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                        PillButton(stringResource(R.string.lab_clear), { pieces = emptyMap() })
-                        PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE })
+                        PillButton(stringResource(R.string.lab_clear), { pieces = emptyMap(); lost = CastlingRights.NONE })
+                        PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE; lost = CastlingRights.NONE })
                         PillButton(stringResource(R.string.lab_turn), { orientation = orientation.opposite })
                     }
-                    Quiet(stringResource(R.string.lab_castling))
+                    Castling(Fen.homes(pieces), lost) { lost = it }
                 }
             }
         },
@@ -130,6 +146,33 @@ fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -
             seen = pieces,
         )
     }
+}
+
+/** Whether each side may still castle, which nobody can see on the board. Only where king and rook are at [homes]. */
+@Composable
+private fun Castling(homes: CastlingRights, lost: CastlingRights, onChange: (CastlingRights) -> Unit) {
+    if (homes == CastlingRights.NONE) return
+    val rights = homes - lost
+    // Next to each other, or Black's would be out of sight on a phone.
+    Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
+        for (side in Side.entries) if (homes.allows(side)) {
+            val isAllowed = rights.allows(side)
+            Switching(isAllowed) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .toggleable(isAllowed, role = Role.Switch) { on -> onChange(if (on) lost - CastlingRights.of(side) else lost + CastlingRights.of(side)) }
+                        .defaultMinSize(minHeight = 48.dp),
+                    Arrangement.spacedBy(8.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(if (side == Side.WHITE) R.string.lab_castling_white else R.string.lab_castling_black), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Switch(isAllowed, onCheckedChange = null)
+                }
+            }
+        }
+    }
+    Quiet(stringResource(R.string.lab_castling))
 }
 
 /** What is missing before this can be played. */

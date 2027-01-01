@@ -257,7 +257,8 @@ flowchart LR
   colours of their own, and Stockfish says nothing until it is asked. Then it names the best move and why, and every move that is tried
   stands beside it: two boards, two evaluations, and both go on in step. On a phone Hoot's card makes room for them.
 - **Set up a position**, from the first page, the laboratory or the menu of a game: pieces anywhere, either side to move, and one
-  button to ask Stockfish. What no game can bring about is refused with the reason, because Stockfish 19 ends when it is given
+  button to ask Stockfish. Whether a side may still castle cannot be seen on a board, so there is a switch for each. Coming from a game
+  they stand as the game has left them. What no game can bring about is refused with the reason, because Stockfish 19 ends when it is given
   more than eight pawns, or more pieces than pawns could have become.
 - **You**: the Chess Twin. A plan for today, the week and the month, how strong you play, what to work on, how your skills compare, what you do
   more often than others, and what has stayed with you from practice. Plain sentences with their numbers. Each one
