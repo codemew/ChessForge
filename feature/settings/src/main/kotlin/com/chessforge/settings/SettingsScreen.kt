@@ -114,6 +114,8 @@ fun SettingsScreen(
     onLicences: () -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The part about the player's other devices. */
+    devices: @Composable () -> Unit = {},
     /** The part about reminders. */
     reminders: @Composable () -> Unit = {},
     /** The part about updates, which is not about how the app looks or plays. */
@@ -124,7 +126,7 @@ fun SettingsScreen(
             // As wide as the way back, so that the title is in the middle.
             Box(Modifier.size(48.dp))
         }
-        Choices(settings, version, onChange, onExportGames, onSaveEverything, onRestore, onForgetPlayer, onLicences, reminders, updates)
+        Choices(settings, version, onChange, onExportGames, onSaveEverything, onRestore, onForgetPlayer, onLicences, devices, reminders, updates)
     }
 }
 
@@ -138,6 +140,7 @@ private fun Choices(
     onRestore: () -> Unit,
     onForgetPlayer: () -> Unit,
     onLicences: () -> Unit,
+    devices: @Composable () -> Unit,
     reminders: @Composable () -> Unit,
     updates: @Composable () -> Unit,
 ) {
@@ -154,6 +157,7 @@ private fun Choices(
                 CoachSection(settings, onChange)
                 reminders()
                 Reading(settings, onChange)
+                devices()
                 Section(R.string.settings_data, Art.BOX) {
                     Quiet(stringResource(R.string.settings_data_detail))
                     SecondaryButton(stringResource(R.string.settings_export), onExportGames)

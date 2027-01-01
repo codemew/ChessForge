@@ -11,12 +11,18 @@ class PrivacyTest {
         .flatMap { root -> root.walkTopDown().onEnter { it.name != "build" && it.name != "test" }.filter { it.extension == "kt" } }
 
     @Test
-    fun `only the updater goes online, and it knows nothing about games or the journal`() {
+    fun `only the updater goes online, and it knows nothing about games or the journal, which only go to the player's own devices`() {
         assertThat(sources.size).isAtLeast(100)
         val network = Regex("""java\.net|javax\.net|HttpURLConnection|openConnection|okhttp|ktor|DownloadManager|WebView|java\.nio\.channels\.Socket""")
         val online = sources.filter { network.containsMatchIn(it.readText()) }
         assertThat(online).isNotEmpty()
-        for (file in online) assertThat(file.path).contains("feature/update/")
+        for (file in online) assertThat(file.path).containsMatch("feature/(update|sync)/")
+
+        // What the player's devices tell each other stays in private networks: no address is ever looked up, and no website is asked.
+        val sync = sources.filter { "feature/sync/" in it.path }
+        val internet = Regex("""java\.net\.UR[IL]|javax\.net|HttpURLConnection|openConnection|okhttp|ktor|DownloadManager|WebView|https?://(?!schemas)""")
+        for (file in sync) assertThat(internet.find(file.readText())?.value).isNull()
+        for (file in sync) if ("Socket()" in file.readText()) assertThat(file.readText()).contains("if (!Places.isNear(")
 
         val private = Regex("""Journal|Storage|GameRepository|ReviewRepository|StudyRepository|NotebookRepository|PracticeRepository|Backups""")
         for (file in sources.filter { "feature/update/" in it.path }) assertThat(private.find(file.readText())?.value).isNull()

@@ -164,6 +164,10 @@ import com.chessforge.settings.SettingsViewModel
 import com.chessforge.sound.LocalSounds
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
+import com.chessforge.sync.PairingDialog
+import com.chessforge.sync.SyncGreeting
+import com.chessforge.sync.SyncQuestion
+import com.chessforge.sync.SyncSettings
 import com.chessforge.train.AmbushesScreen
 import com.chessforge.train.EndgameActions
 import com.chessforge.train.EndgameScreen
@@ -295,6 +299,11 @@ fun ChessForgeApp(container: AppContainer, activity: Activity) {
     LaunchedEffect(received != null, entry == null) {
         if (received != null && entry != null) navigator.navigate(ImportRoute) { launchSingleTop = true }
     }
+    LifecycleStartEffect(container.sync) {
+        container.sync.setVisible(true)
+        onStopOrDispose { container.sync.setVisible(false) }
+    }
+    PairingDialog(container.sync)
     ForgeBackground {
         GameDrop(activity, { container.received.value = it }) {
             val tabsAtSide = maxWidth >= 600.dp
@@ -410,7 +419,12 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 val wishes by container.settings.settings.collectAsStateWithLifecycle(null)
                 // Not before the player knows whether they like it here.
                 val knowsUs = ((state as? HomeState.Ready)?.games ?: 0) >= GAMES_BEFORE_ASKING
+                // Whoever has just updated already knows the app, and has something to share.
+                val isUpdated = remember { isUpdated(activity) }
+                if (isUpdated) SyncGreeting(container.sync)
                 if (knowsUs && wishes?.hasAnsweredReminders == false && wishes?.reminders == ReminderMode.OFF) ReminderQuestion(container.reminders, container::change)
+                // And whoever is new here may have everything on another device.
+                else if (!isUpdated) SyncQuestion(container.sync)
                 val updater = container.updater ?: return@HomeScreen
                 val update by updater.state.collectAsStateWithLifecycle()
                 val settings by container.settings.settings.collectAsStateWithLifecycle(null)
@@ -734,6 +748,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     onLicences = { navigator.navigate(LicencesRoute) { launchSingleTop = true } },
                     onLeave = dropUnlessResumed { navigator.popBackStack() },
                     modifier = Modifier.safeDrawingPadding(),
+                    devices = { SyncSettings(container.sync) },
                     reminders = { ReminderSettings(container.reminders, it, model::change) },
                 ) {
                     val updater = container.updater ?: return@SettingsScreen
@@ -759,6 +774,9 @@ private fun Updater.actions() = remember(this) {
     }
 }
 
+/** Whether there was an earlier version of the app here. */
+private fun isUpdated(activity: Activity): Boolean = activity.packageManager.getPackageInfo(activity.packageName, 0).run { lastUpdateTime > firstInstallTime }
+
 /** Opens a board on which a game can be written down that is played on a real one. */
 private fun NavHostController.record(container: AppContainer) =
     navigate(GameRoute(container.starter.start(GameMode.Imported("", "", side = null, title = "")))) { launchSingleTop = true }
@@ -770,7 +788,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
             route.id, container.games, container.reviews, container.newOpponent(), container.analyst, container.clock,
             container::teacherFor, container::setCoaching, container.journal, container::noteAmbush,
             reviewAt = route.reviewAt.takeIf { it > 0 }, loreFor = container::loreFor,
-        )
+        ).also { it.addCloseable(container.sync.hold()) }
     }
     LifecycleStartEffect(model) {
         model.setVisible(true)

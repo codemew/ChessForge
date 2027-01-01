@@ -66,6 +66,7 @@ import com.chessforge.remind.OnTheTable
 import com.chessforge.remind.Reminders
 import com.chessforge.sound.SoundPlayer
 import com.chessforge.sound.Throat
+import com.chessforge.sync.LocalSync
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
 import java.time.Instant
@@ -107,6 +108,9 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
     /** How well the player says they play. */
     val experience: Flow<Experience?> = settings.settings.map { it.experience }.distinctUntilChanged()
     val backups = storage.backups(context, settings)
+
+    /** The player's other devices. What comes from them may have been reviewed by an earlier version. */
+    val sync = LocalSync(context, backups, scope, clock) { reviews.refresh() }
     val starter = GameStarter(games, clock)
     private val power = context.getSystemService(PowerManager::class.java)
     val analyst = Analyst(engine) { power.isPowerSaveMode || Build.VERSION.SDK_INT >= 29 && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE }

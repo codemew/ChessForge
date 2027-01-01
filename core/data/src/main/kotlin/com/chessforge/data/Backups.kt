@@ -15,6 +15,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.RandomAccessFile
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -53,12 +54,18 @@ class Backups internal constructor(
     private val settings: SettingsRepository,
     private val clock: () -> Long,
 ) {
-    private val file: File get() = File(context.cacheDir, "backup.db")
+    private val files = AtomicInteger()
+
+    /** A new one each time: while one backup is being looked at, another may be made for a device nearby. */
+    private fun newFile(): File = File(context.cacheDir, "backup${files.incrementAndGet()}.db").also(::remove)
+
+    /** What only backups of the same [schema] have in common. An older app cannot read what a newer one has written. */
+    fun schema(): Int = database.openHelper.readableDatabase.version
 
     /** Writes everything to [destination]. */
     @Throws(IOException::class)
     suspend fun save(destination: OutputStream): BackupContents = withContext(Dispatchers.IO) {
-        val copy = file.also(::remove)
+        val copy = newFile()
         try {
             val contents = alone {
                 open(copy).use { target ->
@@ -87,7 +94,7 @@ class Backups internal constructor(
     }
 
     /** A backup that has been unpacked and found to be in order. Has to be closed. */
-    inner class Opened internal constructor(val contents: BackupContents, private val settingsText: String) : AutoCloseable {
+    inner class Opened internal constructor(private val file: File, val contents: BackupContents, private val settingsText: String) : AutoCloseable {
 
         /** Replaces everything in the app by what is in the backup, or leaves everything as it is. */
         @Throws(IOException::class)
@@ -122,7 +129,7 @@ class Backups internal constructor(
     /** Unpacks a backup and looks through it, without changing anything. */
     @Throws(IOException::class)
     suspend fun open(source: InputStream): Opened = withContext(Dispatchers.IO) {
-        val copy = file.also(::remove)
+        val copy = newFile()
         try {
             var about: JSONObject? = null
             var settings = ""
@@ -141,7 +148,7 @@ class Backups internal constructor(
             }
             // Android replaces a damaged database by an empty one without a word.
             if (contents.games != said.getInt(GAMES) || contents.lessons != said.getInt(LESSONS) || contents.entries != said.getInt(ENTRIES)) throw unreadable()
-            Opened(contents, settings)
+            Opened(copy, contents, settings)
         } catch (problem: Exception) {
             remove(copy)
             throw when (problem) {

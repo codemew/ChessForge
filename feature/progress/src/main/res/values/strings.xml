@@ -444,8 +444,8 @@
     <!-- The journal -->
     <string name="progress_journal">Journal</string>
     <string name="progress_journal_detail">Plans, ideas and lessons in your own words.</string>
-    <string name="progress_journal_private">Only for you. It stays on this device.</string>
-    <string name="progress_journal_empty">Write down what you planned, what went wrong and what you want to remember. It is only for you and stays on this device. In a game you will find the journal in the menu, and the position comes along.</string>
+    <string name="progress_journal_private">Only for you. It stays on your own devices.</string>
+    <string name="progress_journal_empty">Write down what you planned, what went wrong and what you want to remember. It is only for you and stays on your own devices. In a game you will find the journal in the menu, and the position comes along.</string>
     <plurals name="progress_entries">
         <item quantity="one">%d entry</item>
         <item quantity="other">%d entries</item>

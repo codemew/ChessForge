@@ -92,6 +92,7 @@ import com.chessforge.library.DRAGGED_GAME
 import com.chessforge.opponent.Twin
 import com.chessforge.player.Experience
 import com.chessforge.player.Outcome
+import com.chessforge.sync.LocalSync
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
@@ -1231,5 +1232,34 @@ class AppTest {
         waitForText("Saved as “Lesson with Ben”")
         square("e2").assertContentDescriptionEquals("e2, white pawn")
         assertThat(runBlocking { container.notebook.notes.first() }.single().tree.start.fen).startsWith("4k3/8/8/8/8/8/4P3/4K3 w")
+    }
+
+    @Test
+    fun `whoever has updated from an earlier version keeps everything, and is asked once for a username`() {
+        save("old", "e4 e5")
+        // The app was there before.
+        compose.onNodeWithTag("greeting").assertDoesNotExist()
+        shadowOf(compose.activity.packageManager).getInternalMutablePackageInfo(compose.activity.packageName).apply { firstInstallTime = 1_000; lastUpdateTime = 2_000 }
+        openTab("Games")
+        openTab("Play")
+        waitForText("New: your devices can share everything")
+        button("Use this name").assertIsNotEnabled()
+        compose.onNodeWithTag("username").performTextInput("Ann")
+        button("Use this name").performClick()
+        waitFor("the answer") { compose.onAllNodes(hasTestTag("greeting")).fetchSemanticsNodes().isEmpty() }
+        assertThat(savedGames().single().id).isEqualTo("old")
+
+        openSettings()
+        waitForText("You are “Ann”").performScrollTo()
+        // Android 17 wants to be asked first.
+        waitForText("Android does not let the app talk to devices nearby.")
+        shadowOf(compose.activity.application).grantPermissions(LocalSync.PERMISSION)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED).moveToState(Lifecycle.State.RESUMED)
+        waitForText("No other device yet.", substring = true)
+        compose.onNodeWithTag("place").performScrollTo().performTextInput("8.8.8")
+        button("Search there").performScrollTo().performClick()
+        waitForText("That is no private network. It has to look like 192.168.1 or 10.8.0.5.")
+        button("Turn it off").performScrollTo().performClick()
+        waitFor("the end of it") { container.sync.state.value.run { username == null && hasAnswered == true } }
     }
 }

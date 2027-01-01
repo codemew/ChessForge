@@ -81,7 +81,7 @@ data class JournalEntry(
 data class Rating(val id: Long, val source: String, val value: Int, val atMillis: Long)
 
 /**
- * What the player writes for themselves, and what others say about their strength. It stays on this device: nothing
+ * What the player writes for themselves, and what others say about their strength. It stays on their own devices: nothing
  * reads it but the journal's own pages, the review of the game it was written in, and a backup the player asks for.
  */
 class JournalRepository internal constructor(private val dao: JournalDao, private val deletions: DeletionDao, private val queue: StorageQueue, private val clock: () -> Long) {

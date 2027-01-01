@@ -8,5 +8,8 @@
         <exclude domain="sharedpref" />
         <exclude domain="external" />
     </cloud-backup>
-    <device-transfer />
+    <device-transfer>
+        <!-- Two devices that take themselves for the same one could not sync with each other. -->
+        <exclude domain="file" path="datastore/sync.preferences_pb" />
+    </device-transfer>
 </data-extraction-rules>

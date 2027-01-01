@@ -42,6 +42,7 @@ flowchart TD
     library[":feature:library"]
     progress[":feature:progress"]
     settings[":feature:settings"]
+    sync[":feature:sync<br/>the player's other devices"]
     study[":ui:study<br/>board, card, buttons"]
     coach[":ui:coach<br/>the coach's words"]
     board[":ui:board<br/>chessboard"]
@@ -57,13 +58,13 @@ flowchart TD
     stockfish[":engine:stockfish<br/>Android binary"]
     native[":engine:native<br/>Stockfish source"]
 
-    app --> play & learn & train & lab & library & progress & settings & stockfish
+    app --> play & learn & train & lab & library & progress & settings & sync & stockfish
     library & progress & lab --> play --> learn --> study --> coach
     train --> learn
     settings --> coach
     coach --> board & analysis
     board --> design & chess
-    learn & library & settings --> data
+    learn & library & settings & sync --> data
     progress --> board
     data --> player --> opponent --> analysis --> game --> engine --> chess
     analysis --> knowledge --> chess
@@ -111,7 +112,26 @@ The rules are our own code instead of a library. The whole product stands on the
 never change once made, and correctness can be checked from outside: the suite compares move counts with published
 values, and legal moves with Stockfish's in thousands of random positions.
 
-Analytics, ads, accounts and crash reporting are absent on purpose. The app goes online for one thing: updates.
+Analytics, ads, accounts and crash reporting are absent on purpose. The app goes online for one thing: updates. Apart from
+that it talks only to the player's own devices.
+
+**Other devices** (`:feature:sync`). Devices with the same username keep each other alike while the app is open on both, without a server.
+They find each other through Android's service discovery, which only says that somebody has ChessForge, or by looking through one
+network of 254 addresses, for VPNs and routers that do not pass such things on. Nobody outside private networks is ever called or
+answered; a test holds the code to that.
+
+- A username is no secret: anybody in the same Wi-Fi could type it. So two devices are confirmed once. Both show six digits, worked out from
+  their keys for that conversation (P-256), and the one that is called commits to its key first, so somebody in between would have one guess in a
+  million. From then on they share a secret, and everything is encrypted with new keys each time (AES-256-GCM). It is our own protocol made of
+  the usual parts, and nobody outside has examined it.
+- Both send each other a whole backup, and each takes what it lacks (`Merge`). That is simple, and thousands of games are a few
+  megabytes. If nothing is new, only a fingerprint is exchanged.
+- The later version of a game, a position or an entry counts. Deletions are remembered, or what is deleted here would come back from there.
+  Every attempt at an exercise is kept, and whoever tried last knows when it comes back. Which device begins makes no difference: a test
+  has three devices do and exchange things at random, and they agree in the end.
+- Times are those of each device. One whose clock is wrong by hours can win with an older version of a game that both have changed.
+- While a game is open, nothing is taken over, as it would change underneath. Settings belong to each device.
+- It does not run in the background: that would cost battery and a permanent notification. Both devices have to have the app open.
 
 **Updates** (`:feature:update`) come from the releases page of this repository. Whenever the app is opened, but not twice in five
 minutes, and otherwise once a day, it reads the public list of releases. The request is the same from every copy: nothing about the
@@ -590,7 +610,7 @@ compares with and how well that holds up is in [PLAYER_MODEL.md](PLAYER_MODEL.md
 - **Compared with equals.** A count is held against what is usual at the player's own strength, not against perfection.
 - **Recent.** Only the last 40 games count.
 - **Open to checking.** Every statement opens the moves behind it.
-- **Yours.** It stays on the device, and Settings can erase it without touching the games.
+- **Yours.** It stays on the player's own devices, and Settings can erase it without touching the games.
 
 **Practice.** Every mistake can come back as an exercise. Solved alone, it returns after 1, 3, 7, 30 and 90 days; solved with
 help it steps back; shown the answer, it starts again. At most five new ones a day, those of the current focus first.
@@ -693,12 +713,13 @@ player's current weakness is put forward; one that keeps winning is left for lat
 ### Backup
 
 Today: PGN export of every game, and direct transfer to a new device. Cloud backup is switched off in the manifest so
-that games never leave the device unasked. PGN files can be imported.
+that games never leave the player's devices unasked. PGN files can be imported.
 
 "Save everything" writes one ZIP with a database in the app's own format, the settings as text, and what is in it. A backup from
 an earlier version is therefore brought up to date by the same migrations as the app. A file that is to be restored comes from
 outside: it is unpacked under names of our own and only up to 300 MB, read from beginning to end, and compared with its own
-summary. Then the app says what is in it and asks. Rows are copied in one transaction, so it replaces everything or nothing. The file
+summary. Then the app says what is in it and asks. Either it is added to what is there, as between two devices (see section 4), or rows are copied in one
+transaction, so that it replaces everything or nothing. The file
 is not encrypted, and the settings page says that whoever has it can read the journal.
 
 ## 8. Responsive design

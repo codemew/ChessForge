@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only for the player's own devices, in private networks. See LocalSync. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Asked for since Android 17, and only once the player has chosen a username. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+</manifest>
