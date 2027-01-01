@@ -10,6 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalResources
 import com.chessforge.analysis.Advice
 import com.chessforge.analysis.Alternative
+import com.chessforge.analysis.Capture
 import com.chessforge.analysis.Cause
 import com.chessforge.analysis.Evaluated
 import com.chessforge.analysis.Ground
@@ -389,6 +390,9 @@ class CoachWriter(private val resources: Resources, private val notation: MoveNo
             is Idea.SmotheredMate -> text(R.string.coach_idea_smothered, capitalised(piece(after, idea.king)))
         }
     }
+
+    /** What a move does, in one sentence. Null if that cannot be seen at a glance. */
+    fun deed(position: Position, move: Move, previous: Capture? = null): String? = MoveFact.of(position, move, previous).firstOrNull()?.let(::fact)
 
     internal fun fact(fact: MoveFact): String = when (fact) {
         is MoveFact.Castles -> text(R.string.coach_fact_castles)

@@ -79,7 +79,7 @@ private fun status(studied: Studied?, nowMillis: Long): String? = when {
 }
 
 @Composable
-private fun ListPage(title: String, about: String, onLeave: () -> Unit, modifier: Modifier, content: LazyListScope.() -> Unit) =
+internal fun ListPage(title: String, about: String, onLeave: () -> Unit, modifier: Modifier, content: LazyListScope.() -> Unit) =
     ForgeBackground(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             ScreenHeader(stringResource(R.string.train_title), title, Modifier.widthIn(max = 680.dp), onLeave, stringResource(R.string.train_leave)) {

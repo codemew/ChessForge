@@ -41,6 +41,7 @@ import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardMarks.Mark
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalMoveNotation
+import com.chessforge.board.line
 import com.chessforge.chess.Move
 import com.chessforge.chess.Side
 import com.chessforge.coach.rememberCoachWriter

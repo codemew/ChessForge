@@ -27,6 +27,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.LocalMoveNotation
+import com.chessforge.board.line
 import com.chessforge.chess.Move
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side

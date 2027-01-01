@@ -6,7 +6,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.chessforge.chess.Move
 import com.chessforge.chess.Piece
+import com.chessforge.chess.Position
+import com.chessforge.chess.San
+import com.chessforge.chess.Side
 import kotlin.math.PI
 import kotlin.math.pow
 
@@ -356,3 +360,12 @@ fun MoveNotation.write(san: String): String = when (this) {
 
 // Castling is spelled with the letter O, so no other capital in SAN collides with a piece letter.
 private val FIGURINES = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
+
+/** "12. Nf3 Nc6 13. d4", with the numbers of the game. */
+fun MoveNotation.line(start: Position, moves: List<Move>): String {
+    var position = start
+    return moves.withIndex().joinToString(" ") { (index, move) ->
+        val number = if (position.sideToMove == Side.WHITE) "${position.fullmoveNumber}.\u00a0" else if (index == 0) "${position.fullmoveNumber}…\u00a0" else ""
+        (number + write(San.format(position, move))).also { position = position.play(move) }
+    }
+}

@@ -138,8 +138,9 @@ internal class BoardArtist(
         }
     }
 
+    /** The shorter ones on top, or a pawn's single step would hide under its double step. */
     fun DrawScope.arrows(marks: BoardMarks) {
-        for ((move, mark) in marks.arrows) {
+        for ((move, mark) in marks.arrows.entries.sortedByDescending { (move, _) -> (geometry.center(move.to) - geometry.center(move.from)).getDistanceSquared() }) {
             val path = arrow(geometry.center(move.from), geometry.center(move.to), cell.width)
             drawPath(path, Color.White.copy(alpha = 0.9f), style = Stroke(cell.width * 0.06f, join = StrokeJoin.Round))
             drawPath(path, mark.color.copy(alpha = 0.88f))

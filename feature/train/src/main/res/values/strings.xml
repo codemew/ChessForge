@@ -101,4 +101,71 @@
     <string name="train_hint">Hint</string>
     <string name="train_which_piece">Which piece?</string>
     <string name="train_which_move">Which move?</string>
+
+    <!-- Openings with Professor Hoot -->
+    <string name="train_back">Back</string>
+    <string name="train_sparring">Openings with Hoot</string>
+    <string name="train_sparring_kind">With Professor Hoot</string>
+    <string name="train_sparring_detail">He shows you the good answers, plays the counters, and asks again until you know them.</string>
+    <string name="train_sparring_about">Hoot sits on the other side and plays every counter the books know, one after the other. New answers he shows you. Those you have seen he asks for, today and again when you are about to forget them.</string>
+    <string name="train_sparring_white">I play White</string>
+    <string name="train_sparring_black">I play Black</string>
+    <string name="train_sparring_side">Your side</string>
+    <string name="train_sparring_all">Every opening</string>
+    <string name="train_sparring_all_white">You begin, and choose the opening as you go</string>
+    <string name="train_sparring_all_black">He begins with whatever he likes, and you answer</string>
+    <string name="train_sparring_own">Openings you choose</string>
+    <string name="train_sparring_met">Openings you have to answer</string>
+    <!-- Positions gone through, all of them, and those answered from memory on a later day. -->
+    <plurals name="train_sparring_known">
+        <item quantity="one">%1$d of %2$d position seen, %3$d known by heart</item>
+        <item quantity="other">%1$d of %2$d positions seen, %3$d known by heart</item>
+    </plurals>
+    <string name="train_sparring_begin">I play whatever the books know, and you answer. Every good answer will do.</string>
+    <string name="train_sparring_thinking">My move…</string>
+    <!-- A move such as 3…Nf6 -->
+    <string name="train_sparring_reply">I play %s</string>
+    <string name="train_sparring_reply_name">I play %1$s: %2$s</string>
+    <string name="train_sparring_dubious">It is not the best move, but you will meet it. See how it is answered.</string>
+    <plurals name="train_sparring_new">
+        <item quantity="one">This is new. There is one good answer. Play it.</item>
+        <item quantity="other">This is new. There are %d good answers. Play the one you like.</item>
+    </plurals>
+    <plurals name="train_sparring_shown">
+        <item quantity="one">This is the one good answer. Play it.</item>
+        <item quantity="other">These %d are good. Play the one you like.</item>
+    </plurals>
+    <plurals name="train_sparring_recall">
+        <item quantity="one">You have seen this. What is the one good answer?</item>
+        <item quantity="other">You have seen this. There are %d good answers. Do you remember one?</item>
+    </plurals>
+    <string name="train_sparring_right">%s is right</string>
+    <string name="train_sparring_only">It is the only good answer.</string>
+    <string name="train_sparring_others">All of these are good. Go on with yours, or touch another.</string>
+    <string name="train_sparring_judging">That is not in my books</string>
+    <string name="train_sparring_judging_detail">Stockfish has a look at it.</string>
+    <string name="train_sparring_wrong">%s gives something away</string>
+    <!-- The counter, then who stands better, then the number. -->
+    <string name="train_sparring_counter">Some play it, but %1$s is the counter. Then %2$s (%3$s).</string>
+    <string name="train_sparring_wrong_next">Take it back and find a better one.</string>
+    <string name="train_sparring_unknown">I do not know %s</string>
+    <string name="train_sparring_unknown_detail">And Stockfish does not answer. Take it back and try one from the books.</string>
+    <string name="train_sparring_over">The books end here</string>
+    <string name="train_sparring_own_way">That is good as well</string>
+    <!-- Who stands better, then the number. -->
+    <string name="train_sparring_worth">Stockfish says: %1$s (%2$s).</string>
+    <plurals name="train_sparring_counters">
+        <item quantity="one">Counter: %s</item>
+        <item quantity="other">Counters: %s</item>
+    </plurals>
+    <plurals name="train_sparring_behind">
+        <item quantity="one">Seen %1$d of %2$d position after it</item>
+        <item quantity="other">Seen %1$d of %2$d positions after it</item>
+    </plurals>
+    <string name="train_sparring_instead">Or shall I play something else?</string>
+    <string name="train_sparring_show">Show me</string>
+    <string name="train_sparring_on">Go on</string>
+    <string name="train_sparring_again">Another round</string>
+    <string name="train_sparring_play_on">Play on</string>
+    <string name="train_sparring_explore">What if?</string>
 </resources>

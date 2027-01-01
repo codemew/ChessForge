@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.MoveNotation
+import com.chessforge.board.line
 import com.chessforge.board.write
 import com.chessforge.chess.Branch
 import com.chessforge.chess.ENGINE_MARK
@@ -252,15 +253,6 @@ private fun EngineRow(line: EngineLine, words: String, number: String, onClick: 
     Text(words, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
 }
 
-/** "12. Nf3 Nc6 13. d4" */
-internal fun MoveNotation.line(start: Position, moves: List<Move>): String {
-    var position = start
-    return moves.withIndex().joinToString(" ") { (index, move) ->
-        val number = if (position.sideToMove == Side.WHITE) "${position.fullmoveNumber}.\u00a0" else if (index == 0) "${position.fullmoveNumber}…\u00a0" else ""
-        (number + write(San.format(position, move))).also { position = position.play(move) }
-    }
-}
-
 // --- Opening ---
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -291,6 +283,7 @@ internal fun OpeningPanel(ui: LabUi, actions: LabActions, modifier: Modifier) = 
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (ui.path.isNotEmpty() && opening.isNamed) PillButton(stringResource(R.string.lab_spar), actions::spar)
         if (opening.guide != null && !showsMore) PillButton(stringResource(R.string.lab_plans), { showsMore = true })
         if (ui.path.isNotEmpty() && opening.name != null) for (side in Side.entries) {
             val isKept = opening.kept.any { it.side == side }

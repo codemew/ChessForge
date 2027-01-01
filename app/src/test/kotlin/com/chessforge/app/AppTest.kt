@@ -3,6 +3,8 @@ package com.chessforge.app
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
+import android.content.res.Configuration
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.net.Uri
 import android.os.Looper
 import android.view.DragEvent
@@ -52,6 +54,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -69,6 +72,7 @@ import com.chessforge.data.CarvedStyle
 import com.chessforge.data.EntryKind
 import com.chessforge.data.JournalEntry
 import com.chessforge.data.Settings
+import com.chessforge.data.ThemeMode
 import com.chessforge.engine.ChessEngine
 import com.chessforge.engine.EngineSettings
 import com.chessforge.engine.ProcessLauncher
@@ -97,6 +101,7 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
@@ -549,6 +554,35 @@ class AppTest {
         waitFor("the review") { runBlocking { container.reviews.player.first() }.helpedMoves == 1 }
     }
 
+    @Test
+    fun `an opening is played with Professor Hoot, who shows the answers and then asks for them`() {
+        waitForText("Openings and their counters").performScrollTo().performClick()
+        waitForText("Every opening")
+        compose.onNodeWithContentDescription("Your side").performClick()
+        // The openings change places with the side.
+        waitForText("He begins with whatever he likes, and you answer")
+        compose.onNodeWithTag("list").performScrollToNode(hasText("Italian Game"))
+        tap("Italian Game")
+        waitForText("This is new.", substring = true)
+        waitFor("the answers") { compose.onAllNodes(hasTestTag("answer:g8f6")).fetchSemanticsNodes().isNotEmpty() }
+        move("g8", "f6")
+        waitForText("I play 4", substring = true)
+        // Back to where it was: now he wants to hear it.
+        waitFor("his move") { compose.onAllNodes(hasText("Back") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        button("Back").performClick()
+        waitForText("You have seen this.", substring = true)
+        move("f8", "c5")
+        waitForText("3…\u00a0Bc5 is right")
+        waitForText("Go on").performClick()
+        waitForText("I play 4", substring = true)
+        // A move that is in no book is judged by Stockfish.
+        move("e8", "f8")
+        waitForText("Take it back").performClick()
+        compose.onNodeWithContentDescription("Leave").performClick()
+        compose.onNodeWithTag("list").performScrollToNode(hasText("Italian Game"))
+        waitForText("1 of ", substring = true)
+    }
+
     private fun startAmbush(name: String) {
         openTab("Train")
         waitForText("Puzzle strength")
@@ -825,6 +859,19 @@ class AppTest {
         compose.activityRule.scenario.recreate()
         waitForText("Black to move")
         square("d4").assertContentDescriptionEquals("d4, white pawn")
+    }
+
+    @Test
+    fun `the icons at the top stay dark on a light page when a phone in dark colours is unfolded`() {
+        runBlocking { container.settings.update { it.copy(themeMode = ThemeMode.LIGHT) } }
+        val window = compose.activity.window
+        val bars = WindowInsetsControllerCompat(window, window.decorView)
+        waitFor("dark icons") { bars.isAppearanceLightStatusBars }
+        compose.runOnIdle { RuntimeEnvironment.setQualifiers("+night") }
+        compose.runOnIdle { window.decorView.dispatchConfigurationChanged(Configuration(compose.activity.resources.configuration).apply { uiMode = UI_MODE_NIGHT_YES }) }
+        compose.waitForIdle()
+        assertThat(bars.isAppearanceLightStatusBars).isTrue()
+        assertThat(bars.isAppearanceLightNavigationBars).isTrue()
     }
 
     @Test

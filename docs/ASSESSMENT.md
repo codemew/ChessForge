@@ -77,7 +77,7 @@ flowchart TD
 | `core/engine` | `ChessEngine` interface, UCI client, process handling, variation checks |
 | `core/game` | `Game`, `GameSession` (whose turn, take-back, computer replies), opponent levels |
 | `core/analysis` | Tactics on the board, judging moves and finding the reason, hints, game review, the coach's manners |
-| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, the academy's 90 lessons, 6,549 positions, 16 endgames, 15 famous games |
+| `core/knowledge` | What a teacher knows by heart: opening names, 33 openings with their reasons and plans, 24 traps, what the computer plays by heart, 8,000 opening positions with all their good answers, the academy's 90 lessons, 6,549 positions, 16 endgames, 15 famous games |
 | `core/opponent` | What a move is like (a trade, a threat, a sacrifice), which kinds each playing style prefers, and the Twin, who learns to choose like the player |
 | `core/player` | What a player's games say about them, compared with what is usual; repetition of their own mistakes and of lessons; what to learn next, and whom to play; how strong they are at puzzles, and how good their judgement is; the plan for the day |
 | `core/data` | Stored games, reviews, everything counted from them, practice, lessons, training, saved variations, the repertoire and settings |
@@ -223,6 +223,8 @@ flowchart LR
     Lesson -- finished --> Next[Next lesson]
     Train --> Puzzles & Thinking[Questions, looking ahead] & Head[In your head] & Endgames & Famous[Famous games] & Practice
     Train --> Openings & Lab[What if?]
+    Play & Train & Lab --> Sparring[Openings with Hoot]
+    Sparring --> Lab & NewComputer
     Openings --> Lab --> NewComputer
     Lab --> SetUp[Set up a position] --> Lab
     Play --> SetUp
@@ -246,6 +248,10 @@ flowchart LR
 - **Lesson**, **revision**, **examination**: one page after the other on the same kind of page as a game.
 - **Train**: puzzles by theme, the questions to ask before a move, looking ahead, four ways of doing without the board,
   endgames against Stockfish, famous games, openings and the laboratory.
+- **Openings with Hoot**: 33 openings or all of them, from either side. Hoot answers with every move the books know, those with most
+  behind them first and most often, until each has been on the board. A new position is taught: all good answers, why they are played,
+  what is played against them, how much of what follows has been seen. A known one is asked from memory, and comes back after a day,
+  three days, a week, a month. Any good answer will do; the others are shown afterwards. A weak move meets its counter.
 - **Games**: every game, with sharing, deletion that can be undone, and games from elsewhere.
 - **What if?** A tree of variations beside a copy of the game. The game's moves, the player's ideas and Stockfish's have
   colours of their own, and Stockfish says nothing until it is asked. Then it names the best move and why, and every move that is tried
@@ -418,6 +424,13 @@ lost in an equal one. The only legal move is never criticised, and checkmate is 
 pin, a skewer, a discovered attack, a removed defender, a trapped piece, a promotion, a mating pattern. A tactic is
 only named if the line really wins material or mates through it. Each mistake gets one cause, such as "left a piece
 unprotected" or "overlooked a threat", which also feeds the player model.
+
+**The answers in the openings.** `tools/answers.py` has the vendored Stockfish look at each of the 8,295 positions that the named
+openings and the lines known by heart go through: 600,000 nodes, the six best moves. A move from the books is a good answer if it
+costs less than 5%, any other if it costs less than 2%. What the books play beyond that is kept with what it is worth, so that Hoot
+can play it and show its counter. The result is `answers.tsv`; the program gives the same file each time. Of the 220 moves that the
+guides teach to the side that chooses them, 219 are good answers; the other one is the King's Gambit itself. A test has Stockfish judge
+40 of the positions afresh.
 
 **Agreement with labelled puzzles.** 60,000 Lichess puzzles that were not used while writing the detectors. "Agreement"
 is how often the label confirms a tactic the coach names; "found" is how many of the labelled ones it sees.

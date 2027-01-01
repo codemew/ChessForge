@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.chessforge.knowledge.Question
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -170,7 +171,7 @@ class Backups internal constructor(
 
     private fun ChessForgeDatabase.contents(madeAt: Long): BackupContents {
         fun count(what: String) = openHelper.readableDatabase.query("SELECT COUNT(*) FROM $what").use { it.moveToFirst(); it.getInt(0) }
-        return BackupContents(madeAt, count("games"), count("lessons WHERE learned_at IS NOT NULL"), count("journal"))
+        return BackupContents(madeAt, count("games"), count("lessons WHERE learned_at IS NOT NULL AND lesson NOT LIKE '${Question.PREFIX}%'"), count("journal"))
     }
 
     /** Both have the same tables, because opening a database brings it up to date. */
