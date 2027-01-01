@@ -235,6 +235,9 @@
         <item quantity="one">%d finished game hasn’t been looked at</item>
         <item quantity="other">%d finished games haven’t been looked at</item>
     </plurals>
+    <string name="play_home_spar_kind">Play with Professor Hoot</string>
+    <string name="play_home_spar">Openings and their counters</string>
+    <string name="play_home_spar_detail">He shows you the good answers, plays the counters, and asks again until you know them</string>
     <string name="play_home_ask_kind">Ask Stockfish</string>
     <string name="play_home_ask_detail">Put the pieces where you like, say who moves, and see the best move</string>
     <string name="play_home_two_kind">Same device, two people</string>

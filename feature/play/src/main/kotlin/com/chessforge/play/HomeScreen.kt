@@ -85,6 +85,9 @@ interface HomeActions {
     /** What is known about the player, and the games waiting to be gone over. */
     fun showProgress()
 
+    /** Openings with Professor Hoot on the other side. */
+    fun spar()
+
     /** Opens the page on which pieces can be put anywhere, to ask Stockfish about them. */
     fun setUp()
 }
@@ -228,6 +231,7 @@ private fun Today(state: HomeState.Ready, actions: HomeActions) {
         actions::showProgress,
     )
     ChallengeCard(state, actions)
+    Professor(actions)
     // Until they have met, or nobody would notice that it is ready.
     if (state.twin.isReady && state.twinScore == null) Twin(state, actions)
     ActionCard(
@@ -294,6 +298,7 @@ private fun Opponents(state: HomeState.Ready, actions: HomeActions) {
         ProgressLine(state.beaten.toFloat() / Style.all.size)
         Quiet(pluralStringResource(R.plurals.play_challenge_beaten, Style.all.size, state.beaten, Style.all.size, state.next.level.number))
     }
+    Professor(actions)
     Twin(state, actions)
     for (opponent in Opponent.entries) {
         val score = state.scores[opponent.level]
@@ -308,6 +313,11 @@ private fun Opponents(state: HomeState.Ready, actions: HomeActions) {
     }
     Quiet(stringResource(R.string.play_home_opponents_detail), Modifier.padding(horizontal = 4.dp))
 }
+
+/** Leads to the openings that Professor Hoot teaches by playing them. */
+@Composable
+private fun Professor(actions: HomeActions) =
+    ActionCard(Art.OWL, stringResource(R.string.play_home_spar_kind), stringResource(R.string.play_home_spar), stringResource(R.string.play_home_spar_detail), actions::spar)
 
 /** Leads to a game against the Twin, or against somebody else while the Twin still has to learn. */
 @Composable

@@ -52,6 +52,9 @@ interface TrainActions {
     fun openEndgames()
     fun openGames()
     fun openAmbushes()
+
+    /** Openings with Professor Hoot on the other side. */
+    fun openSparring()
     fun openLaboratory()
     fun openOpenings()
 }
@@ -72,6 +75,9 @@ fun TrainScreen(state: TrainUi?, actions: TrainActions, modifier: Modifier = Mod
                     pluralStringResource(R.plurals.train_mistakes_detail, state.mistakes, state.mistakes),
                     actions::practise,
                 )
+            }
+            item(key = "sparring") {
+                ActionCard(Art.OWL, stringResource(R.string.train_sparring_kind), stringResource(R.string.train_sparring), stringResource(R.string.train_sparring_detail), actions::openSparring)
             }
             item(key = "thinking") { Thinking(state, actions) }
             item(key = "head") { InTheHead(state, actions) }

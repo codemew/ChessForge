@@ -158,6 +158,14 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         check("saved variations")
         compose.onNode(describes("Leave")).performClick()
 
+        compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("training").performScrollToNode(says("Openings with Hoot"))
+        compose.onNode(says("Openings with Hoot") and hasClickAction()).performScrollTo().performClick()
+        // Counted a moment after the openings are there.
+        compose.waitUntil(60_000) { compose.onAllNodes(says("positions seen", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        check("openings with Hoot")
+        compose.onNode(describes("Leave")).performClick()
+
         for ((row, picture) in listOf("Ambushes" to "ambushes", "Endgames" to "endgames", "Famous games" to "famous games")) {
             compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("training")).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("training").performScrollToNode(says("On the board"))

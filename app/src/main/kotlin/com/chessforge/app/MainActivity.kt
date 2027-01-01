@@ -2,6 +2,7 @@ package com.chessforge.app
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.media.AudioManager
 import android.os.Bundle
@@ -46,6 +47,12 @@ import kotlinx.coroutines.flow.stateIn
 
 class MainActivity : ComponentActivity() {
 
+    /** Whether the app is shown in dark colours, which the phone need not be. */
+    private var isDark = false
+
+    /** The first style that it is given is the one that Android's library comes back to whenever the device is folded or turned. So it has to ask. */
+    private val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         Languages.wanted()?.let(::applyOverrideConfiguration)
@@ -54,7 +61,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        isDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        enableEdgeToEdge(bars, bars)
         // What the keys at the side change, also while nothing can be heard.
         volumeControlStream = AudioManager.STREAM_MUSIC
         val container = (application as ChessForgeApplication).container
@@ -109,7 +117,7 @@ class MainActivity : ComponentActivity() {
             ThemeMode.DARK -> true
         }
         LaunchedEffect(dark) {
-            val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+            isDark = dark
             enableEdgeToEdge(bars, bars)
         }
         val strength by remember { container.reviews.player.map { it.level } }.collectAsStateWithLifecycle(null)

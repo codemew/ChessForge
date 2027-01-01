@@ -66,6 +66,7 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
         override fun ask(isWanted: Boolean) = Unit
         override fun keep(side: Side) = Unit
         override fun learn(trap: Trap) = Unit
+        override fun spar() = Unit
         override fun setUp() = Unit
         override fun playOn() = Unit
         override fun share() = Unit

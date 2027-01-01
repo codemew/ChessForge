@@ -103,7 +103,8 @@ of the assessment. That people can tell the styles apart is not tested.
 - Five trainings in the head, and any game blindfold. Setting up a position from words came later than the others.
 - The laboratory: what if, any position, Stockfish on request, saved variations. Asking about a position in one step and moves side by
   side with Stockfish's came later.
-- Openings: search, explanations, own results, a repertoire learned by heart, any line against the computer.
+- Openings: search, explanations, own results, a repertoire learned by heart, any line against the computer. Playing them with
+  Hoot, with every good answer and every counter, came later.
 - 16 endgames against Stockfish, 15 famous games to guess along with.
 - PGN from files, the clipboard and other apps; the decisions of a game once more.
 

@@ -70,6 +70,12 @@ class Openings internal constructor(lines: Sequence<String>, private val names: 
         guides.filter { opening.name == it.bookName || opening.name.startsWith("${it.bookName}:") || opening.name.startsWith("${it.bookName},") }
             .maxByOrNull { it.bookName.length }
 
+    /** The moves of [guide] up to where it gets its name, and with it a game of its own. */
+    fun beginning(guide: OpeningGuide): List<Move> {
+        val count = (1..guide.moves.size).firstOrNull { count -> names.at(guide.positionAt(count))?.let(::guideFor) == guide }
+        return guide.moves.take(count ?: guide.moves.size)
+    }
+
     companion object {
         /** Takes a moment on a slow phone, so call this off the main thread. */
         fun load(language: String = "en"): Openings = Openings(readFile("openings.txt", language), OpeningNames.instance)

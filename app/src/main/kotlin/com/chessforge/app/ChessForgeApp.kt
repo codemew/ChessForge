@@ -166,6 +166,11 @@ import com.chessforge.train.EndgameScreen
 import com.chessforge.train.EndgameViewModel
 import com.chessforge.train.EndgamesScreen
 import com.chessforge.train.GreatGamesScreen
+import com.chessforge.train.SparringActions
+import com.chessforge.train.SparringScreen
+import com.chessforge.train.SparringViewModel
+import com.chessforge.train.SparringsScreen
+import com.chessforge.train.SparringsViewModel
 import com.chessforge.train.TrainActions
 import com.chessforge.train.TrainScreen
 import com.chessforge.train.TrainViewModel
@@ -234,6 +239,11 @@ import com.chessforge.play.R as PlayR
 @Serializable internal data class EndgameRoute(val id: String)
 
 @Serializable internal data object GreatGamesRoute
+
+@Serializable internal data object SparringsRoute
+
+/** An opening with Professor Hoot on the other side, after [moves] in UCI. [name] is null for all openings. */
+@Serializable internal data class SparringRoute(val moves: String, val asWhite: Boolean, val name: String?)
 
 /** Pieces can be put anywhere, beginning with [fen]. */
 @Serializable internal data class EditorRoute(val fen: String? = null)
@@ -388,6 +398,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun showProgress() = navigator.open(Tab.YOU)
                     override fun setUp() = navigator.navigate(EditorRoute()) { launchSingleTop = true }
+                    override fun spar() = navigator.navigate(SparringsRoute) { launchSingleTop = true }
                 }
             }
             HomeScreen(state, actions, tabPage) {
@@ -476,6 +487,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun askConfidence(isWanted: Boolean) = model.askConfidence(isWanted)
                     override fun openAmbushes() = navigator.navigate(AmbushesRoute) { launchSingleTop = true }
+                    override fun openSparring() = navigator.navigate(SparringsRoute) { launchSingleTop = true }
                     override fun openEndgames() = navigator.navigate(EndgamesRoute) { launchSingleTop = true }
                     override fun openGames() = navigator.navigate(GreatGamesRoute) { launchSingleTop = true }
                     override fun openLaboratory() = navigator.navigate(NotesRoute) { launchSingleTop = true }
@@ -629,6 +641,16 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             )
         }
         composable<EndgameRoute> { entry -> EndgameDestination(entry.toRoute(), container, activity, navigator) }
+        composable<SparringsRoute> {
+            val model = viewModel { SparringsViewModel(container.study, container::answers) }
+            val state by model.state.collectAsStateWithLifecycle()
+            SparringsScreen(
+                state, model::choose,
+                onOpen = { row, side -> navigator.spar(row.moves, side, row.guide?.name) },
+                onLeave = dropUnlessResumed { navigator.popBackStack() },
+            )
+        }
+        composable<SparringRoute> { entry -> SparringDestination(entry.toRoute(), container, activity, navigator) }
         composable<GreatGamesRoute> {
             val studied by container.study.lessons.collectAsStateWithLifecycle(emptyMap())
             val games by produceState(emptyList()) { value = container.academy().games.lessons }
@@ -894,6 +916,37 @@ private fun NavHostController.follow(advice: Advice) = when (advice) {
     }
 }
 
+private fun NavHostController.spar(moves: List<Move>, side: Side, name: String?) =
+    navigate(SparringRoute(moves.joinToString(" ") { it.uci }, side == Side.WHITE, name)) { launchSingleTop = true }
+
+@Composable
+private fun SparringDestination(route: SparringRoute, container: AppContainer, activity: Activity, navigator: NavHostController) {
+    val model = viewModel {
+        SparringViewModel(
+            route.moves.split(' ').filter { it.isNotEmpty() }.map(Move::parseUci), if (route.asWhite) Side.WHITE else Side.BLACK, route.name,
+            container.study, container.analyst, container.random, container.clock, container::answers,
+        )
+    }
+    val leave = dropUnlessResumed { navigator.popBackStack() }
+    val ui by model.state.collectAsStateWithLifecycle()
+    val actions = remember(model, leave) {
+        object : SparringActions {
+            override fun play(move: Move) = model.play(move)
+            override fun show() = model.show()
+            override fun goOn(instead: Move?) = model.goOn(instead)
+            override fun tryAgain() = model.tryAgain()
+            override fun replyWith(move: Move) = model.replyWith(move)
+            override fun back() = model.back()
+            override fun again() = model.again()
+            override fun explore() = navigator.navigate(LabRoute(moves = model.state.value.game.moves.joinToString(" ") { it.uci }, panel = LabPanel.OPENING.name)) { launchSingleTop = true }
+            override fun playOn() = navigator.navigate(NewComputerGameRoute(opening = openingOf(model.state.value.game.moves), openingName = model.state.value.opening?.name)) { launchSingleTop = true }
+            override fun changeView() = container.changeView()
+            override fun leave() = leave()
+        }
+    }
+    SparringScreen(ui, actions, hinge = rememberHinge(activity))
+}
+
 @Composable
 private fun LabDestination(route: LabRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
     val model = viewModel {
@@ -928,6 +981,10 @@ private fun LabDestination(route: LabRoute, container: AppContainer, activity: A
             override fun ask(isWanted: Boolean) = model.ask(isWanted)
             override fun keep(side: Side) = model.keep(side)
             override fun learn(trap: Trap) = navigator.study(StudyKind.LESSON, "trap-${trap.id}")
+            override fun spar() {
+                model.state.value?.let { navigator.spar(it.path, it.orientation, it.opening?.name?.name) }
+            }
+
             override fun changeView() = container.changeView()
             override fun leave() = leave()
             override fun share() {

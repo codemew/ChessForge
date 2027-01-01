@@ -44,6 +44,7 @@
     <string name="lab_left_book">no longer in the books</string>
     <string name="lab_plan_white">White: %s</string>
     <string name="lab_plan_black">Black: %s</string>
+    <string name="lab_spar">Go through it with Hoot</string>
     <string name="lab_plans">Plans</string>
     <string name="lab_keep_white">Keep for White</string>
     <string name="lab_keep_black">Keep for Black</string>

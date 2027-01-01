@@ -7,6 +7,13 @@ import com.chessforge.chess.Position
 data class NamedOpening(val eco: String, val name: String, val moves: List<Move>) {
     /** "Italian Game" for "Italian Game: Two Knights Defence, Fritz Variation". */
     val family: String get() = name.substringBefore(':')
+
+    /** What the name adds to that of [before], for somebody who knows already where they are. Null if it adds nothing. */
+    fun after(before: NamedOpening?): String? = when {
+        before == null || before.family != family -> name
+        name.startsWith(before.name) -> name.removePrefix(before.name).trimStart(':', ',', ' ').ifEmpty { null }
+        else -> name.substringAfter(": ", "").ifEmpty { null }
+    }
 }
 
 /**

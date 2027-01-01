@@ -86,6 +86,9 @@ interface LabActions {
     fun keep(side: Side)
     fun learn(trap: Trap)
 
+    /** Goes through the opening with Professor Hoot, from here on. */
+    fun spar()
+
     /** Opens the page on which pieces can be put anywhere, beginning with what is on the board. */
     fun setUp()
 

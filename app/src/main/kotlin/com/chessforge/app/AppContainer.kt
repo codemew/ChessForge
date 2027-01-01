@@ -29,6 +29,7 @@ import com.chessforge.game.Style
 import com.chessforge.knowledge.Academy
 import com.chessforge.knowledge.Ambush
 import com.chessforge.knowledge.Ambushes
+import com.chessforge.knowledge.AnswerBook
 import com.chessforge.knowledge.Endgame
 import com.chessforge.knowledge.JournalTheme
 import com.chessforge.knowledge.Lesson
@@ -90,7 +91,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The objects that live as long as the app. Small enough to wire by hand. */
-class AppContainer(private val context: Context, val engine: ChessEngine, updates: Updates? = null, private val random: Random = Random.Default) {
+class AppContainer(private val context: Context, val engine: ChessEngine, updates: Updates? = null, val random: Random = Random.Default) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock: () -> Long = System::currentTimeMillis
     private val storage = Storage(context, scope, clock)
@@ -123,6 +124,7 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
         val lessons = scope.async(start = CoroutineStart.LAZY) { Academy.load() }
         val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
         val endgames by lazy { Endgame.all() }
+        val answers by lazy { AnswerBook.load() }
     }
 
     val variations: Variations get() = shelf.variations
@@ -172,6 +174,9 @@ class AppContainer(private val context: Context, val engine: ChessEngine, update
 
     /** What can be said about openings. */
     suspend fun openingBooks(): Pair<Openings, Traps> = withContext(Dispatchers.Default) { shelf.run { openings to traps } }
+
+    /** Every position in the openings with its good answers, and what can be said about them. */
+    suspend fun answers(): Pair<AnswerBook, Openings> = withContext(Dispatchers.Default) { shelf.run { answers to openings } }
 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {
