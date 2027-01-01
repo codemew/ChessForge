@@ -559,6 +559,8 @@ class AppTest {
         waitForText("Openings and their counters").performScrollTo().performClick()
         waitForText("Every opening")
         compose.onNodeWithContentDescription("Your side").performClick()
+        // The openings change places with the side.
+        waitForText("He begins with whatever he likes, and you answer")
         compose.onNodeWithTag("list").performScrollToNode(hasText("Italian Game"))
         tap("Italian Game")
         waitForText("This is new.", substring = true)
