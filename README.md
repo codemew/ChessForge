@@ -1,7 +1,7 @@
 # ChessForge
 
 A friendly chess school for Android phones, foldables and tablets: a board with depth, animal opponents, and a calm teacher
-who talks in short cards. Everything but updates works offline, and nothing on screen is made up: every move is checked by the rules
+who talks in short cards. Everything but updates works without the internet, and nothing on screen is made up: every move is checked by the rules
 and every evaluation comes from Stockfish.
 
 <p>
@@ -84,18 +84,26 @@ and every evaluation comes from Stockfish.
 - **Openings with Professor Hoot**: he sits on the other side and plays every counter the books know, one after the other. In each of 8,000
   positions he knows all the good answers, judged beforehand by Stockfish, with what is played against them. New ones he shows you, seen ones he asks for.
 - **Openings**: find any of 3,900 by name, code or moves, see why its moves are played, and learn your own repertoire by heart.
+- **Games on a real board**: write down the moves as they are played, without any help, then give the game its name, date and players, and
+  review it.
+- **Your own positions**: save what you set up with a name, and come back to it.
 - **Your games from elsewhere**: import PGN from a file, the clipboard or another app, review it, and make its decisions again.
 - **Practice** brings your own mistakes back until you solve them, after a day, three days, a week, a month.
 - **A plan** for today, this week and this month that fits the time you have, and makes room for what you forget.
 - **Look back** at any week or month in plain sentences: what you played, what cost you most, what you solved alone. Four
   charts show the year. No points, no streaks.
 - **A journal** for plans, ideas and lessons, with the position they are about. A review quotes what you had planned. It stays
-  on the device.
-- **Everything in one file**, to be kept or to go on with on another device.
+  on your own devices.
+- **Everything in one file**, to be kept, or to be added to what is on another device.
+- **All your devices alike**: give them the same username, and in the same Wi-Fi they share games, positions, lessons and the journal by
+  themselves while the app is open. Each device is confirmed once with a number that both show. A device at the other end of a VPN is
+  found by the first three numbers of its address. There is no server and no account, and a lost phone gets everything back.
 - **Pen, mouse and keyboard**: hold a pen over a piece and see where it can go; draw arrows with its button or the right mouse
   button; play a whole game from the keyboard. Drag games in from other windows, and out to them.
 - **Updates** from the releases page of this repository: when it is opened the app looks for a new version and asks whether to install
   it. Say later, and it does so by itself while it is put away, or only when you say so.
+- **Easy on the battery**: nothing is calculated while the app is put away. With the phone's battery saver, or always if you like, the
+  screen turns off while you think and nothing moves that does not have to.
 - **Your look**: 7 colour themes in light and dark, 21 boards and your own colours, 11 sets of carved pieces and 4 flat ones.
 
 Two people playing each other get none of the coach: a two-player game has no engine to ask. See the [assessment](docs/ASSESSMENT.md) for the design, the

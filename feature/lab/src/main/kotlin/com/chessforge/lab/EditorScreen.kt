@@ -82,11 +82,23 @@ private val CastlingSaver = listSaver<CastlingRights, Boolean>(
  * Puts pieces wherever they are wanted: choose one, then touch squares. Touching the same piece again takes it away.
  *
  * @param start what is on the board at first.
+ * @param name what it was last saved as, or nothing.
  * @param onAsk asks Stockfish about the position, while [onUse] only puts it on the laboratory's board.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -> Unit, onChangeView: () -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier, hinge: Hinge? = null) {
+fun EditorScreen(
+    start: Position,
+    name: String,
+    onSave: (Position, String) -> Unit,
+    onShowSaved: () -> Unit,
+    onAsk: (Position) -> Unit,
+    onUse: (Position) -> Unit,
+    onChangeView: () -> Unit,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
+    hinge: Hinge? = null,
+) {
     var pieces by rememberSaveable(stateSaver = PiecesSaver) { mutableStateOf(start.pieces) }
     var side by rememberSaveable { mutableStateOf(start.sideToMove) }
     // Null for the hand that takes pieces away.
@@ -95,6 +107,10 @@ fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -
     // A game knows that a king or a rook has moved before, even if it is back at home.
     var lost by rememberSaveable(stateSaver = CastlingSaver) { mutableStateOf(Fen.homes(start.pieces) - start.castlingRights) }
     val position = Fen.compose(pieces, side, lost)
+    var isNaming by rememberSaveable { mutableStateOf(false) }
+    if (isNaming && position != null) WordsDialog(stringResource(R.string.lab_save_position), name, stringResource(R.string.lab_save_name), { isNaming = false }) { words ->
+        words.trim().ifBlank { null }?.let { onSave(position, it) }
+    }
     val isPlayable = position != null && position.legalMoves.isNotEmpty()
     StudyPage(
         "lab",
@@ -130,6 +146,11 @@ fun EditorScreen(start: Position, onAsk: (Position) -> Unit, onUse: (Position) -
                         PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE; lost = CastlingRights.NONE })
                         PillButton(stringResource(R.string.lab_turn), { orientation = orientation.opposite })
                     }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                        if (position != null) PillButton(stringResource(R.string.lab_save_position), { isNaming = true })
+                        PillButton(stringResource(R.string.lab_saved), onShowSaved)
+                    }
+                    if (name.isNotEmpty()) Quiet(stringResource(R.string.lab_saved_as, name), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     Castling(Fen.homes(pieces), lost) { lost = it }
                 }
             }

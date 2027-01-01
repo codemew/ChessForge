@@ -18,6 +18,7 @@ import com.chessforge.coach.Phrasebook
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
+import com.chessforge.game.GameDetails
 import com.chessforge.game.GameMode
 import com.chessforge.game.Ply
 import com.chessforge.game.Seating
@@ -119,6 +120,9 @@ data class GameUiState(
     val coachSpeaks: Boolean get() = coach != CoachState.Silent || review != null
 
     val canAskCoach: Boolean get() = hasCoach && boardIsPlayable && coach != CoachState.Thinking
+
+    /** Whether a game on a real board is being written down. Until it is over, nothing may help with it. */
+    val isRecording: Boolean get() = (mode as? GameMode.Imported)?.isRecorded == true && !game.isOver
 
     /** Nobody can play an imported game again. */
     val canPlayAgain: Boolean get() = mode !is GameMode.Imported
@@ -250,6 +254,9 @@ interface GameActions {
     fun showVariation(show: Boolean)
     fun resign()
     fun agreeDraw()
+
+    /** Says whose game it was that has been written down, when it was played and how it ended. */
+    fun describe(details: GameDetails)
 
     /** Asks the computer for a draw. */
     fun offerDraw()

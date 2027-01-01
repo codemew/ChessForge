@@ -71,13 +71,20 @@ sealed interface GameMode {
         }
     }
 
-    /** A game from somewhere else. It is over, whether or not its record says how. */
+    /**
+     * A game from somewhere else. One from a file is over, whether or not its record says how. One that [isRecorded] is written down
+     * move by move while it is played on a real board; until it is over, nothing may help with it.
+     */
     data class Imported(
         val whiteName: String,
         val blackName: String,
         /** Which of the two is the player, or null if neither is. */
         val side: Side?,
-    ) : GameMode
+        /** What the player calls a game they have written down themselves. Null for a game from a file. */
+        val title: String? = null,
+    ) : GameMode {
+        val isRecorded: Boolean get() = title != null
+    }
 
     /** Deliberately has no engine-related settings: nothing here can produce advice. */
     data class TwoPlayers(
@@ -101,7 +108,7 @@ data class GameRecord(
     fun nameOf(side: Side, you: String, computer: String): String = when (mode) {
         is GameMode.VersusComputer -> if (side == mode.humanSide) you else computer
         is GameMode.TwoPlayers -> if (side == Side.WHITE) mode.whiteName else mode.blackName
-        is GameMode.Imported -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+        is GameMode.Imported -> (if (side == Side.WHITE) mode.whiteName else mode.blackName).ifBlank { if (side == mode.side) you else "?" }
     }
 
     /** [date] uses the PGN form `YYYY.MM.DD`. */
@@ -118,7 +125,7 @@ data class GameRecord(
                 "Event" to when (mode) {
                     is GameMode.VersusComputer -> "ChessForge training game"
                     is GameMode.TwoPlayers -> "ChessForge two-player game"
-                    is GameMode.Imported -> "?"
+                    is GameMode.Imported -> mode.title?.ifBlank { null } ?: "?"
                 },
             )
             add("Site" to "?")
@@ -133,3 +140,15 @@ data class GameRecord(
         return Pgn.write(tags, game.start, game.moves, result?.score ?: "*")
     }
 }
+
+/** What is to be known about a game that was written down, apart from its moves. */
+data class GameDetails(
+    val title: String,
+    val whiteName: String,
+    val blackName: String,
+    /** Which of the two is the player, or null if neither is. */
+    val side: Side?,
+    val playedAtMillis: Long,
+    /** Null while it goes on. A mate on the board counts more than what is said here. */
+    val result: GameResult?,
+)

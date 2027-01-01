@@ -129,11 +129,16 @@ A plan stated during a game is quoted in the review but not judged. Judging it w
 left to the optional language model.
 
 **Exit:** every progress statement shows the numbers it comes from, and those about mistakes open the moves; a test reads the
-source code to make sure that only the updater goes online and that it knows neither games nor journal.
+source code to make sure that only the updater goes online and that it knows neither games nor journal. What the player's own devices
+tell each other stays in private networks.
 
 ## Bengali (paused)
 
 Built for 0.9.0, then put aside by the owner. It waits in [`paused/bengali`](../paused/bengali/README.md), which says how to bring it back.
+
+Added later: a backup can be added to what is there instead of replacing it, and devices with the same username share everything in a
+private network, each confirmed once (see [ASSESSMENT.md](ASSESSMENT.md)). Games on a real board are written down and named, and
+positions are saved with a name.
 
 ## Phase 8: devices (built, but not yet tried on any)
 
@@ -143,6 +148,7 @@ Built for 0.9.0, then put aside by the owner. It waits in [`paused/bengali`](../
   every page.
 - A profile of the code that is needed first, and benchmarks for start-up, frames and memory.
 - Long searches end early when battery saver is on or the device is hot.
+- Later: a choice when to save battery, and less to draw and nothing to calculate while nobody looks.
 
 **Exit:** measured budgets for start-up, frame time and battery are met on the target devices. **This is open.** It takes devices,
 and people who use TalkBack and Switch Access. [DEVICES.md](DEVICES.md) has the budgets, the commands and a list of things to try.

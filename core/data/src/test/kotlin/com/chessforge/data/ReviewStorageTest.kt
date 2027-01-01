@@ -2,6 +2,7 @@ package com.chessforge.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +27,9 @@ import com.chessforge.player.Outcome
 import com.chessforge.player.Progress
 import com.chessforge.player.Try
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -255,7 +259,7 @@ class ReviewStorageTest {
 
     /** Builds an earlier version's database from its exported schema and lets [fill] put something in it. */
     private fun earlier(version: Int, fill: SQLiteDatabase.() -> Unit): File {
-        val file = folder.newFile("games.db")
+        val file = folder.newFile("games$version.db")
         val schema = JSONObject(File("schemas/com.chessforge.data.ChessForgeDatabase/$version.json").readText()).getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
             val entities = schema.getJSONArray("entities").objects()
@@ -282,6 +286,28 @@ class ReviewStorageTest {
 
     private val games = "INSERT INTO games (id,human_side,level,takebacks_allowed,white_name,black_name,seating,start_fen,moves,think_times,undone," +
         "winner,end_reason,started_at,updated_at,current_fen,ply_count,is_over"
+
+    @Test
+    fun `whoever comes from any earlier version keeps everything, and can share it with a new device`() = runTest {
+        val fen = Game.new().start.fen
+        for (version in 1..11) {
+            val file = earlier(version) {
+                execSQL("$games) VALUES ('old','BLACK','LEVEL_3',1,NULL,NULL,NULL,'$fen','e2e4 e7e5','- -','',NULL,NULL,1,2,'$fen',2,0)")
+                fun has(table: String) = rawQuery("SELECT 1 FROM sqlite_master WHERE name = ?", arrayOf(table)).use { it.count > 0 }
+                if (has("journal")) execSQL("INSERT INTO journal (id,kind,text,game_id,ply,position,written_at) VALUES ('j','PLAN','Castle',NULL,NULL,NULL,5)")
+                if (has("notes")) execSQL("INSERT INTO notes (id,name,pgn,game_id,updated_at) VALUES ('n','Idea','1. e4 *',NULL,5)")
+            }
+            val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(file.path + ".preferences_pb") })
+            val upgraded = open(file)
+            val saved = ByteArrayOutputStream().also { upgraded.backups(context, settings).save(it) }.toByteArray()
+            val new = open(File(file.path + "-new"))
+            val backups = new.backups(context, SettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(file.path + "-new.preferences_pb") }))
+            backups.open(ByteArrayInputStream(saved)).use { it.merge() }
+            assertWithMessage("from version $version").that(new.games.load("old")!!.game.moves).hasSize(2)
+            assertWithMessage("from version $version").that(backups.fingerprint()).isEqualTo(upgraded.backups(context, settings).fingerprint())
+            assertWithMessage("from version $version").that(new.journal.entries.first().size).isEqualTo(upgraded.journal.entries.first().size)
+        }
+    }
 
     @Test
     fun `games from before the coach are kept`() = runTest {

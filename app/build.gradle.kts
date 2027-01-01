@@ -65,6 +65,7 @@ dependencies {
     implementation(projects.feature.progress)
     implementation(projects.feature.remind)
     implementation(projects.feature.settings)
+    implementation(projects.feature.sync)
     implementation(projects.feature.update)
 
     implementation(libs.androidx.core)

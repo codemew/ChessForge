@@ -101,6 +101,7 @@ compare the battery for an hour with animations on and off.
 **Battery and heat**
 
 - [ ] Review ten games in a row. Is the device warm? Does it slow down?
+- [ ] An hour against the computer with "Always save" and one with "Never save": compare the two in Android's battery page.
 - [ ] Switch on battery saver: "What if?" stops thinking after a few seconds.
 - [ ] Openings with Hoot, "Every opening": how long until he moves for the first time? Everything behind a move is counted then.
 - [ ] Set up a position and ask Stockfish: how long until the first answer, and can the two small boards be read?

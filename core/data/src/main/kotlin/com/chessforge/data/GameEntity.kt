@@ -39,6 +39,8 @@ internal data class GameEntity(
     val style: Style?,
     /** The opening the computer heads for, or null. */
     val opening: String?,
+    /** Only in a game that was written down: what the player calls it. */
+    val title: String?,
     /** Null in a computer game. */
     @ColumnInfo(name = "white_name") val whiteName: String?,
     @ColumnInfo(name = "black_name") val blackName: String?,
@@ -88,6 +90,7 @@ internal fun GameRecord.toEntity(): GameEntity {
         lesson = computer?.lesson,
         style = computer?.style,
         opening = computer?.opening,
+        title = imported?.title,
         whiteName = local?.whiteName ?: imported?.whiteName,
         blackName = local?.blackName ?: imported?.blackName,
         seating = local?.seating,
@@ -124,14 +127,14 @@ internal fun GameEntity.toRecord(): GameRecord = GameRecord(
     turnMillis = turnMillis,
 )
 
-internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentFen), plyCount, result(), updatedAt)
+internal fun GameEntity.toSummary() = GameSummary(id, mode(), Fen.parse(currentFen), plyCount, result(), updatedAt, startedAt)
 
 private fun GameEntity.mode(): GameMode = when {
     level != null -> GameMode.VersusComputer(
         requireNotNull(humanSide), level, requireNotNull(takebacksAllowed), coaching ?: Coaching.OFF, lesson, style ?: Style.UNIVERSAL, opening, timeControl(),
     )
     seating != null -> GameMode.TwoPlayers(requireNotNull(whiteName), requireNotNull(blackName), seating, timeControl())
-    else -> GameMode.Imported(requireNotNull(whiteName), requireNotNull(blackName), humanSide)
+    else -> GameMode.Imported(requireNotNull(whiteName), requireNotNull(blackName), humanSide, title)
 }
 
 private fun GameEntity.timeControl(): TimeControl? = clockMinutes?.let { TimeControl(it, clockIncrement ?: 0) }

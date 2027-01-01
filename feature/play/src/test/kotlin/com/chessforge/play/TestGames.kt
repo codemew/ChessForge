@@ -25,6 +25,7 @@ import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
 import com.chessforge.game.ComputerStatus
 import com.chessforge.game.Game
+import com.chessforge.game.GameDetails
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.Seating
@@ -226,6 +227,7 @@ internal open class NoActions : GameActions {
     override fun showVariation(show: Boolean) = Unit
     override fun resign() = Unit
     override fun agreeDraw() = Unit
+    override fun describe(details: GameDetails) = Unit
     override fun offerDraw() = Unit
     override fun claimDraw() = Unit
     override fun retryComputer() = Unit

@@ -23,7 +23,11 @@ data class GameSummary(
     val plyCount: Int,
     val result: GameResult?,
     val updatedAtMillis: Long,
-)
+    val startedAtMillis: Long = updatedAtMillis,
+) {
+    /** The day it belongs to: a game from elsewhere keeps its own, whenever it was written down. */
+    val playedAtMillis: Long get() = if (mode is GameMode.Imported) startedAtMillis else updatedAtMillis
+}
 
 /** The results against the computer, oldest first. */
 fun List<GameSummary>.played(): List<Played> = sortedBy { it.updatedAtMillis }.mapNotNull { game ->
@@ -47,7 +51,9 @@ fun List<GameSummary>.played(): List<Played> = sortedBy { it.updatedAtMillis }.m
  */
 class GameRepository internal constructor(
     private val dao: GameDao,
+    private val deletions: DeletionDao,
     private val queue: StorageQueue,
+    private val clock: () -> Long,
 ) : GameStore {
 
     /** Most recently played first. */
@@ -58,9 +64,21 @@ class GameRepository internal constructor(
     /** True while the latest change could not be written, typically because the device is full. */
     val saveFailed: StateFlow<Boolean> = mutableSaveFailed.asStateFlow()
 
-    override fun save(record: GameRecord) = write { dao.upsert(record.toEntity()) }
+    override fun save(record: GameRecord) {
+        val now = clock()
+        write {
+            dao.upsert(record.toEntity())
+            deletions.revive(Kind.GAME, record.id, now)
+        }
+    }
 
-    fun delete(id: String) = write { dao.delete(id) }
+    fun delete(id: String) {
+        val now = clock()
+        write {
+            deletions.note(Kind.GAME, id, now)
+            dao.delete(id)
+        }
+    }
 
     /** Null if there is no such game. */
     suspend fun load(id: String): GameRecord? = queue.read { dao.find(id)?.toRecord() }

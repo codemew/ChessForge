@@ -101,7 +101,7 @@
     <string name="lab_begin">An empty sheet</string>
     <string name="lab_begin_detail">Try out openings and ideas from the usual position</string>
     <string name="lab_set_up_detail">Put the pieces where you like, and ask Stockfish for the best move</string>
-    <string name="lab_notes_empty">What you save in the laboratory is kept here. You can also open it from any finished game: “What if?”</string>
+    <string name="lab_notes_empty">Positions you set up and variations you save are kept here. You can also open it from any finished game: “What if?”</string>
     <string name="lab_drop">Delete %s</string>
 
     <!-- Openings -->
@@ -123,4 +123,11 @@
     <string name="lab_line_black">%s, as Black</string>
     <string name="lab_guides_white">Openings White chooses</string>
     <string name="lab_guides_black">Openings Black chooses</string>
+    <string name="lab_save_position">Save with a name</string>
+    <string name="lab_saved">Saved positions</string>
+    <string name="lab_saved_as">Saved as “%s”</string>
+    <string name="lab_more_about">More about %s</string>
+    <string name="lab_change">Change the pieces</string>
+    <string name="lab_rename">Give it another name</string>
+    <string name="lab_delete">Delete</string>
 </resources>

@@ -210,7 +210,7 @@ private fun ClockFace(ui: GameUiState, side: Side) {
     if (session.runningClock == side) {
         LaunchedEffect(session) {
             while (left > Duration.ZERO) {
-                delay(100)
+                delay(untilItChanges(left))
                 val before = left
                 left = session.timeLeft(side) ?: Duration.ZERO
                 // Nobody has to hurry because of the computer's clock.
@@ -228,6 +228,9 @@ private fun ClockFace(ui: GameUiState, side: Side) {
         maxLines = 1,
     )
 }
+
+/** For how long a clock with [left] on it shows the same. To draw it ten times a second is only worth it when tenths are shown. */
+internal fun untilItChanges(left: Duration): Long = if (left < Hurry + 1.seconds) 100 else left.inWholeMilliseconds % 1000 + 1
 
 /** What a clock says while it runs from [before] to [now]: a warning when time gets short, and every one of the last seconds. */
 internal fun clockSound(before: Duration, now: Duration): Sound? = when {
@@ -293,6 +296,7 @@ internal fun notice(ui: GameUiState): CardContent? {
             tag = "notice",
             acts = (ui.mode as? GameMode.VersusComputer)?.let { resultActs(result.winner, it.humanSide) },
         )
+        ui.isRecording && game.plies.isEmpty() -> CardContent(stringResource(R.string.play_record_begin), stringResource(R.string.play_record_begin_detail), art = Art.SCROLL, tag = "notice")
         ui.session.computer == ComputerStatus.FAILED ->
             CardContent(statusText(ui), stringResource(R.string.play_notice_engine), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
         ui.saveFailed -> CardContent(stringResource(R.string.play_notice_save_title), stringResource(R.string.play_notice_save), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
@@ -354,6 +358,7 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
             button(R.string.play_coach_play_on, null, onClick = actions::dismissCoach),
         )
         ui.game.claimableDraw != null && ui.session.acceptsMoves -> listOf(button(R.string.play_claim_draw, Art.HANDSHAKE, true, onClick = actions::claimDraw))
+        ui.isRecording -> listOf(undo, button(R.string.play_finish, Art.SCROLL, isMain = true, isEnabled = ui.game.plies.isNotEmpty()) { onAsk(Question.FINISH) })
         computer == null -> listOf(
             button(R.string.play_draw, Art.HANDSHAKE) { onAsk(Question.DRAW) },
             if (ui.session.timeControl == null) undo else resign,

@@ -42,7 +42,9 @@ class ReviewRepository internal constructor(
     private val topics: TopicDao,
     private val study: StudyDao,
     private val twin: TwinDao,
+    private val deletions: DeletionDao,
     private val queue: StorageQueue,
+    private val clock: () -> Long,
 ) {
 
     /** The player's own moves from the latest reviewed games, oldest first. */
@@ -149,13 +151,25 @@ class ReviewRepository internal constructor(
         }
     }
 
+    /** Reads a stored game again after somebody has said that the other side was theirs. Needs no engine. */
+    fun readAgain(gameId: String) = write {
+        twin.clearLooks(gameId)
+        val record = games.readable(gameId) ?: return@write
+        val review = find(record) ?: return@write
+        store(record, review, checkNotNull(dao.find(gameId)).evaluations)
+    }
+
     /** Forgets everything about the player but the games themselves. */
-    fun forgetPlayer() = write {
-        practice.clear()
-        topics.clear()
-        study.clear()
-        twin.clear()
-        dao.clear()
+    fun forgetPlayer() {
+        val now = clock()
+        write {
+            deletions.note(Kind.PLAYER, "", now)
+            practice.clear()
+            topics.clear()
+            study.clear()
+            twin.clear()
+            dao.clear()
+        }
     }
 
     private fun write(change: suspend () -> Unit) = queue.write {

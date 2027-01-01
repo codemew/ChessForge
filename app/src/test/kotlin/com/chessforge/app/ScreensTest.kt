@@ -244,7 +244,7 @@ class ScreensTest(private val name: String, private val qualifiers: String, priv
         compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag("progress")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress").performScrollToNode(says("Journal"))
         compose.onNode(says("Journal")).performClick()
-        waitForText("Only for you. It stays on this device.")
+        waitForText("Only for you. It stays on your own devices.")
         check("journal")
         compose.onNodeWithTag("journal").performScrollToNode(says("Put a knight on d5", substring = true))
         compose.onNode(says("Put a knight on d5", substring = true)).performClick()

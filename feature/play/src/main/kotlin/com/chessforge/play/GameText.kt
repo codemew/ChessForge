@@ -20,8 +20,13 @@ fun gameTitle(mode: GameMode): String = when (mode) {
     is GameMode.VersusComputer ->
         if (mode.style == Style.TWIN) stringResource(mode.label) else stringResource(R.string.play_title_computer, stringResource(mode.label), mode.level.number)
     is GameMode.TwoPlayers -> stringResource(R.string.play_title_two_players, playerName(mode, Side.WHITE), playerName(mode, Side.BLACK))
-    is GameMode.Imported -> stringResource(R.string.play_title_imported, mode.whiteName, mode.blackName)
+    is GameMode.Imported -> mode.title?.ifBlank { null }
+        ?: if (mode.isRecorded && mode.whiteName.isBlank() && mode.blackName.isBlank()) stringResource(R.string.play_record_untitled) else playersOf(mode)
 }
+
+/** Who played against whom, in a game from elsewhere. */
+@Composable
+fun playersOf(mode: GameMode.Imported): String = stringResource(R.string.play_title_imported, playerName(mode, Side.WHITE), playerName(mode, Side.BLACK))
 
 /** What kind of game it is, in two or three words. */
 @Composable
@@ -31,7 +36,7 @@ fun gameKind(mode: GameMode): String = when (mode) {
         if (mode.style == Style.TWIN) kind else stringResource(R.string.play_kind_style, kind, stringResource(mode.style.label))
     }
     is GameMode.TwoPlayers -> mode.timeControl?.let { timeText(it) } ?: stringResource(R.string.play_kind_two_players)
-    is GameMode.Imported -> stringResource(R.string.play_kind_imported)
+    is GameMode.Imported -> stringResource(if (mode.isRecorded) R.string.play_kind_recorded else R.string.play_kind_imported)
 }
 
 @Composable
@@ -45,7 +50,7 @@ fun playerName(mode: GameMode, side: Side): String = when (mode) {
     is GameMode.VersusComputer ->
         if (side == mode.humanSide) stringResource(R.string.play_you) else stringResource(mode.label)
     is GameMode.TwoPlayers -> (if (side == Side.WHITE) mode.whiteName else mode.blackName).let { if (it == side.unnamed) sideName(side) else it }
-    is GameMode.Imported -> if (side == Side.WHITE) mode.whiteName else mode.blackName
+    is GameMode.Imported -> (if (side == Side.WHITE) mode.whiteName else mode.blackName).ifBlank { if (side == mode.side) stringResource(R.string.play_you) else sideName(side) }
 }
 
 /**
@@ -82,9 +87,8 @@ internal fun statusText(ui: GameUiState): String {
             check -> stringResource(R.string.play_status_your_move_check)
             else -> stringResource(R.string.play_status_your_move)
         }
-        is GameMode.Imported -> stringResource(R.string.play_kind_imported)
-        is GameMode.TwoPlayers -> {
-            val name = playerName(mode, toMove)
+        else -> {
+            val name = if (mode is GameMode.Imported) sideName(toMove) else playerName(mode, toMove)
             stringResource(if (check) R.string.play_status_to_move_check else R.string.play_status_to_move, name)
         }
     }

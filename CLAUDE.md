@@ -1,6 +1,6 @@
 # ChessForge
 
-An Android chess coach: play, review, lessons, training and a player model. It works offline and has no accounts.
+An Android chess coach: play, review, lessons, training and a player model. It works offline and has no accounts; the player's own devices sync within private networks.
 Kotlin and Compose; Stockfish runs as a separate process. The README describes the modules, building and testing.
 `docs/ROADMAP.md` says what is done, `docs/ASSESSMENT.md` why it is built this way, and `docs/PLAYER_MODEL.md` how
 the player model and the Twin were measured.

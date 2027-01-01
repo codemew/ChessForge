@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_title">Your other devices</string>
+    <string name="sync_detail">Devices with the same username keep each other up to date, over your Wi-Fi and without any server. Open ChessForge on both. If one is lost, the other still has everything. What you delete is deleted on both.</string>
+    <string name="sync_username">Username</string>
+    <string name="sync_username_letters">At least two letters or digits. Spaces, dots and dashes may be in between.</string>
+    <string name="sync_choose">Use this name</string>
+    <string name="sync_known_as">You are “%s”</string>
+    <string name="sync_change">Change</string>
+    <string name="sync_turn_off">Turn it off</string>
+
+    <string name="sync_ask">Do you play on more than one device?</string>
+    <string name="sync_ask_detail">Choose a username and enter the same one on your other devices. In the same Wi-Fi they share your games, lessons and journal, and a new device gets everything.</string>
+    <string name="sync_ask_yes">Choose a username</string>
+    <string name="sync_ask_no">Not now</string>
+    <string name="sync_greeting">New: your devices can share everything</string>
+    <string name="sync_greeting_detail">All you have played and learned is still here. Choose a username and enter the same one on your other devices: in the same Wi-Fi they keep each other up to date. You can also do this later in the settings.</string>
+
+    <string name="sync_pair_title">Connect with %s?</string>
+    <string name="sync_pair_detail">Does the other device show the same number? You are only asked once.</string>
+    <string name="sync_pair_waiting">Now say yes on the other device too.</string>
+    <string name="sync_pair_yes">Yes, the same</string>
+    <string name="sync_pair_no">No</string>
+
+    <string name="sync_found">Has the same username</string>
+    <string name="sync_connect">Connect</string>
+    <string name="sync_nobody_yet">No other device yet. Open ChessForge there, in the same Wi-Fi, and enter the same username.</string>
+    <string name="sync_away">Not here at the moment</string>
+    <string name="sync_away_since">Not here at the moment. Last time: %s</string>
+    <string name="sync_near">It is here</string>
+    <string name="sync_alike">Up to date: %s</string>
+    <string name="sync_just_now">just now</string>
+    <string name="sync_syncing">Exchanging what is new …</string>
+    <string name="sync_failed">The connection broke off. Nothing is lost; try again.</string>
+    <string name="sync_older_here">That device has a later version of ChessForge. Update the app here first.</string>
+    <string name="sync_older_there">That device has an earlier version of ChessForge. Update the app there first.</string>
+    <string name="sync_forgotten">That device no longer knows this one. Forget it here as well, then connect again.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_forget">Forget this device</string>
+    <!-- What has come from the other device: games, positions, entries of the journal. -->
+    <string name="sync_arrived">New here: %1$s, %2$s, %3$s</string>
+    <plurals name="sync_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <plurals name="sync_positions">
+        <item quantity="one">%d position</item>
+        <item quantity="other">%d positions</item>
+    </plurals>
+    <plurals name="sync_entries">
+        <item quantity="one">%d journal entry</item>
+        <item quantity="other">%d journal entries</item>
+    </plurals>
+
+    <string name="sync_place">Another network</string>
+    <string name="sync_place_example">10.8.0</string>
+    <string name="sync_place_detail">For a device you reach through a VPN: the first three numbers of its address, or all four. Leave it empty to search this Wi-Fi.</string>
+    <string name="sync_search">Search this Wi-Fi</string>
+    <string name="sync_search_there">Search there</string>
+    <string name="sync_problem_place">That is no private network. It has to look like 192.168.1 or 10.8.0.5.</string>
+    <string name="sync_problem_nobody">Nobody with your username answered. Is ChessForge open there?</string>
+    <string name="sync_problem_code">The devices were not connected. Both have to say yes.</string>
+
+    <string name="sync_blocked">Android does not let the app talk to devices nearby.</string>
+    <string name="sync_allow">Allow it</string>
+</resources>

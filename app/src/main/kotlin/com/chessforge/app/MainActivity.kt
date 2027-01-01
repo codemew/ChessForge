@@ -28,12 +28,14 @@ import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalBoardTilt
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.coach.LocalCoachDetail
+import com.chessforge.data.CaptureAnimation
 import com.chessforge.data.Settings
 import com.chessforge.data.SoundMode
 import com.chessforge.data.ThemeMode
 import com.chessforge.design.ChessForgeTheme
 import com.chessforge.design.Gaze
 import com.chessforge.design.LocalGaze
+import com.chessforge.design.LocalSaving
 import com.chessforge.settings.toBoardStyle
 import com.chessforge.settings.toColorTheme
 import com.chessforge.settings.toDetail
@@ -111,8 +113,14 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun ThemedApp(settings: Settings, container: AppContainer) {
+        val isSaving by container.saving.isOn.collectAsStateWithLifecycle()
+        LaunchedEffect(isSaving) {
+            // A board does not need 120 pictures a second.
+            window.attributes = window.attributes.apply { preferredRefreshRate = if (isSaving) 60f else 0f }
+        }
         val dark = when (settings.themeMode) {
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            // Most phones spend less on dark points than on light ones.
+            ThemeMode.SYSTEM -> isSystemInDarkTheme() || isSaving
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
@@ -125,7 +133,8 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(settings.boardAngle) { tilt.keeps(settings.boardAngle) }
         CompositionLocalProvider(
             LocalBoardTilt provides tilt,
-            LocalBoardStyle provides remember(settings) { settings.toBoardStyle() },
+            LocalSaving provides isSaving,
+            LocalBoardStyle provides remember(settings, isSaving) { (if (isSaving) settings.copy(captures = CaptureAnimation.QUICK) else settings).toBoardStyle() },
             LocalMoveNotation provides settings.toMoveNotation(),
             LocalCoachDetail provides settings.coachDetail.toDetail(strength),
             LocalGaze provides remember { Gaze() },

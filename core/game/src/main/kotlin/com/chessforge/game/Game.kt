@@ -103,6 +103,9 @@ class Game private constructor(
         return end(GameResult(null, claim.reason))
     }
 
+    /** The same moves, with what somebody says about how they ended. What the board says counts more. */
+    internal fun concluded(ending: GameResult?): Game = if (automaticResult() != null || ending == declared) this else Game(start, plies, if (ending == null) undone else emptyList(), ending)
+
     internal fun end(ending: GameResult): Game {
         check(!isOver) { "The game is already over" }
         return Game(start, plies, emptyList(), ending)

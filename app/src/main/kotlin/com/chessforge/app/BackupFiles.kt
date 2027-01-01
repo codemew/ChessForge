@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import com.chessforge.data.BackupContents
 import com.chessforge.data.BackupException
 import com.chessforge.data.Backups
+import com.chessforge.data.MergeResult
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -70,10 +71,16 @@ internal fun rememberRestore(activity: Activity, container: AppContainer): () ->
             confirmButton = {
                 TextButton({
                     opened = null
+                    container.scope.launch { add(activity, container, backup) }
+                }) { Text(stringResource(R.string.restore_add)) }
+            },
+            dismissButton = {
+                TextButton(keep) { Text(stringResource(R.string.restore_cancel)) }
+                TextButton({
+                    opened = null
                     container.scope.launch { restore(activity, container, backup) }
                 }) { Text(stringResource(R.string.restore_confirm)) }
             },
-            dismissButton = { TextButton(keep) { Text(stringResource(R.string.restore_cancel)) } },
         )
     }
     // Some file managers do not know what a ZIP is.
@@ -93,6 +100,26 @@ private suspend fun open(activity: Activity, container: AppContainer, source: Ur
     }
     activity.say(activity.getString(problem))
     return null
+}
+
+/** Adds what is in the backup to what is here. */
+private suspend fun add(activity: Activity, container: AppContainer, backup: Backups.Opened) {
+    val added = try {
+        backup.use { it.merge() }
+    } catch (_: IOException) {
+        return activity.say(activity.getString(R.string.restore_failed))
+    }
+    container.reviews.refresh()
+    activity.say(added.inWords(activity))
+}
+
+/** What is new on this device. */
+internal fun MergeResult.inWords(activity: Activity): String = activity.resources.run {
+    if (isNothing) return getString(R.string.restore_nothing)
+    getString(
+        R.string.restore_added,
+        getQuantityString(R.plurals.backup_games, games, games), getQuantityString(R.plurals.restore_positions, positions, positions), getQuantityString(R.plurals.backup_entries, entries, entries),
+    )
 }
 
 private suspend fun restore(activity: Activity, container: AppContainer, backup: Backups.Opened) {

@@ -209,7 +209,7 @@ private fun LabMenu(ui: LabUi, actions: LabActions, offerView: Boolean, onDialog
 
 /** Asks for a line of text. */
 @Composable
-private fun WordsDialog(title: String, before: String, label: String, onDone: () -> Unit, onWords: (String) -> Unit) {
+internal fun WordsDialog(title: String, before: String, label: String, onDone: () -> Unit, onWords: (String) -> Unit) {
     var words by rememberSaveable { mutableStateOf(before) }
     AlertDialog(
         onDismissRequest = onDone,

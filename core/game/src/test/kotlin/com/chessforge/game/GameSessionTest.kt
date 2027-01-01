@@ -421,4 +421,39 @@ class GameSessionTest {
         advanceTimeBy(1.seconds)
         assertThat(session.state.value.game.result).isEqualTo(GameResult(Side.WHITE, EndReason.RESIGNATION))
     }
+
+    @Test
+    fun `a game that is written down keeps its moves, can be put right, and is described when it is over`() = runTest {
+        val session = session(GameMode.Imported("", "", side = null, title = ""), opponent = null)
+        session.resume()
+        advanceTimeBy(5.seconds)
+        for (uci in listOf("f2f3", "e7e5", "g2g4", "d8h4")) assertThat(session.play(uci)).isTrue()
+        // When a move was written down says nothing about how long somebody thought.
+        assertThat(session.state.value.game.plies.mapNotNull { it.thinkTimeMillis }).isEmpty()
+        // That was mate by a slip of the finger.
+        assertThat(session.state.value.game.isOver).isTrue()
+        session.undo()
+        assertThat(session.state.value.game.isOver).isFalse()
+        session.play("b8c6")
+
+        val details = GameDetails("Club evening", "", "Ben", Side.WHITE, playedAtMillis = 42, GameResult(Side.BLACK, EndReason.NOT_TOLD))
+        session.describe(details)
+        val record = saved.last()
+        assertThat(record.mode).isEqualTo(GameMode.Imported("", "Ben", Side.WHITE, "Club evening"))
+        assertThat(record.game.result).isEqualTo(details.result)
+        assertThat(record.startedAtMillis).isEqualTo(42)
+        assertThat(record.toPgn("2026.12.31", you = "Me")).contains("[Event \"Club evening\"]\n[Site \"?\"]\n[Date \"2026.12.31\"]\n[Round \"-\"]\n[White \"Me\"]\n[Black \"Ben\"]\n[Result \"0-1\"]")
+        // Finished too early.
+        session.describe(details.copy(result = null))
+        assertThat(session.state.value.acceptsMoves).isTrue()
+    }
+
+    @Test
+    fun `a game from a file is neither taken back nor described anew`() = runTest {
+        val mate = listOf("f2f3", "e7e5", "g2g4", "d8h4").fold(Game.new()) { game, uci -> game.play(Move.parseUci(uci)) }
+        val session = session(GameMode.Imported("Ann", "Ben", side = null), opponent = null, mate)
+        assertThat(session.state.value.canUndo).isFalse()
+        session.describe(GameDetails("Mine", "", "", Side.WHITE, 0, null))
+        assertThat(saved).isEmpty()
+    }
 }

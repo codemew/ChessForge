@@ -18,6 +18,7 @@ import com.chessforge.engine.EngineException
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerOpponent
 import com.chessforge.game.Game
+import com.chessforge.game.GameDetails
 import com.chessforge.game.GameMode
 import com.chessforge.game.GameRecord
 import com.chessforge.game.GameSession
@@ -204,6 +205,13 @@ class GameViewModel(
     fun redo() = act { redo() }
     fun agreeDraw() = act { agreeDraw() }
     fun offerDraw() = act { offerDraw() }
+
+    /** What the player says about a game they have written down. */
+    fun describe(details: GameDetails) {
+        val side = record?.mode?.ownSide
+        act { describe(details) }
+        if (side != details.side) record?.let { reviews.readAgain(it.id) }
+    }
     fun claimDraw() = act { claimDraw() }
     fun retryComputer() = act { retryComputer() }
 

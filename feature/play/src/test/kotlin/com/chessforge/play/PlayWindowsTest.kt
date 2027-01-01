@@ -106,6 +106,7 @@ class WindowsGameTest(window: Window) : PlayWindowsTest(window) {
         "draw offered" to TestGames.ui(TestGames.opera.back(7), TestGames.computer).let { ui -> ui.copy(session = ui.session.copy(offer = DrawOffer(ui.game.plies.size))) },
         "engine failed" to TestGames.ui(TestGames.opera.back(2), status = ComputerStatus.FAILED),
         "face to face" to TestGames.ui(TestGames.opera.back(5), TestGames.local(Seating.FACE_TO_FACE)),
+        "recording" to TestGames.ui(TestGames.opera.back(8), GameMode.Imported("", "", side = null, title = "")),
         "two players" to TestGames.ui(TestGames.opera.back(8), TestGames.local(time = TimeControl(10, 0))),
     )
 
