@@ -75,17 +75,29 @@ object Fen {
         pawns + promoted > PAWNS
     }
 
-    /** The position with exactly these pieces, or null if there is a [Fault]. Castling is allowed wherever king and rook are at home. */
-    fun compose(pieces: Map<Square, Piece>, sideToMove: Side): Position? = if (faultOf(pieces, sideToMove) == null) parse(write(pieces, sideToMove)) else null
+    /**
+     * The position with exactly these pieces, or null if there is a [Fault].
+     *
+     * @param lost castling that is no longer allowed although king and rook are at [homes], because one of them has moved before.
+     */
+    fun compose(pieces: Map<Square, Piece>, sideToMove: Side, lost: CastlingRights = CastlingRights.NONE): Position? =
+        if (faultOf(pieces, sideToMove) == null) parse(write(pieces, sideToMove, lost)) else null
 
-    private fun write(pieces: Map<Square, Piece>, sideToMove: Side): String {
-        fun at(name: String, piece: Piece) = pieces[Square.parse(name)] == piece
-        val castling = buildString {
-            if (at("e1", Piece.WHITE_KING) && at("h1", Piece.WHITE_ROOK)) append('K')
-            if (at("e1", Piece.WHITE_KING) && at("a1", Piece.WHITE_ROOK)) append('Q')
-            if (at("e8", Piece.BLACK_KING) && at("h8", Piece.BLACK_ROOK)) append('k')
-            if (at("e8", Piece.BLACK_KING) && at("a8", Piece.BLACK_ROOK)) append('q')
-        }.ifEmpty { "-" }
+    /** The castling for which king and rook stand where they began. Nobody can see on the board whether they have moved in between. */
+    fun homes(pieces: Map<Square, Piece>): CastlingRights {
+        var rights = CastlingRights.NONE
+        for (side in Side.entries) {
+            val rank = if (side == Side.WHITE) 1 else 8
+            fun at(file: Char, type: PieceType) = pieces[Square.parse("$file$rank")] == Piece.of(side, type)
+            if (!at('e', PieceType.KING)) continue
+            if (at('h', PieceType.ROOK)) rights = rights.with(side, kingSide = true)
+            if (at('a', PieceType.ROOK)) rights = rights.with(side, kingSide = false)
+        }
+        return rights
+    }
+
+    private fun write(pieces: Map<Square, Piece>, sideToMove: Side, lost: CastlingRights = CastlingRights.NONE): String {
+        val castling = homes(pieces) - lost
         val board = (7 downTo 0).joinToString("/") { rank ->
             (0..7).joinToString("") { file -> pieces[Square.of(file, rank)]?.fenLetter?.toString() ?: "1" }.replace(Regex("1+")) { "${it.value.length}" }
         }

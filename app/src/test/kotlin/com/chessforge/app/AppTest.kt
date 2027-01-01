@@ -555,6 +555,33 @@ class AppTest {
     }
 
     @Test
+    fun `castling can be switched off for a position, and a king that has moved in the game has lost it already`() {
+        // White's king went for a walk and came back. Black has not moved king or rooks.
+        save("walk", "e4 e5 Nf3 Nc6 Bc4 Nf6 Ke2 Bc5 Ke1 d6")
+        waitForText("Continue").performClick()
+        waitForText("Your move")
+        fromMenu("Set up a position")
+        val white = waitForText("White may castle").performScrollTo()
+        white.assertIsOff()
+        waitForText("Black may castle").performScrollTo().assertIsOn().performClick()
+        compose.onNodeWithText("Black may castle").assertIsOff()
+        button("Try moves").performClick()
+        waitForText("Moves")
+        // The king cannot go two squares: the board takes it for a touch on an empty square.
+        move("e1", "g1")
+        compose.waitForIdle()
+        square("e1").assertContentDescriptionEquals("e1, white king")
+        compose.onNodeWithContentDescription("Leave").performClick()
+        // Somebody may know better.
+        waitForText("White may castle").performScrollTo().performClick().assertIsOn()
+        button("Try moves").performClick()
+        waitForText("Moves")
+        move("e1", "g1")
+        waitFor("castling") { square("g1").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single() == "g1, white king" }
+        square("f1").assertContentDescriptionEquals("f1, white rook")
+    }
+
+    @Test
     fun `an opening is played with Professor Hoot, who shows the answers and then asks for them`() {
         waitForText("Openings and their counters").performScrollTo().performClick()
         waitForText("Every opening")

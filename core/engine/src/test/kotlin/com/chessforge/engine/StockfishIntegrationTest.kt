@@ -78,6 +78,20 @@ class StockfishIntegrationTest {
     }
 
     @Test
+    fun `never thinks of castling out of check, through it, or once it has been lost`() {
+        fun castles(fen: String) = search(fen, SearchLimits(depth = 4), lines = 40).lines.map { it.move }.filter(Fen.parse(fen)::isCastling).map { it.uci }.sorted()
+        val black = "4k3/%s/8/8/8/8/8/R3K2R w %s - 0 1"
+        assertThat(castles(black.format("8", "KQ"))).containsExactly("e1c1", "e1g1")
+        assertThat(castles(black.format("4r3", "KQ"))).isEmpty()
+        assertThat(castles(black.format("5r2", "KQ"))).containsExactly("e1c1")
+        assertThat(castles(black.format("8", "-"))).isEmpty()
+        // Nor anywhere in what may follow.
+        val line = search(black.format("8", "-"), SearchLimits(depth = 12)).lines.first().moves
+        var position = Fen.parse(black.format("8", "-"))
+        for (move in line) { assertThat(position.isCastling(move)).isFalse(); position = position.play(move) }
+    }
+
+    @Test
     fun `offers no more lines than there are legal moves`() {
         val fen = "7k/8/8/8/8/8/r7/7K w - - 0 1"
         assertThat(search(fen, SearchLimits(depth = 6), lines = 10).lines).hasSize(Fen.parse(fen).legalMoves.size)
