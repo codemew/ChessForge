@@ -44,7 +44,8 @@ and every evaluation comes from Stockfish.
   the phone is silent.
 - **Hoot talks**: he reads his cards aloud in lessons and games, as an excited, a hooting or a wobbly old professor or as a tiny owl. His voice is
   made on the phone from the phone's own, without the internet. Before the words comes one of 115 calls for his 23 moods, from a
-  questioning "hoo?" to a sigh and a giggle. He is heard as often as the coach's dial allows, only hoots if you like, or is quiet.
+  questioning "hoo?" to a sigh and a giggle. A switch in the settings and in the menu of a game turns the words off,
+  so that he only hoots. He is heard as often as the coach's dial allows, or not at all.
 - **Reminders, if you like**: now and then, or on every day on which you have not been here yet, Hoot hoots a tune of his own and
   makes a pun. He never does so twice a day, goes by when you usually play, and stops if you don't feel like it.
 - **Professor Hoot**, an owl who is alive: he follows the pieces with his eyes and has a look for every move, yours and

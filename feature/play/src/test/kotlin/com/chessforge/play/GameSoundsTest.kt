@@ -1,11 +1,15 @@
 package com.chessforge.play
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.chessforge.analysis.CoachState
 import com.chessforge.chess.San
 import com.chessforge.chess.Side
@@ -13,8 +17,10 @@ import com.chessforge.design.ChessForgeTheme
 import com.chessforge.game.Coaching
 import com.chessforge.game.GameMode
 import com.chessforge.sound.Call
+import com.chessforge.sound.LocalTalking
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounds
+import com.chessforge.sound.Talking
 import com.chessforge.sound.WithSounds
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -38,14 +44,20 @@ class GameSoundsTest {
         override fun play(sound: Sound) { heard += sound }
         override fun call(call: Call) { said += call }
         override fun say(words: String, before: Call?, after: Call?): Boolean = talks.also { if (it) spoken += words }
+        override fun hush() { hushed++ }
     }
-    private var talks = false
+    private var talks by mutableStateOf(false)
+    private var isHeard by mutableStateOf(true)
     private val spoken = mutableListOf<String>()
+    private var hushed = 0
     private var ui by mutableStateOf(TestGames.ui())
 
     private fun show(first: GameUiState) {
         ui = first
-        compose.setContent { ChessForgeTheme { WithSounds(sounds) { GameScreen(ui, NoActions()) } } }
+        compose.setContent {
+            val talking = if (isHeard) Talking(talks) { talks = it } else null
+            CompositionLocalProvider(LocalTalking provides talking) { ChessForgeTheme { WithSounds(sounds) { GameScreen(ui, NoActions()) } } }
+        }
         pass()
     }
 
@@ -115,6 +127,32 @@ class GameSoundsTest {
         next(TestGames.ui(moves, TestGames.local()))
         next(TestGames.ui(moves.resign(Side.WHITE), TestGames.local()))
         assertThat(spoken).isEmpty()
+    }
+
+    @Test
+    fun `the menu of a game switches between his words and his hoots, where there is a professor to be heard`() {
+        talks = true
+        val coached = TestGames.warning(1).copy(coach = CoachState.Silent)
+        show(coached)
+        fun menu() = compose.onNodeWithContentDescription("More actions").performClick()
+        menu()
+        hushed = 0
+        compose.onNodeWithText("Let Hoot only hoot").performClick()
+        assertThat(talks).isFalse()
+        // Also in the middle of a sentence.
+        assertThat(hushed).isEqualTo(1)
+        menu()
+        compose.onNodeWithText("Let Hoot talk").performClick()
+        assertThat(talks).isTrue()
+        for (quiet in listOf<() -> Unit>({ ui = TestGames.ui(moves, TestGames.local()) }, { ui = coached; isHeard = false })) {
+            quiet()
+            compose.waitForIdle()
+            menu()
+            compose.onNodeWithText("Turn the board").assertExists()
+            compose.onNodeWithText("Let Hoot only hoot").assertDoesNotExist()
+            compose.onNodeWithText("Let Hoot talk").assertDoesNotExist()
+            compose.onNodeWithText("Turn the board").performClick()
+        }
     }
 
     @Test

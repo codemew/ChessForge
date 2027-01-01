@@ -81,6 +81,8 @@
     <string name="play_greeting_sage">Take your time.</string>
     <string name="play_greeting_stockfish">No holding back.</string>
     <string name="play_teacher">Professor Hoot</string>
+    <string name="play_hoot_talks">Let Hoot talk</string>
+    <string name="play_hoot_hoots">Let Hoot only hoot</string>
     <string name="play_asleep">Asleep. Tap to wake him.</string>
     <!-- Said of a tap on the professor, by a screen reader. -->
     <string name="play_wake">Wake Professor Hoot</string>

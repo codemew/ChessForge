@@ -185,6 +185,8 @@ has ended. `Sounds.say` takes the words, a call before them and one after; `Card
   wrote down what it heard. It got every sentence; the only words it mixed up were "locks" for "looks" and "in" for "and". Played faster alone,
   the same voice became "a porn in the night" for "a pawn and a knight".
 - **The signs of chess.** `Aloud` turns "Nxd5+" into "knight takes D5, check" before anybody reads it.
+- **Words or hoots** is a switch in the settings and an entry in the menu of a game, which also ends what he is saying. The voice and the pace that
+  were chosen are kept for when he may talk again.
 - **When not.** The table above holds for words as well. A card in a lesson that has the same title as the one before is read without it, and
   whatever is new, or leaving the page, ends what he is saying.
 

@@ -237,9 +237,10 @@ fun TileButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modif
  * Two choices side by side, with a thumb on the one that is on. A tap anywhere slides it over, and so does a finger that pulls it.
  *
  * @param label what is chosen here, and [state] what is on now, for a screen reader.
+ * @param half the room for each of the two.
  */
 @Composable
-fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boolean) -> Unit, label: String, state: String, modifier: Modifier = Modifier) {
+fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boolean) -> Unit, label: String, state: String, modifier: Modifier = Modifier, half: Dp = 36.dp) {
     val forge = MaterialTheme.forge
     val shape = RoundedCornerShape(50)
     val rest = if (isSecond) 1f else 0f
@@ -247,14 +248,14 @@ fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boo
     val slide = if (isCalm() || pulled != null) snap() else spring<Float>(dampingRatio = 0.75f, stiffness = 600f)
     val place = animateFloatAsState(pulled ?: rest, slide, label = "thumb")
     val showsSecond by remember { derivedStateOf { place.value > 0.5f } }
-    val way = with(LocalDensity.current) { SLIDE_HALF.toPx() }
+    val way = with(LocalDensity.current) { half.toPx() }
     val sounds = LocalSounds.current
     // The first one is on the left in every language, or the thumb would run away from the finger.
     Switching(isSecond) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
                 modifier
-                    .size(SLIDE_HALF * 2 + 6.dp, 48.dp)
+                    .size(half * 2 + 6.dp, 48.dp)
                     .draggable(
                         rememberDraggableState { by -> pulled = ((pulled ?: rest) + by / way).coerceIn(0f, 1f) },
                         Orientation.Horizontal,
@@ -275,7 +276,7 @@ fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boo
                     Modifier.fillMaxWidth().height(38.dp).softShadow(shape, height = 2.dp).background(forge.card, shape).border(1.dp, forge.cardEdge, shape).padding(3.dp),
                     Alignment.CenterStart,
                 ) {
-                    Box(Modifier.offset { IntOffset((way * place.value).roundToInt(), 0) }.width(SLIDE_HALF).fillMaxHeight().background(forge.action, shape))
+                    Box(Modifier.offset { IntOffset((way * place.value).roundToInt(), 0) }.width(half).fillMaxHeight().background(forge.action, shape))
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         for (isIt in listOf(false, true)) {
                             val color = if (isIt == showsSecond) forge.onAction else MaterialTheme.colorScheme.onSurfaceVariant
@@ -292,7 +293,6 @@ fun SlideSwitch(first: String, second: String, isSecond: Boolean, onChange: (Boo
     }
 }
 
-private val SLIDE_HALF = 36.dp
 
 /** A sheet of paper on the background. [meaning] colours its left edge. */
 @Composable

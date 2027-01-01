@@ -69,7 +69,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
-import com.chessforge.board.R as BoardR
 import com.chessforge.board.lossMillis
 import com.chessforge.chess.Side
 import com.chessforge.design.Art
@@ -80,6 +79,8 @@ import com.chessforge.design.TileButton
 import com.chessforge.design.isCalm
 import com.chessforge.design.rememberHeard
 import com.chessforge.game.GameMode
+import com.chessforge.sound.LocalSounds
+import com.chessforge.sound.LocalTalking
 import com.chessforge.sound.Sound
 import com.chessforge.sound.SoundOnce
 import com.chessforge.study.AngleSheet
@@ -95,6 +96,7 @@ import com.chessforge.study.canTiltBoard
 import com.chessforge.study.chooseGameLayout
 import com.chessforge.study.leastCardHeight
 import kotlinx.coroutines.delay
+import com.chessforge.board.R as BoardR
 import com.chessforge.design.R as DesignR
 import com.chessforge.study.R as StudyR
 
@@ -371,6 +373,7 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
     var showMoves by rememberSaveable { mutableStateOf(false) }
     var showAngle by rememberSaveable { mutableStateOf(false) }
     val ongoing = !ui.game.isOver
+    val sounds = LocalSounds.current
 
     Box {
         TileButton(DesignR.drawable.ic_more_vert, stringResource(R.string.play_more), { open = true })
@@ -388,6 +391,12 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
             if (canTiltBoard()) item(DesignR.drawable.ic_board, BoardR.string.board_angle) { showAngle = true }
             item(DesignR.drawable.ic_swap_vert, R.string.play_flip, onClick = actions::flipBoard)
             if (ongoing) item(if (ui.isBlindfold) DesignR.drawable.ic_board else DesignR.drawable.ic_close, if (ui.isBlindfold) R.string.play_show_pieces else R.string.play_hide_pieces, onClick = actions::changeBlindfold)
+            if (ui.hasCoach) LocalTalking.current?.let { talking ->
+                item(DesignR.drawable.ic_speech, if (talking.isOn) R.string.play_hoot_hoots else R.string.play_hoot_talks) {
+                    sounds.hush()
+                    talking.change(!talking.isOn)
+                }
+            }
             if (ui.canChooseCoaching) item(DesignR.drawable.ic_lightbulb, R.string.play_teacher) { onAsk(Question.COACHING) }
             if (ui.game.plies.isNotEmpty()) item(DesignR.drawable.ic_history, R.string.play_show_moves) { showMoves = true }
             if (ongoing) {
