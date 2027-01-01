@@ -100,6 +100,22 @@ class Backups internal constructor(
             settings.restore(settingsText)
         }
 
+        /** Adds what is in the backup to what is here; see [Merge]. Nothing is lost, and the settings stay. */
+        @Throws(IOException::class)
+        suspend fun merge(): MergeResult = withContext(Dispatchers.IO) {
+            try {
+                alone {
+                    open(file).use { other ->
+                        var result = MergeResult.NOTHING
+                        database.runInTransaction { result = Merge(database.openHelper.writableDatabase, other.openHelper.readableDatabase).run() }
+                        result
+                    }
+                }
+            } catch (problem: SQLException) {
+                throw IOException(problem)
+            }
+        }
+
         override fun close() = remove(file)
     }
 
@@ -135,6 +151,9 @@ class Backups internal constructor(
             }
         }
     }
+
+    /** The same on two devices that have nothing to tell each other. */
+    suspend fun fingerprint(): String = alone { Merge.fingerprint(database.openHelper.readableDatabase) }
 
     /** While nothing else is written, and away from the thread that draws. */
     private suspend fun <T> alone(task: suspend () -> T): T = queue.read { withContext(Dispatchers.IO) { task() } }

@@ -77,6 +77,9 @@ interface HomeActions {
     /** Sets up a game against [level], or against whoever suits. */
     fun playComputer(level: ComputerLevel?, style: Style?)
     fun playFriend(time: TimeControl?)
+
+    /** Writes down a game that is played on a real board. */
+    fun record()
     fun practise()
 
     /** Opens the lesson, or its revision if that is what it is about. */
@@ -278,7 +281,7 @@ private fun ChallengeCard(state: HomeState.Ready, actions: HomeActions) {
 @Composable
 private fun Unfinished(game: GameSummary, onClick: () -> Unit) = ForgeCard(Modifier.fillMaxWidth(), onClick) {
     Row(Modifier.padding(12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-        val orientation = (game.mode as? GameMode.VersusComputer)?.humanSide ?: Side.WHITE
+        val orientation = game.mode.ownSide ?: Side.WHITE
         val description = stringResource(R.string.play_home_board, gameTitle(game.mode))
         BoardDiagram(game.position, orientation, description, Modifier.size(116.dp), LocalBoardStyle.current.forGame(game.id).copy(showCoordinates = false))
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
@@ -333,6 +336,7 @@ internal fun withScore(what: String, score: Score?): String =
 
 @Composable
 private fun Friends(actions: HomeActions) {
+    ActionCard(Art.SCROLL, stringResource(R.string.play_record_kind), stringResource(R.string.play_record), stringResource(R.string.play_record_detail), actions::record)
     val kind = stringResource(R.string.play_home_two_kind)
     ActionCard(Art.PEOPLE, kind, stringResource(R.string.play_setup_no_clock), stringResource(R.string.play_setup_no_clock_detail), { actions.playFriend(null) })
     for (time in TimeControl.CHOICES) {

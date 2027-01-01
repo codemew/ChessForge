@@ -162,7 +162,7 @@ fun GameScreen(ui: GameUiState, actions: GameActions, modifier: Modifier = Modif
                 }
             }
             AnimatedVisibility(isResultShown, enter = fadeIn(), exit = fadeOut()) {
-                GameOver(ui, actions, onLook = { resultShown = false })
+                GameOver(ui, actions, onLook = { resultShown = false }, onDescribe = { asking = Question.DETAILS })
             }
         }
         Questions(ui, actions, asking) { asking = null }
@@ -242,7 +242,7 @@ private class GameParts(val ui: GameUiState, val actions: GameActions, val orien
     fun Near(modifier: Modifier = Modifier, compact: Boolean = false) = PlayerRow(ui, orientation, modifier, compact)
 
     /** Between two people the board is all there is, until the game is over or someone looks back. */
-    val showsMoves = ui.mode is GameMode.VersusComputer || ui.game.isOver || ui.isLookingBack
+    val showsMoves = ui.mode !is GameMode.TwoPlayers || ui.game.isOver || ui.isLookingBack
 
     @Composable
     fun Buttons() = ButtonRow(gameButtons(ui, actions, onAsk))
@@ -364,7 +364,7 @@ private fun MovesSheet(ui: GameUiState, actions: GameActions, onDismiss: () -> U
 }
 
 /** What the player has to confirm, since it ends the game, or to choose. */
-internal enum class Question { RESIGN, DRAW, COACHING }
+internal enum class Question { RESIGN, DRAW, COACHING, DETAILS, FINISH }
 
 /** The less frequent actions. */
 @Composable
@@ -406,11 +406,12 @@ internal fun GameMenu(ui: GameUiState, actions: GameActions, onAsk: (Question) -
                 }
                 if (ui.mode is GameMode.TwoPlayers) item(DesignR.drawable.ic_handshake, R.string.play_agree_draw) { onAsk(Question.DRAW) }
                 if (ui.mode is GameMode.VersusComputer) item(DesignR.drawable.ic_handshake, R.string.play_offer_draw, ui.session.canOfferDraw) { onAsk(Question.DRAW) }
-                item(DesignR.drawable.ic_flag, R.string.play_resign) { onAsk(Question.RESIGN) }
+                if (!ui.isRecording) item(DesignR.drawable.ic_flag, R.string.play_resign) { onAsk(Question.RESIGN) }
             } else {
                 if (ui.canReview && ui.review == null) item(DesignR.drawable.ic_lightbulb, R.string.play_review, onClick = actions::review)
                 if (ui.canPlayAgain) item(DesignR.drawable.ic_play_arrow, R.string.play_play_again, onClick = actions::playAgain)
             }
+            if ((ui.mode as? GameMode.Imported)?.isRecorded == true) item(DesignR.drawable.ic_history, R.string.play_details) { onAsk(Question.DETAILS) }
             if (ui.canExplore) item(DesignR.drawable.ic_board, R.string.play_what_if, onClick = actions::explore)
             if (ui.canExplore) item(DesignR.drawable.ic_board, R.string.play_set_up, onClick = actions::setUp)
             if (ui.canWrite) item(DesignR.drawable.ic_history, R.string.play_write, onClick = actions::write)
@@ -425,14 +426,14 @@ private val GameUiState.allowsTakebacks: Boolean
     get() = when (val mode = mode) {
         is GameMode.VersusComputer -> mode.takebacksAllowed
         is GameMode.TwoPlayers -> mode.timeControl == null
-        is GameMode.Imported -> false
+        is GameMode.Imported -> mode.isRecorded
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Questions(ui: GameUiState, actions: GameActions, question: Question?, onDone: () -> Unit) {
     val mode = ui.mode
-    when (question.takeIf { !ui.game.isOver }) {
+    when (question.takeIf { it == Question.DETAILS || it == Question.FINISH || !ui.game.isOver }) {
         null -> Unit
         Question.RESIGN -> Confirmation(
             Art.FLAG,
@@ -454,6 +455,7 @@ private fun Questions(ui: GameUiState, actions: GameActions, question: Question?
             onConfirm = if (mode is GameMode.VersusComputer) actions::offerDraw else actions::agreeDraw,
             onDismiss = onDone,
         )
+        Question.DETAILS, Question.FINISH -> DetailsSheet(ui, isFinishing = question == Question.FINISH, actions::describe, onDone)
         Question.COACHING -> ModalBottomSheet(onDone) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).verticalScroll(rememberScrollState()).navigationBarsPadding(), Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(R.string.play_coaching_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)

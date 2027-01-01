@@ -49,6 +49,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -845,8 +846,18 @@ class AppTest {
         button("Restore from a file").performScrollTo().performClick()
         val opening = shadowOf(context).nextStartedActivityForResult
         shadowOf(context).receiveResult(opening.intent, Activity.RESULT_OK, Intent().setData(file))
-        waitForText("Replace everything?")
+        waitForText("Add it, or replace everything?")
         assertThat(runBlocking { container.games.loadAll() }).isEmpty()
+        button("Add to mine").performClick()
+        waitFor("what was added") { ShadowToast.getTextOfLatestToast() == "Everything in it was here already." }
+        // What was deleted stays deleted when it is added, but comes back when everything is replaced.
+        assertThat(runBlocking { container.games.loadAll() }).isEmpty()
+
+        shadowOf(context.contentResolver).registerInputStream(file, written.toByteArray().inputStream())
+        button("Restore from a file").performScrollTo().performClick()
+        val again = shadowOf(context).nextStartedActivityForResult
+        shadowOf(context).receiveResult(again.intent, Activity.RESULT_OK, Intent().setData(file))
+        waitForText("Add it, or replace everything?")
         button("Replace").performClick()
         waitFor("the game") { runBlocking { container.games.loadAll() }.singleOrNull() == game }
         waitFor("a new beginning") { context.isFinishing }
@@ -1153,5 +1164,72 @@ class AppTest {
         val count = runBlocking { GameFiles(compose.activity, container.games).export(destination) }
         assertThat(count).isEqualTo(1)
         assertThat(written.toString()).contains("1. d4 *")
+    }
+
+    @Test
+    fun `a game on a real board is written down without any help, then named, dated and reviewed`() {
+        waitForText("Friend").performScrollTo().performClick()
+        waitForText("Record a game").performScrollTo().performClick()
+        waitForText("Make every move here too")
+        move("f2", "f3")
+        move("e7", "e5")
+        waitForText("White to move")
+        compose.onNodeWithContentDescription("More actions").performClick()
+        waitForText("Name, date and players")
+        for (help in listOf("What if?", "Set up a position", "Review", "Resign")) compose.onNodeWithText(help).assertDoesNotExist()
+        button("Turn the board").performClick()
+        // Everything is kept at once, and goes on after a pause.
+        waitFor("the moves") { savedGames().singleOrNull()?.game?.plies?.size == 2 }
+        compose.onNodeWithContentDescription("Back").performClick()
+        openTab("Play")
+        waitForText("Today").performScrollTo().performClick()
+        waitForText("Continue").performScrollTo().performClick()
+        waitForText("White to move")
+        move("g2", "g4")
+        waitForText("Black to move")
+
+        button("Finish").performClick()
+        waitForText("Name of the game").performTextReplacement("Club evening")
+        compose.onNode(hasText("White") and isSelectable()).performScrollTo().performClick()
+        waitForText("Opponent’s name").performTextReplacement("Ben")
+        button("Save").assertIsNotEnabled()
+        compose.onNode(hasText("Black won") and isSelectable()).performScrollTo().performClick()
+        button("Save").performScrollTo().performClick()
+        waitForText("Ben won")
+        val record = savedGames().single()
+        assertThat(record.mode).isEqualTo(GameMode.Imported("", "Ben", Side.WHITE, "Club evening"))
+        assertThat(record.game.moves).hasSize(3)
+        waitForText("Review").performClick()
+        waitFor("the review") { runBlocking { container.reviews.load(record) } != null }
+        compose.onNodeWithContentDescription("Back").performClick()
+        openTab("Games")
+        waitForText("Club evening")
+        waitForText("You – Ben")
+    }
+
+    @Test
+    fun `a position is saved with a name, renamed, and found again with its pieces`() {
+        waitForText("Set up a position").performScrollTo().performClick()
+        waitForText("Clear").performClick()
+        for ((piece, at) in listOf("white king" to "e1", "black king" to "e8", "white pawn" to "e2")) {
+            compose.onNode(hasContentDescription(piece) and isSelectable()).performClick()
+            square(at).performSemanticsAction(SemanticsActions.OnClick)
+        }
+        waitForText("Save with a name").performScrollTo().performClick()
+        waitForText("Name").performTextReplacement("King and pawn")
+        button("OK").performClick()
+        waitForText("Saved as “King and pawn”")
+        waitForText("Saved positions").performScrollTo().performClick()
+        waitForText("King and pawn")
+        compose.onNodeWithContentDescription("More about King and pawn").performClick()
+        waitForText("Give it another name").performClick()
+        waitForText("Name").performTextReplacement("Lesson with Ben")
+        button("OK").performClick()
+        waitForText("Lesson with Ben")
+        compose.onNodeWithContentDescription("More about Lesson with Ben").performClick()
+        waitForText("Change the pieces").performClick()
+        waitForText("Saved as “Lesson with Ben”")
+        square("e2").assertContentDescriptionEquals("e2, white pawn")
+        assertThat(runBlocking { container.notebook.notes.first() }.single().tree.start.fen).startsWith("4k3/8/8/8/8/8/4P3/4K3 w")
     }
 }

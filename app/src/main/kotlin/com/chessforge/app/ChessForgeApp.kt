@@ -34,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,6 +65,7 @@ import com.chessforge.analysis.Ground
 import com.chessforge.analysis.MoveReview
 import com.chessforge.chess.Fen
 import com.chessforge.chess.Move
+import com.chessforge.chess.MoveTree
 import com.chessforge.chess.Position
 import com.chessforge.chess.Side
 import com.chessforge.chess.Square
@@ -80,6 +83,7 @@ import com.chessforge.design.forge
 import com.chessforge.engine.EngineLine
 import com.chessforge.game.Coaching
 import com.chessforge.game.ComputerLevel
+import com.chessforge.game.GameDetails
 import com.chessforge.game.GameMode
 import com.chessforge.game.Style
 import com.chessforge.game.TimeControl
@@ -246,7 +250,7 @@ import com.chessforge.play.R as PlayR
 @Serializable internal data class SparringRoute(val moves: String, val asWhite: Boolean, val name: String?)
 
 /** Pieces can be put anywhere, beginning with [fen]. */
-@Serializable internal data class EditorRoute(val fen: String? = null)
+@Serializable internal data class EditorRoute(val fen: String? = null, val noteId: String? = null, val name: String? = null)
 
 @Serializable internal data object NotesRoute
 
@@ -394,6 +398,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                         navigator.navigate(NewComputerGameRoute(level?.number ?: 0, style?.name)) { launchSingleTop = true }
                     override fun playFriend(time: TimeControl?) =
                         navigator.navigate(NewTwoPlayerGameRoute(time?.minutes ?: 0, time?.increment ?: 0)) { launchSingleTop = true }
+                    override fun record() = navigator.record(container)
                     override fun practise() = navigator.navigate(PracticeRoute()) { launchSingleTop = true }
                     override fun learn(next: NextLesson) = navigator.study(next)
                     override fun showProgress() = navigator.open(Tab.YOU)
@@ -507,6 +512,7 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                 onUndoDelete = model::undoDelete,
                 onDeleteSettled = model::settleDelete,
                 onImport = { navigator.navigate(ImportRoute) { launchSingleTop = true } },
+                onRecord = { navigator.record(container) },
                 textOf = files::text,
                 modifier = tabPage,
             )
@@ -659,8 +665,18 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
         }
         composable<LabRoute> { entry -> LabDestination(entry.toRoute(), container, activity, navigator, files) }
         composable<EditorRoute> { entry ->
+            val route = entry.toRoute<EditorRoute>()
+            // Saved again under the same name, it is the same position with a change. Another name makes another one.
+            var saved by rememberSaveable { mutableStateOf(route.noteId to route.name.orEmpty()) }
             EditorScreen(
-                start = entry.toRoute<EditorRoute>().fen?.let(Fen::parseOrNull) ?: Position.START,
+                start = route.fen?.let(Fen::parseOrNull) ?: Position.START,
+                name = saved.second,
+                onSave = { position, name ->
+                    val id = saved.first?.takeIf { name == saved.second } ?: UUID.randomUUID().toString()
+                    container.notebook.save(id, name, MoveTree(position), null)
+                    saved = id to name
+                },
+                onShowSaved = { if (!navigator.popBackStack<NotesRoute>(inclusive = false)) navigator.navigate(NotesRoute) { launchSingleTop = true } },
                 // The way back leads here, to change something and ask again.
                 onAsk = { position -> navigator.navigate(LabRoute(fen = position.fen, panel = LabPanel.ENGINE.name)) { launchSingleTop = true } },
                 onUse = { position -> navigator.navigate(LabRoute(fen = position.fen)) { launchSingleTop = true } },
@@ -677,6 +693,9 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
                     override fun begin() = navigator.navigate(LabRoute(panel = LabPanel.OPENING.name)) { launchSingleTop = true }
                     override fun setUp() = navigator.navigate(EditorRoute()) { launchSingleTop = true }
                     override fun open(note: Note) = navigator.navigate(LabRoute(noteId = note.id)) { launchSingleTop = true }
+                    override fun ask(note: Note) = navigator.navigate(LabRoute(noteId = note.id, panel = LabPanel.ENGINE.name)) { launchSingleTop = true }
+                    override fun change(note: Note) = navigator.navigate(EditorRoute(note.tree.start.fen, note.id, note.name)) { launchSingleTop = true }
+                    override fun rename(note: Note, name: String) = container.notebook.save(note.id, name, note.tree, note.gameId)
                     override fun delete(note: Note) = container.notebook.delete(note.id)
                     override fun leave() = leave()
                 }
@@ -740,6 +759,10 @@ private fun Updater.actions() = remember(this) {
     }
 }
 
+/** Opens a board on which a game can be written down that is played on a real one. */
+private fun NavHostController.record(container: AppContainer) =
+    navigate(GameRoute(container.starter.start(GameMode.Imported("", "", side = null, title = "")))) { launchSingleTop = true }
+
 @Composable
 private fun GameDestination(route: GameRoute, container: AppContainer, activity: Activity, navigator: NavHostController, files: GameFiles) {
     val model = viewModel {
@@ -800,6 +823,7 @@ private fun GameDestination(route: GameRoute, container: AppContainer, activity:
                     override fun showVariation(show: Boolean) = model.showVariation(show)
                     override fun resign() = model.resign()
                     override fun agreeDraw() = model.agreeDraw()
+                    override fun describe(details: GameDetails) = model.describe(details)
                     override fun offerDraw() = model.offerDraw()
                     override fun claimDraw() = model.claimDraw()
                     override fun retryComputer() = model.retryComputer()

@@ -443,4 +443,31 @@
         <item>Midnight chess! My favourite kind.</item>
         <item>It’s late. One puzzle, then off to bed.</item>
     </string-array>
+
+    <!-- Writing down a game that is played on a real board. -->
+    <string name="play_record_kind">On a real board</string>
+    <string name="play_record">Record a game</string>
+    <string name="play_record_detail">Write down the moves as they are played. Give it a name, the date and your opponent when it is over.</string>
+    <string name="play_record_untitled">Recorded game</string>
+    <string name="play_kind_recorded">Recorded on a real board</string>
+    <string name="play_record_begin">Make every move here too</string>
+    <string name="play_record_begin_detail">Each move is kept at once, so you can put the phone away in between. There is no help until the game is over.</string>
+    <string name="play_finish">Finish</string>
+    <string name="play_details">Name, date and players</string>
+    <string name="play_details_name">Name of the game</string>
+    <string name="play_details_example">For example: Club evening, round 3</string>
+    <string name="play_details_side">You played</string>
+    <string name="play_details_neither">Neither</string>
+    <string name="play_details_opponent">Opponent’s name</string>
+    <string name="play_details_white">White’s name</string>
+    <string name="play_details_black">Black’s name</string>
+    <string name="play_details_date">Date: %s</string>
+    <string name="play_details_date_ok">Choose</string>
+    <string name="play_details_result">How did it end?</string>
+    <string name="play_details_going_on">It goes on</string>
+    <string name="play_details_white_won">White won</string>
+    <string name="play_details_black_won">Black won</string>
+    <string name="play_details_drawn">Draw</string>
+    <string name="play_details_no_result">Not finished</string>
+    <string name="play_details_save">Save</string>
 </resources>

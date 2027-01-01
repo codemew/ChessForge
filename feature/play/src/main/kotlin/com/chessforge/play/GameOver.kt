@@ -55,11 +55,11 @@ import com.chessforge.coach.R as PunR
 
 /** The end of a game: who won, how, and what to do next. Everything on it is counted from the moves. */
 @Composable
-internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit) {
+internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit, onDescribe: () -> Unit) {
     val result = ui.game.result ?: return
     val mode = ui.mode
     // Between two people somebody always wins or shares.
-    val isWon = result.winner != null && (mode !is GameMode.VersusComputer || result.winner == mode.humanSide)
+    val isWon = result.winner != null && (mode.ownSide == null || result.winner == mode.ownSide)
     SoundOnce("${ui.session.record.id} is over", if (isWon) Sound.WON else if (result.winner == null) Sound.DRAWN else Sound.LOST)
     ForgeBackground(
         // Keeps touches from reaching the board behind.
@@ -96,7 +96,9 @@ internal fun GameOver(ui: GameUiState, actions: GameActions, onLook: () -> Unit)
                 )
                 if (ui.canReview) PrimaryButton(stringResource(R.string.play_review), { onLook(); actions.review() }, Modifier.fillMaxWidth(), art = Art.LENS)
                 val again = stringResource(R.string.play_play_again)
-                if (ui.canReview) {
+                if (!ui.canPlayAgain) {
+                    SecondaryButton(stringResource(R.string.play_details), onDescribe, Modifier.fillMaxWidth(), art = Art.SCROLL)
+                } else if (ui.canReview) {
                     SecondaryButton(again, actions::playAgain, Modifier.fillMaxWidth(), art = Art.SWORDS)
                 } else {
                     PrimaryButton(again, actions::playAgain, Modifier.fillMaxWidth(), art = Art.SWORDS)
@@ -135,6 +137,7 @@ private fun Fallen(trap: Trap, actions: GameActions) = ActionCard(
 private fun resultArt(mode: GameMode, result: GameResult): Art = when {
     result.winner == null -> Art.HANDSHAKE
     mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.art
+    mode.ownSide != null && result.winner != mode.ownSide -> Art.FLAG
     else -> Art.TROPHY
 }
 

@@ -31,6 +31,8 @@ internal data class JournalEntity(
     val ply: Int?,
     val position: String?,
     @ColumnInfo(name = "written_at") val writtenAt: Long,
+    /** When it was last saved, by which the later of two versions is known. 0 in entries from before there were two. */
+    @ColumnInfo(name = "changed_at", defaultValue = "0") val changedAt: Long = 0,
 )
 
 /** A rating from somewhere else that the player has told the app. */
@@ -82,7 +84,7 @@ data class Rating(val id: Long, val source: String, val value: Int, val atMillis
  * What the player writes for themselves, and what others say about their strength. It stays on this device: nothing
  * reads it but the journal's own pages, the review of the game it was written in, and a backup the player asks for.
  */
-class JournalRepository internal constructor(private val dao: JournalDao, private val queue: StorageQueue, private val clock: () -> Long) {
+class JournalRepository internal constructor(private val dao: JournalDao, private val deletions: DeletionDao, private val queue: StorageQueue, private val clock: () -> Long) {
 
     /** Latest first. */
     val entries: Flow<List<JournalEntry>> = dao.observeEntries().distinctUntilChanged().map { entries -> entries.map { it.toEntry() } }
@@ -92,16 +94,34 @@ class JournalRepository internal constructor(private val dao: JournalDao, privat
 
     suspend fun find(id: String): JournalEntry? = queue.read { dao.find(id)?.toEntry() }
 
-    fun save(entry: JournalEntry) = write { dao.put(JournalEntity(entry.id, entry.kind, entry.text, entry.gameId, entry.ply, entry.position?.fen, entry.writtenAtMillis)) }
+    fun save(entry: JournalEntry) {
+        val now = clock()
+        write {
+            dao.put(JournalEntity(entry.id, entry.kind, entry.text, entry.gameId, entry.ply, entry.position?.fen, entry.writtenAtMillis, changedAt = now))
+            deletions.revive(Kind.ENTRY, entry.id, now)
+        }
+    }
 
-    fun delete(id: String) = write { dao.delete(id) }
+    fun delete(id: String) {
+        val now = clock()
+        write {
+            deletions.note(Kind.ENTRY, id, now)
+            dao.delete(id)
+        }
+    }
 
     fun rate(source: String, value: Int) {
         val now = clock()
         write { dao.add(RatingEntity(source = source, value = value, atMillis = now)) }
     }
 
-    fun delete(rating: Rating) = write { dao.deleteRating(rating.id) }
+    fun delete(rating: Rating) {
+        val now = clock()
+        write {
+            deletions.note(Kind.RATING, Merge.ratingKey(rating.source, rating.value.toLong(), rating.atMillis), now)
+            dao.deleteRating(rating.id)
+        }
+    }
 
     private fun JournalEntity.toEntry() = JournalEntry(id, kind, text, writtenAt, position?.let(Fen::parseOrNull), gameId, ply)
 

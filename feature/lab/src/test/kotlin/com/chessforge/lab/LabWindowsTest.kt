@@ -47,7 +47,7 @@ class LabWindowsTest(window: Window) : WindowsTest(window) {
     fun `setting up a position fits`() {
         var start by mutableStateOf(Position.START)
         val check = Fen.parse("4k2r/8/8/8/4r3/8/8/R3K2R w KQk - 0 1")
-        visit(mapOf("laboratory, set up" to Position.START, "laboratory, set up in check" to check), { start = it }) { EditorScreen(start, {}, {}, {}, {}, hinge = window.hinge) }
+        visit(mapOf("laboratory, set up" to Position.START, "laboratory, set up in check" to check), { start = it }) { EditorScreen(start, "", { _, _ -> }, {}, {}, {}, {}, {}, hinge = window.hinge) }
     }
 
     private object NoActions : LabActions {

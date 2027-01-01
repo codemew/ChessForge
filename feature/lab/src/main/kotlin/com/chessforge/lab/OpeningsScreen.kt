@@ -14,18 +14,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.chessforge.board.BoardDiagram
+import com.chessforge.board.LocalBoardStyle
 import com.chessforge.board.LocalMoveNotation
 import com.chessforge.board.line
 import com.chessforge.chess.Move
@@ -135,6 +146,13 @@ interface NotesActions {
     fun begin()
     fun setUp()
     fun open(note: Note)
+
+    /** Opens it and asks Stockfish at once. */
+    fun ask(note: Note)
+
+    /** Opens the page on which the pieces were put there. */
+    fun change(note: Note)
+    fun rename(note: Note, name: String)
     fun delete(note: Note)
     fun leave()
 }
@@ -148,16 +166,47 @@ fun NotesScreen(notes: List<Note>?, actions: NotesActions, modifier: Modifier = 
         if (notes == null) return@LazyColumn
         if (notes.isEmpty()) item(key = "empty") { Quiet(stringResource(R.string.lab_notes_empty), Modifier.padding(horizontal = 4.dp)) }
         items(notes, key = { it.id }) { note ->
-            ForgeCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val notation = LocalMoveNotation.current
-                    ListRow(
-                        Art.SCROLL, note.name, remember(note, notation) { notation.line(note.tree.start, note.tree.mainLine().take(12)) }, null, Modifier.weight(1f), onClick = { actions.open(note) },
-                    )
-                    Sounding(Sound.REMOVE) { ForgeIconButton(DesignR.drawable.ic_delete, stringResource(R.string.lab_drop, note.name), { actions.delete(note) }) }
-                }
-            }
+            SavedCard(note, actions)
         }
+    }
+}
+
+/** A position somebody has set up, or variations they have tried, with the board they begin on. */
+@Composable
+private fun SavedCard(note: Note, actions: NotesActions) = ForgeCard(Modifier.fillMaxWidth(), { actions.open(note) }) {
+    Row(Modifier.padding(start = 12.dp, top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        val notation = LocalMoveNotation.current
+        val start = note.tree.start
+        BoardDiagram(start, start.sideToMove, null, Modifier.size(84.dp), LocalBoardStyle.current.copy(showCoordinates = false))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(note.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Quiet(stringResource(if (start.sideToMove == Side.WHITE) R.string.lab_white_moves else R.string.lab_black_moves))
+            val line = remember(note, notation) { notation.line(start, note.tree.mainLine().take(12)) }
+            if (line.isNotEmpty()) Quiet(line)
+        }
+        SavedMenu(note, actions)
+    }
+}
+
+@Composable
+private fun SavedMenu(note: Note, actions: NotesActions) {
+    var isOpen by remember { mutableStateOf(false) }
+    var isNaming by rememberSaveable { mutableStateOf(false) }
+    Box {
+        ForgeIconButton(DesignR.drawable.ic_more_vert, stringResource(R.string.lab_more_about, note.name), { isOpen = true })
+        DropdownMenu(isOpen, { isOpen = false }, shape = MaterialTheme.shapes.medium) {
+            @Composable
+            fun item(icon: Int, label: Int, onClick: () -> Unit) =
+                DropdownMenuItem({ Text(stringResource(label)) }, { isOpen = false; onClick() }, leadingIcon = { Icon(painterResource(icon), contentDescription = null) })
+            item(DesignR.drawable.ic_lightbulb, R.string.lab_ask) { actions.ask(note) }
+            // Moves would hang in the air if their board were changed.
+            if (note.tree.branches.isEmpty()) item(DesignR.drawable.ic_board, R.string.lab_change) { actions.change(note) }
+            item(DesignR.drawable.ic_history, R.string.lab_rename) { isNaming = true }
+            Sounding(Sound.REMOVE) { item(DesignR.drawable.ic_delete, R.string.lab_delete) { actions.delete(note) } }
+        }
+    }
+    if (isNaming) WordsDialog(stringResource(R.string.lab_rename), note.name, stringResource(R.string.lab_save_name), { isNaming = false }) { words ->
+        words.trim().ifBlank { null }?.let { actions.rename(note, it) }
     }
 }
 

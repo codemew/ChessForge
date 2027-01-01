@@ -54,6 +54,7 @@ import com.chessforge.board.BoardDiagram
 import com.chessforge.board.LocalBoardStyle
 import com.chessforge.chess.Side
 import com.chessforge.data.GameSummary
+import com.chessforge.design.ActionCard
 import com.chessforge.design.Art
 import com.chessforge.design.ArtImage
 import com.chessforge.design.ForgeCard
@@ -64,11 +65,13 @@ import com.chessforge.design.SecondaryButton
 import com.chessforge.game.GameMode
 import com.chessforge.play.art
 import com.chessforge.play.gameTitle
+import com.chessforge.play.playersOf
 import com.chessforge.play.resultText
 import com.chessforge.sound.Sound
 import com.chessforge.sound.Sounding
 import kotlinx.coroutines.launch
 import com.chessforge.design.R as DesignR
+import com.chessforge.play.R as PlayR
 
 /** Every game played on this device, latest first. */
 @Composable
@@ -80,6 +83,7 @@ fun LibraryScreen(
     onUndoDelete: () -> Unit,
     onDeleteSettled: () -> Unit,
     onImport: () -> Unit,
+    onRecord: () -> Unit,
     /** A game as PGN, to be dragged into another window; null if it is gone. */
     textOf: suspend (String) -> String?,
     modifier: Modifier = Modifier,
@@ -109,6 +113,9 @@ fun LibraryScreen(
                     PageTitle(stringResource(R.string.library_kind), stringResource(R.string.library_title), Modifier.weight(1f))
                     SecondaryButton(stringResource(R.string.library_import), onImport, art = Art.BOX)
                 }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                ActionCard(Art.SCROLL, null, stringResource(PlayR.string.play_record), stringResource(PlayR.string.play_record_detail), onRecord)
             }
             if (state.games.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -154,12 +161,13 @@ private fun GameCard(game: GameSummary, onOpen: () -> Unit, onShare: () -> Unit,
             BoardDiagram(game.position, orientation, null, Modifier.size(96.dp), LocalBoardStyle.current.forGame(game.id).copy(showCoordinates = false))
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(gameTitle(game.mode), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                (game.mode as? GameMode.Imported)?.takeIf { !it.title.isNullOrBlank() }?.let { Quiet(playersOf(it)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     ArtImage(outcomeArt(game), 18.dp)
                     Text(game.result?.let { resultText(it) } ?: stringResource(R.string.library_unfinished), style = MaterialTheme.typography.bodyMedium)
                 }
                 val moves = (game.plyCount + 1) / 2
-                val played = DateUtils.formatDateTime(LocalContext.current, game.updatedAtMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
+                val played = DateUtils.formatDateTime(LocalContext.current, game.playedAtMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
                 Quiet(pluralStringResource(R.plurals.library_details, moves, moves, played), style = MaterialTheme.typography.bodySmall)
             }
             CardMenu(onShare, onDelete)
@@ -174,6 +182,7 @@ private fun outcomeArt(game: GameSummary): Art {
         result.isDraw -> Art.HANDSHAKE
         result.winner == null -> Art.SCROLL
         mode is GameMode.VersusComputer && result.winner != mode.humanSide -> mode.art
+        mode.ownSide != null && result.winner != mode.ownSide -> Art.FLAG
         else -> Art.TROPHY
     }
 }

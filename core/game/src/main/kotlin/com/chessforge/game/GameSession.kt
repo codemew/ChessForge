@@ -43,7 +43,8 @@ data class SessionState(
         get() = game.canUndo && when (val mode = mode) {
             // Time that has been spent cannot be given back.
             is GameMode.TwoPlayers -> mode.timeControl == null
-            is GameMode.Imported -> false
+            // A slip of the finger has to be put right, even if it mated somebody.
+            is GameMode.Imported -> mode.isRecorded
             is GameMode.VersusComputer -> mode.takebacksAllowed && game.plies.any { it.before.sideToMove == mode.humanSide }
         }
 
@@ -153,7 +154,8 @@ class GameSession(
         val current = state.value
         if (!current.acceptsMoves || !current.game.position.isLegal(move)) return false
         val thinkTime = thinkTimeBeforePause + if (active) turnStarted.elapsedNow() else Duration.ZERO
-        update(current.game.play(move, thinkTime.inWholeMilliseconds))
+        // Whoever writes a game down sees when a move was written, not how long it was thought about.
+        update(current.game.play(move, thinkTime.inWholeMilliseconds.takeIf { current.mode !is GameMode.Imported }))
         return true
     }
 
@@ -222,6 +224,20 @@ class GameSession(
         val mode = current.mode as? GameMode.VersusComputer ?: return
         if (!mode.takebacksAllowed || mode.coaching == coaching && mode.lesson == lesson) return
         val record = current.record.copy(mode = mode.copy(coaching = coaching, lesson = lesson))
+        mutableState.value = current.copy(record = record)
+        store.save(record)
+    }
+
+    /** Says whose game it was that has been written down, when it was played and how it ended. */
+    fun describe(details: GameDetails) {
+        val current = state.value
+        val mode = (current.mode as? GameMode.Imported)?.takeIf { it.isRecorded } ?: return
+        val record = current.record.copy(
+            mode = mode.copy(whiteName = details.whiteName, blackName = details.blackName, side = details.side, title = details.title),
+            game = current.game.concluded(details.result),
+            startedAtMillis = details.playedAtMillis,
+            updatedAtMillis = wallClock(),
+        )
         mutableState.value = current.copy(record = record)
         store.save(record)
     }

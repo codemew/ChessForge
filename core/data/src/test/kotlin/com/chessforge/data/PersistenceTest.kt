@@ -61,6 +61,7 @@ class PersistenceTest {
             GameRecord("e", computer.copy(lesson = "scotch"), Game.new(), 90, 90),
             GameRecord("i", GameMode.Imported("Ann", "Ben", Side.BLACK), played("e2e4").let { it.resign(Side.BLACK) }, 92, 92),
             GameRecord("j", GameMode.Imported("Ann", "Ben", side = null), played("e2e4").resign(Side.WHITE), 93, 93),
+            GameRecord("k", GameMode.Imported("", "Ben", Side.WHITE, title = "Club evening"), played("e2e4", "e7e5"), 94, 95),
             GameRecord("s", computer.copy(style = Style.TRAPPER, opening = "evans"), Game.new(), 95, 95),
             GameRecord("f", local.copy(timeControl = TimeControl(15, 10)), played("e2e4", "e7e5"), 100, 110, turnMillis = 4_200),
             GameRecord("h", computer.copy(takebacksAllowed = false, coaching = Coaching.OFF, timeControl = TimeControl(3, 2)), played("e2e4", "e7e5"), 115, 116, turnMillis = 900),
@@ -83,7 +84,7 @@ class PersistenceTest {
         val summaries = repository.summaries.first()
         assertThat(summaries.map { it.id }).containsExactly("new", "old").inOrder()
         assertThat(summaries.first())
-            .isEqualTo(GameSummary("new", local, mate.position, 4, GameResult(Side.BLACK, EndReason.CHECKMATE), 2))
+            .isEqualTo(GameSummary("new", local, mate.position, 4, GameResult(Side.BLACK, EndReason.CHECKMATE), updatedAtMillis = 2, startedAtMillis = 0))
     }
 
     @Test

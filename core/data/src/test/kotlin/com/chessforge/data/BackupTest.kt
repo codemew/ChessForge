@@ -79,6 +79,7 @@ class BackupTest {
         storage.notebook.keep(Side.WHITE, listOf(Move.parseUci("e2e4")), "King’s pawn")
         storage.journal.save(JournalEntry("j", EntryKind.PLAN, "Castle, then look again.\n„Ruhe“ ♘", 60, Position.START, "a", 2))
         storage.journal.rate("Club", 1450)
+        storage.journal.delete("another")
     }
 
     @Test

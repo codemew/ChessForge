@@ -35,9 +35,18 @@
         <item quantity="one">%d journal entry</item>
         <item quantity="other">%d journal entries</item>
     </plurals>
-    <string name="restore_title">Replace everything?</string>
+    <string name="restore_title">Add it, or replace everything?</string>
     <!-- The date of the backup, then what is in it. -->
-    <string name="restore_detail">The file is from %1$s and holds %2$s. All games, lessons, journal entries and settings on this device are replaced by it.</string>
+    <string name="restore_detail">Saved on %1$s: %2$s.
+
+Add it to what is on this device, and nothing is lost: the later version of each game counts. Or replace everything here, settings included.</string>
+    <string name="restore_add">Add to mine</string>
+    <string name="restore_added">Added: %1$s, %2$s, %3$s.</string>
+    <string name="restore_nothing">Everything in it was here already.</string>
+    <plurals name="restore_positions">
+        <item quantity="one">%d position or variation</item>
+        <item quantity="other">%d positions and variations</item>
+    </plurals>
     <string name="restore_confirm">Replace</string>
     <string name="restore_cancel">Keep what I have</string>
     <string name="restore_done">Everything is back</string>

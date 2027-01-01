@@ -71,7 +71,7 @@ data class RepertoireLine(val side: Side, val moves: List<Move>, val name: Strin
 }
 
 /** What the player has worked out and wants to keep: variations, and openings for either side. */
-class NotebookRepository internal constructor(private val dao: NotebookDao, private val queue: StorageQueue, private val clock: () -> Long) {
+class NotebookRepository internal constructor(private val dao: NotebookDao, private val deletions: DeletionDao, private val queue: StorageQueue, private val clock: () -> Long) {
 
     /** Latest first. */
     val notes: Flow<List<Note>> = dao.observeNotes().distinctUntilChanged().map { notes -> notes.mapNotNull { it.toNote() } }
@@ -85,17 +85,37 @@ class NotebookRepository internal constructor(private val dao: NotebookDao, priv
 
     fun save(id: String, name: String, tree: MoveTree, gameId: String?) {
         val now = clock()
-        write { dao.put(NoteEntity(id, name, Pgn.write(listOf("Event" to name), tree), gameId, now)) }
+        write {
+            dao.put(NoteEntity(id, name, Pgn.write(listOf("Event" to name), tree), gameId, now))
+            deletions.revive(Kind.NOTE, id, now)
+        }
     }
 
-    fun delete(id: String) = write { dao.deleteNote(id) }
+    fun delete(id: String) {
+        val now = clock()
+        write {
+            deletions.note(Kind.NOTE, id, now)
+            dao.deleteNote(id)
+        }
+    }
 
     fun keep(side: Side, moves: List<Move>, name: String) {
         val now = clock()
-        write { dao.put(RepertoireEntity(side, moves.joinToString(" ") { it.uci }, name, now)) }
+        val line = moves.joinToString(" ") { it.uci }
+        write {
+            dao.put(RepertoireEntity(side, line, name, now))
+            deletions.revive(Kind.LINE, Merge.lineKey(side.name, line), now)
+        }
     }
 
-    fun drop(line: RepertoireLine) = write { dao.deleteLine(line.side, line.moves.joinToString(" ") { it.uci }) }
+    fun drop(line: RepertoireLine) {
+        val now = clock()
+        val moves = line.moves.joinToString(" ") { it.uci }
+        write {
+            deletions.note(Kind.LINE, Merge.lineKey(line.side.name, moves), now)
+            dao.deleteLine(line.side, moves)
+        }
+    }
 
     private fun NoteEntity.toNote(): Note? {
         val game = PgnReader.read(pgn).firstOrNull() ?: return null

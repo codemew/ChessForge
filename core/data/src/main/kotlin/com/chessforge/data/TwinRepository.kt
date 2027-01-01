@@ -75,6 +75,9 @@ internal interface TwinDao {
     @Upsert
     suspend fun put(twin: TwinEntity)
 
+    @Query("DELETE FROM looks WHERE game_id = :gameId")
+    suspend fun clearLooks(gameId: String)
+
     @Query("DELETE FROM looks")
     suspend fun clearLooks()
 

@@ -293,6 +293,7 @@ internal fun notice(ui: GameUiState): CardContent? {
             tag = "notice",
             acts = (ui.mode as? GameMode.VersusComputer)?.let { resultActs(result.winner, it.humanSide) },
         )
+        ui.isRecording && game.plies.isEmpty() -> CardContent(stringResource(R.string.play_record_begin), stringResource(R.string.play_record_begin_detail), art = Art.SCROLL, tag = "notice")
         ui.session.computer == ComputerStatus.FAILED ->
             CardContent(statusText(ui), stringResource(R.string.play_notice_engine), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
         ui.saveFailed -> CardContent(stringResource(R.string.play_notice_save_title), stringResource(R.string.play_notice_save), meaning = Meaning.MISTAKE, art = Art.WARNING, tag = "notice")
@@ -354,6 +355,7 @@ internal fun gameButtons(ui: GameUiState, actions: GameActions, onAsk: (Question
             button(R.string.play_coach_play_on, null, onClick = actions::dismissCoach),
         )
         ui.game.claimableDraw != null && ui.session.acceptsMoves -> listOf(button(R.string.play_claim_draw, Art.HANDSHAKE, true, onClick = actions::claimDraw))
+        ui.isRecording -> listOf(undo, button(R.string.play_finish, Art.SCROLL, isMain = true, isEnabled = ui.game.plies.isNotEmpty()) { onAsk(Question.FINISH) })
         computer == null -> listOf(
             button(R.string.play_draw, Art.HANDSHAKE) { onAsk(Question.DRAW) },
             if (ui.session.timeControl == null) undo else resign,

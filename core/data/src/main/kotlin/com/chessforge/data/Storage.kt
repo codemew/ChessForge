@@ -16,14 +16,14 @@ class Storage internal constructor(private val database: ChessForgeDatabase, sco
     constructor(context: Context, scope: CoroutineScope, clock: () -> Long = System::currentTimeMillis) : this(ChessForgeDatabase.open(context), scope, clock)
 
     private val queue = StorageQueue(scope)
-    val games = GameRepository(database.games(), queue)
-    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), database.topics(), database.study(), database.twin(), queue)
+    val games = GameRepository(database.games(), database.deletions(), queue, clock)
+    val reviews = ReviewRepository(database.reviews(), database.games(), database.practice(), database.topics(), database.study(), database.twin(), database.deletions(), queue, clock)
     val twin = TwinRepository(database.twin(), database.games(), database.reviews(), queue)
     val practice = PracticeRepository(database.practice(), queue)
     val teaching = TeachingRepository(database.topics(), queue, clock)
     val study = StudyRepository(database.study(), queue, clock)
-    val notebook = NotebookRepository(database.notebook(), queue, clock)
-    val journal = JournalRepository(database.journal(), queue, clock)
+    val notebook = NotebookRepository(database.notebook(), database.deletions(), queue, clock)
+    val journal = JournalRepository(database.journal(), database.deletions(), queue, clock)
 
     /** Everything of the above, and the [settings], as one file. */
     fun backups(context: Context, settings: SettingsRepository) = Backups(context, database, queue, settings, clock)
