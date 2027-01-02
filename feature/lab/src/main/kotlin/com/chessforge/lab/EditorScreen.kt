@@ -24,14 +24,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.chessforge.board.BoardMarks
 import com.chessforge.board.BoardTouch
 import com.chessforge.board.Chessboard
 import com.chessforge.board.LocalBoardStyle
@@ -67,6 +73,7 @@ import com.chessforge.study.GameMetrics
 import com.chessforge.study.Hinge
 import com.chessforge.study.StudyPage
 import com.chessforge.study.ViewSwitch
+import com.chessforge.vision.Spot
 
 private val PiecesSaver = listSaver<Map<Square, Piece>, Int>(
     { pieces -> pieces.flatMap { (square, piece) -> listOf(square.index, piece.ordinal) } },
@@ -78,8 +85,50 @@ private val CastlingSaver = listSaver<CastlingRights, Boolean>(
     { values -> Side.entries.fold(CastlingRights.NONE) { rights, side -> listOf(true, false).fold(rights) { sum, kingSide -> if (values[side.ordinal * 2 + if (kingSide) 0 else 1]) sum.with(side, kingSide) else sum } } },
 )
 
+private val SquaresSaver = listSaver<Set<Square>, Int>({ squares -> squares.map { it.index } }, { it.mapTo(mutableSetOf(), ::Square) })
+
+/** What a touch on the board does. */
+internal sealed interface Tool {
+    /** Shows what the photo shows there. */
+    data object Look : Tool
+
+    /** Takes a piece to where the next touch is. */
+    data object Move : Tool
+    data object Take : Tool
+    data class Put(val piece: Piece) : Tool
+}
+
+private val ToolSaver = Saver<Tool, Int>(
+    { tool ->
+        when (tool) {
+            Tool.Look -> -1
+            Tool.Move -> -2
+            Tool.Take -> -3
+            is Tool.Put -> tool.piece.ordinal
+        }
+    },
+    { number ->
+        when (number) {
+            -1 -> Tool.Look
+            -2 -> Tool.Move
+            -3 -> Tool.Take
+            else -> Tool.Put(Piece.entries[number])
+        }
+    },
+)
+
+/** What can be done with a photo of a board. */
+interface PhotoActions {
+    fun open(address: String)
+
+    /** Somebody has shown where the corners of the board are, from 0 to 1 on either side of the photo. */
+    fun setCorners(corners: List<Spot>)
+    suspend fun cutOut(square: Square, isTurned: Boolean): ImageBitmap?
+}
+
 /**
- * Puts pieces wherever they are wanted: choose one, then touch squares. Touching the same piece again takes it away.
+ * Puts pieces wherever they are wanted: choose one, then touch squares. Touching the same piece again takes it away. Or a [photo] of a real
+ * board arranges them, and the player puts right what it got wrong.
  *
  * @param start what is on the board at first.
  * @param name what it was last saved as, or nothing.
@@ -90,6 +139,8 @@ private val CastlingSaver = listSaver<CastlingRights, Boolean>(
 fun EditorScreen(
     start: Position,
     name: String,
+    photo: PhotoUi,
+    photoActions: PhotoActions,
     onSave: (Position, String) -> Unit,
     onShowSaved: () -> Unit,
     onAsk: (Position) -> Unit,
@@ -101,11 +152,53 @@ fun EditorScreen(
 ) {
     var pieces by rememberSaveable(stateSaver = PiecesSaver) { mutableStateOf(start.pieces) }
     var side by rememberSaveable { mutableStateOf(start.sideToMove) }
-    // Null for the hand that takes pieces away.
-    var chosen by rememberSaveable { mutableStateOf<Piece?>(Piece.WHITE_PAWN) }
+    var tool by rememberSaveable(stateSaver = ToolSaver) { mutableStateOf(Tool.Put(Piece.WHITE_PAWN)) }
+    var unsure by rememberSaveable(stateSaver = SquaresSaver) { mutableStateOf(emptySet()) }
+    // Where the piece stands that is to be moved, and the square that is being looked at.
+    var held by remember { mutableStateOf<Square?>(null) }
+    var looked by rememberSaveable(stateSaver = SquaresSaver) { mutableStateOf(emptySet()) }
+    var isTurned by rememberSaveable { mutableStateOf(false) }
     var orientation by rememberSaveable { mutableStateOf(Side.WHITE) }
     // A game knows that a king or a rook has moved before, even if it is back at home.
     var lost by rememberSaveable(stateSaver = CastlingSaver) { mutableStateOf(Fen.homes(start.pieces) - start.castlingRights) }
+    val seen = photo as? PhotoUi.Seen
+    var taken by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(seen?.number) {
+        val found = seen?.found
+        // Only once, or it would undo what the player has put right since.
+        if (found == null || seen.number == taken) return@LaunchedEffect
+        taken = seen.number
+        pieces = found.pieces
+        unsure = found.unsure
+        lost = CastlingRights.NONE
+        orientation = Side.WHITE
+        isTurned = false
+        tool = Tool.Look
+    }
+    fun put(square: Square, piece: Piece?) {
+        pieces = if (piece == null) pieces - square else pieces + (square to piece)
+        unsure = unsure - square
+    }
+    fun touch(square: Square) {
+        when (val now = tool) {
+            Tool.Look -> looked = setOf(square)
+            Tool.Take -> put(square, null)
+            is Tool.Put -> put(square, now.piece.takeIf { pieces[square] != it })
+            Tool.Move -> {
+                val from = held
+                val piece = pieces[from ?: square]
+                held = if (from == null && piece != null) square else null
+                if (from != null && from != square) {
+                    put(from, null)
+                    put(square, piece)
+                }
+            }
+        }
+    }
+    looked.singleOrNull()?.let { square ->
+        SquareSheet(square, pieces[square], { photoActions.cutOut(it, isTurned) }, { put(square, it); looked = emptySet() }) { looked = emptySet() }
+    }
+    val sources = rememberPhotoSources(photoActions::open)
     val position = Fen.compose(pieces, side, lost)
     var isNaming by rememberSaveable { mutableStateOf(false) }
     if (isNaming && position != null) WordsDialog(stringResource(R.string.lab_save_position), name, stringResource(R.string.lab_save_name), { isNaming = false }) { words ->
@@ -127,7 +220,21 @@ fun EditorScreen(
         { room ->
             ForgeCard(room) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
-                    Palette(chosen) { chosen = it }
+                    PhotoCard(
+                        photo, pieces.size, unsure.size, sources,
+                        onTurn = {
+                            pieces = pieces.mapKeys { (square, _) -> square.acrossTheBoard }
+                            unsure = unsure.mapTo(mutableSetOf()) { it.acrossTheBoard }
+                            lost = CastlingRights.NONE
+                            isTurned = !isTurned
+                        },
+                        onCorners = photoActions::setCorners,
+                    )
+                    Palette((tool as? Tool.Put)?.piece, { tool = Tool.Put(it); held = null }) {
+                        if (seen?.found != null) Pill(stringResource(R.string.lab_photo_look), tool == Tool.Look, { tool = Tool.Look })
+                        Pill(stringResource(R.string.lab_move), tool == Tool.Move, { tool = Tool.Move; held = null })
+                        Pill(stringResource(R.string.lab_take_away), tool == Tool.Take, { tool = Tool.Take })
+                    }
                     Row(Modifier.widthIn(max = 420.dp).fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
                         Pill(stringResource(R.string.lab_white_moves), side == Side.WHITE, { side = Side.WHITE }, Modifier.weight(1f))
                         Pill(stringResource(R.string.lab_black_moves), side == Side.BLACK, { side = Side.BLACK }, Modifier.weight(1f))
@@ -136,14 +243,15 @@ fun EditorScreen(
                         when {
                             !isPlayable -> Fen.faultOf(pieces, side)?.let { explanation(it, side) } ?: stringResource(R.string.lab_over)
                             position.isCheck && position.castlingRights.allows(side) -> stringResource(if (side == Side.WHITE) R.string.lab_castling_check_white else R.string.lab_castling_check_black)
+                            tool == Tool.Move -> stringResource(R.string.lab_move_detail)
                             else -> stringResource(R.string.lab_playable)
                         },
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                        PillButton(stringResource(R.string.lab_clear), { pieces = emptyMap(); lost = CastlingRights.NONE })
-                        PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; side = Side.WHITE; lost = CastlingRights.NONE })
+                        PillButton(stringResource(R.string.lab_clear), { pieces = emptyMap(); unsure = emptySet(); lost = CastlingRights.NONE })
+                        PillButton(stringResource(R.string.lab_usual), { pieces = Position.START.pieces; unsure = emptySet(); side = Side.WHITE; lost = CastlingRights.NONE })
                         PillButton(stringResource(R.string.lab_turn), { orientation = orientation.opposite })
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
@@ -163,11 +271,15 @@ fun EditorScreen(
             orientation = orientation,
             modifier = place,
             style = LocalBoardStyle.current,
-            touch = BoardTouch(Square.all.toSet()) { square -> pieces = if (chosen == null || pieces[square] == chosen) pieces - square else pieces + (square to chosen!!) },
+            marks = BoardMarks(unsure.associateWith { BoardMarks.Mark.OWN } + listOfNotNull(held).associateWith { BoardMarks.Mark.FOCUS }),
+            touch = BoardTouch(Square.all.toSet(), ::touch),
             seen = pieces,
         )
     }
 }
+
+/** Where a square is for somebody who sits on the other side. */
+private val Square.acrossTheBoard get() = Square(Square.all.last().index - index)
 
 /** Whether each side may still castle, which nobody can see on the board. Only where king and rook are at [homes]. */
 @Composable
@@ -207,10 +319,10 @@ private fun explanation(fault: Fen.Fault, side: Side): String = stringResource(
     },
 )
 
-/** All pieces to choose from, and the hand that takes them away. */
+/** All pieces to choose from, and below them what else a hand can do. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Palette(chosen: Piece?, onChoose: (Piece?) -> Unit) = FlowRow(
+internal fun Palette(chosen: Piece?, onChoose: (Piece) -> Unit, hands: @Composable () -> Unit) = FlowRow(
     Modifier.widthIn(max = 420.dp).selectableGroup(),
     Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     Arrangement.spacedBy(5.dp),
@@ -222,7 +334,7 @@ private fun Palette(chosen: Piece?, onChoose: (Piece?) -> Unit) = FlowRow(
             PaletteTile(chosen == piece, pieceName(piece), { onChoose(piece) }) { Image(piecePainter(piece), null, Modifier.padding(5.dp)) }
         }
     }
-    Pill(stringResource(R.string.lab_take_away), chosen == null, { onChoose(null) })
+    hands()
 }
 
 @Composable

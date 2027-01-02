@@ -130,4 +130,38 @@
     <string name="lab_change">Change the pieces</string>
     <string name="lab_rename">Give it another name</string>
     <string name="lab_delete">Delete</string>
+
+    <!-- A position from a photo of a real board. -->
+    <string name="lab_photo">The photo of the board</string>
+    <string name="lab_photo_take">Take a photo</string>
+    <string name="lab_photo_choose">Choose a photo</string>
+    <string name="lab_photo_no_app">There is no app for that on this device.</string>
+    <string name="lab_photo_working">Looking at the photo …</string>
+    <string name="lab_photo_unreadable">This file could not be read as a picture.</string>
+    <string name="lab_photo_no_board">No board found. Show me its corners, or take the photo from a little higher up.</string>
+    <plurals name="lab_photo_found">
+        <item quantity="one">%d piece found</item>
+        <item quantity="other">%d pieces found</item>
+    </plurals>
+    <string name="lab_photo_check">Compare it with the photo: touch a square to see it there.</string>
+    <plurals name="lab_photo_unsure">
+        <item quantity="one">I’m not sure about the marked square. Touch it to see it in the photo.</item>
+        <item quantity="other">I’m not sure about the %d marked squares. Touch one to see it in the photo.</item>
+    </plurals>
+    <string name="lab_photo_turn">Turn the pieces round</string>
+    <string name="lab_photo_look">Compare</string>
+    <!-- The name of a square. -->
+    <string name="lab_photo_square">What stands on %s?</string>
+    <string name="lab_photo_of">%s in the photo</string>
+    <string name="lab_photo_empty">Nothing</string>
+    <string name="lab_photo_corners">Corners of the board</string>
+    <string name="lab_photo_corners_detail">Drag the four circles to the corners of the 64 squares, without the border. Near enough is good enough.</string>
+    <string name="lab_photo_corners_use">Read the board</string>
+    <string name="lab_photo_corner">Corner %d of 4</string>
+    <string name="lab_photo_left">Left</string>
+    <string name="lab_photo_right">Right</string>
+    <string name="lab_photo_up">Up</string>
+    <string name="lab_photo_down">Down</string>
+    <string name="lab_move">Move</string>
+    <string name="lab_move_detail">Touch a piece, then the square it belongs to.</string>
 </resources>

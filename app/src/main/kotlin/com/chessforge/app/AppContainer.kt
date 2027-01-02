@@ -70,6 +70,7 @@ import com.chessforge.sound.Throat
 import com.chessforge.sync.LocalSync
 import com.chessforge.train.AmbushUi
 import com.chessforge.update.Updater
+import com.chessforge.vision.PhotoReader
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -132,6 +133,7 @@ class AppContainer(private val context: Context, bundled: ChessEngine, updates: 
         val library = scope.async(start = CoroutineStart.LAZY) { Library(Repertoire.load(), openings, traps) }
         val endgames by lazy { Endgame.all() }
         val answers by lazy { AnswerBook.load() }
+        val photoReader by lazy { PhotoReader.load() }
     }
 
     val variations: Variations get() = shelf.variations
@@ -184,6 +186,9 @@ class AppContainer(private val context: Context, bundled: ChessEngine, updates: 
 
     /** Every position in the openings with its good answers, and what can be said about them. */
     suspend fun answers(): Pair<AnswerBook, Openings> = withContext(Dispatchers.Default) { shelf.run { answers to openings } }
+
+    /** What recognises pieces in a photo. */
+    suspend fun photoReader(): PhotoReader = withContext(Dispatchers.Default) { shelf.photoReader }
 
     /** An opponent for one game. What the Twin knows about the player is read when it is first asked, and then stays the same. */
     fun newOpponent(): ComputerOpponent {

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -102,6 +103,8 @@ import com.chessforge.lab.NotesScreen
 import com.chessforge.lab.OpeningsActions
 import com.chessforge.lab.OpeningsScreen
 import com.chessforge.lab.OpeningsViewModel
+import com.chessforge.lab.PhotoStore
+import com.chessforge.lab.PhotoViewModel
 import com.chessforge.learn.AcademyActions
 import com.chessforge.learn.AcademyScreen
 import com.chessforge.learn.AcademyViewModel
@@ -682,9 +685,13 @@ private fun Screens(container: AppContainer, activity: Activity, navigator: NavH
             val route = entry.toRoute<EditorRoute>()
             // Saved again under the same name, it is the same position with a change. Another name makes another one.
             var saved by rememberSaveable { mutableStateOf(route.noteId to route.name.orEmpty()) }
+            val photos = viewModel { PhotoViewModel(createSavedStateHandle(), PhotoStore(activity.applicationContext), container::photoReader) }
+            val photo by photos.state.collectAsStateWithLifecycle()
             EditorScreen(
                 start = route.fen?.let(Fen::parseOrNull) ?: Position.START,
                 name = saved.second,
+                photo = photo,
+                photoActions = photos,
                 onSave = { position, name ->
                     val id = saved.first?.takeIf { name == saved.second } ?: UUID.randomUUID().toString()
                     container.notebook.save(id, name, MoveTree(position), null)
